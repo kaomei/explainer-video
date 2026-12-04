@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema Code & State — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import { clamp, lerp, spring, stagger, sceneWindow, withAlpha, Easing } from "../../runtime/motion.js";
+    import {
+      drawDotGrid,
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+      drawWindowChrome,
+    } from "../../runtime/primitives.js";
+
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    const KW = "#C084FC";
+    const FN = "#38BDF8";
+    const STR = "#34D399";
+    const ID = "#E2E8F0";
+    const MUTED = "#94A3B8";
+
+    // Clean 7-line async worker pool snippet (<= 38 chars per line for crisp 16:9 & 9:16 fit)
+    const CODE_LINES = [
+      [{ t: "async", c: KW }, { t: "function", c: KW }, { t: "runPool", c: FN }, { t: "(jobs, k=", c: ID }, { t: "4", c: STR }, { t: ") {", c: ID }],
+      [{ t: "  const", c: KW }, { t: "q =", c: ID }, { t: "jobs.entries", c: FN }, { t: "();", c: ID }],
+      [{ t: "  const", c: KW }, { t: "workers =", c: ID }, { t: "Array", c: FN }, { t: "(k).fill(", c: ID }, { t: "'slot'", c: STR }, { t: ");", c: ID }],
+      [{ t: "  await", c: KW }, { t: "Promise.all", c: FN }, { t: "(workers.map(", c: ID }],
+      [{ t: "    async", c: KW }, { t: "() => {", c: ID }],
+      [{ t: "      for", c: KW }, { t: "(const", c: KW }, { t: "[i, fn]", c: ID }, { t: "of", c: KW }, { t: "q)", c: ID }, { t: "await", c: KW }, { t: "fn();", c: FN }],
+      [{ t: "  }));", c: ID }, { t: "return", c: KW }, { t: "'DONE_O1'", c: STR }, { t: "; }", c: ID }],
+    ];
+
+    function drawCodeTokens(st, lines, x, y, lineH, fontSize, revealProg, activeLine = -1, alpha = 1) {
+      const { ctx } = st;
+      lines.forEach((tokens, idx) => {
+        const lp = clamp((revealProg * lines.length - idx) / 0.85, 0, 1);
+        if (lp <= 0.02) return;
+        const ly = y + idx * lineH;
+        const isAct = idx === activeLine;
+
+        if (isAct) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
+          ctx.beginPath();
+          ctx.roundRect(x - 14, ly - fontSize * 0.72, 680, lineH - 4, 8);
+          ctx.fill();
+          ctx.fillStyle = "#FACC15";
+          ctx.fillRect(x - 14, ly - fontSize * 0.72, 4, lineH - 4);
+          ctx.restore();
+        }
+
+        st.drawText(String(idx + 1).padStart(2, "0"), x, ly, {
+          size: fontSize - 3,
+          weight: 600,
+          family: MONO,
+          color: isAct ? "#FACC15" : "#475569",
+          alpha: alpha * lp,
+          decorative: true,
+        });
+
+        let cursorX = x + fontSize * 2.1;
+        const gap = Math.round(fontSize * 0.44);
+        tokens.forEach((tk) => {
+          const raw = tk.t;
+          const leadSpaces = raw.length - raw.trimStart().length;
+          cursorX += leadSpaces * (fontSize * 0.55);
+          const clean = raw.trim();
+          const m = st.drawText(clean, cursorX, ly, {
+            size: fontSize,
+            weight: 700,
+            family: MONO,
+            color: tk.c || MUTED,
+            alpha: alpha * lp,
+          });
+          cursorX += m.width + gap;
+        });
+      });
+    }
+
+    const stage = new ExplainerStage({
+      id: "code-walkthrough",
+      title: "How a 7-Line Worker Pool Kills Tail Latency",
+      duration: 12,
+      fps: 30,
+      bgm: "bento_warm",
+      chapters: [
+        { title: "01 · 7-Line Pool", start: 0, end: 4 },
+        { title: "02 · Live State Sync", start: 4, end: 8 },
+        { title: "03 · O(1) Memory Drop", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Unbounded Promise.all spikes memory — fix it in 7 lines." },
+        { start: 4.1, end: 7.8, text: "Four fixed workers pull from one shared iterator in lockstep." },
+        { start: 8.1, end: 11.8, text: "Bounded O(1) concurrency drops P99 tail latency by 97.7%." },
+      ],
+      events: [
+        { t: 0.2, sfx: "click", gain: 0.7 },
+        { t: 1.4, sfx: "tick", gain: 0.65 },
+        { t: 4.05, sfx: "whoosh", gain: 0.7 },
+        { t: 5.2, sfx: "pop", gain: 0.75 },
+        { t: 8.15, sfx: "chime", gain: 0.8 },
+      ],
+    });
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      ctx.fillStyle = "#0B0F17";
+      ctx.fillRect(0, 0, W, H);
+      drawDotGrid(ctx, W, H, { spacing: 42, radius: 1.3, color: "rgba(255,255,255,0.06)" });
+      drawRadialGlow(ctx, W * 0.3, H * 0.35, Math.max(W, H) * 0.45, "#C084FC", 0.14);
+      drawRadialGlow(ctx, W * 0.72, H * 0.58, Math.max(W, H) * 0.45, "#38BDF8", 0.13);
+
+      // Persistent developer header
+      st.drawChip("SYSTEMS CODE WALKTHROUGH · CONCURRENCY", safe.left, safe.top + 4, {
+        size: isPortrait ? 16 : 18,
+        weight: 800,
+        family: MONO,
+        bg: "rgba(192, 132, 252, 0.15)",
+        border: "#C084FC",
+        color: "#E9D5FF",
+      });
+
+      if (!isPortrait) {
+        st.drawText("TYPESCRIPT RUNTIME", safe.right, safe.top + 24, {
+          size: 18,
+          weight: 800,
+          family: MONO,
+          color: "#38BDF8",
+          align: "right",
+          baseline: "middle",
+        });
+      }
+
+      // Beat 1: 0s - 4s (Type/Reveal Clean 7-Line Async Worker Pool)
+      const s1 = sceneWindow(t, 0, 4.06, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.98, 1.02, s1.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 92 : 82);
+          st.drawText("Bounded Async Worker Pool in 7 Lines", safe.left, headY, {
+            size: isPortrait ? 34 : 42,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s1.alpha,
+          });
+
+          const winW = isPortrait ? safe.w : Math.min(1260, safe.w * 0.78);
+          const winH = isPortrait ? 640 : 540;
+          const winX = isPortrait ? safe.left : W / 2 - winW / 2;
+          const winY = headY + (isPortrait ? 58 : 48);
+          const drop = spring(s1.localT, { stiffness: 185, damping: 19 });
+
+          const pane = drawWindowChrome(ctx, st, winX, winY + lerp(28, 0, drop), winW, winH, {
+            title: "worker-pool.ts — k = 4 bounded",
+            dark: true,
+            alpha: s1.alpha,
+          });
+
+          const typeProg = clamp((s1.localT - 0.15) / 2.1, 0, 1);
+          drawCodeTokens(
+            st,
+            CODE_LINES,
+            pane.contentX + 8,
+            pane.contentY + (isPortrait ? 46 : 42) + lerp(28, 0, drop),
+            isPortrait ? 68 : 58,
+            isPortrait ? 24 : 26,
+            typeProg,
+            -1,
+            s1.alpha
+          );
+
+          st.drawChip("SHARED ITERATOR · ZERO MUTEX LOCKS", winX + 32, winY + winH - 62 + lerp(28, 0, drop), {
+            size: 18,
+            weight: 800,
+            family: MONO,
+            bg: "rgba(52, 211, 153, 0.16)",
+            border: "#34D399",
+            color: "#A7F3D0",
+            alpha: s1.alpha * clamp((s1.localT - 1.8) / 0.5, 0, 1),
+          });
+        });
+      }
+
+      // Beat 2: 4s - 8s (Active-Line Highlight Sweep + Live Worker Queue Slots)
+      const s2 = sceneWindow(t, 3.96, 8.06, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.02, 1.0, s2.p), t }, () => {
+          const sweepIdx = Math.min(6, 1 + Math.floor(clamp(s2.localT / 3.4, 0, 0.99) * 6));
+          const slots = [
+            { id: "WORKER 01", job: "Job #14", state: "DONE ✓", prog: 1.0, color: "#34D399" },
+            { id: "WORKER 02", job: "Job #15", state: "RUNNING", prog: clamp(0.45 + s2.p * 0.5, 0, 1), color: "#38BDF8" },
+            { id: "WORKER 03", job: "Job #16", state: "RUNNING", prog: clamp(0.25 + s2.p * 0.65, 0, 1), color: "#FACC15" },
+            { id: "WORKER 04", job: "Job #17", state: "LEASED", prog: clamp(0.15 + s2.p * 0.55, 0, 1), color: "#C084FC" },
+          ];
+
+          if (!isPortrait) {
+            const codeW = Math.round(safe.w * 0.56);
+            const stateW = safe.w - codeW - 28;
+            const paneY = safe.top + 84;
+            const paneH = 630;
+
+            const codePane = drawWindowChrome(ctx, st, safe.left, paneY, codeW, paneH, {
+              title: "worker-pool.ts — live trace",
+              dark: true,
+              alpha: s2.alpha,
+            });
+
+            drawCodeTokens(st, CODE_LINES, codePane.contentX + 4, codePane.contentY + 46, 68, 22, 1.0, sweepIdx, s2.alpha);
+
+            st.drawChip(`EXEC LINE 0${sweepIdx + 1}`, safe.left + 28, paneY + paneH - 60, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              bg: "rgba(250, 204, 21, 0.18)",
+              border: "#FACC15",
+              color: "#FEF08A",
+              alpha: s2.alpha,
+            });
+
+            // Right Live State Diagram Panel
+            const sx = safe.right - stateW;
+            drawCard(ctx, sx, paneY, stateW, paneH, {
+              radius: 20,
+              fill: "rgba(13, 18, 29, 0.94)",
+              stroke: "rgba(56, 189, 248, 0.38)",
+              alpha: s2.alpha,
+              accentTop: "#38BDF8",
+            });
+
+            st.drawText("LIVE WORKER POOL STATE (k = 4)", sx + 32, paneY + 52, {
+              size: 20,
+              weight: 800,
+              family: MONO,
+              color: "#38BDF8",
+              alpha: s2.alpha,
+            });
+
+            slots.forEach((sl, i) => {
+              const p = stagger(s2.localT, i, 0.12, 0.14, 0.55);
+              const sy = paneY + 92 + i * 126;
+              const sh = 108;
+              const a = s2.alpha * p;
+              const pulse = sweepIdx % 4 === i ? 1 : 0.45;
+
+              drawCard(ctx, sx + 28, sy, stateW - 56, sh, {
+                radius: 14,
+                fill: "rgba(20, 28, 44, 0.9)",
+                stroke: withAlpha(sl.color, 0.35 + 0.5 * pulse),
+                shadowBlur: 0,
+                alpha: a,
+              });
+
+              st.drawText(`${sl.id} · ${sl.job}`, sx + 52, sy + 40, {
+                size: 20,
+                weight: 800,
+                family: MONO,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawText(sl.state, sx + stateW - 52, sy + 40, {
+                size: 19,
+                weight: 800,
+                family: MONO,
+                color: sl.color,
+                align: "right",
+                alpha: a,
+              });
+
+              // Progress bar
+              const bw = stateW - 104;
+              ctx.save();
+              ctx.globalAlpha = a;
+              ctx.fillStyle = "rgba(255,255,255,0.08)";
+              ctx.beginPath();
+              ctx.roundRect(sx + 52, sy + 64, bw, 18, 9);
+              ctx.fill();
+              ctx.fillStyle = sl.color;
+              ctx.beginPath();
+              ctx.roundRect(sx + 52, sy + 64, Math.max(16, bw * sl.prog), 18, 9);
+              ctx.fill();
+              ctx.restore();
+            });
+          } else {
+            // Portrait 9:16: Code Window on top + 2x2 Live Worker Slots below
+            const codeY = safe.top + 74;
+            const codeH = 540;
+            const codePane = drawWindowChrome(ctx, st, safe.left, codeY, safe.w, codeH, {
+              title: "worker-pool.ts — live trace",
+              dark: true,
+              alpha: s2.alpha,
+            });
+
+            drawCodeTokens(st, CODE_LINES, codePane.contentX + 4, codePane.contentY + 36, 62, 22, 1.0, sweepIdx, s2.alpha);
+
+            const stateY = codeY + codeH + 28;
+            const stateH = 520;
+            drawCard(ctx, safe.left, stateY, safe.w, stateH, {
+              radius: 22,
+              fill: "rgba(13, 18, 29, 0.94)",
+              stroke: "rgba(56, 189, 248, 0.38)",
+              alpha: s2.alpha,
+              accentTop: "#38BDF8",
+            });
+
+            st.drawText(`LIVE WORKER SLOTS · ACTIVE LINE 0${sweepIdx + 1}`, safe.left + 32, stateY + 50, {
+              size: 20,
+              weight: 800,
+              family: MONO,
+              color: "#FACC15",
+              alpha: s2.alpha,
+            });
+
+            const gap = 20;
+            const cellW = (safe.w - 64 - gap) / 2;
+            const cellH = 190;
+
+            slots.forEach((sl, i) => {
+              const col = i % 2;
+              const row = Math.floor(i / 2);
+              const bx = safe.left + 32 + col * (cellW + gap);
+              const by = stateY + 84 + row * (cellH + gap);
+              const p = stagger(s2.localT, i, 0.12, 0.12, 0.5);
+              const a = s2.alpha * p;
+
+              drawCard(ctx, bx, by, cellW, cellH, {
+                radius: 16,
+                fill: "rgba(20, 28, 44, 0.92)",
+                stroke: withAlpha(sl.color, 0.6),
+                shadowBlur: 0,
+                alpha: a,
+              });
+
+              st.drawText(sl.id, bx + 24, by + 46, {
+                size: 20,
+                weight: 800,
+                family: MONO,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawText(`${sl.job} · ${sl.state}`, bx + 24, by + 94, {
+                size: 20,
+                weight: 700,
+                family: MONO,
+                color: sl.color,
+                alpha: a,
+              });
+
+              const bw = cellW - 48;
+              ctx.save();
+              ctx.globalAlpha = a;
+              ctx.fillStyle = "rgba(255,255,255,0.08)";
+              ctx.beginPath();
+              ctx.roundRect(bx + 24, by + 132, bw, 18, 9);
+              ctx.fill();
+              ctx.fillStyle = sl.color;
+              ctx.beginPath();
+              ctx.roundRect(bx + 24, by + 132, Math.max(16, bw * sl.prog), 18, 9);
+              ctx.fill();
+              ctx.restore();
+            });
+          }
+        });
+      }
+
+      // Beat 3: 8s - 12s (O(n) -> O(1) Memory & Tail Latency Drop Badge)
+      const s3 = sceneWindow(t, 7.96, 12.0, 0.3, 0.22);
+      if (s3.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.97, 1.02, s3.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 92 : 82);
+          st.drawText("Production Benchmark · 10,000 Async Jobs", safe.left, headY, {
+            size: isPortrait ? 34 : 42,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s3.alpha,
+          });
+
+          const dropP = Easing.easeOutQuart(clamp((s3.localT - 0.15) / 1.25, 0, 1));
+          const cardY = headY + (isPortrait ? 52 : 44);
+          const cardH = isPortrait ? 960 : 590;
+
+          drawCard(ctx, safe.left, cardY, safe.w, cardH, {
+            radius: 26,
+            fill: "rgba(13, 18, 29, 0.94)",
+            stroke: "#34D399",
+            strokeWidth: 2.5,
+            alpha: s3.alpha,
+            accentTop: "#34D399",
+          });
+
+          st.drawChip("SPACE COMPLEXITY UPGRADE", safe.left + 44, cardY + 42, {
+            size: 19,
+            weight: 900,
+            family: MONO,
+            bg: "rgba(52, 211, 153, 0.18)",
+            border: "#34D399",
+            color: "#A7F3D0",
+            alpha: s3.alpha,
+          });
+
+          st.drawText("O(n)  ───▶  O(k) ≈ O(1)", safe.left + 44, cardY + (isPortrait ? 180 : 175), {
+            size: isPortrait ? 60 : 78,
+            weight: 900,
+            family: MONO,
+            color: "#F8FAFC",
+            maxWidth: safe.w - 88,
+            alpha: s3.alpha,
+          });
+
+          st.drawText("Active Socket & Heap Footprint Locked to k = 4 Workers", safe.left + 44, cardY + (isPortrait ? 248 : 240), {
+            size: isPortrait ? 24 : 26,
+            weight: 700,
+            color: "#38BDF8",
+            maxWidth: safe.w - 88,
+            alpha: s3.alpha,
+          });
+
+          // Before vs After P99 Latency Bars
+          const barStartX = safe.left + 44;
+          const maxBarW = safe.w - (isPortrait ? 240 : 380);
+          const beforeY = cardY + (isPortrait ? 360 : 320);
+          const afterY = cardY + (isPortrait ? 560 : 450);
+
+          st.drawText("UNBOUNDED Promise.all · P99 LATENCY", barStartX, beforeY - 18, {
+            size: 19,
+            weight: 800,
+            family: MONO,
+            color: "#F87171",
+            alpha: s3.alpha,
+          });
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+          ctx.fillStyle = "#EF4444";
+          ctx.beginPath();
+          ctx.roundRect(barStartX, beforeY, Math.max(24, maxBarW * dropP), 46, 12);
+          ctx.fill();
+          ctx.restore();
+          st.drawText("840 ms", barStartX + maxBarW * dropP + 20, beforeY + 23, {
+            size: 28,
+            weight: 900,
+            family: MONO,
+            color: "#FCA5A5",
+            baseline: "middle",
+            alpha: s3.alpha,
+          });
+
+          st.drawText("7-LINE WORKER POOL · P99 LATENCY (-97.7%)", barStartX, afterY - 18, {
+            size: 19,
+            weight: 800,
+            family: MONO,
+            color: "#34D399",
+            alpha: s3.alpha,
+          });
+          const smallW = Math.max(36, maxBarW * 0.08 * dropP);
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+          ctx.fillStyle = "#34D399";
+          ctx.beginPath();
+          ctx.roundRect(barStartX, afterY, smallW, 46, 12);
+          ctx.fill();
+          ctx.restore();
+          st.drawText("19 ms · ZERO OOM", barStartX + smallW + 20, afterY + 23, {
+            size: 28,
+            weight: 900,
+            family: MONO,
+            color: "#6EE7B7",
+            baseline: "middle",
+            alpha: s3.alpha,
+          });
+
+          if (isPortrait) {
+            st.drawParagraph("Eliminates socket exhaustion, GC thrashing, and upstream 429 rate-limit cascades with zero external dependencies.", safe.left + 44, cardY + 730, safe.w - 88, 38, {
+              size: 24,
+              weight: 500,
+              color: "#CBD5E1",
+              alpha: s3.alpha,
+            });
+          }
+        });
+      }
+
+      drawVignette(ctx, W, H, 0.35, "#03050A");
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(11, 15, 23, 0.92)",
+        color: "#F8FAFC",
+        accent: "#C084FC",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#38BDF8",
+        track: "rgba(255, 255, 255, 0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

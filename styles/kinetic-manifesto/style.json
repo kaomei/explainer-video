@@ -1,0 +1,20 @@
+{
+  "id": "kinetic-manifesto",
+  "station": "08-kinetic",
+  "stationTitleEn": "High-Tempo Rankings & Simulations",
+  "stationTitleZh": "快节奏榜单与粒子模拟",
+  "order": 32,
+  "titleEn": "Poster Color-Block Stomp",
+  "titleZh": "高能重拍撞色大字宣言",
+  "taglineEn": "High-contrast Swiss poster color-block kinetic stomp: blaze orange, neon mint on obsidian, and architectural ivory framing.",
+  "taglineZh": "瑞士海报风撞色重拍大字：烈焰橙、暗夜荧光薄荷与暖白几何画框，卡点炸场零废话。",
+  "palette": ["#FF4D00", "#0A0A0A", "#00E599", "#F4EFE6", "#FFFFFF"],
+  "bgm": "editorial_pulse",
+  "bestForEn": ["Brand manifestos & hooks", "Short-form viral intros", "Product thesis & launch trailers"],
+  "bestForZh": ["品牌宣言与开场黄金 3 秒钩子", "高能卡点短视频爆款", "产品主张与首发快闪片"],
+  "demoTitleEn": "Stop Making Slides. Ship Every Frame in Code.",
+  "demoTitleZh": "别再手搓 PPT：用代码日更每一帧",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Color-Block Wipes", "Spring Stomp Type", "Swiss Poster Grid"]
+}

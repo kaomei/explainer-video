@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAD Technical Blueprint — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import { clamp, lerp, sceneWindow, withAlpha, Easing, TAU } from "../../runtime/motion.js";
+    import { drawTechGrid, drawBarChart } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "engineering-blueprint",
+      title: "How Geared Turbofans Cut Jet Fuel by 18%",
+      duration: 12,
+      fps: 30,
+      bg: "#0A2342",
+      bgm: "cyber_grid",
+      chapters: [
+        { title: "DWG 01 · Planetary Gearset", start: 0, end: 4 },
+        { title: "DWG 02 · Bypass Airflow", start: 4, end: 8 },
+        { title: "DWG 03 · Efficiency Spec", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "A 3:1 planetary gearbox lets fan and turbine spin at ideal speeds." },
+        { start: 4.15, end: 7.8, text: "A wider, slower front fan pushes 12x bypass air for quiet thrust." },
+        { start: 8.15, end: 11.8, text: "Precision Ti-alloy gearing cuts fuel burn 18% and noise footprint 75%." },
+      ],
+      events: [
+        { t: 0.2, sfx: "click", gain: 0.75 },
+        { t: 1.2, sfx: "tick", gain: 0.65 },
+        { t: 4.1, sfx: "whoosh", gain: 0.75 },
+        { t: 8.1, sfx: "click", gain: 0.75 },
+      ],
+    });
+
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    function drawPrecisionGear(ctx, cx, cy, pitchR, teeth, rot, {
+      stroke = "#FFFFFF",
+      fill = "rgba(125, 211, 252, 0.14)",
+      boreR = pitchR * 0.32,
+      internal = false,
+      alpha = 1,
+    } = {}) {
+      const mod = (2 * pitchR) / teeth;
+      const addendum = mod * 0.9;
+      const dedendum = mod * 1.1;
+      const rOuter = internal ? pitchR - addendum : pitchR + addendum;
+      const rRoot = internal ? pitchR + dedendum : pitchR - dedendum;
+      const step = TAU / teeth;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      ctx.beginPath();
+      for (let i = 0; i < teeth; i++) {
+        const a = i * step;
+        const a0 = a - step * 0.32;
+        const a1 = a - step * 0.15;
+        const a2 = a + step * 0.15;
+        const a3 = a + step * 0.32;
+        if (i === 0) ctx.moveTo(Math.cos(a0) * rRoot, Math.sin(a0) * rRoot);
+        else ctx.lineTo(Math.cos(a0) * rRoot, Math.sin(a0) * rRoot);
+        ctx.lineTo(Math.cos(a1) * rOuter, Math.sin(a1) * rOuter);
+        ctx.lineTo(Math.cos(a2) * rOuter, Math.sin(a2) * rOuter);
+        ctx.lineTo(Math.cos(a3) * rRoot, Math.sin(a3) * rRoot);
+      }
+      ctx.closePath();
+
+      if (!internal) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2.1;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+
+      if (internal) {
+        ctx.beginPath();
+        ctx.arc(0, 0, pitchR + dedendum + 22, 0, TAU);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else {
+        // Pitch circle dashed centerline
+        ctx.beginPath();
+        ctx.setLineDash([6, 5]);
+        ctx.arc(0, 0, pitchR, 0, TAU);
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.5)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center bore + spokes
+        ctx.beginPath();
+        ctx.arc(0, 0, boreR, 0, TAU);
+        ctx.fillStyle = "#0A2342";
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        for (let k = 0; k < 4; k++) {
+          const sa = (k * Math.PI) / 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(sa) * boreR, Math.sin(sa) * boreR);
+          ctx.lineTo(Math.cos(sa) * (rRoot - 6), Math.sin(sa) * (rRoot - 6));
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDimensionHorizontal(ctx, st, x1, x2, refY, dimY, label, color = "#FACC15", alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.6;
+
+      // Witness extension lines
+      ctx.beginPath();
+      ctx.moveTo(x1, refY);
+      ctx.lineTo(x1, dimY + (dimY > refY ? 10 : -10));
+      ctx.moveTo(x2, refY);
+      ctx.lineTo(x2, dimY + (dimY > refY ? 10 : -10));
+      ctx.stroke();
+
+      // Dimension line with gap for label
+      const mid = (x1 + x2) * 0.5;
+      const gapHalf = 105;
+      ctx.beginPath();
+      ctx.moveTo(x1, dimY);
+      ctx.lineTo(mid - gapHalf, dimY);
+      ctx.moveTo(mid + gapHalf, dimY);
+      ctx.lineTo(x2, dimY);
+      ctx.stroke();
+
+      // Arrowheads
+      const ah = 10;
+      ctx.beginPath();
+      ctx.moveTo(x1, dimY);
+      ctx.lineTo(x1 + ah, dimY - 5);
+      ctx.lineTo(x1 + ah, dimY + 5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, dimY);
+      ctx.lineTo(x2 - ah, dimY - 5);
+      ctx.lineTo(x2 - ah, dimY + 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      st.drawText(label, mid, dimY, {
+        size: 19,
+        weight: 800,
+        family: MONO,
+        color,
+        align: "center",
+        baseline: "middle",
+        alpha,
+      });
+    }
+
+    function drawCADBox(ctx, x, y, w, h, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "rgba(8, 28, 56, 0.86)";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.65)";
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(x, y, w, h);
+
+      // Corner ticks
+      const tk = 10;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2.5;
+      [
+        [x, y, 1, 1],
+        [x + w, y, -1, 1],
+        [x, y + h, 1, -1],
+        [x + w, y + h, -1, -1],
+      ].forEach(([cx, cy, sx, sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + sy * tk);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx + sx * tk, cy);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Prussian CAD blue base + technical grid
+      ctx.fillStyle = "#0A2342";
+      ctx.fillRect(0, 0, W, H);
+      drawTechGrid(ctx, W, H, {
+        spacing: 32,
+        minor: "rgba(125, 211, 252, 0.08)",
+        major: "rgba(255, 255, 255, 0.18)",
+        majorEvery: 4,
+      });
+
+      // Outer ISO blueprint sheet border
+      const sheetBottom = safe.bottom - (isPortrait ? 90 : 62);
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(safe.left - 16, safe.top - 10, safe.w + 32, sheetBottom - safe.top + 10);
+      ctx.beginPath();
+      ctx.moveTo(safe.left - 16, safe.top + 44);
+      ctx.lineTo(safe.right + 16, safe.top + 44);
+      ctx.stroke();
+      ctx.restore();
+
+      st.drawText("ISO-2768-mK · PROPULSION SECTION BLUEPRINT", safe.left + 4, safe.top + 26, {
+        size: 18,
+        weight: 800,
+        family: MONO,
+        color: "#7DD3FC",
+        letterSpacing: 1.4,
+      });
+      st.drawText("SCALE 1:2 · UNIT: MM", safe.right - 4, safe.top + 26, {
+        size: 18,
+        weight: 800,
+        family: MONO,
+        color: "#FFFFFF",
+        align: "right",
+      });
+
+      // Beat 1: Planetary Epicyclic Gearset (0 - 4.05s)
+      const s1 = sceneWindow(t, 0, 4.05, 0.28, 0.28);
+      if (s1.alpha > 0.01) {
+        const gearX = isPortrait ? W * 0.5 : safe.left + 420;
+        const gearY = isPortrait ? safe.top + 455 : H * 0.51;
+        const modScale = isPortrait ? 12.2 : 12.8; // Ring Z=42 -> pitchR = 21 * modScale ~ 268px
+        const sunZ = 18;
+        const planetZ = 12;
+        const ringZ = 42;
+        const sunR = (sunZ * modScale) / 2;
+        const planetR = (planetZ * modScale) / 2;
+        const ringR = (ringZ * modScale) / 2;
+        const carrierR = sunR + planetR;
+
+        // Kinematic meshing angles (Fixed Ring, Rotating Sun -> Carrier = Sun * Zs/(Zs+Zr))
+        const omegaSun = t * 1.6;
+        const omegaCarrier = omegaSun * (sunZ / (sunZ + ringZ));
+
+        // Center hairlines
+        ctx.save();
+        ctx.globalAlpha = s1.alpha * 0.45;
+        ctx.setLineDash([12, 6, 3, 6]);
+        ctx.strokeStyle = "#7DD3FC";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gearX - ringR - 55, gearY);
+        ctx.lineTo(gearX + ringR + 55, gearY);
+        ctx.moveTo(gearX, gearY - ringR - 45);
+        ctx.lineTo(gearX, gearY + ringR + 45);
+        ctx.stroke();
+        ctx.restore();
+
+        // Ring gear (stationary housing)
+        drawPrecisionGear(ctx, gearX, gearY, ringR, ringZ, 0, {
+          stroke: "#7DD3FC",
+          internal: true,
+          alpha: s1.alpha,
+        });
+
+        // Sun gear
+        drawPrecisionGear(ctx, gearX, gearY, sunR, sunZ, omegaSun, {
+          stroke: "#FACC15",
+          fill: "rgba(250, 204, 21, 0.16)",
+          alpha: s1.alpha,
+        });
+
+        // 3 Planet gears
+        for (let p = 0; p < 3; p++) {
+          const cAng = omegaCarrier + (p * TAU) / 3;
+          const px = gearX + Math.cos(cAng) * carrierR;
+          const py = gearY + Math.sin(cAng) * carrierR;
+          const planetRot = cAng - (omegaSun - omegaCarrier) * (sunZ / planetZ) + Math.PI / planetZ;
+          drawPrecisionGear(ctx, px, py, planetR, planetZ, planetRot, {
+            stroke: "#FFFFFF",
+            fill: "rgba(255, 255, 255, 0.15)",
+            alpha: s1.alpha,
+          });
+        }
+
+        // CAD Dimension Line underneath gearset
+        drawDimensionHorizontal(
+          ctx,
+          st,
+          gearX - ringR - 22,
+          gearX + ringR + 22,
+          gearY + ringR * 0.55,
+          gearY + ringR + 58,
+          "Ø 240.0 mm",
+          "#FACC15",
+          s1.alpha
+        );
+
+        // Engineering Spec Block
+        const specX = isPortrait ? safe.left + 8 : safe.left + 890;
+        const specW = isPortrait ? safe.w - 16 : safe.right - specX - 8;
+        const specY = isPortrait ? gearY + ringR + 108 : safe.top + 108;
+        const specH = isPortrait ? 430 : 620;
+
+        drawCADBox(ctx, specX, specY, specW, specH, s1.alpha);
+
+        st.drawText("SECTION A-A · EPICYCLIC REDUCTION", specX + 28, specY + 46, {
+          size: 19,
+          weight: 800,
+          family: MONO,
+          color: "#7DD3FC",
+          alpha: s1.alpha,
+        });
+        st.drawText("3.33 : 1 Gear Ratio", specX + 28, specY + 106, {
+          size: isPortrait ? 42 : 46,
+          weight: 900,
+          color: "#FFFFFF",
+          alpha: s1.alpha,
+        });
+
+        const specs = [
+          ["SUN INPUT (TURBINE)", "Z = 18 · 10,000 RPM", "#FACC15"],
+          ["3× PLANET CARRIER", "Z = 12 · 3,000 RPM FAN", "#FFFFFF"],
+          ["RING ANNULUS", "Z = 42 · HELICAL SPLINE", "#7DD3FC"],
+          ["MESH EFFICIENCY", "99.3% · 24 MW POWER", "#34D399"],
+        ];
+        specs.forEach(([k, v, col], idx) => {
+          const ry = specY + (isPortrait ? 168 : 196) + idx * (isPortrait ? 64 : 102);
+          st.drawText(k, specX + 28, ry, {
+            size: 17,
+            weight: 700,
+            family: MONO,
+            color: "#93C5FD",
+            alpha: s1.alpha,
+          });
+          st.drawText(v, specX + specW - 28, ry, {
+            size: isPortrait ? 19 : 21,
+            weight: 800,
+            family: MONO,
+            color: col,
+            align: "right",
+            alpha: s1.alpha,
+          });
+        });
+      }
+
+      // Beat 2: Axial Turbofan Cross-Section & Airflow Streamlines (4.0 - 8.05s)
+      const s2 = sceneWindow(t, 4.0, 8.05, 0.28, 0.28);
+      if (s2.alpha > 0.01) {
+        const headY = safe.top + 96;
+        st.drawText("Axial Nacelle Section · 12:1 Bypass Flow", safe.left + 8, headY, {
+          size: isPortrait ? 36 : 42,
+          weight: 900,
+          color: "#FFFFFF",
+          maxWidth: safe.w - 16,
+          alpha: s2.alpha,
+        });
+
+        const nacX = safe.left + (isPortrait ? 20 : 60);
+        const nacW = isPortrait ? safe.w - 40 : 1040;
+        const nacY = isPortrait ? safe.top + 430 : H * 0.53;
+        const nacHalfH = isPortrait ? 210 : 230;
+        const coreHalfH = nacHalfH * 0.42;
+
+        ctx.save();
+        ctx.globalAlpha = s2.alpha;
+
+        // Center axis dashed line
+        ctx.setLineDash([14, 6, 3, 6]);
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.5)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(nacX - 20, nacY);
+        ctx.lineTo(nacX + nacW + 20, nacY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Outer aerodynamic nacelle cowling (top & bottom airfoil cross-sections)
+        [-1, 1].forEach((dir) => {
+          const yOuter = nacY + dir * nacHalfH;
+          const yInner = nacY + dir * (nacHalfH - 26);
+          ctx.beginPath();
+          ctx.moveTo(nacX + 30, yInner);
+          ctx.quadraticCurveTo(nacX - 10, (yOuter + yInner) * 0.5, nacX + 30, yOuter);
+          ctx.bezierCurveTo(nacX + nacW * 0.35, yOuter + dir * 18, nacX + nacW * 0.75, yOuter - dir * 14, nacX + nacW - 40, yInner);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(125, 211, 252, 0.18)";
+          ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Core gas-generator housing
+          const cTop = nacY + dir * coreHalfH;
+          ctx.beginPath();
+          ctx.moveTo(nacX + nacW * 0.24, cTop);
+          ctx.lineTo(nacX + nacW * 0.55, nacY + dir * (coreHalfH * 0.72));
+          ctx.lineTo(nacX + nacW * 0.92, nacY + dir * (coreHalfH * 0.55));
+          ctx.strokeStyle = "#7DD3FC";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        });
+
+        // Spinning Front Fan Blades (large radius)
+        const fanX = nacX + nacW * 0.16;
+        ctx.beginPath();
+        ctx.moveTo(nacX + 46, nacY);
+        ctx.quadraticCurveTo(fanX - 18, nacY - 36, fanX, nacY - 36);
+        ctx.lineTo(fanX, nacY + 36);
+        ctx.quadraticCurveTo(fanX - 18, nacY + 36, nacX + 46, nacY);
+        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+        ctx.fill();
+        ctx.strokeStyle = "#FACC15";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        for (let b = -5; b <= 5; b++) {
+          if (b === 0) continue;
+          const phase = Math.sin(t * 5.5 + b * 0.7);
+          const by = nacY + (b / 5.5) * (nacHalfH - 30);
+          ctx.beginPath();
+          ctx.ellipse(fanX, by, 10 + Math.abs(phase) * 8, 14, phase * 0.3, 0, TAU);
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+
+        // Animated Bypass Cold Stream Arrows (Cyan) & Core Hot Stream Arrows (Amber)
+        const tracks = [
+          { yOff: -0.72, hot: false },
+          { yOff: 0.72, hot: false },
+          { yOff: -0.22, hot: true },
+          { yOff: 0.22, hot: true },
+        ];
+        tracks.forEach((tr, ti) => {
+          const sy = nacY + tr.yOff * nacHalfH;
+          const col = tr.hot ? "#FACC15" : "#7DD3FC";
+          for (let k = 0; k < 5; k++) {
+            const u = ((t * (tr.hot ? 0.65 : 0.45) + k * 0.2 + ti * 0.07) % 1);
+            const sx = nacX + 70 + u * (nacW - 110);
+            ctx.strokeStyle = withAlpha(col, Math.sin(u * Math.PI) * 0.9);
+            ctx.fillStyle = withAlpha(col, Math.sin(u * Math.PI) * 0.9);
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(sx - 28, sy);
+            ctx.lineTo(sx + 16, sy);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(sx + 22, sy);
+            ctx.lineTo(sx + 12, sy - 5);
+            ctx.lineTo(sx + 12, sy + 5);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+
+        drawDimensionHorizontal(
+          ctx,
+          st,
+          nacX + 30,
+          nacX + nacW - 40,
+          nacY + nacHalfH + 8,
+          nacY + nacHalfH + 54,
+          "3,120.0 mm",
+          "#FACC15",
+          s2.alpha
+        );
+
+        // Callout CAD Block
+        const boxX = isPortrait ? safe.left + 8 : nacX + nacW + 46;
+        const boxW = isPortrait ? safe.w - 16 : safe.right - boxX - 8;
+        const boxY = isPortrait ? nacY + nacHalfH + 102 : headY + 48;
+        const boxH = isPortrait ? 430 : 540;
+        drawCADBox(ctx, boxX, boxY, boxW, boxH, s2.alpha);
+
+        const items = [
+          ["COLD BYPASS DUCT", "92% OF TOTAL THRUST", "#7DD3FC"],
+          ["FAN TIP MACH NO.", "0.86 M · SUBSONIC QUIET", "#FFFFFF"],
+          ["CORE TURBINE INLET", "1,620 °C · CMC BLADES", "#FACC15"],
+          ["BLADE CLEARANCE", "±0.015 mm ACTIVE CTRL", "#34D399"],
+        ];
+        items.forEach(([k, v, col], idx) => {
+          const ry = boxY + (isPortrait ? 70 : 88) + idx * (isPortrait ? 92 : 118);
+          st.drawText(k, boxX + 26, ry, {
+            size: 17,
+            weight: 700,
+            family: MONO,
+            color: "#93C5FD",
+            alpha: s2.alpha,
+          });
+          st.drawText(v, boxX + 26, ry + 34, {
+            size: isPortrait ? 24 : 25,
+            weight: 900,
+            family: MONO,
+            color: col,
+            alpha: s2.alpha,
+          });
+        });
+      }
+
+      // Beat 3: Engineering Tolerance & Fuel Burn Comparison (8.0 - 12.0s)
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.28, 0.25);
+      if (s3.alpha > 0.01) {
+        const headY = safe.top + 96;
+        st.drawText("Certification Test Results · Bypass Ratio Gains", safe.left + 8, headY, {
+          size: isPortrait ? 36 : 42,
+          weight: 900,
+          color: "#FFFFFF",
+          maxWidth: safe.w - 16,
+          alpha: s3.alpha,
+        });
+
+        const cardX = safe.left + 8;
+        const cardW = safe.w - 16;
+        const cardY = headY + 44;
+        const cardH = isPortrait ? 720 : 480;
+        drawCADBox(ctx, cardX, cardY, cardW, cardH, s3.alpha);
+
+        st.drawText("BYPASS MASS RATIO (AIR BYPASSED : CORE AIR)", cardX + 36, cardY + 48, {
+          size: 18,
+          weight: 800,
+          family: MONO,
+          color: "#7DD3FC",
+          alpha: s3.alpha,
+        });
+
+        const bars = [
+          { label: "1980s Turbofan", value: 4.8, color: "#60A5FA", format: (v) => `${v.toFixed(1)} : 1` },
+          { label: "Direct-Drive Gen", value: 8.5, color: "#7DD3FC", format: (v) => `${v.toFixed(1)} : 1` },
+          { label: "Geared Turbofan", value: 12.2, color: "#FACC15", format: (v) => `${v.toFixed(1)} : 1` },
+        ];
+        drawBarChart(
+          ctx,
+          st,
+          {
+            x: cardX + 48,
+            y: cardY + 86,
+            w: cardW - 96,
+            h: cardH - 140,
+          },
+          bars,
+          clamp((s3.localT - 0.15) / 1.3, 0, 1),
+          {
+            horizontal: true,
+            maxVal: 14.0,
+            labelColor: "#E0F2FE",
+            valueColor: "#FFFFFF",
+            radius: 6,
+          }
+        );
+
+        // ISO Title & Tolerance Stamp Footer Block
+        const tolY = cardY + cardH + 26;
+        const tolH = isPortrait ? 230 : 120;
+        drawCADBox(ctx, cardX, tolY, cardW, tolH, s3.alpha);
+
+        if (!isPortrait) {
+          st.drawText("FUEL BURN: -18.2% SFC", cardX + 36, tolY + 52, {
+            size: 28,
+            weight: 900,
+            family: MONO,
+            color: "#34D399",
+            alpha: s3.alpha,
+          });
+          st.drawText("CO2 SAVED / AIRCRAFT: 3,600 TONS / YR", cardX + 36, tolY + 90, {
+            size: 19,
+            weight: 700,
+            family: MONO,
+            color: "#BAE6FD",
+            alpha: s3.alpha,
+          });
+          st.drawText("MAT: Ti-6Al-4V / CARBURIZED 9310  |  TOL: ±0.005 mm", cardX + cardW - 36, tolY + 70, {
+            size: 19,
+            weight: 800,
+            family: MONO,
+            color: "#FACC15",
+            align: "right",
+            alpha: s3.alpha,
+          });
+        } else {
+          st.drawText("FUEL BURN: -18.2% SFC", cardX + 32, tolY + 62, {
+            size: 32,
+            weight: 900,
+            family: MONO,
+            color: "#34D399",
+            alpha: s3.alpha,
+          });
+          st.drawText("CO2 SAVED: 3,600 TONS / YR PER JET", cardX + 32, tolY + 122, {
+            size: 21,
+            weight: 700,
+            family: MONO,
+            color: "#FFFFFF",
+            alpha: s3.alpha,
+          });
+          st.drawText("MAT: Ti-6Al-4V · GEAR TOLERANCE ±0.005 mm", cardX + 32, tolY + 180, {
+            size: 19,
+            weight: 800,
+            family: MONO,
+            color: "#FACC15",
+            alpha: s3.alpha,
+          });
+        }
+      }
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(6, 20, 40, 0.94)",
+        color: "#FFFFFF",
+        accent: "#7DD3FC",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#FACC15",
+        track: "rgba(125, 211, 252, 0.22)",
+      });
+    });
+  </script>
+</body>
+</html>

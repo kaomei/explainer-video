@@ -1,0 +1,21 @@
+{
+  "name": "explainer-video",
+  "displayName": "Explainer Video Studio",
+  "version": "1.0.0",
+  "description": "Turn any topic, script, or URL into pure-code motion graphics & YouTube explainer videos (32 styles across 8 stations, 16:9 & 9:16, interactive Studio pane, $0 image API cost).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open Explainer Studio and help me pick a visual style for a YouTube explainer video",
+    "Make a 30-second Vox Paper & Highlighter explainer video about why airport food is so expensive",
+    "Create a 9:16 Dan Koe monochrome short explaining compound leverage with voiceover and -14 LUFS audio"
+  ],
+  "author": {
+    "name": "Crazy Mei (@CrazyKaomei)",
+    "url": "https://github.com/kaomei"
+  },
+  "homepage": "https://kaomei.github.io/explainer-video/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kaomei/explainer-video.git"
+  }
+}

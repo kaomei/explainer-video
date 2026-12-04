@@ -1,0 +1,20 @@
+{
+  "id": "kurzgesagt-cosmos",
+  "station": "06-science",
+  "stationTitleEn": "Science, Space & Teardowns",
+  "stationTitleZh": "科学宇宙与工程剖面",
+  "order": 21,
+  "titleEn": "Flat-Vector Cosmos",
+  "titleZh": "扁平炫彩宇宙尺度科普",
+  "taglineEn": "Cosmic indigo skies, geometric flat-vector planets with pill clouds, crescent shadows, and habitable-zone scale rings.",
+  "taglineZh": "深邃宇宙靛蓝底色、高饱和扁平几何星球、圆角云带与宜居带尺度圆环，致敬世界顶级科普动画美学。",
+  "palette": ["#0F0A28", "#FB7185", "#38BDF8", "#FBBF24", "#A78BFA"],
+  "bgm": "bento_warm",
+  "bestForEn": ["Astrophysics & exoplanet explainers", "Physics & scale-of-the-universe videos", "Optimistic science & future energy"],
+  "bestForZh": ["天文宇宙与系外行星科普", "物理尺度对比与脑洞问答", "前沿科学与未来能源解读"],
+  "demoTitleEn": "Why Orange Dwarf Stars Are Best for Life",
+  "demoTitleZh": "为什么橙矮星才是宇宙生命的完美家园",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Flat-Vector Clipping", "Orbital Mechanics", "Pill Typography"]
+}

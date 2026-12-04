@@ -1,0 +1,20 @@
+{
+  "id": "bloomberg-terminal",
+  "station": "03-finance",
+  "stationTitleEn": "Finance, Markets & Wealth",
+  "stationTitleZh": "华尔街财经与商业复盘",
+  "order": 9,
+  "titleEn": "Quant Terminal & Alpha",
+  "titleZh": "彭博量化终端大屏",
+  "taglineEn": "Institutional dark matrix with amber command chrome, live OHLC candlesticks, order-book depth ladders, and Sharpe telemetry.",
+  "taglineZh": "华尔街机构级深黑矩阵、琥珀黄指令栏、实时K线均线金叉、主力资金盘口深度与夏普Alpha遥测面板。",
+  "palette": ["#060A12", "#F59E0B", "#22D3EE", "#10B981", "#EF4444"],
+  "bgm": "finance_drive",
+  "bestForEn": ["Stock & earnings breakdowns", "Quantitative trading explainers", "Macro liquidity & market structure"],
+  "bestForZh": ["美股财报与个股复盘", "量化交易策略拆解", "宏观流动性与主力资金分析"],
+  "demoTitleEn": "Anatomy of an Institutional Breakout",
+  "demoTitleZh": "机构级突破行情的量化解剖",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "OHLC Candlesticks", "Order-Flow Depth", "Quant Telemetry"]
+}

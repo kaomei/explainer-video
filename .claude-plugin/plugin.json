@@ -1,0 +1,13 @@
+{
+  "name": "explainer-video",
+  "version": "1.0.0",
+  "description": "32 pure-code motion graphics & YouTube explainer video styles for coding agents (16:9 & 9:16, TTS + Foley + -14 LUFS audio, MIT).",
+  "author": {
+    "name": "Crazy Mei (@CrazyKaomei)",
+    "url": "https://github.com/kaomei"
+  },
+  "homepage": "https://kaomei.github.io/explainer-video/",
+  "repository": "https://github.com/kaomei/explainer-video",
+  "license": "MIT",
+  "skills": "./skills/"
+}

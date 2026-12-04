@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Glass Portfolio — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import { clamp, lerp, spring, stagger, sceneWindow, formatNumber, withAlpha, Easing } from "../../runtime/motion.js";
+    import {
+      drawDotGrid,
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+      drawLineChart,
+      drawFlowEdge,
+      drawDonutChart,
+    } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "neon-wealth",
+      title: "How a $2.48M Flywheel Compounds",
+      duration: 12,
+      fps: 30,
+      bgm: "finance_drive",
+      chapters: [
+        { title: "01 · Compounding Curve", start: 0, end: 4 },
+        { title: "02 · Cashflow Routing", start: 4, end: 8 },
+        { title: "03 · Asset Allocation", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Disciplined reinvestment compounds $0 into $2,480,000." },
+        { start: 4.1, end: 7.8, text: "Every dollar of revenue auto-routes across 3 wealth buckets." },
+        { start: 8.1, end: 11.8, text: "Balanced 4-pillar allocation protects upside and yield." },
+      ],
+      events: [
+        { t: 0.2, sfx: "riser", gain: 0.65 },
+        { t: 2.1, sfx: "chime", gain: 0.8 },
+        { t: 4.05, sfx: "whoosh", gain: 0.65 },
+        { t: 5.2, sfx: "pop", gain: 0.7 },
+        { t: 8.15, sfx: "pop", gain: 0.75 },
+      ],
+    });
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Sleek obsidian backdrop + emerald & gold ambient glows
+      ctx.fillStyle = "#090D16";
+      ctx.fillRect(0, 0, W, H);
+      drawDotGrid(ctx, W, H, { spacing: 44, radius: 1.3, color: "rgba(255,255,255,0.06)" });
+      drawRadialGlow(ctx, W * 0.28, H * 0.3, Math.max(W, H) * 0.45, "#10B981", 0.16);
+      drawRadialGlow(ctx, W * 0.76, H * 0.62, Math.max(W, H) * 0.44, "#FBBF24", 0.13);
+
+      // Top sleek portfolio header
+      st.drawChip("PRIVATE WEALTH OS · LIVE FLYWHEEL", safe.left, safe.top + 4, {
+        size: isPortrait ? 17 : 18,
+        weight: 700,
+        bg: "rgba(16, 185, 129, 0.12)",
+        border: "rgba(16, 185, 129, 0.45)",
+        color: "#A7F3D0",
+        dotColor: "#10B981",
+      });
+
+      st.drawText("CAGR +22.4%", safe.right, safe.top + 24, {
+        size: isPortrait ? 20 : 22,
+        weight: 800,
+        color: "#FBBF24",
+        align: "right",
+        baseline: "middle",
+      });
+
+      // Beat 1: 0s - 4s (Giant Rolling Net-Worth Counter + Compounding Curve)
+      const s1 = sceneWindow(t, 0, 4.06, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.98, 1.02, s1.p), x: lerp(-10, 8, s1.p), t }, () => {
+          const countProg = Easing.easeOutQuart(clamp(s1.localT / 2.2, 0, 1));
+          const netWorth = Math.round(2480000 * countProg);
+
+          if (!isPortrait) {
+            const leftW = safe.w * 0.43;
+            const rightW = safe.w * 0.54;
+            const cardY = safe.top + 86;
+            const cardH = 660;
+            const drop = spring(s1.localT, { stiffness: 180, damping: 19 });
+
+            drawCard(ctx, safe.left, cardY + lerp(30, 0, drop), leftW, cardH, {
+              radius: 26,
+              fill: "rgba(15, 22, 36, 0.86)",
+              stroke: "rgba(251, 191, 36, 0.35)",
+              alpha: s1.alpha,
+              accentTop: "#FBBF24",
+            });
+
+            st.drawText("TOTAL LIQUID + INVESTED NET WORTH", safe.left + 40, cardY + 68, {
+              size: 19,
+              weight: 700,
+              color: "#94A3B8",
+              letterSpacing: 1.5,
+              alpha: s1.alpha,
+            });
+
+            st.drawText(`$${formatNumber(netWorth)}`, safe.left + 40, cardY + 185, {
+              size: 86,
+              weight: 900,
+              color: "#F8FAFC",
+              maxWidth: leftW - 80,
+              alpha: s1.alpha,
+            });
+
+            st.drawChip("+$462,000 THIS YEAR", safe.left + 40, cardY + 235, {
+              size: 20,
+              weight: 800,
+              bg: "rgba(16, 185, 129, 0.16)",
+              border: "#10B981",
+              color: "#34D399",
+              alpha: s1.alpha,
+            });
+
+            const milestones = [
+              { yr: "YEAR 03", amt: "$340,000", note: "First $100K inflection" },
+              { yr: "YEAR 07", amt: "$980,000", note: "Yield covers living cost" },
+              { yr: "YEAR 12", amt: "$2,480,000", note: "Exponential escape velocity" },
+            ];
+            milestones.forEach((m, i) => {
+              const mp = stagger(s1.localT, i, 0.55, 0.22, 0.5);
+              const my = cardY + 355 + i * 92;
+              st.drawText(m.yr, safe.left + 40, my, {
+                size: 18,
+                weight: 800,
+                color: "#FBBF24",
+                alpha: s1.alpha * mp,
+              });
+              st.drawText(m.amt, safe.left + leftW - 40, my, {
+                size: 24,
+                weight: 800,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: s1.alpha * mp,
+              });
+              st.drawText(m.note, safe.left + 40, my + 30, {
+                size: 18,
+                weight: 500,
+                color: "#94A3B8",
+                alpha: s1.alpha * mp,
+              });
+            });
+
+            // Right Compounding Chart Card
+            const rx = safe.right - rightW;
+            drawCard(ctx, rx, cardY + lerp(40, 0, drop), rightW, cardH, {
+              radius: 26,
+              fill: "rgba(15, 22, 36, 0.86)",
+              stroke: "rgba(16, 185, 129, 0.35)",
+              alpha: s1.alpha,
+              accentTop: "#10B981",
+            });
+
+            st.drawText("12-Year Exponential Compounding Curve", rx + 42, cardY + 68, {
+              size: 28,
+              weight: 800,
+              color: "#F8FAFC",
+              alpha: s1.alpha,
+            });
+
+            drawLineChart(
+              ctx,
+              st,
+              { x: rx + 48, y: cardY + 130, w: rightW - 96, h: cardH - 210 },
+              [80, 145, 235, 340, 480, 660, 890, 1180, 1520, 1960, 2480],
+              countProg,
+              {
+                color: "#10B981",
+                fillTopAlpha: 0.3,
+                lineWidth: 5,
+                gridColor: "rgba(255,255,255,0.08)",
+                labels: ["Y1", "Y3", "Y5", "Y7", "Y9", "Y12"],
+                labelColor: "#94A3B8",
+                minVal: 0,
+                maxVal: 2700,
+                tipBg: "#090D16",
+                formatTip: (v) => `$${(v / 1000).toFixed(2)}M`,
+              }
+            );
+          } else {
+            // Portrait 9:16 stacked glass cards
+            const topY = safe.top + 74;
+            const topH = 380;
+            drawCard(ctx, safe.left, topY, safe.w, topH, {
+              radius: 26,
+              fill: "rgba(15, 22, 36, 0.88)",
+              stroke: "rgba(251, 191, 36, 0.38)",
+              alpha: s1.alpha,
+              accentTop: "#FBBF24",
+            });
+
+            st.drawText("NET WORTH PORTFOLIO", W / 2, topY + 64, {
+              size: 20,
+              weight: 700,
+              color: "#94A3B8",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s1.alpha,
+            });
+
+            st.drawText(`$${formatNumber(netWorth)}`, W / 2, topY + 185, {
+              size: 94,
+              weight: 900,
+              color: "#F8FAFC",
+              align: "center",
+              maxWidth: safe.w - 64,
+              alpha: s1.alpha,
+            });
+
+            st.drawChip("+$462K ANNUAL COMPOUND GAIN", W / 2, topY + 250, {
+              size: 20,
+              weight: 800,
+              bg: "rgba(16, 185, 129, 0.16)",
+              border: "#10B981",
+              color: "#34D399",
+              align: "center",
+              alpha: s1.alpha,
+            });
+
+            const chartCardY = topY + topH + 34;
+            const chartCardH = 720;
+            drawCard(ctx, safe.left, chartCardY, safe.w, chartCardH, {
+              radius: 26,
+              fill: "rgba(15, 22, 36, 0.88)",
+              stroke: "rgba(16, 185, 129, 0.35)",
+              alpha: s1.alpha,
+              accentTop: "#10B981",
+            });
+
+            st.drawText("12-Year Wealth Acceleration", safe.left + 40, chartCardY + 68, {
+              size: 32,
+              weight: 800,
+              color: "#F8FAFC",
+              alpha: s1.alpha,
+            });
+
+            drawLineChart(
+              ctx,
+              st,
+              { x: safe.left + 48, y: chartCardY + 135, w: safe.w - 96, h: chartCardH - 220 },
+              [80, 145, 235, 340, 480, 660, 890, 1180, 1520, 1960, 2480],
+              countProg,
+              {
+                color: "#10B981",
+                fillTopAlpha: 0.3,
+                lineWidth: 5.5,
+                gridColor: "rgba(255,255,255,0.08)",
+                labels: ["Y1", "Y3", "Y5", "Y7", "Y9", "Y12"],
+                labelColor: "#94A3B8",
+                minVal: 0,
+                maxVal: 2700,
+                tipBg: "#090D16",
+                formatTip: (v) => `$${(v / 1000).toFixed(2)}M`,
+              }
+            );
+          }
+        });
+      }
+
+      // Beat 2: 4s - 8s (3 Bezier Cashflow Streams from Revenue into Buckets)
+      const s2 = sceneWindow(t, 3.96, 8.06, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.02, 0.99, s2.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 86 : 78);
+          st.drawText("Automated Cashflow Routing Engine", safe.left, headY, {
+            size: isPortrait ? 34 : 40,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s2.alpha,
+          });
+
+          const buckets = [
+            { name: "GROWTH REINVESTMENT", share: "55%", amt: "$462,000 / yr", color: "#10B981", sub: "Index ETFs + Compounders" },
+            { name: "TAX & TREASURY RESERVE", share: "25%", amt: "$210,000 / yr", color: "#38BDF8", sub: "5.1% T-Bill Yield Vault" },
+            { name: "OWNER DIVIDENDS", share: "20%", amt: "$168,000 / yr", color: "#FBBF24", sub: "Guilt-Free Lifestyle Draw" },
+          ];
+
+          const edgeProg = clamp((s2.localT - 0.25) / 0.95, 0, 1);
+
+          if (!isPortrait) {
+            const srcX = safe.left;
+            const srcY = headY + 150;
+            const srcW = 460;
+            const srcH = 330;
+
+            drawCard(ctx, srcX, srcY, srcW, srcH, {
+              radius: 26,
+              fill: "rgba(17, 24, 39, 0.92)",
+              stroke: "rgba(251, 191, 36, 0.5)",
+              alpha: s2.alpha,
+              accentTop: "#FBBF24",
+            });
+
+            st.drawText("ANNUAL GROSS INFLOW", srcX + 36, srcY + 68, {
+              size: 18,
+              weight: 700,
+              color: "#FBBF24",
+              letterSpacing: 1.5,
+              alpha: s2.alpha,
+            });
+            st.drawText("$840,000", srcX + 36, srcY + 162, {
+              size: 68,
+              weight: 900,
+              color: "#F8FAFC",
+              alpha: s2.alpha,
+            });
+            st.drawText("Operating + Yield Cashflow", srcX + 36, srcY + 220, {
+              size: 22,
+              weight: 600,
+              color: "#94A3B8",
+              alpha: s2.alpha,
+            });
+            st.drawChip("100% AUTO-SPLIT", srcX + 36, srcY + 255, {
+              size: 17,
+              bg: "rgba(251, 191, 36, 0.14)",
+              border: "#FBBF24",
+              color: "#FDE68A",
+              alpha: s2.alpha,
+            });
+
+            const dstW = 670;
+            const dstX = safe.right - dstW;
+            const dstH = 178;
+            const dstGap = 28;
+            const dstStartY = headY + 48;
+
+            buckets.forEach((b, i) => {
+              const dy = dstStartY + i * (dstH + dstGap);
+              const p1 = { x: srcX + srcW, y: srcY + srcH * (0.28 + i * 0.22) };
+              const p2 = { x: dstX, y: dy + dstH / 2 };
+
+              ctx.save();
+              ctx.globalAlpha = s2.alpha;
+              drawFlowEdge(ctx, p1, p2, edgeProg, {
+                color: b.color,
+                packetT: t * 0.75 + i * 0.31,
+                packetColor: b.color,
+                lineWidth: 4,
+                vertical: false,
+              });
+              ctx.restore();
+
+              const cardPop = spring(s2.localT - 0.35 - i * 0.12, { stiffness: 185, damping: 19 });
+              const a = s2.alpha * clamp(cardPop, 0, 1);
+              drawCard(ctx, dstX + lerp(24, 0, cardPop), dy, dstW, dstH, {
+                radius: 22,
+                fill: "rgba(15, 22, 36, 0.9)",
+                stroke: withAlpha(b.color, 0.48),
+                alpha: a,
+              });
+
+              st.drawText(b.name, dstX + 34, dy + 50, {
+                size: 20,
+                weight: 800,
+                color: b.color,
+                alpha: a,
+              });
+              st.drawText(b.share, dstX + dstW - 34, dy + 56, {
+                size: 34,
+                weight: 900,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: a,
+              });
+              st.drawText(b.amt, dstX + 34, dy + 108, {
+                size: 34,
+                weight: 900,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawText(b.sub, dstX + 34, dy + 148, {
+                size: 18,
+                weight: 600,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          } else {
+            // Portrait 9:16 top source card -> bezier fans into 3 bottom cards
+            const srcY = headY + 40;
+            const srcH = 220;
+            drawCard(ctx, safe.left, srcY, safe.w, srcH, {
+              radius: 24,
+              fill: "rgba(17, 24, 39, 0.92)",
+              stroke: "rgba(251, 191, 36, 0.5)",
+              alpha: s2.alpha,
+              accentTop: "#FBBF24",
+            });
+
+            st.drawText("ANNUAL GROSS INFLOW", W / 2, srcY + 56, {
+              size: 19,
+              weight: 700,
+              color: "#FBBF24",
+              align: "center",
+              letterSpacing: 1.5,
+              alpha: s2.alpha,
+            });
+            st.drawText("$840,000 / yr", W / 2, srcY + 135, {
+              size: 62,
+              weight: 900,
+              color: "#F8FAFC",
+              align: "center",
+              alpha: s2.alpha,
+            });
+            st.drawText("Auto-Splits on Day 1 of Every Month", W / 2, srcY + 186, {
+              size: 20,
+              weight: 600,
+              color: "#94A3B8",
+              align: "center",
+              alpha: s2.alpha,
+            });
+
+            const flowZoneH = 150;
+            const cardsStartY = srcY + srcH + flowZoneH;
+            const bCardH = 205;
+            const bGap = 24;
+
+            // Draw 3 vertical bezier streams in the dedicated flow zone
+            buckets.forEach((b, i) => {
+              const p1 = { x: W / 2 + (i - 1) * 90, y: srcY + srcH };
+              const targetX = safe.left + ((i + 0.5) / 3) * safe.w;
+              const p2 = { x: targetX, y: cardsStartY };
+              ctx.save();
+              ctx.globalAlpha = s2.alpha;
+              drawFlowEdge(ctx, p1, p2, edgeProg, {
+                color: b.color,
+                packetT: t * 0.78 + i * 0.33,
+                packetColor: b.color,
+                lineWidth: 4,
+                vertical: true,
+              });
+              ctx.restore();
+
+              const cy = cardsStartY + i * (bCardH + bGap);
+              const pop = spring(s2.localT - 0.35 - i * 0.12, { stiffness: 185, damping: 19 });
+              const a = s2.alpha * clamp(pop, 0, 1);
+
+              drawCard(ctx, safe.left, cy + lerp(20, 0, pop), safe.w, bCardH, {
+                radius: 22,
+                fill: "rgba(15, 22, 36, 0.92)",
+                stroke: withAlpha(b.color, 0.5),
+                alpha: a,
+              });
+
+              st.drawText(b.name, safe.left + 36, cy + 54, {
+                size: 21,
+                weight: 800,
+                color: b.color,
+                alpha: a,
+              });
+              st.drawText(b.share, safe.right - 36, cy + 62, {
+                size: 40,
+                weight: 900,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: a,
+              });
+              st.drawText(b.amt, safe.left + 36, cy + 122, {
+                size: 38,
+                weight: 900,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawText(b.sub, safe.left + 36, cy + 168, {
+                size: 20,
+                weight: 600,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          }
+        });
+      }
+
+      // Beat 3: 8s - 12s (Donut Chart Asset Allocation Breakdown)
+      const s3 = sceneWindow(t, 7.96, 12.0, 0.3, 0.22);
+      if (s3.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.97, 1.02, s3.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 86 : 78);
+          st.drawText("All-Weather Asset Allocation", safe.left, headY, {
+            size: isPortrait ? 34 : 40,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s3.alpha,
+          });
+
+          const allocs = [
+            { label: "Core Index Equities", value: 48, amt: "$1,190,400", yield: "+11.2% Hist.", color: "#10B981" },
+            { label: "Sovereign T-Bills", value: 24, amt: "$595,200", yield: "5.1% Risk-Free", color: "#FBBF24" },
+            { label: "Private Growth Alpha", value: 18, amt: "$446,400", yield: "Asymmetric Upside", color: "#38BDF8" },
+            { label: "Liquid Dry Powder", value: 10, amt: "$248,000", yield: "Instant Optionality", color: "#A855F7" },
+          ];
+
+          const donutProg = clamp((s3.localT - 0.1) / 1.4, 0, 1);
+
+          if (!isPortrait) {
+            const paneY = headY + 42;
+            const paneH = 630;
+            drawCard(ctx, safe.left, paneY, safe.w, paneH, {
+              radius: 28,
+              fill: "rgba(15, 22, 36, 0.88)",
+              stroke: "rgba(255,255,255,0.12)",
+              alpha: s3.alpha,
+            });
+
+            const cx = safe.left + 370;
+            const cy = paneY + paneH / 2;
+            ctx.save();
+            ctx.globalAlpha = s3.alpha;
+            drawDonutChart(ctx, cx, cy, 195, 44, allocs, donutProg);
+            ctx.restore();
+
+            st.drawText("$2.48M", cx, cy - 10, {
+              size: 52,
+              weight: 900,
+              color: "#F8FAFC",
+              align: "center",
+              baseline: "middle",
+              alpha: s3.alpha,
+            });
+            st.drawText("4 PILLARS", cx, cy + 40, {
+              size: 18,
+              weight: 700,
+              color: "#94A3B8",
+              align: "center",
+              baseline: "middle",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+
+            const legX = safe.left + 720;
+            const legW = safe.w - 770;
+            const rowH = 122;
+            allocs.forEach((item, i) => {
+              const p = stagger(s3.localT, i, 0.25, 0.12, 0.55);
+              const ry = paneY + 54 + i * (rowH + 16);
+              const a = s3.alpha * p;
+
+              drawCard(ctx, legX, ry, legW, rowH, {
+                radius: 18,
+                fill: "rgba(23, 33, 52, 0.78)",
+                stroke: withAlpha(item.color, 0.45),
+                shadowBlur: 0,
+                alpha: a,
+              });
+
+              ctx.save();
+              ctx.globalAlpha = a;
+              ctx.fillStyle = item.color;
+              ctx.beginPath();
+              ctx.roundRect(legX + 22, ry + 26, 12, rowH - 52, 6);
+              ctx.fill();
+              ctx.restore();
+
+              st.drawText(item.label, legX + 52, ry + 48, {
+                size: 24,
+                weight: 800,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawText(`${item.amt} · ${item.yield}`, legX + 52, ry + 88, {
+                size: 19,
+                weight: 600,
+                color: "#94A3B8",
+                alpha: a,
+              });
+              st.drawText(`${item.value}%`, legX + legW - 32, ry + rowH / 2, {
+                size: 38,
+                weight: 900,
+                color: item.color,
+                align: "right",
+                baseline: "middle",
+                alpha: a,
+              });
+            });
+          } else {
+            // Portrait 9:16: Donut on top + 2x2 allocation cards below
+            const donutCardY = headY + 40;
+            const donutCardH = 540;
+            drawCard(ctx, safe.left, donutCardY, safe.w, donutCardH, {
+              radius: 26,
+              fill: "rgba(15, 22, 36, 0.88)",
+              stroke: "rgba(255,255,255,0.12)",
+              alpha: s3.alpha,
+            });
+
+            const cx = W / 2;
+            const cy = donutCardY + donutCardH / 2;
+            ctx.save();
+            ctx.globalAlpha = s3.alpha;
+            drawDonutChart(ctx, cx, cy, 185, 42, allocs, donutProg);
+            ctx.restore();
+
+            st.drawText("$2.48M", cx, cy - 12, {
+              size: 50,
+              weight: 900,
+              color: "#F8FAFC",
+              align: "center",
+              baseline: "middle",
+              alpha: s3.alpha,
+            });
+            st.drawText("PORTFOLIO", cx, cy + 38, {
+              size: 18,
+              weight: 700,
+              color: "#94A3B8",
+              align: "center",
+              baseline: "middle",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+
+            const gridY = donutCardY + donutCardH + 28;
+            const gap = 22;
+            const cellW = (safe.w - gap) / 2;
+            const cellH = 240;
+
+            allocs.forEach((item, i) => {
+              const col = i % 2;
+              const row = Math.floor(i / 2);
+              const p = stagger(s3.localT, i, 0.25, 0.12, 0.55);
+              const bx = safe.left + col * (cellW + gap);
+              const by = gridY + row * (cellH + gap);
+              const a = s3.alpha * p;
+
+              drawCard(ctx, bx, by, cellW, cellH, {
+                radius: 20,
+                fill: "rgba(15, 22, 36, 0.9)",
+                stroke: withAlpha(item.color, 0.5),
+                alpha: a,
+                accentTop: item.color,
+              });
+
+              st.drawText(`${item.value}%`, bx + 28, by + 68, {
+                size: 46,
+                weight: 900,
+                color: item.color,
+                alpha: a,
+              });
+              st.drawText(item.label, bx + 28, by + 126, {
+                size: 22,
+                weight: 800,
+                color: "#F8FAFC",
+                maxWidth: cellW - 56,
+                alpha: a,
+              });
+              st.drawText(item.amt, bx + 28, by + 174, {
+                size: 21,
+                weight: 700,
+                color: "#CBD5E1",
+                alpha: a,
+              });
+              st.drawText(item.yield, bx + 28, by + 210, {
+                size: 17,
+                weight: 600,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          }
+        });
+      }
+
+      drawVignette(ctx, W, H, 0.36, "#030509");
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(9, 13, 22, 0.9)",
+        color: "#F8FAFC",
+        accent: "#10B981",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#10B981",
+        track: "rgba(255, 255, 255, 0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

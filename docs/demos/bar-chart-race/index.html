@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Leaderboard Race — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import {
+      clamp,
+      lerp,
+      smootherstep,
+      withAlpha,
+      Easing,
+    } from "../../runtime/motion.js";
+    import {
+      drawTechGrid,
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+    } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "bar-chart-race",
+      title: "How AI-Native Workflows Overtook the Stack (2020–2026)",
+      duration: 12,
+      fps: 30,
+      bgm: "finance_drive",
+      narration:
+        "In twenty twenty, AI-native workflows sat last at fourteen thousand teams. Watch the leaderboard shift year by year as automated code-driven pipelines overtake legacy slides, agencies, and cloud suites to claim number one.",
+      chapters: [
+        { title: "01 · 2020–2022 Start", start: 0, end: 4 },
+        { title: "02 · 2023–2024 Surge", start: 4, end: 8 },
+        { title: "03 · 2025–2026 #1 Lead", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "2020: AI-Native Workflows start at #5 at the bottom." },
+        { start: 4.1, end: 7.8, text: "2023–2024: Rapid adoption overtakes legacy workflows." },
+        { start: 8.1, end: 11.8, text: "2026: AI-Native Workflows surge to #1 at 248K teams." },
+      ],
+      events: [
+        { t: 0.25, sfx: "whoosh", gain: 0.7 },
+        { t: 4.4, sfx: "pop", gain: 0.75 },
+        { t: 6.4, sfx: "pop", gain: 0.8 },
+        { t: 8.6, sfx: "stamp", gain: 0.85 },
+      ],
+    });
+
+    const YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+    const CONTENDERS = [
+      {
+        id: "ai",
+        name: "AI-Native Workflows",
+        color: "#10B981",
+        hero: true,
+        series: [18, 32, 58, 106, 152, 204, 248],
+      },
+      {
+        id: "cloud",
+        name: "Cloud SaaS Suites",
+        color: "#38BDF8",
+        hero: false,
+        series: [96, 112, 128, 144, 158, 168, 176],
+      },
+      {
+        id: "agency",
+        name: "Agency Retainers",
+        color: "#A855F7",
+        hero: false,
+        series: [118, 124, 129, 130, 126, 120, 114],
+      },
+      {
+        id: "nle",
+        name: "Legacy Desktop NLE",
+        color: "#F59E0B",
+        hero: false,
+        series: [136, 133, 124, 115, 105, 96, 88],
+      },
+      {
+        id: "slides",
+        name: "Static Slide Decks",
+        color: "#F43F5E",
+        hero: false,
+        series: [154, 142, 120, 98, 82, 70, 60],
+      },
+    ];
+
+    // Precompute exact discrete rank (0..4) at each integer year index
+    const YEAR_RANKS = YEARS.map((_, yIdx) => {
+      const order = CONTENDERS.map((c, cIdx) => ({ cIdx, val: c.series[yIdx] }))
+        .sort((a, b) => b.val - a.val);
+      const ranks = new Array(CONTENDERS.length);
+      order.forEach((item, rankPos) => {
+        ranks[item.cIdx] = rankPos;
+      });
+      return ranks;
+    });
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      ctx.fillStyle = "#0A0F1C";
+      ctx.fillRect(0, 0, W, H);
+      drawRadialGlow(ctx, W * 0.68, H * 0.35, Math.max(W, H) * 0.48, "#10B981", 0.14);
+      drawRadialGlow(ctx, W * 0.25, H * 0.72, Math.max(W, H) * 0.44, "#38BDF8", 0.11);
+      drawTechGrid(ctx, W, H, {
+        spacing: 56,
+        minor: "rgba(148, 163, 184, 0.03)",
+        major: "rgba(56, 189, 248, 0.065)",
+        offsetX: -t * 8,
+      });
+      drawVignette(ctx, W, H, 0.48, "#04070E");
+
+      // Persistent Header
+      st.drawChip("ACTIVE PRODUCTION TEAMS (THOUSANDS)", safe.left, safe.top + 4, {
+        size: isPortrait ? 18 : 17,
+        bg: "rgba(16, 185, 129, 0.15)",
+        border: "rgba(16, 185, 129, 0.45)",
+        color: "#A7F3D0",
+        dotColor: "#10B981",
+      });
+
+      // Timeline progress from 2020 (0) to 2026 (6) across t = 0.2..11.1s
+      const raceU = clamp((t - 0.2) / 10.7, 0, 1) * (YEARS.length - 1);
+      const idx0 = Math.min(YEARS.length - 2, Math.floor(raceU));
+      const idx1 = idx0 + 1;
+      const frac = raceU - idx0;
+      const displayYear = Math.round(lerp(YEARS[0], YEARS[YEARS.length - 1], clamp((t - 0.2) / 10.7, 0, 1)));
+
+      st.drawText(`YEAR · ${displayYear}`, safe.right, safe.top + 22, {
+        size: isPortrait ? 20 : 19,
+        weight: 800,
+        color: "#F8FAFC",
+        align: "right",
+        baseline: "middle",
+        letterSpacing: 1.5,
+      });
+
+      const enter = Easing.easeOutCubic(clamp(t / 0.45, 0, 1));
+      st.useCamera({ zoom: lerp(0.98, 1.01, clamp(t / 12, 0, 1)), t }, () => {
+        const headY = safe.top + (isPortrait ? 96 : 80);
+        st.drawText("Global Workflow Leaderboard (2020 → 2026)", W * 0.5, headY, {
+          size: isPortrait ? 38 : 44,
+          weight: 900,
+          color: "#F8FAFC",
+          align: "center",
+          maxWidth: safe.w - 20,
+          alpha: enter,
+        });
+
+        const cardX = safe.left + (isPortrait ? 8 : 36);
+        const cardW = safe.w - (isPortrait ? 16 : 72);
+        const cardY = headY + (isPortrait ? 52 : 38);
+        const cardH = isPortrait ? 1140 : 635;
+
+        drawCard(ctx, cardX, cardY, cardW, cardH, {
+          radius: 24,
+          fill: "rgba(13, 20, 35, 0.93)",
+          stroke: "rgba(255,255,255,0.12)",
+          alpha: enter,
+        });
+
+        // Giant subtle decorative watermark year in bottom-right corner
+        st.drawText(String(displayYear), cardX + cardW - (isPortrait ? 36 : 54), cardY + cardH - (isPortrait ? 34 : 28), {
+          size: isPortrait ? 148 : 176,
+          weight: 900,
+          color: "rgba(255, 255, 255, 0.08)",
+          align: "right",
+          baseline: "bottom",
+          decorative: true,
+        });
+
+        // Compute interpolated values and smooth rank slots
+        const swapBlend = smootherstep(0.22, 0.72, frac);
+        const states = CONTENDERS.map((c, cIdx) => {
+          const val = lerp(c.series[idx0], c.series[idx1], frac);
+          const r0 = YEAR_RANKS[idx0][cIdx];
+          const r1 = YEAR_RANKS[idx1][cIdx];
+          const visualRank = lerp(r0, r1, swapBlend);
+          const climbing = r1 < r0;
+          const falling = r1 > r0;
+          return { ...c, val, visualRank, climbing, falling };
+        });
+
+        const maxVal = Math.max(...states.map((s) => s.val)) * 1.12;
+
+        // Vertical axis gridlines
+        const padLeft = isPortrait ? 88 : 340;
+        const padRight = isPortrait ? 132 : 156;
+        const barStartX = cardX + padLeft;
+        const maxBarW = cardW - padLeft - padRight;
+        const topPad = isPortrait ? 58 : 44;
+        const usableH = cardH - topPad * 2;
+        const slotH = usableH / CONTENDERS.length;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 4; g++) {
+          const gx = barStartX + (g / 4) * maxBarW;
+          ctx.beginPath();
+          ctx.moveTo(gx, cardY + 26);
+          ctx.lineTo(gx, cardY + cardH - 26);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Draw falling bars first, then climbing hero bar on top
+        const drawOrder = states.slice().sort((a, b) => (a.hero === b.hero ? 0 : a.hero ? 1 : -1));
+
+        drawOrder.forEach((item) => {
+          const rowY = cardY + topPad + item.visualRank * slotH;
+          // Check if crossing closely with another item; dim falling item's text slightly during pass-under
+          let textAlpha = enter;
+          if (!item.hero) {
+            for (const other of states) {
+              if (other.id !== item.id && Math.abs(other.visualRank - item.visualRank) < 0.42) {
+                if (item.falling || other.hero) {
+                  textAlpha = Math.min(textAlpha, 0.42);
+                }
+              }
+            }
+          }
+
+          const barH = isPortrait ? 64 : 62;
+          const by = rowY + (slotH - barH) * 0.5 + (isPortrait ? 16 : 0);
+          const bw = Math.max(28, (item.val / maxVal) * maxBarW);
+          const rankNum = Math.round(item.visualRank) + 1;
+
+          // Rank pill on left
+          ctx.save();
+          ctx.globalAlpha = textAlpha;
+          ctx.beginPath();
+          ctx.roundRect(cardX + (isPortrait ? 24 : 32), by + (barH - 42) * 0.5, 44, 42, 11);
+          ctx.fillStyle = item.hero && rankNum === 1 ? "#FACC15" : "rgba(255,255,255,0.09)";
+          ctx.fill();
+          ctx.restore();
+
+          st.drawText(
+            `#${rankNum}`,
+            cardX + (isPortrait ? 46 : 54),
+            by + barH * 0.5,
+            {
+              size: 20,
+              weight: 900,
+              color: item.hero && rankNum === 1 ? "#0A0F1C" : "#CBD5E1",
+              align: "center",
+              baseline: "middle",
+              alpha: textAlpha,
+            }
+          );
+
+          // Bar fill + glow for hero
+          ctx.save();
+          ctx.globalAlpha = enter;
+          if (item.hero) {
+            ctx.shadowBlur = 24;
+            ctx.shadowColor = withAlpha(item.color, 0.48);
+          }
+          ctx.beginPath();
+          ctx.roundRect(barStartX, by, bw, barH, 14);
+          ctx.fillStyle = item.color;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          if (item.hero) {
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#A7F3D0";
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Contender Name (above bar in 9:16, left of bar in 16:9)
+          if (isPortrait) {
+            st.drawText(item.name, barStartX + 4, by - 14, {
+              size: 25,
+              weight: item.hero ? 900 : 700,
+              color: item.hero ? "#6EE7B7" : "#F1F5F9",
+              baseline: "bottom",
+              maxWidth: cardW - 140,
+              alpha: textAlpha,
+            });
+          } else {
+            st.drawText(item.name, barStartX - 18, by + barH * 0.5, {
+              size: 23,
+              weight: item.hero ? 900 : 700,
+              color: item.hero ? "#6EE7B7" : "#F1F5F9",
+              align: "right",
+              baseline: "middle",
+              maxWidth: padLeft - 102,
+              alpha: textAlpha,
+            });
+          }
+
+          // Live Numeric Readout at tip
+          st.drawText(`${Math.round(item.val)}K`, barStartX + bw + 14, by + barH * 0.5, {
+            size: isPortrait ? 25 : 24,
+            weight: 900,
+            color: item.hero ? "#6EE7B7" : "#FFFFFF",
+            baseline: "middle",
+            alpha: textAlpha,
+          });
+        });
+      });
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(10, 15, 28, 0.9)",
+        color: "#F8FAFC",
+        accent: "#10B981",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#10B981",
+        track: "rgba(255,255,255,0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

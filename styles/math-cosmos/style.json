@@ -1,0 +1,20 @@
+{
+  "id": "math-cosmos",
+  "station": "04-tech",
+  "stationTitleEn": "AI, Code & Architecture",
+  "stationTitleZh": "AI 架构与硬核技术拆解",
+  "order": 16,
+  "titleEn": "Vector & Wave Intuition",
+  "titleZh": "3B1B 级数学几何直觉",
+  "taglineEn": "3Blue1Brown-inspired dark mathematical slate, live linear-algebra grid shear with basis vectors, and Fourier epicycle wave synthesis.",
+  "taglineZh": "致敬3B1B的深邃数学黑板、线性变换网格平滑扭转、基向量追踪与傅里叶本轮谐波合成。",
+  "palette": ["#070B14", "#22D3EE", "#FACC15", "#F472B6", "#F8FAFC"],
+  "bgm": "minimal_pad",
+  "bestForEn": ["Linear algebra & ML foundations", "Signal processing & physics intuition", "Deep mathematical & CS explainers"],
+  "bestForZh": ["机器学习底层数学直觉", "物理与信号处理可视化", "3B1B风硬核理科科普"],
+  "demoTitleEn": "Seeing Matrices & Fourier Waves Geometrically",
+  "demoTitleZh": "用几何直觉看懂线性变换与傅里叶级数",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Linear Basis Transform", "Fourier Epicycles", "Harmonic Synthesis"]
+}

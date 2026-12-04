@@ -1,0 +1,20 @@
+{
+  "id": "swiss-kinetic",
+  "station": "02-minimal",
+  "stationTitleEn": "Minimalist Philosophy & Essays",
+  "stationTitleZh": "极简认知与哲学随笔",
+  "order": 7,
+  "titleEn": "Swiss International Grid",
+  "titleZh": "瑞士国际主义网格字卡",
+  "taglineEn": "Visible Müller-Brockmann modular grid lines, giant asymmetric numerals, International Orange blocks, and kinetic grotesk.",
+  "taglineZh": "可见建筑级网格系统、不对称超大序号、国际主义橙色几何色块滑轨与粗黑无衬线宣言，设计感炸裂。",
+  "palette": ["#F2F0EB", "#111111", "#FF3B00", "#D6D3CD", "#525252"],
+  "bgm": "editorial_pulse",
+  "bestForEn": ["Design & product manifestos", "Brand architecture & creative frameworks", "Fast-paced 3-rule breakdowns"],
+  "bestForZh": ["设计与产品方法论拆解", "品牌视觉宣言与创意法则", "高节奏三段式核心铁律"],
+  "demoTitleEn": "Three Rules of Asymmetric Design",
+  "demoTitleZh": "瑞士国际主义网格的三条铁律",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Modular Bauhaus Grid", "Spring Rail Geometry", "Kinetic Grotesk Poster"]
+}

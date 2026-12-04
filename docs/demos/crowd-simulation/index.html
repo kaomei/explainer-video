@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monte Carlo Dot Simulation — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import {
+      clamp,
+      lerp,
+      spring,
+      sceneWindow,
+      createRng,
+      lerpColor,
+      withAlpha,
+      Easing,
+      TAU,
+    } from "../../runtime/motion.js";
+    import {
+      drawDotGrid,
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+    } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "crowd-simulation",
+      title: "120 Agents & The Pareto Compounding Split",
+      duration: 12,
+      fps: 30,
+      bgm: "cyber_grid",
+      narration:
+        "Start one hundred twenty identical agents on day one. Pass them through daily one-percent compounding choices: the top eight percent bucket pulls ten times ahead, proving the eighty-twenty Pareto law in live motion.",
+      chapters: [
+        { title: "01 · 120 Equal Agents", start: 0, end: 4 },
+        { title: "02 · Probability Split", start: 4, end: 8 },
+        { title: "03 · Pareto 80 / 20", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "120 agents start with identical skills and resources." },
+        { start: 4.1, end: 7.8, text: "Tiny daily compounding splits them into 4 skewed buckets." },
+        { start: 8.1, end: 11.8, text: "Pareto 80 / 20: the top 8% cohort finishes 10x ahead." },
+      ],
+      events: [
+        { t: 0.25, sfx: "pop", gain: 0.8 },
+        { t: 4.1, sfx: "whoosh", gain: 0.75 },
+        { t: 6.2, sfx: "tick", gain: 0.75 },
+        { t: 8.2, sfx: "stamp", gain: 0.85 },
+      ],
+    });
+
+    const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+
+    const BUCKETS = [
+      { label: "Baseline", pct: "52%", mult: "1.0x", count: 62, color: "#64748B" },
+      { label: "Steady", pct: "26%", mult: "2.4x", count: 31, color: "#38BDF8" },
+      { label: "Focused", pct: "14%", mult: "4.8x", count: 17, color: "#A855F7" },
+      { label: "Top 8%", pct: "8%", mult: "10x AHEAD", count: 10, color: "#FACC15" },
+    ];
+
+    // Precompute 120 deterministic simulation agents
+    const AGENTS = (() => {
+      const rng = createRng(3108);
+      const bucketPool = [];
+      BUCKETS.forEach((b, bIdx) => {
+        for (let k = 0; k < b.count; k++) bucketPool.push(bIdx);
+      });
+      // Deterministic Fisher-Yates shuffle
+      for (let i = bucketPool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = bucketPool[i];
+        bucketPool[i] = bucketPool[j];
+        bucketPool[j] = tmp;
+      }
+
+      const bucketCounters = [0, 0, 0, 0];
+      return bucketPool.map((bIdx, i) => {
+        const slotInBucket = bucketCounters[bIdx]++;
+        return {
+          index: i,
+          bucket: bIdx,
+          slotInBucket,
+          delay: rng() * 1.45,
+          dur: 1.35 + rng() * 0.55,
+          jitterX: (rng() - 0.5) * 28,
+          phase: rng() * TAU,
+        };
+      });
+    })();
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      ctx.fillStyle = "#090E1A";
+      ctx.fillRect(0, 0, W, H);
+      drawRadialGlow(ctx, W * 0.5, H * 0.3, Math.max(W, H) * 0.45, "#38BDF8", 0.13);
+      drawRadialGlow(ctx, W * 0.72, H * 0.72, Math.max(W, H) * 0.42, "#FACC15", t > 5 ? 0.14 : 0.05);
+      drawDotGrid(ctx, W, H, { spacing: 48, radius: 1.2, color: "rgba(148, 163, 184, 0.09)" });
+      drawVignette(ctx, W, H, 0.5, "#04060C");
+
+      // Persistent Simulation Header
+      st.drawChip("MONTE CARLO · N = 120 AGENTS", safe.left, safe.top + 4, {
+        size: isPortrait ? 18 : 17,
+        family: MONO,
+        bg: "rgba(56, 189, 248, 0.15)",
+        border: "rgba(56, 189, 248, 0.45)",
+        color: "#E0F2FE",
+        dotColor: "#38BDF8",
+      });
+      st.drawText("SEED #3108", safe.right, safe.top + 22, {
+        size: isPortrait ? 18 : 17,
+        weight: 700,
+        family: MONO,
+        color: "rgba(148, 163, 184, 0.75)",
+        align: "right",
+        baseline: "middle",
+      });
+
+      const s1 = sceneWindow(t, 0, 4.0, 0.28, 0.28);
+      const s2 = sceneWindow(t, 4.0, 8.0, 0.28, 0.28);
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.28, 0.22);
+
+      st.useCamera({ zoom: lerp(0.98, 1.02, clamp(t / 12, 0, 1)), t }, () => {
+        // Dynamic Beat Headline
+        const headY = safe.top + (isPortrait ? 98 : 82);
+        if (s1.alpha > 0.05) {
+          st.drawText("Day 1: 120 Identical Starting Agents", W * 0.5, headY, {
+            size: isPortrait ? 40 : 44,
+            weight: 900,
+            color: "#F8FAFC",
+            align: "center",
+            maxWidth: safe.w - 20,
+            alpha: s1.alpha,
+          });
+        } else if (s2.alpha > 0.05) {
+          st.drawText("365 Days of Compounding Splits the Crowd", W * 0.5, headY, {
+            size: isPortrait ? 38 : 44,
+            weight: 900,
+            color: "#F8FAFC",
+            align: "center",
+            maxWidth: safe.w - 20,
+            alpha: s2.alpha,
+          });
+        } else if (s3.alpha > 0.05) {
+          st.drawText("The Pareto 80 / 20 Power-Law Outcome", W * 0.5, headY, {
+            size: isPortrait ? 40 : 44,
+            weight: 900,
+            color: "#F8FAFC",
+            align: "center",
+            maxWidth: safe.w - 20,
+            alpha: s3.alpha,
+          });
+        }
+
+        // Geometry for 10x12 initial grid vs 4 bottom outcome buckets
+        const cols = isPortrait ? 10 : 12;
+        const rows = isPortrait ? 12 : 10;
+        const gridSpacing = isPortrait ? 52 : 44;
+        const gridW = (cols - 1) * gridSpacing;
+        const gridH = (rows - 1) * gridSpacing;
+        const gridX0 = W * 0.5 - gridW * 0.5;
+        const gridY0 = t < 4.0
+          ? (isPortrait ? safe.top + 280 : safe.top + 190)
+          : (isPortrait ? safe.top + 175 : safe.top + 135);
+
+        const bucketAreaX = safe.left + (isPortrait ? 12 : 60);
+        const bucketAreaW = safe.w - (isPortrait ? 24 : 120);
+        const bucketGap = isPortrait ? 18 : 28;
+        const bucketW = (bucketAreaW - bucketGap * 3) / 4;
+        const bucketH = isPortrait ? 310 : 230;
+        const bucketY = isPortrait ? safe.bottom - 470 : safe.bottom - 335;
+        const gateY = (gridY0 + rows * 12 + bucketY) * 0.5 - (isPortrait ? 30 : 10);
+
+        // Draw Probability Split Gate Nodes & Buckets from t >= 3.8s
+        const bucketVis = clamp((t - 3.85) / 0.45, 0, 1);
+        if (bucketVis > 0.01) {
+          // Gate splitter nodes (fade slightly in Beat 3 so Pareto card stands front and center)
+          const gateAlpha = bucketVis * (t >= 8.0 ? lerp(1, 0.15, clamp((t - 8.0) / 0.35, 0, 1)) : 1);
+          if (gateAlpha > 0.02) {
+            ctx.save();
+            ctx.globalAlpha = gateAlpha;
+            for (let g = 0; g < 3; g++) {
+              const gx = bucketAreaX + (g + 1) * (bucketW + bucketGap) - bucketGap * 0.5;
+              ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+              ctx.setLineDash([6, 6]);
+              ctx.beginPath();
+              ctx.moveTo(W * 0.5, gateY - 48);
+              ctx.lineTo(gx, gateY + 24);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.beginPath();
+              ctx.arc(gx, gateY + 24, 7, 0, TAU);
+              ctx.fillStyle = "#38BDF8";
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // 4 Outcome Buckets at bottom
+          BUCKETS.forEach((b, bIdx) => {
+            const bx = bucketAreaX + bIdx * (bucketW + bucketGap);
+            const isOutlier = bIdx === 3;
+            drawCard(ctx, bx, bucketY, bucketW, bucketH, {
+              radius: 18,
+              fill: isOutlier ? "rgba(36, 31, 14, 0.9)" : "rgba(15, 23, 42, 0.84)",
+              stroke: isOutlier ? "#FACC15" : withAlpha(b.color, 0.45),
+              strokeWidth: isOutlier ? 2.2 : 1.4,
+              alpha: bucketVis,
+              accentTop: b.color,
+            });
+
+            st.drawText(b.label, bx + bucketW * 0.5, bucketY + 36, {
+              size: isPortrait ? 22 : 23,
+              weight: 800,
+              color: isOutlier ? "#FEF08A" : "#E2E8F0",
+              align: "center",
+              maxWidth: bucketW - 16,
+              alpha: bucketVis,
+            });
+
+            st.drawText(`${b.pct} · ${b.mult}`, bx + bucketW * 0.5, bucketY + 68, {
+              size: isPortrait ? 18 : 20,
+              weight: 800,
+              family: MONO,
+              color: b.color,
+              align: "center",
+              maxWidth: bucketW - 14,
+              alpha: bucketVis,
+            });
+          });
+        }
+
+        // Render all 120 glowing individual agents
+        const spawnAll = clamp(t / 1.1, 0, 1);
+        ctx.save();
+        AGENTS.forEach((ag) => {
+          const c = ag.index % cols;
+          const r = Math.floor(ag.index / cols);
+          const sp = Easing.easeOutBack(clamp((spawnAll * 1.4 - (r * 0.04 + c * 0.02)), 0, 1), 1.4);
+          if (sp <= 0.01) return;
+
+          const startX = gridX0 + c * gridSpacing + Math.sin(t * 2.4 + ag.phase) * 2.5;
+          const startY = gridY0 + r * (t < 4.0 ? gridSpacing : 14) + Math.cos(t * 2.2 + ag.phase) * 2.5;
+
+          // Target slot inside assigned bucket
+          const bx = bucketAreaX + ag.bucket * (bucketW + bucketGap);
+          const bCols = isPortrait ? 6 : 8;
+          const bc = ag.slotInBucket % bCols;
+          const br = Math.floor(ag.slotInBucket / bCols);
+          const dotStep = isPortrait ? 24 : 22;
+          const endX = bx + bucketW * 0.5 + (bc - (Math.min(BUCKETS[ag.bucket].count, bCols) - 1) * 0.5) * dotStep;
+          const endY = bucketY + bucketH - 26 - br * (isPortrait ? 18 : 16);
+
+          const streamP = t < 4.0 ? 0 : Easing.easeInOutCubic(clamp((t - 4.05 - ag.delay) / ag.dur, 0, 1));
+
+          // Quadratic curve via probability gate
+          const midX = lerp(W * 0.5, bx + bucketW * 0.5, 0.55) + ag.jitterX;
+          const midY = gateY;
+          const inv = 1 - streamP;
+          const px = inv * inv * startX + 2 * inv * streamP * midX + streamP * streamP * endX;
+          const py = inv * inv * startY + 2 * inv * streamP * midY + streamP * streamP * endY;
+
+          const bColor = BUCKETS[ag.bucket].color;
+          const dotColor = streamP <= 0.05 ? "#7DD3FC" : lerpColor("#7DD3FC", bColor, clamp(streamP * 1.4, 0, 1));
+          const rad = (ag.bucket === 3 && streamP > 0.6 ? 8.2 : 6.2) * clamp(sp, 0, 1.15);
+
+          if (ag.bucket === 3 && streamP > 0.5) {
+            ctx.beginPath();
+            ctx.arc(px, py, rad * 2.1, 0, TAU);
+            ctx.fillStyle = withAlpha("#FACC15", 0.25);
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(px, py, rad, 0, TAU);
+          ctx.fillStyle = dotColor;
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Beat 1 bottom pill below 10x12 grid
+        if (s1.alpha > 0.05) {
+          const pillY = gridY0 + gridH + (isPortrait ? 78 : 54);
+          st.drawChip("EQUAL START · P(DAILY COMPOUND) = 0.54", W * 0.5, pillY, {
+            size: isPortrait ? 20 : 20,
+            family: MONO,
+            align: "center",
+            bg: "rgba(15, 23, 42, 0.88)",
+            border: "rgba(56, 189, 248, 0.5)",
+            color: "#BAE6FD",
+            alpha: s1.alpha,
+          });
+        }
+
+        // Beat 3: Overlay Pareto 80 / 20 Summary Callout Card in upper-middle clear zone
+        if (s3.alpha > 0.02) {
+          const pop = spring(s3.localT, { stiffness: 185, damping: 18 });
+          const cw = isPortrait ? safe.w - 48 : Math.min(980, safe.w - 360);
+          const ch = isPortrait ? 520 : 300;
+          const cx = (W - cw) * 0.5;
+          const cy = (isPortrait ? headY + 95 : headY + 56) + lerp(24, 0, pop);
+
+          drawCard(ctx, cx, cy, cw, ch, {
+            radius: 26,
+            fill: "rgba(13, 19, 34, 0.96)",
+            stroke: "#FACC15",
+            strokeWidth: 2.2,
+            shadowBlur: 44,
+            alpha: s3.alpha,
+            accentTop: "#FACC15",
+          });
+
+          st.drawChip("PARETO POWER LAW VERIFIED", W * 0.5, cy + 34, {
+            size: 18,
+            family: MONO,
+            align: "center",
+            bg: "rgba(250, 204, 21, 0.18)",
+            border: "rgba(250, 204, 21, 0.55)",
+            color: "#FEF08A",
+            alpha: s3.alpha,
+          });
+
+          st.drawText("80 / 20", W * 0.5, cy + (isPortrait ? 195 : 158), {
+            size: isPortrait ? 108 : 92,
+            weight: 900,
+            color: "#FACC15",
+            align: "center",
+            alpha: s3.alpha,
+          });
+
+          st.drawParagraph(
+            "Top 8% compounders generate 10x median output — consistency beats luck.",
+            W * 0.5,
+            cy + (isPortrait ? 290 : 226),
+            cw - 80,
+            isPortrait ? 44 : 38,
+            {
+              size: isPortrait ? 28 : 26,
+              weight: 700,
+              color: "#F1F5F9",
+              align: "center",
+              alpha: s3.alpha,
+            }
+          );
+        }
+      });
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(9, 14, 26, 0.92)",
+        color: "#F8FAFC",
+        accent: "#FACC15",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#38BDF8",
+        track: "rgba(255,255,255,0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

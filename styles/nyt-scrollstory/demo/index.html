@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editorial Scrollytelling — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, withAlpha, Easing, TAU } from "/core/runtime/motion.js";
+    import { drawCard } from "/core/runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "nyt-scrollstory",
+      title: "When Home Prices Broke Away From Wages",
+      duration: 12,
+      fps: 30,
+      bg: "#FAF9F5",
+      chapters: [
+        { title: "01 · 1990 Parity Baseline", start: 0, end: 4 },
+        { title: "02 · The Great Divergence", start: 4, end: 8 },
+        { title: "03 · The 6.8x Ratio", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "In 1990, a typical U.S. home cost 2.6 times median annual income." },
+        { start: 4.1, end: 7.8, text: "Since 2012, home prices surged +434% while nominal wages trailed far behind." },
+        { start: 8.1, end: 11.8, text: "Today, buying that median home requires 6.8 years of gross household pay." },
+      ],
+      events: [
+        { t: 0.18, sfx: "tick", gain: 0.7 },
+        { t: 1.25, sfx: "pop", gain: 0.75 },
+        { t: 4.05, sfx: "whoosh", gain: 0.65 },
+        { t: 6.15, sfx: "ping", gain: 0.8 },
+        { t: 8.1, sfx: "stamp", gain: 0.75 },
+      ],
+    });
+
+    const SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
+    const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+
+    const YEARS = [1990, 1995, 2000, 2006, 2012, 2016, 2020, 2023, 2026];
+    const HOME_IDX = [100, 114, 151, 258, 198, 265, 338, 476, 534];
+    const WAGE_IDX = [100, 114, 140, 161, 171, 197, 226, 249, 268];
+
+    function sampleSeries(arr, u) {
+      const idx = clamp(u, 0, 1) * (arr.length - 1);
+      const i0 = Math.floor(idx);
+      const i1 = Math.min(arr.length - 1, i0 + 1);
+      return lerp(arr[i0], arr[i1], idx - i0);
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Crisp NYT archival ivory canvas + faint editorial column guides
+      ctx.save();
+      ctx.fillStyle = "#FAF9F5";
+      ctx.fillRect(0, 0, W, H);
+
+      const cols = isPortrait ? 4 : 8;
+      ctx.strokeStyle = "rgba(18, 18, 18, 0.04)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i < cols; i++) {
+        const gx = Math.round(safe.left + (i / cols) * safe.w) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(gx, safe.top + 56);
+        ctx.lineTo(gx, safe.bottom - 90);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Persistent top newsroom masthead & double hairline rule
+      ctx.save();
+      ctx.strokeStyle = "#121212";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 40);
+      ctx.lineTo(safe.right, safe.top + 40);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(18, 18, 18, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 45);
+      ctx.lineTo(safe.right, safe.top + 45);
+      ctx.stroke();
+      ctx.restore();
+
+      const activeStep = t < 4 ? "01" : t < 8 ? "02" : "03";
+      st.drawText("THE DATA DESK  ·  HOUSING AFFORDABILITY LEDGER", safe.left, safe.top + 26, {
+        size: isPortrait ? 17 : 17,
+        weight: 800,
+        family: SANS,
+        color: "#121212",
+        letterSpacing: 1.8,
+      });
+      st.drawText(`SCROLL ${activeStep} / 03`, safe.right, safe.top + 26, {
+        size: isPortrait ? 17 : 17,
+        weight: 700,
+        family: SANS,
+        color: "#D0021B",
+        align: "right",
+        letterSpacing: 1.4,
+      });
+
+      // Left margin scrollytelling vertical progress hairline
+      const railX = safe.left - (isPortrait ? 22 : 30);
+      const railTop = safe.top + 70;
+      const railH = isPortrait ? 1380 : 760;
+      ctx.save();
+      ctx.strokeStyle = "rgba(18,18,18,0.12)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(railX, railTop);
+      ctx.lineTo(railX, railTop + railH);
+      ctx.stroke();
+      ctx.strokeStyle = "#D0021B";
+      ctx.beginPath();
+      ctx.moveTo(railX, railTop);
+      ctx.lineTo(railX, railTop + railH * clamp(t / 12, 0, 1));
+      ctx.stroke();
+      [0, 0.5, 1].forEach((pos, idx) => {
+        const py = railTop + pos * railH;
+        const reached = t >= idx * 4;
+        ctx.beginPath();
+        ctx.arc(railX, py, 5, 0, TAU);
+        ctx.fillStyle = reached ? "#D0021B" : "#D6D3CD";
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // =========================================================================
+      // BEAT 1 (0 - 4s): 1990 Parity Baseline (Index = 100)
+      // =========================================================================
+      const s1 = sceneWindow(t, 0, 4.1, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        const lift = lerp(24, 0, spring(s1.localT, { stiffness: 170, damping: 20 }));
+        st.useCamera({ zoom: lerp(0.985, 1.015, s1.p), y: lerp(8, -4, s1.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 122 : 114) + lift;
+          st.drawText("1990 Baseline: Wages & Homes Moved Together", safe.left, headY, {
+            size: isPortrait ? 38 : 52,
+            weight: 700,
+            family: SERIF,
+            color: "#121212",
+            maxWidth: safe.w,
+            alpha: s1.alpha,
+          });
+
+          st.drawText("Nominal U.S. median values indexed to 100 at the start of the decade", safe.left, headY + (isPortrait ? 48 : 48), {
+            size: isPortrait ? 22 : 24,
+            weight: 500,
+            family: SANS,
+            color: "#52525B",
+            maxWidth: safe.w,
+            alpha: s1.alpha,
+          });
+
+          // Two comparison editorial cards
+          const topAreaY = headY + (isPortrait ? 96 : 92);
+          const cardGap = 28;
+          const cardW = isPortrait ? safe.w : (safe.w - cardGap) / 2;
+          const cardH = isPortrait ? 330 : 290;
+
+          const items = [
+            {
+              tag: "MEDIAN U.S. HOME · 1990",
+              val: "$79,100",
+              idxText: "INDEX BASELINE = 100",
+              accent: "#D0021B",
+              delay: 0.2,
+            },
+            {
+              tag: "MEDIAN HOUSEHOLD INCOME · 1990",
+              val: "$29,943",
+              idxText: "INDEX BASELINE = 100",
+              accent: "#334155",
+              delay: 0.42,
+            },
+          ];
+
+          items.forEach((it, i) => {
+            const pCard = spring(Math.max(0, s1.localT - it.delay), { stiffness: 185, damping: 20 });
+            const cx = isPortrait ? safe.left : safe.left + i * (cardW + cardGap);
+            const cy = isPortrait ? topAreaY + i * (cardH + 26) + lerp(28, 0, pCard) : topAreaY + lerp(28, 0, pCard);
+            const cAlpha = s1.alpha * clamp(pCard * 1.3, 0, 1);
+
+            drawCard(ctx, cx, cy, cardW, cardH, {
+              radius: 8,
+              fill: "#FFFFFF",
+              stroke: "rgba(18, 18, 18, 0.16)",
+              strokeWidth: 1.5,
+              shadowBlur: 18,
+              shadowY: 8,
+              shadowColor: "rgba(18, 18, 18, 0.06)",
+              accentTop: it.accent,
+              alpha: cAlpha,
+            });
+
+            st.drawText(it.tag, cx + 34, cy + 52, {
+              size: 18,
+              weight: 800,
+              family: SANS,
+              color: it.accent,
+              letterSpacing: 1.4,
+              alpha: cAlpha,
+            });
+
+            st.drawText(it.val, cx + 34, cy + (isPortrait ? 158 : 152), {
+              size: isPortrait ? 74 : 78,
+              weight: 700,
+              family: SERIF,
+              color: "#121212",
+              alpha: cAlpha,
+            });
+
+            st.drawChip(it.idxText, cx + 34, cy + cardH - 76, {
+              size: 18,
+              weight: 700,
+              bg: withAlpha(it.accent, 0.09),
+              border: withAlpha(it.accent, 0.35),
+              color: it.accent,
+              radius: 6,
+              alpha: cAlpha,
+            });
+          });
+
+          // Bottom parity baseline strip
+          const baseStripY = isPortrait ? topAreaY + 2 * (cardH + 26) + 28 : topAreaY + cardH + 46;
+          const baseH = isPortrait ? 240 : 195;
+          const pStrip = clamp((s1.localT - 0.85) / 0.6, 0, 1);
+
+          drawCard(ctx, safe.left, baseStripY, safe.w, baseH, {
+            radius: 8,
+            fill: "#F3F1EA",
+            stroke: "rgba(18,18,18,0.14)",
+            shadowBlur: 0,
+            alpha: s1.alpha * pStrip,
+          });
+
+          const lineY = baseStripY + (isPortrait ? 150 : 126);
+          const lineX0 = safe.left + 48;
+          const lineX1 = safe.right - 48;
+          const sweepW = (lineX1 - lineX0) * Easing.easeOutQuart(clamp((s1.localT - 1.0) / 0.9, 0, 1));
+
+          ctx.save();
+          ctx.globalAlpha = s1.alpha * pStrip;
+          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = "rgba(18,18,18,0.28)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(lineX0, lineY);
+          ctx.lineTo(lineX1, lineY);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(lineX0, lineY + 3);
+          ctx.lineTo(lineX0 + sweepW, lineY + 3);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#D0021B";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(lineX0, lineY - 3);
+          ctx.lineTo(lineX0 + sweepW, lineY - 3);
+          ctx.stroke();
+          ctx.restore();
+
+          st.drawText("1990 PRICE-TO-INCOME MULTIPLE: 2.6x", lineX0, baseStripY + 58, {
+            size: isPortrait ? 26 : 28,
+            weight: 800,
+            family: SERIF,
+            color: "#121212",
+            alpha: s1.alpha * pStrip,
+          });
+          st.drawText("INDEX = 100 PARITY LINE", lineX1, baseStripY + 58, {
+            size: isPortrait ? 18 : 20,
+            weight: 700,
+            family: SANS,
+            color: "#52525B",
+            align: "right",
+            alpha: s1.alpha * pStrip,
+          });
+        });
+      }
+
+      // =========================================================================
+      // BEAT 2 (4 - 8s): Dual-Line Divergence Chart (1990 - 2026)
+      // =========================================================================
+      const s2 = sceneWindow(t, 3.95, 8.1, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        const drawProg = Easing.easeInOutCubic(clamp((s2.localT - 0.15) / 2.35, 0, 1));
+        st.useCamera({ zoom: lerp(0.99, 1.025, s2.p), x: lerp(-10, 12, drawProg), t }, () => {
+          const headY = safe.top + (isPortrait ? 116 : 108);
+          st.drawText("Cumulative Growth Since 1990 (Indexed, 1990 = 100)", safe.left, headY, {
+            size: isPortrait ? 34 : 44,
+            weight: 700,
+            family: SERIF,
+            color: "#121212",
+            maxWidth: safe.w,
+            alpha: s2.alpha,
+          });
+
+          const chartCardX = safe.left;
+          const chartCardY = headY + (isPortrait ? 52 : 42);
+          const chartCardW = safe.w;
+          const chartCardH = isPortrait ? 1050 : 620;
+
+          drawCard(ctx, chartCardX, chartCardY, chartCardW, chartCardH, {
+            radius: 8,
+            fill: "#FFFFFF",
+            stroke: "rgba(18,18,18,0.16)",
+            strokeWidth: 1.5,
+            shadowBlur: 20,
+            shadowColor: "rgba(18,18,18,0.06)",
+            alpha: s2.alpha,
+          });
+
+          // Legend chips at top of chart card
+          st.drawChip("Median Home Price Index", chartCardX + 36, chartCardY + 28, {
+            size: 18,
+            weight: 700,
+            bg: "rgba(208, 2, 27, 0.08)",
+            border: "rgba(208, 2, 27, 0.38)",
+            color: "#D0021B",
+            dotColor: "#D0021B",
+            radius: 6,
+            alpha: s2.alpha,
+          });
+          st.drawChip("Median Household Income", chartCardX + (isPortrait ? 36 : 360), chartCardY + (isPortrait ? 76 : 28), {
+            size: 18,
+            weight: 700,
+            bg: "rgba(51, 65, 85, 0.08)",
+            border: "rgba(51, 65, 85, 0.32)",
+            color: "#334155",
+            dotColor: "#334155",
+            radius: 6,
+            alpha: s2.alpha,
+          });
+
+          const plot = {
+            x: chartCardX + (isPortrait ? 84 : 96),
+            y: chartCardY + (isPortrait ? 160 : 108),
+            w: chartCardW - (isPortrait ? 148 : 220),
+            h: chartCardH - (isPortrait ? 250 : 185),
+          };
+          const minIdx = 80;
+          const maxIdx = 580;
+          const mapY = (v) => plot.y + plot.h - ((v - minIdx) / (maxIdx - minIdx)) * plot.h;
+
+          // Horizontal grid rules & Y-axis labels
+          ctx.save();
+          ctx.globalAlpha = s2.alpha;
+          [100, 200, 300, 400, 500].forEach((gv) => {
+            const gy = mapY(gv);
+            ctx.strokeStyle = gv === 100 ? "rgba(18,18,18,0.32)" : "rgba(18,18,18,0.09)";
+            ctx.lineWidth = gv === 100 ? 1.5 : 1;
+            ctx.setLineDash(gv === 100 ? [5, 5] : []);
+            ctx.beginPath();
+            ctx.moveTo(plot.x, gy);
+            ctx.lineTo(plot.x + plot.w, gy);
+            ctx.stroke();
+
+            st.drawText(String(gv), plot.x - 16, gy, {
+              size: 17,
+              weight: 600,
+              family: SANS,
+              color: "#71717A",
+              align: "right",
+              baseline: "middle",
+              decorative: true,
+            });
+          });
+
+          // X-axis year ticks
+          YEARS.forEach((yr, idx) => {
+            if (isPortrait && idx % 2 === 1 && idx !== YEARS.length - 1) return;
+            const gx = plot.x + (idx / (YEARS.length - 1)) * plot.w;
+            st.drawText(String(yr), gx, plot.y + plot.h + 30, {
+              size: 18,
+              weight: 600,
+              family: SANS,
+              color: "#52525B",
+              align: "center",
+              decorative: true,
+            });
+          });
+
+          // Sample curves up to drawProg
+          const steps = 64;
+          const homePts = [];
+          const wagePts = [];
+          for (let i = 0; i <= steps; i++) {
+            const u = (i / steps) * drawProg;
+            const px = plot.x + u * plot.w;
+            homePts.push({ x: px, y: mapY(sampleSeries(HOME_IDX, u)), v: sampleSeries(HOME_IDX, u) });
+            wagePts.push({ x: px, y: mapY(sampleSeries(WAGE_IDX, u)), v: sampleSeries(WAGE_IDX, u) });
+          }
+
+          // Crimson gap shading + editorial diagonal hatch inside polygon clip
+          if (drawProg > 0.03) {
+            ctx.save();
+            ctx.beginPath();
+            homePts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            for (let i = wagePts.length - 1; i >= 0; i--) {
+              ctx.lineTo(wagePts[i].x, wagePts[i].y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = "rgba(208, 2, 27, 0.13)";
+            ctx.fill();
+            ctx.clip();
+
+            ctx.strokeStyle = "rgba(208, 2, 27, 0.22)";
+            ctx.lineWidth = 1.2;
+            for (let hx = plot.x - plot.h; hx < plot.x + plot.w + plot.h; hx += 16) {
+              ctx.beginPath();
+              ctx.moveTo(hx, plot.y + plot.h);
+              ctx.lineTo(hx + plot.h, plot.y);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Draw Wage baseline stroke
+          ctx.setLineDash([]);
+          ctx.strokeStyle = "#334155";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          wagePts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
+
+          // Draw Home Price crimson stroke
+          ctx.strokeStyle = "#D0021B";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          homePts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
+
+          const hTip = homePts[homePts.length - 1];
+          const wTip = wagePts[wagePts.length - 1];
+
+          // Tip markers
+          [
+            { pt: hTip, col: "#D0021B" },
+            { pt: wTip, col: "#334155" },
+          ].forEach(({ pt, col }) => {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 7, 0, TAU);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = col;
+            ctx.stroke();
+          });
+
+          // Vertical gap bracket & callout pin once divergence opens up
+          const pinP = spring(Math.max(0, s2.localT - 1.75), { stiffness: 200, damping: 19 });
+          if (pinP > 0.02) {
+            ctx.strokeStyle = "#D0021B";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(hTip.x, hTip.y + 10);
+            ctx.lineTo(hTip.x, wTip.y - 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.restore();
+
+          // End-of-line index readouts (well separated vertically)
+          const labelX = Math.min(chartCardX + chartCardW - 24, hTip.x + 16);
+          const alignRight = isPortrait || drawProg > 0.82;
+          st.drawChip(`Homes: ${Math.round(hTip.v)}`, alignRight ? hTip.x - 16 : labelX, hTip.y - 44, {
+            size: 19,
+            weight: 800,
+            bg: "#D0021B",
+            border: "#D0021B",
+            color: "#FFFFFF",
+            align: alignRight ? "right" : "left",
+            radius: 6,
+            alpha: s2.alpha,
+          });
+
+          st.drawChip(`Wages: ${Math.round(wTip.v)}`, alignRight ? wTip.x - 16 : labelX, wTip.y + 14, {
+            size: 19,
+            weight: 800,
+            bg: "#334155",
+            border: "#334155",
+            color: "#FFFFFF",
+            align: alignRight ? "right" : "left",
+            radius: 6,
+            alpha: s2.alpha,
+          });
+
+          if (pinP > 0.1) {
+            const gapMidY = (hTip.y + wTip.y) * 0.5;
+            const callX = plot.x + plot.w * (isPortrait ? 0.44 : 0.56);
+            const callY = isPortrait ? plot.y + 44 : Math.max(plot.y + 36, gapMidY - 24);
+            st.drawChip("AFFORDABILITY GAP: +266 INDEX PTS", callX, callY, {
+              size: isPortrait ? 18 : 20,
+              weight: 800,
+              bg: "#FFF1F2",
+              border: "#D0021B",
+              color: "#9F1239",
+              align: "center",
+              radius: 6,
+              alpha: s2.alpha * clamp(pinP, 0, 1),
+            });
+          }
+        });
+      }
+
+      // =========================================================================
+      // BEAT 3 (8 - 12s): The 6.8x Affordability Ratio Card
+      // =========================================================================
+      const s3 = sceneWindow(t, 7.95, 12.0, 0.3, 0.25);
+      if (s3.alpha > 0.01) {
+        const cardPop = spring(s3.localT, { stiffness: 175, damping: 19 });
+        st.useCamera({ zoom: lerp(0.98, 1.02, s3.p), y: lerp(10, -4, s3.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 120 : 112);
+          st.drawText("The Affordability Ratio Nearly Tripled in One Generation", safe.left, headY, {
+            size: isPortrait ? 35 : 46,
+            weight: 700,
+            family: SERIF,
+            color: "#121212",
+            maxWidth: safe.w,
+            alpha: s3.alpha,
+          });
+
+          const boxX = safe.left;
+          const boxY = headY + (isPortrait ? 58 : 48) + lerp(28, 0, cardPop);
+          const boxW = safe.w;
+          const boxH = isPortrait ? 980 : 590;
+
+          drawCard(ctx, boxX, boxY, boxW, boxH, {
+            radius: 8,
+            fill: "#FFFFFF",
+            stroke: "#121212",
+            strokeWidth: 2,
+            shadowBlur: 28,
+            shadowY: 12,
+            shadowColor: "rgba(18,18,18,0.08)",
+            accentTop: "#D0021B",
+            alpha: s3.alpha,
+          });
+
+          // Inner editorial hairline frame
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+          ctx.strokeStyle = "rgba(18,18,18,0.12)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(boxX + 14, boxY + 14, boxW - 28, boxH - 28);
+          ctx.restore();
+
+          const countRatio = lerp(2.6, 6.8, Easing.easeOutQuart(clamp(s3.localT / 1.35, 0, 1)));
+          const leftColX = boxX + (isPortrait ? 48 : 64);
+
+          st.drawChip("2026 NATIONAL RATIO", leftColX, boxY + 46, {
+            size: 18,
+            weight: 800,
+            bg: "#FEF2F2",
+            border: "#D0021B",
+            color: "#D0021B",
+            radius: 6,
+            alpha: s3.alpha,
+          });
+
+          st.drawText(`${countRatio.toFixed(1)}x`, leftColX, boxY + (isPortrait ? 255 : 265), {
+            size: isPortrait ? 148 : 168,
+            weight: 700,
+            family: SERIF,
+            color: "#D0021B",
+            alpha: s3.alpha,
+          });
+
+          st.drawText("Years of gross median household income", leftColX, boxY + (isPortrait ? 324 : 334), {
+            size: isPortrait ? 26 : 28,
+            weight: 700,
+            family: SERIF,
+            color: "#121212",
+            alpha: s3.alpha,
+          });
+          st.drawText("needed to purchase a median U.S. home", leftColX, boxY + (isPortrait ? 364 : 374), {
+            size: isPortrait ? 24 : 26,
+            weight: 500,
+            family: SANS,
+            color: "#52525B",
+            alpha: s3.alpha,
+          });
+
+          // Comparative proportion bars (right side on 16:9, lower half on 9:16)
+          const barX = isPortrait ? leftColX : boxX + boxW * 0.49;
+          const barW = isPortrait ? boxW - 96 : boxW * 0.45;
+          const barTop = isPortrait ? boxY + 460 : boxY + 108;
+
+          const comparisons = [
+            { yr: "1990 STANDARD", mult: "2.6x Income ($79K Home)", ratio: 2.6 / 7.5, col: "#334155", d: 0.35 },
+            { yr: "2006 PEAK", mult: "4.7x Income ($246K Home)", ratio: 4.7 / 7.5, col: "#64748B", d: 0.55 },
+            { yr: "2026 REALITY", mult: "6.8x Income ($423K Home)", ratio: 6.8 / 7.5, col: "#D0021B", d: 0.75 },
+          ];
+
+          comparisons.forEach((c, idx) => {
+            const rowY = barTop + idx * (isPortrait ? 142 : 132);
+            const pBar = Easing.easeOutQuart(clamp((s3.localT - c.d) / 0.9, 0, 1));
+
+            st.drawText(c.yr, barX, rowY, {
+              size: 18,
+              weight: 800,
+              family: SANS,
+              color: c.col,
+              letterSpacing: 1.2,
+              alpha: s3.alpha,
+            });
+            st.drawText(c.mult, barX + barW, rowY, {
+              size: 20,
+              weight: 700,
+              family: SANS,
+              color: "#121212",
+              align: "right",
+              alpha: s3.alpha,
+            });
+
+            ctx.save();
+            ctx.globalAlpha = s3.alpha;
+            ctx.fillStyle = "#F1EFE9";
+            ctx.beginPath();
+            ctx.roundRect(barX, rowY + 18, barW, 34, 6);
+            ctx.fill();
+
+            ctx.fillStyle = c.col;
+            ctx.beginPath();
+            ctx.roundRect(barX, rowY + 18, Math.max(12, barW * c.ratio * pBar), 34, 6);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          st.drawText(
+            "Source: U.S. Census Bureau, HUD & Federal Reserve FRED · Nominal Median Sales Price vs. Household Income",
+            leftColX,
+            boxY + boxH - 36,
+            {
+              size: isPortrait ? 17 : 18,
+              weight: 500,
+              family: SANS,
+              color: "#71717A",
+              maxWidth: boxW - 96,
+              alpha: s3.alpha,
+            }
+          );
+        });
+      }
+
+      // Captions & Chapter Rail
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(18, 18, 18, 0.92)",
+        color: "#FAF9F5",
+        accent: "#D0021B",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#D0021B",
+        track: "rgba(18, 18, 18, 0.14)",
+        textColor: "rgba(18, 18, 18, 0.55)",
+        activeTextColor: "#121212",
+      });
+    });
+  </script>
+</body>
+</html>

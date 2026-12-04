@@ -1,0 +1,20 @@
+{
+  "id": "redacted-dossier",
+  "station": "01-editorial",
+  "stationTitleEn": "Editorial & Investigation",
+  "stationTitleZh": "报刊拆解与深度调查",
+  "order": 3,
+  "titleEn": "Classified Investigation",
+  "titleZh": "机密档案与红线推理",
+  "taglineEn": "Dark slate evidence desk, manila FOIA memos, peeling black redaction bars, crimson string boards, and stamp slams.",
+  "taglineZh": "暗黑调查桌面、牛皮纸机密卷宗、黑条涂抹滑开揭秘、红线图钉串联证据与解密印章重砸，悬疑推理拉满。",
+  "palette": ["#111318", "#E7DEC8", "#EF4444", "#0A0B0E", "#F59E0B"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Corporate fraud & financial investigations", "Cybersecurity & leaked memo breakdowns", "True crime & geopolitical documentaries"],
+  "bestForZh": ["商业暴雷与财务造假起底", "安全漏洞与泄密文件解读", "悬疑纪实与深度暗访"],
+  "demoTitleEn": "Following the $4.2B Offshore Shell Trail",
+  "demoTitleZh": "追踪42亿美元离岸空壳资金链",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Redaction Peel Masking", "Catenary String Physics", "Impact Stamp Shake"]
+}

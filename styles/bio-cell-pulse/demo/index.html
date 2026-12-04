@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bioluminescent Micro-Scale — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, createRng, withAlpha, Easing, TAU } from "/core/runtime/motion.js";
+    import { drawRadialGlow, drawVignette, drawCard } from "/core/runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "bio-cell-pulse",
+      title: "How Base Editing Fixes One Single DNA Letter",
+      duration: 12,
+      fps: 30,
+      bg: "#04161C",
+      bgm: "minimal_pad",
+      chapters: [
+        { title: "01 · 3.2B Base Pairs", start: 0, end: 4 },
+        { title: "02 · Base Editor Lock", start: 4, end: 8 },
+        { title: "03 · Cellular Recovery", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Half of known genetic diseases come from a single mistyped DNA letter." },
+        { start: 4.15, end: 7.8, text: "Base editors chemically convert one nucleotide without snapping the helix." },
+        { start: 8.15, end: 11.8, text: "Cells resume healthy protein synthesis with 98.6% on-target precision." },
+      ],
+      events: [
+        { t: 0.2, sfx: "ping", gain: 0.7 },
+        { t: 4.1, sfx: "whoosh", gain: 0.75 },
+        { t: 5.5, sfx: "pop", gain: 0.8 },
+        { t: 8.1, sfx: "ping", gain: 0.7 },
+      ],
+    });
+
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    // Deterministic floating cytosol bokeh vesicles
+    const VESICLES = (() => {
+      const rng = createRng(2409);
+      const arr = [];
+      for (let i = 0; i < 24; i++) {
+        arr.push({
+          nx: rng(),
+          ny: rng(),
+          r: 22 + rng() * 75,
+          spdX: (rng() - 0.5) * 0.015,
+          spdY: -0.008 - rng() * 0.014,
+          col: rng() > 0.65 ? "#38BDF8" : rng() > 0.25 ? "#2DD4BF" : "#F472B6",
+        });
+      }
+      return arr;
+    })();
+
+    function drawMicroscopeReticle(ctx, st, cx, cy, r, t) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.35)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.stroke();
+
+      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.88, t * 0.08, t * 0.08 + TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Cardinal optical reticle ticks
+      [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((a) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14));
+        ctx.lineTo(cx + Math.cos(a) * (r + 8), cy + Math.sin(a) * (r + 8));
+        ctx.strokeStyle = "rgba(45, 212, 191, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      st.drawText("CONFOCAL · 2.0 nm SCALE", cx, cy + r + 26, {
+        size: 15,
+        weight: 700,
+        family: MONO,
+        color: "rgba(153, 246, 228, 0.6)",
+        align: "center",
+        decorative: true,
+      });
+    }
+
+    function drawDoubleHelix(ctx, cx, cy, height, radius, t, {
+      rungs = 24,
+      targetIdx = -1,
+      edited = false,
+      alpha = 1,
+    } = {}) {
+      const elements = [];
+      const phaseBase = t * 1.65;
+
+      const ptsA = [];
+      const ptsB = [];
+      for (let i = 0; i < rungs; i++) {
+        const u = i / (rungs - 1) - 0.5;
+        const y = cy + u * height;
+        const ang = phaseBase + i * 0.44;
+        const xA = cx + Math.sin(ang) * radius;
+        const zA = Math.cos(ang);
+        const xB = cx + Math.sin(ang + Math.PI) * radius;
+        const zB = Math.cos(ang + Math.PI);
+
+        ptsA.push({ x: xA, y, z: zA });
+        ptsB.push({ x: xB, y, z: zB });
+
+        const isTarget = i === targetIdx;
+        const pairColA = isTarget ? (edited ? "#2DD4BF" : "#F472B6") : i % 2 === 0 ? "#2DD4BF" : "#38BDF8";
+        const pairColB = isTarget ? (edited ? "#FACC15" : "#FB7185") : i % 2 === 0 ? "#F472B6" : "#A78BFA";
+
+        elements.push({
+          type: "rung",
+          z: 0,
+          i,
+          isTarget,
+          xA,
+          xB,
+          y,
+          colA: pairColA,
+          colB: pairColB,
+        });
+        elements.push({ type: "node", z: zA, x: xA, y, col: "#2DD4BF", isTarget });
+        elements.push({ type: "node", z: zB, x: xB, y, col: "#38BDF8", isTarget });
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Enzyme halo behind target rung if active
+      if (targetIdx >= 0) {
+        const ty = cy + (targetIdx / (rungs - 1) - 0.5) * height;
+        drawRadialGlow(ctx, cx, ty, radius * 1.65, edited ? "#2DD4BF" : "#FACC15", 0.45);
+        ctx.beginPath();
+        ctx.arc(cx, ty, radius * 1.25 + Math.sin(t * 5) * 4, 0, TAU);
+        ctx.strokeStyle = edited ? "#2DD4BF" : "#FACC15";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([8, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Smooth sugar-phosphate backbone ribbons
+      const drawRibbon = (pts, strokeCol) => {
+        ctx.beginPath();
+        pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.strokeStyle = withAlpha(strokeCol, 0.55);
+        ctx.lineWidth = 3.2;
+        ctx.stroke();
+      };
+      drawRibbon(ptsA, "#2DD4BF");
+      drawRibbon(ptsB, "#38BDF8");
+
+      // Depth-sort rungs and phosphate spheres (back-to-front)
+      elements.sort((a, b) => a.z - b.z);
+
+      for (const el of elements) {
+        if (el.type === "rung") {
+          const mx = (el.xA + el.xB) * 0.5;
+          const lw = el.isTarget ? 5.5 : 3.0;
+          const pulse = 0.65 + 0.35 * Math.sin(t * 4 - el.i * 0.35);
+
+          ctx.lineCap = "round";
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = withAlpha(el.colA, el.isTarget ? 1 : pulse);
+          ctx.beginPath();
+          ctx.moveTo(el.xA, el.y);
+          ctx.lineTo(mx - 3, el.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = withAlpha(el.colB, el.isTarget ? 1 : pulse);
+          ctx.beginPath();
+          ctx.moveTo(mx + 3, el.y);
+          ctx.lineTo(el.xB, el.y);
+          ctx.stroke();
+        } else {
+          const depthScale = lerp(0.65, 1.32, (el.z + 1) * 0.5);
+          const depthAlpha = lerp(0.38, 1.0, (el.z + 1) * 0.5);
+          const nr = (el.isTarget ? 8.2 : 5.8) * depthScale;
+          ctx.beginPath();
+          ctx.arc(el.x, el.y, nr, 0, TAU);
+          ctx.fillStyle = withAlpha(el.isTarget ? "#FACC15" : el.col, depthAlpha);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Deep bioluminescent cytosol backdrop
+      ctx.fillStyle = "#04161C";
+      ctx.fillRect(0, 0, W, H);
+
+      VESICLES.forEach((v) => {
+        const vx = (((v.nx + v.spdX * t) % 1 + 1) % 1) * W;
+        const vy = (((v.ny + v.spdY * t) % 1 + 1) % 1) * H;
+        drawRadialGlow(ctx, vx, vy, v.r, v.col, 0.14);
+      });
+
+      // Top scientific microscope HUD bar
+      st.drawText("CONFOCAL FLUORESCENCE · GENOMIC THERAPEUTICS", safe.left, safe.top + 26, {
+        size: 18,
+        weight: 800,
+        family: MONO,
+        color: "#2DD4BF",
+        letterSpacing: 1.5,
+      });
+      st.drawText("EXCITATION 488 / 561 nm", safe.right, safe.top + 26, {
+        size: 18,
+        weight: 700,
+        family: MONO,
+        color: "#38BDF8",
+        align: "right",
+      });
+      ctx.save();
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.24)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 42);
+      ctx.lineTo(safe.right, safe.top + 42);
+      ctx.stroke();
+      ctx.restore();
+
+      const scopeR = isPortrait ? 315 : 340;
+      const scopeX = isPortrait ? W * 0.5 : safe.left + scopeR + 40;
+      const scopeY = isPortrait ? safe.top + 455 : H * 0.52;
+
+      drawRadialGlow(ctx, scopeX, scopeY, scopeR * 1.25, "#0D9488", 0.26);
+      drawMicroscopeReticle(ctx, st, scopeX, scopeY, scopeR, t);
+
+      const panelX = isPortrait ? safe.left : scopeX + scopeR + 64;
+      const panelW = isPortrait ? safe.w : safe.right - panelX;
+      const panelTop = isPortrait ? scopeY + scopeR + 58 : safe.top + 96;
+
+      // Beat 1: 3D-Projected Double Helix & Genome Scale (0 - 4.05s)
+      const s1 = sceneWindow(t, 0, 4.05, 0.3, 0.28);
+      if (s1.alpha > 0.01) {
+        drawDoubleHelix(ctx, scopeX, scopeY, scopeR * 1.58, isPortrait ? 92 : 102, t, {
+          rungs: 24,
+          targetIdx: 12,
+          edited: false,
+          alpha: s1.alpha,
+        });
+
+        const drop = spring(s1.localT, { stiffness: 180, damping: 19 });
+        st.drawChip("POINT MUTATION PATHOLOGY", panelX, panelTop, {
+          size: 17,
+          bg: "rgba(244, 114, 182, 0.16)",
+          border: "#F472B6",
+          color: "#FBCFE8",
+          alpha: s1.alpha,
+        });
+
+        st.drawText("One Mistyped Letter", panelX, panelTop + 82, {
+          size: isPortrait ? 46 : 52,
+          weight: 900,
+          color: "#FFFFFF",
+          alpha: s1.alpha,
+        });
+        st.drawText("In 3.2 Billion Pairs", panelX, panelTop + (isPortrait ? 138 : 146), {
+          size: isPortrait ? 46 : 52,
+          weight: 900,
+          color: "#2DD4BF",
+          alpha: s1.alpha,
+        });
+
+        const cardY = panelTop + (isPortrait ? 182 : 196) + lerp(24, 0, drop);
+        const cardH = isPortrait ? 255 : 310;
+        drawCard(ctx, panelX, cardY, panelW, cardH, {
+          fill: "rgba(5, 29, 37, 0.9)",
+          stroke: "rgba(45, 212, 191, 0.38)",
+          radius: 20,
+          alpha: s1.alpha,
+          accentTop: "#F472B6",
+        });
+
+        const rows = [
+          ["HUMAN HAPLOID GENOME", "3,200,000,000 bp", "#38BDF8"],
+          ["HELIX PITCH DIAMETER", "2.0 NANOMETERS", "#2DD4BF"],
+          ["PATHOGENIC SNVs", "48% OF GENETIC DISORDERS", "#F472B6"],
+        ];
+        rows.forEach(([k, v, col], idx) => {
+          const ry = cardY + (isPortrait ? 60 : 72) + idx * (isPortrait ? 72 : 90);
+          st.drawText(k, panelX + 28, ry, {
+            size: 18,
+            weight: 700,
+            family: MONO,
+            color: "#94A3B8",
+            alpha: s1.alpha,
+          });
+          st.drawText(v, panelX + panelW - 28, ry, {
+            size: isPortrait ? 21 : 23,
+            weight: 900,
+            family: MONO,
+            color: col,
+            align: "right",
+            alpha: s1.alpha,
+          });
+        });
+      }
+
+      // Beat 2: CRISPR-Cas9 Adenine/Cytosine Base Editor Target Lock (4.0 - 8.05s)
+      const s2 = sceneWindow(t, 4.0, 8.05, 0.28, 0.28);
+      if (s2.alpha > 0.01) {
+        const edited = s2.localT >= 1.5;
+        const zoomHelix = lerp(1.0, 1.24, Easing.easeInOutCubic(clamp(s2.localT / 1.0, 0, 1)));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(scopeX, scopeY, scopeR - 4, 0, TAU);
+        ctx.clip();
+        drawDoubleHelix(ctx, scopeX, scopeY, scopeR * 1.58 * zoomHelix, (isPortrait ? 92 : 102) * zoomHelix, t * 0.75, {
+          rungs: 20,
+          targetIdx: 10,
+          edited,
+          alpha: s2.alpha,
+        });
+        ctx.restore();
+
+        st.drawText("Deaminase Precision Base Swap", panelX, panelTop + 34, {
+          size: isPortrait ? 40 : 44,
+          weight: 900,
+          color: "#FFFFFF",
+          maxWidth: panelW,
+          alpha: s2.alpha,
+        });
+
+        // Sequence Codon Alignment Box
+        const seqY = panelTop + 68;
+        const seqH = isPortrait ? 195 : 230;
+        drawCard(ctx, panelX, seqY, panelW, seqH, {
+          fill: "rgba(6, 30, 38, 0.92)",
+          stroke: edited ? "#2DD4BF" : "#FACC15",
+          radius: 20,
+          alpha: s2.alpha,
+          accentTop: edited ? "#2DD4BF" : "#FACC15",
+        });
+
+        st.drawText("GUIDE RNA + PAM (5'-NGG-3') LOCK", panelX + 28, seqY + 42, {
+          size: 17,
+          weight: 800,
+          family: MONO,
+          color: "#FACC15",
+          alpha: s2.alpha,
+        });
+
+        const seqText = edited ? "5'- G A T [T] C A G G -3'" : "5'- G A T [C] C A G G -3'";
+        st.drawText(seqText, panelX + 28, seqY + (isPortrait ? 105 : 120), {
+          size: isPortrait ? 32 : 36,
+          weight: 900,
+          family: MONO,
+          color: edited ? "#2DD4BF" : "#F472B6",
+          alpha: s2.alpha,
+        });
+
+        st.drawText(
+          edited ? "C•G  ──►  T•A  RESTORED (NO DSB CUT)" : "DEAMINASE ENZYME TARGETING [C]...",
+          panelX + 28,
+          seqY + seqH - 32,
+          {
+            size: isPortrait ? 20 : 21,
+            weight: 800,
+            family: MONO,
+            color: edited ? "#6EE7B7" : "#FDE68A",
+            alpha: s2.alpha,
+          }
+        );
+
+        // Mechanism comparison card
+        const mechY = seqY + seqH + 26;
+        const mechH = isPortrait ? 185 : 230;
+        drawCard(ctx, panelX, mechY, panelW, mechH, {
+          fill: "rgba(5, 25, 33, 0.9)",
+          stroke: "rgba(56, 189, 248, 0.35)",
+          radius: 20,
+          alpha: s2.alpha,
+        });
+        st.drawText("WHY BASE EDITING BEATS SCISSORS", panelX + 28, mechY + 46, {
+          size: 18,
+          weight: 800,
+          family: MONO,
+          color: "#38BDF8",
+          alpha: s2.alpha,
+        });
+        st.drawParagraph(
+          "Classic Cas9 cuts both DNA strands. Base editors chemically rearrange atoms on a single base — preventing random insertions.",
+          panelX + 28,
+          mechY + 92,
+          panelW - 56,
+          34,
+          {
+            size: isPortrait ? 21 : 22,
+            weight: 600,
+            color: "#CBD5E1",
+            alpha: s2.alpha,
+          }
+        );
+      }
+
+      // Beat 3: Cellular ATP & Protein Signal Wave Metrics (8.0 - 12.0s)
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.28, 0.25);
+      if (s3.alpha > 0.01) {
+        // Inside microscope reticle: harmonic cellular ATP / mRNA pulse waves
+        ctx.save();
+        ctx.globalAlpha = s3.alpha;
+        ctx.beginPath();
+        ctx.arc(scopeX, scopeY, scopeR - 6, 0, TAU);
+        ctx.clip();
+
+        [
+          { amp: 58, freq: 3.2, spd: 3.4, col: "#2DD4BF", lw: 4 },
+          { amp: 38, freq: 4.8, spd: -2.6, col: "#38BDF8", lw: 3 },
+          { amp: 22, freq: 6.4, spd: 4.2, col: "#F472B6", lw: 2.4 },
+        ].forEach((wv) => {
+          ctx.beginPath();
+          const steps = 80;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const x = scopeX - scopeR + u * scopeR * 2;
+            const env = Math.sin(u * Math.PI);
+            const y = scopeY + Math.sin(u * wv.freq * Math.PI + t * wv.spd) * wv.amp * env;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = wv.col;
+          ctx.lineWidth = wv.lw;
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        st.drawText("98.6%", scopeX, scopeY - 95, {
+          size: isPortrait ? 58 : 64,
+          weight: 900,
+          color: "#FFFFFF",
+          align: "center",
+          alpha: s3.alpha,
+        });
+        st.drawText("ON-TARGET EDIT", scopeX, scopeY + 125, {
+          size: 20,
+          weight: 800,
+          family: MONO,
+          color: "#2DD4BF",
+          align: "center",
+          alpha: s3.alpha,
+        });
+
+        st.drawText("Cellular Biomarker Recovery", panelX, panelTop + 34, {
+          size: isPortrait ? 40 : 44,
+          weight: 900,
+          color: "#FFFFFF",
+          maxWidth: panelW,
+          alpha: s3.alpha,
+        });
+
+        const cards = [
+          { k: "WILDFOLD PROTEIN SYNTHESIS", v: "94.2% RESTORED", sub: "Measured at 72h post-LNP delivery", col: "#2DD4BF" },
+          { k: "INDEL BYPRODUCT RATE", v: "< 0.14% NOISE", sub: "100x cleaner than double-strand nuclease", col: "#38BDF8" },
+          { k: "MITOCHONDRIAL ATP FLUX", v: "+2.8x BASELINE", sub: "Full metabolic membrane potential", col: "#FACC15" },
+        ];
+
+        cards.forEach((c, idx) => {
+          const cp = Easing.easeOutCubic(clamp((s3.localT - idx * 0.18) / 0.55, 0, 1));
+          const cy = panelTop + 68 + idx * (isPortrait ? 136 : 178);
+          const ch = isPortrait ? 120 : 156;
+          drawCard(ctx, panelX, cy, panelW, ch, {
+            fill: "rgba(5, 29, 37, 0.92)",
+            stroke: withAlpha(c.col, 0.48),
+            radius: 18,
+            alpha: s3.alpha * cp,
+            accentTop: c.col,
+          });
+
+          st.drawText(c.k, panelX + 28, cy + (isPortrait ? 40 : 44), {
+            size: 17,
+            weight: 800,
+            family: MONO,
+            color: c.col,
+            alpha: s3.alpha * cp,
+          });
+          st.drawText(c.v, panelX + 28, cy + (isPortrait ? 88 : 98), {
+            size: isPortrait ? 30 : 34,
+            weight: 900,
+            color: "#FFFFFF",
+            alpha: s3.alpha * cp,
+          });
+          if (!isPortrait) {
+            st.drawText(c.sub, panelX + 28, cy + 134, {
+              size: 19,
+              weight: 600,
+              color: "#94A3B8",
+              alpha: s3.alpha * cp,
+            });
+          }
+        });
+      }
+
+      drawVignette(ctx, W, H, 0.38, "#020B0E");
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(4, 22, 28, 0.92)",
+        color: "#F0FDFA",
+        accent: "#2DD4BF",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#2DD4BF",
+        track: "rgba(45, 212, 191, 0.2)",
+      });
+    });
+  </script>
+</body>
+</html>

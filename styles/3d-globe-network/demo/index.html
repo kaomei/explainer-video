@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three.js Orbital Network — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from "/node_modules/three/build/three.module.js";
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, withAlpha, Easing, TAU } from "/core/runtime/motion.js";
+    import { drawTechGrid, drawRadialGlow, drawVignette, drawCard } from "/core/runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "3d-globe-network",
+      title: "99% of the Internet Lives on the Ocean Floor",
+      duration: 12,
+      fps: 30,
+      bg: "#040B1A",
+      bgm: "cyber_grid",
+      chapters: [
+        { title: "01 · Subsea Backbone", start: 0, end: 4 },
+        { title: "02 · Speed-of-Light Latency", start: 4, end: 8 },
+        { title: "03 · Fiber vs Orbital Mesh", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "99% of intercontinental data crosses the seabed, not satellites." },
+        { start: 4.15, end: 7.8, text: "Glass fibers carry light from New York to London in 58 milliseconds." },
+        { start: 8.15, end: 11.8, text: "550 subsea cables move 150x more bandwidth than all satellites combined." },
+      ],
+      events: [
+        { t: 0.2, sfx: "whoosh", gain: 0.7 },
+        { t: 0.95, sfx: "ping", gain: 0.75 },
+        { t: 4.1, sfx: "click", gain: 0.7 },
+        { t: 8.1, sfx: "pop", gain: 0.75 },
+      ],
+    });
+
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    const GLOBE_R = 2.15;
+
+    function latLonToVec3(latDeg, lonDeg, radius) {
+      const phi = ((90 - latDeg) * Math.PI) / 180;
+      const theta = ((lonDeg + 180) * Math.PI) / 180;
+      return new THREE.Vector3(
+        -radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    const HUBS = [
+      { name: "NEW YORK", lat: 40.7, lon: -74.0, color: 0x22d3ee },
+      { name: "LONDON", lat: 51.5, lon: -0.1, color: 0x38bdf8 },
+      { name: "FRANKFURT", lat: 50.1, lon: 8.7, color: 0x60a5fa },
+      { name: "SINGAPORE", lat: 1.3, lon: 103.8, color: 0x22d3ee },
+      { name: "TOKYO", lat: 35.7, lon: 139.7, color: 0xa855f7 },
+      { name: "SAN FRANCISCO", lat: 37.8, lon: -122.4, color: 0xfacc15 },
+      { name: "SAO PAULO", lat: -23.5, lon: -46.6, color: 0x38bdf8 },
+      { name: "MUMBAI", lat: 19.1, lon: 72.9, color: 0x22d3ee },
+    ];
+
+    const LINKS = [
+      [0, 1, 0x22d3ee, 0.36],
+      [1, 2, 0x38bdf8, 0.18],
+      [1, 7, 0x22d3ee, 0.38],
+      [7, 3, 0x22d3ee, 0.28],
+      [3, 4, 0xa855f7, 0.32],
+      [4, 5, 0xfacc15, 0.44],
+      [5, 0, 0x38bdf8, 0.26],
+      [0, 6, 0x22d3ee, 0.35],
+    ];
+
+    // Setup Three.js WebGL scene with graceful software/2D fallback
+    let glState = null;
+    try {
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setPixelRatio(1);
+      renderer.setSize(stage.W, stage.H, false);
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, stage.W / stage.H, 0.1, 100);
+      camera.position.set(0, 0.35, 8.2);
+
+      const ambient = new THREE.AmbientLight(0x93c5fd, 1.35);
+      scene.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0x38bdf8, 2.2);
+      keyLight.position.set(5, 4, 6);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xa855f7, 1.4);
+      rimLight.position.set(-6, -2, -4);
+      scene.add(rimLight);
+
+      const root = new THREE.Group();
+      scene.add(root);
+
+      // Core dark-blue ocean sphere
+      const coreGeo = new THREE.SphereGeometry(GLOBE_R, 48, 36);
+      const coreMat = new THREE.MeshPhongMaterial({
+        color: 0x071936,
+        emissive: 0x040d21,
+        specular: 0x1d4ed8,
+        shininess: 28,
+      });
+      root.add(new THREE.Mesh(coreGeo, coreMat));
+
+      // Latitude / Longitude geodesic wireframe
+      const wireGeo = new THREE.SphereGeometry(GLOBE_R * 1.006, 24, 16);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.16,
+      });
+      root.add(new THREE.Mesh(wireGeo, wireMat));
+
+      // Deterministic Fibonacci surface points (280 nodes)
+      const fibCount = 280;
+      const fibPos = new Float32Array(fibCount * 3);
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < fibCount; i++) {
+        const y = 1 - (i / (fibCount - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const th = golden * i;
+        // Deterministic land-cluster modulation so oceans have sparse nodes
+        const mask = Math.sin(th * 2.0 + y * 3.5) + Math.cos(th * 3.0 - y * 2.1);
+        const rad = mask > -0.35 ? GLOBE_R * 1.014 : GLOBE_R * 0.6;
+        fibPos[i * 3] = Math.cos(th) * r * rad;
+        fibPos[i * 3 + 1] = y * rad;
+        fibPos[i * 3 + 2] = Math.sin(th) * r * rad;
+      }
+      const fibGeo = new THREE.BufferGeometry();
+      fibGeo.setAttribute("position", new THREE.BufferAttribute(fibPos, 3));
+      const fibMat = new THREE.PointsMaterial({
+        color: 0x67e8f9,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.78,
+      });
+      root.add(new THREE.Points(fibGeo, fibMat));
+
+      // Hub city beacons
+      const hubMeshes = HUBS.map((h) => {
+        const pos = latLonToVec3(h.lat, h.lon, GLOBE_R * 1.02);
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 14, 14),
+          new THREE.MeshBasicMaterial({ color: h.color })
+        );
+        mesh.position.copy(pos);
+        root.add(mesh);
+        return mesh;
+      });
+
+      // Curved 3D cable arcs & pulsing photon spheres
+      const arcCurves = [];
+      const arcPackets = [];
+      LINKS.forEach(([ai, bi, hex, lift]) => {
+        const va = latLonToVec3(HUBS[ai].lat, HUBS[ai].lon, GLOBE_R * 1.02);
+        const vb = latLonToVec3(HUBS[bi].lat, HUBS[bi].lon, GLOBE_R * 1.02);
+        const mid = va.clone().add(vb).multiplyScalar(0.5).normalize().multiplyScalar(GLOBE_R * (1 + lift));
+        const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
+        const pts = curve.getPoints(56);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: hex,
+          transparent: true,
+          opacity: 0.85,
+        });
+        const line = new THREE.Line(lineGeo, lineMat);
+        root.add(line);
+
+        const pkt = new THREE.Mesh(
+          new THREE.SphereGeometry(0.052, 12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        root.add(pkt);
+        arcCurves.push({ curve, line });
+        arcPackets.push(pkt);
+      });
+
+      // Two LEO Orbital Satellite Rings
+      const orbitGroup = new THREE.Group();
+      root.add(orbitGroup);
+      const makeOrbitRing = (rad, tiltX, tiltZ, hex) => {
+        const pts = [];
+        for (let i = 0; i <= 96; i++) {
+          const a = (i / 96) * TAU;
+          pts.push(new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad));
+        }
+        const g = new THREE.BufferGeometry().setFromPoints(pts);
+        const m = new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.35 });
+        const ring = new THREE.Line(g, m);
+        ring.rotation.x = tiltX;
+        ring.rotation.z = tiltZ;
+        const sat = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.08, 0),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        ring.add(sat);
+        orbitGroup.add(ring);
+        return { ring, m, sat, rad };
+      };
+      const orbits = [
+        makeOrbitRing(GLOBE_R * 1.28, 0.52, 0.25, 0xa855f7),
+        makeOrbitRing(GLOBE_R * 1.36, -0.48, -0.32, 0x38bdf8),
+      ];
+
+      glState = { renderer, scene, camera, root, hubMeshes, arcCurves, arcPackets, orbits };
+    } catch (e) {
+      glState = null;
+    }
+
+    stage.onResize((W, H) => {
+      if (glState) {
+        glState.renderer.setSize(W, H, false);
+        glState.camera.aspect = W / H;
+        glState.camera.updateProjectionMatrix();
+      }
+    });
+
+    function drawFallbackGlobe2D(ctx, cx, cy, R, rotY, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const grad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.1, cx, cy, R);
+      grad.addColorStop(0, "#102C57");
+      grad.addColorStop(1, "#051024");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      for (let lat = -60; lat <= 60; lat += 30) {
+        const ry = Math.sin((lat * Math.PI) / 180) * R;
+        const rx = Math.cos((lat * Math.PI) / 180) * R;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - ry, rx, rx * 0.18, 0, 0, TAU);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.2)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const ang = rotY + (i * Math.PI) / 6;
+        const rx = Math.abs(Math.cos(ang)) * R;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.max(2, rx), R, 0, 0, TAU);
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.2)";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Cosmic deep backdrop
+      ctx.fillStyle = "#040B1A";
+      ctx.fillRect(0, 0, W, H);
+
+      const globeScreenX = isPortrait ? W * 0.5 : W * 0.69;
+      const globeScreenY = isPortrait ? H * 0.39 : H * 0.52;
+      drawRadialGlow(ctx, globeScreenX, globeScreenY, isPortrait ? 430 : 490, "#1D4ED8", 0.38);
+      drawTechGrid(ctx, W, H, {
+        spacing: 72,
+        minor: "rgba(56, 189, 248, 0.03)",
+        major: "rgba(56, 189, 248, 0.07)",
+      });
+
+      // Deterministic render of Three.js scene onto 2D stage canvas
+      if (glState) {
+        const { renderer, scene, camera, root, hubMeshes, arcCurves, arcPackets, orbits } = glState;
+        camera.aspect = W / H;
+        camera.fov = isPortrait ? 42 : 36;
+        camera.updateProjectionMatrix();
+
+        root.position.x = isPortrait ? 0 : 1.48;
+        root.position.y = isPortrait ? 0.68 : -0.05;
+        const scale = isPortrait ? 0.88 : 1.02;
+        root.scale.setScalar(scale);
+
+        root.rotation.y = -0.75 + t * 0.34;
+        root.rotation.x = 0.22 + Math.sin(t * 0.45) * 0.06;
+
+        hubMeshes.forEach((m, idx) => {
+          const pulse = 1 + 0.28 * Math.sin(t * 4.2 + idx * 1.1);
+          m.scale.setScalar(pulse);
+        });
+
+        arcCurves.forEach(({ curve, line }, idx) => {
+          const reveal = clamp((t - idx * 0.14) / 0.9, 0, 1);
+          line.geometry.setDrawRange(0, Math.max(2, Math.floor(57 * reveal)));
+          const u = ((t * 0.42 + idx * 0.19) % 1 + 1) % 1;
+          const pt = curve.getPoint(u);
+          arcPackets[idx].position.copy(pt);
+          arcPackets[idx].visible = reveal > 0.4;
+        });
+
+        const orbitBoost = t >= 8.0 ? lerp(0.35, 0.95, clamp((t - 8.0) / 0.8, 0, 1)) : 0.28;
+        orbits.forEach((o, idx) => {
+          o.m.opacity = orbitBoost;
+          const ang = t * (idx === 0 ? 1.15 : -0.95) + idx * 2.1;
+          o.sat.position.set(Math.cos(ang) * o.rad, 0, Math.sin(ang) * o.rad);
+          o.sat.scale.setScalar(t >= 8.0 ? 1.45 : 0.9);
+        });
+
+        renderer.render(scene, camera);
+        ctx.drawImage(renderer.domElement, 0, 0, W, H);
+      } else {
+        drawFallbackGlobe2D(ctx, globeScreenX, globeScreenY, isPortrait ? 250 : 300, t * 0.34, 1);
+      }
+
+      // Top telemetry chrome
+      st.drawText("GLOBAL SUBSEA & ORBITAL TOPOLOGY · THREE.JS TELEMETRY", safe.left, safe.top + 26, {
+        size: 18,
+        weight: 800,
+        family: MONO,
+        color: "#22D3EE",
+        letterSpacing: 1.4,
+      });
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 42);
+      ctx.lineTo(safe.right, safe.top + 42);
+      ctx.stroke();
+      ctx.restore();
+
+      const colX = safe.left;
+      const colW = isPortrait ? safe.w : 740;
+
+      // Beat 1: 99% Undersea Backbone (0 - 4.05s)
+      const s1 = sceneWindow(t, 0, 4.05, 0.3, 0.28);
+      if (s1.alpha > 0.01) {
+        const drop = spring(s1.localT, { stiffness: 180, damping: 19 });
+        const headY = safe.top + (isPortrait ? 105 : 135);
+
+        st.drawChip("PLANETARY BACKBONE", colX, headY - 48, {
+          size: 17,
+          bg: "rgba(34, 211, 238, 0.14)",
+          border: "#22D3EE",
+          color: "#67E8F9",
+          alpha: s1.alpha,
+        });
+
+        st.drawText("99% of Global Data", colX, headY + 26, {
+          size: isPortrait ? 56 : 62,
+          weight: 900,
+          color: "#FFFFFF",
+          alpha: s1.alpha,
+        });
+        st.drawText("Travels Undersea", colX, headY + (isPortrait ? 90 : 98), {
+          size: isPortrait ? 56 : 62,
+          weight: 900,
+          color: "#22D3EE",
+          alpha: s1.alpha,
+        });
+
+        const cardY = isPortrait ? H * 0.61 + lerp(28, 0, drop) : headY + 150 + lerp(28, 0, drop);
+        const cardH = isPortrait ? 310 : 300;
+        drawCard(ctx, colX, cardY, colW, cardH, {
+          fill: "rgba(7, 18, 38, 0.88)",
+          stroke: "rgba(34, 211, 238, 0.36)",
+          radius: 20,
+          alpha: s1.alpha,
+          accentTop: "#22D3EE",
+        });
+
+        const stats = [
+          { label: "ACTIVE SUBSEA CABLES", val: "552 TRUNKS", color: "#FFFFFF" },
+          { label: "TOTAL SEABED FIBER", val: "1.4 MILLION KM", color: "#38BDF8" },
+          { label: "DAILY SWIFT CAPITAL", val: "$10 TRILLION / DAY", color: "#FACC15" },
+        ];
+        stats.forEach((row, idx) => {
+          const ry = cardY + 62 + idx * 84;
+          st.drawText(row.label, colX + 30, ry, {
+            size: 19,
+            weight: 700,
+            family: MONO,
+            color: "#94A3B8",
+            alpha: s1.alpha,
+          });
+          st.drawText(row.val, colX + colW - 30, ry, {
+            size: isPortrait ? 26 : 28,
+            weight: 900,
+            family: MONO,
+            color: row.color,
+            align: "right",
+            alpha: s1.alpha,
+          });
+        });
+      }
+
+      // Beat 2: Transoceanic Latency Readout (4.0 - 8.05s)
+      const s2 = sceneWindow(t, 4.0, 8.05, 0.3, 0.28);
+      if (s2.alpha > 0.01) {
+        const headY = safe.top + (isPortrait ? 105 : 120);
+        st.drawText("Transoceanic Light-Speed Latency", colX, headY, {
+          size: isPortrait ? 42 : 46,
+          weight: 900,
+          color: "#F8FAFC",
+          maxWidth: colW,
+          alpha: s2.alpha,
+        });
+
+        const routes = [
+          { pair: "NYC ⇄ LON", cable: "Amitie · 6,600 km", ms: 58.4, cap: 0.92, col: "#22D3EE" },
+          { pair: "SIN ⇄ TYO", cable: "SJC2 · 5,300 km", ms: 66.2, cap: 0.78, col: "#A855F7" },
+          { pair: "TYO ⇄ SFO", cable: "FASTER · 9,000 km", ms: 94.8, cap: 0.85, col: "#FACC15" },
+        ];
+
+        const baseY = isPortrait ? H * 0.58 : headY + 52;
+        routes.forEach((r, idx) => {
+          const rp = Easing.easeOutCubic(clamp((s2.localT - idx * 0.2) / 0.65, 0, 1));
+          const ry = baseY + idx * (isPortrait ? 148 : 168);
+          const rh = isPortrait ? 132 : 148;
+          drawCard(ctx, colX, ry, colW, rh, {
+            fill: "rgba(8, 19, 40, 0.9)",
+            stroke: withAlpha(r.col, 0.42),
+            radius: 18,
+            alpha: s2.alpha * rp,
+          });
+
+          st.drawText(r.pair, colX + 28, ry + 46, {
+            size: 28,
+            weight: 900,
+            family: MONO,
+            color: "#FFFFFF",
+            alpha: s2.alpha * rp,
+          });
+          st.drawText(r.cable, colX + 28, ry + 84, {
+            size: 19,
+            weight: 600,
+            color: "#94A3B8",
+            alpha: s2.alpha * rp,
+          });
+          const jitter = Math.sin(t * 9 + idx * 2) * 0.2;
+          st.drawText(`${(r.ms + jitter).toFixed(1)} ms`, colX + colW - 28, ry + 54, {
+            size: 34,
+            weight: 900,
+            family: MONO,
+            color: r.col,
+            align: "right",
+            alpha: s2.alpha * rp,
+          });
+
+          // Throughput bar
+          ctx.save();
+          ctx.globalAlpha = s2.alpha * rp;
+          const barX = colX + 28;
+          const barY = ry + rh - 24;
+          const barW = colW - 56;
+          ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, barW, 8, 4);
+          ctx.fill();
+          ctx.fillStyle = r.col;
+          ctx.beginPath();
+          ctx.roundRect(barX, barY, barW * r.cap * rp, 8, 4);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // Beat 3: Subsea Fiber vs Orbital Satellites (8.0 - 12.0s)
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.3, 0.25);
+      if (s3.alpha > 0.01) {
+        const headY = safe.top + (isPortrait ? 105 : 120);
+        st.drawText("Global Lit Capacity Comparison", colX, headY, {
+          size: isPortrait ? 42 : 48,
+          weight: 900,
+          color: "#FFFFFF",
+          maxWidth: colW,
+          alpha: s3.alpha,
+        });
+
+        const baseY = isPortrait ? H * 0.58 : headY + 56;
+        const cardH = isPortrait ? 205 : 225;
+
+        // Card A: Subsea Fiber
+        drawCard(ctx, colX, baseY, colW, cardH, {
+          fill: "rgba(8, 22, 46, 0.92)",
+          stroke: "rgba(34, 211, 238, 0.5)",
+          radius: 20,
+          alpha: s3.alpha,
+          accentTop: "#22D3EE",
+        });
+        st.drawText("SUBMARINE FIBER OPTICS", colX + 30, baseY + 46, {
+          size: 19,
+          weight: 800,
+          family: MONO,
+          color: "#22D3EE",
+          alpha: s3.alpha,
+        });
+        const fiberVal = Math.round(lerp(800, 3800, Easing.easeOutQuart(clamp(s3.localT / 1.1, 0, 1))));
+        st.drawText(`${fiberVal.toLocaleString()} Tbps`, colX + 30, baseY + 118, {
+          size: isPortrait ? 50 : 56,
+          weight: 900,
+          color: "#FFFFFF",
+          alpha: s3.alpha,
+        });
+        st.drawText("16–24 fiber pairs per cable · $0.02 per GB transit", colX + 30, baseY + 170, {
+          size: 21,
+          weight: 600,
+          color: "#CBD5E1",
+          alpha: s3.alpha,
+        });
+
+        // Card B: LEO Satellites
+        const card2Y = baseY + cardH + (isPortrait ? 26 : 30);
+        drawCard(ctx, colX, card2Y, colW, cardH, {
+          fill: "rgba(18, 14, 42, 0.92)",
+          stroke: "rgba(168, 85, 247, 0.5)",
+          radius: 20,
+          alpha: s3.alpha,
+          accentTop: "#A855F7",
+        });
+        st.drawText("LEO SATELLITE LASER MESH", colX + 30, card2Y + 46, {
+          size: 19,
+          weight: 800,
+          family: MONO,
+          color: "#C084FC",
+          alpha: s3.alpha,
+        });
+        st.drawText("24 Tbps", colX + 30, card2Y + 118, {
+          size: isPortrait ? 50 : 56,
+          weight: 900,
+          color: "#FFFFFF",
+          alpha: s3.alpha,
+        });
+        st.drawText("Vital for remote oceans & redundancy — 0.6% of total traffic", colX + 30, card2Y + 170, {
+          size: 21,
+          weight: 600,
+          color: "#CBD5E1",
+          maxWidth: colW - 60,
+          alpha: s3.alpha,
+        });
+      }
+
+      drawVignette(ctx, W, H, 0.35, "#020510");
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(4, 11, 26, 0.92)",
+        color: "#F8FAFC",
+        accent: "#22D3EE",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#22D3EE",
+        track: "rgba(148, 163, 184, 0.2)",
+      });
+    });
+  </script>
+</body>
+</html>

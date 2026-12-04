@@ -1,0 +1,20 @@
+{
+  "id": "zen-ink-paper",
+  "station": "02-minimal",
+  "stationTitleEn": "Minimalist Philosophy & Essays",
+  "stationTitleZh": "极简认知与哲学随笔",
+  "order": 8,
+  "titleEn": "Parchment & Sacred Geometry",
+  "titleZh": "羊皮纸呼吸感几何",
+  "taglineEn": "Warm cotton parchment, sumi-ink compass circles, Fibonacci golden spirals, harmonic pendulum waves, and calm serif frames.",
+  "taglineZh": "温润棉浆羊皮纸、墨色圆规几何、斐波那契黄金螺旋、呼吸感谐波摆点与双细线印章字框，静水流深。",
+  "palette": ["#F5EFE2", "#1C1917", "#C2410C", "#78716C", "#D6C7AE"],
+  "bgm": "minimal_pad",
+  "bestForEn": ["Mindfulness & timeless wisdom essays", "Art, architecture & design history", "Long-termism & compounding reflections"],
+  "bestForZh": ["长期主义与东方哲思随笔", "建筑美学与自然黄金比例科普", "治愈系深度阅读与人文专栏"],
+  "demoTitleEn": "The Rhythm of Compounding Patience",
+  "demoTitleZh": "长期主义的黄金分割与呼吸律动",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Fibonacci Compass Spirals", "Harmonic Pendulum Wave", "Parchment & Hanko Seal"]
+}

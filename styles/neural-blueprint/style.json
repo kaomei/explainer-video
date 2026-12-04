@@ -1,0 +1,20 @@
+{
+  "id": "neural-blueprint",
+  "station": "04-tech",
+  "stationTitleEn": "AI, Code & Architecture",
+  "stationTitleZh": "AI 架构与硬核技术拆解",
+  "order": 14,
+  "titleEn": "LLM & Agent Pipeline",
+  "titleZh": "大模型与智能体数据流",
+  "taglineEn": "Cyber-slate blueprint grid, glowing token flow edges, parallel subagent tool nodes with live latency badges, and verified convergence.",
+  "taglineZh": "深蓝工程蓝图网格、发光Token数据流连线、三路并行Subagent工具节点与毫秒级延迟徽章。",
+  "palette": ["#080D1A", "#6366F1", "#06B6D4", "#10B981", "#F8FAFC"],
+  "bgm": "cyber_grid",
+  "bestForEn": ["Multi-agent & RAG pipeline diagrams", "Microservices & distributed systems", "LLM routing & tool-calling workflows"],
+  "bestForZh": ["Agent与RAG工作流拆解", "分布式微服务架构科普", "大模型路由与工具调用可视化"],
+  "demoTitleEn": "How a Multi-Agent Loop Solves Tasks in 179ms",
+  "demoTitleZh": "179毫秒多智能体并行闭环全流程",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "DAG Flow Graph", "Bezier Packet Routing", "Latency Telemetry"]
+}

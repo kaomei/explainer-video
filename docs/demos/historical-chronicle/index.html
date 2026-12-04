@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parchment Atlas & Eras — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, withAlpha, Easing, TAU } from "../../runtime/motion.js";
+    import {
+      drawPaperBackground,
+      drawRippedPaperCard,
+      drawWorldMap,
+      lonLatToXY,
+      drawRouteArc,
+      drawMapPin,
+      drawStamp,
+      drawBarChart,
+    } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "historical-chronicle",
+      title: "How 1498 Shifted the Center of World Trade",
+      duration: 12,
+      fps: 30,
+      bg: "#EFE6D2",
+      bgm: "docu_drone",
+      chapters: [
+        { title: "I · AD 1200 Silk Road", start: 0, end: 4 },
+        { title: "II · AD 1498 Cape Sea Route", start: 4, end: 8 },
+        { title: "III · Caravan vs Carrack", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "For centuries, silk and spices crossed 4,000 miles by camel relay." },
+        { start: 4.15, end: 7.8, text: "In 1498, ocean sails rounded Africa — bypassing every land toll." },
+        { start: 8.15, end: 11.8, text: "One wooden carrack carried the cargo of a thousand pack camels." },
+      ],
+      events: [
+        { t: 0.2, sfx: "paper_flip", gain: 0.8 },
+        { t: 1.1, sfx: "marker", gain: 0.7 },
+        { t: 4.08, sfx: "whoosh", gain: 0.7 },
+        { t: 6.05, sfx: "stamp", gain: 0.8 },
+        { t: 8.1, sfx: "paper_flip", gain: 0.75 },
+      ],
+    });
+
+    const SERIF = 'Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif';
+
+    function drawCompassRose(ctx, cx, cy, r, angle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      ctx.strokeStyle = "rgba(41, 32, 24, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, TAU);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.78, 0, TAU);
+      ctx.stroke();
+
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const major = i % 2 === 0;
+        const tip = major ? r * 0.96 : r * 0.64;
+        const side = major ? r * 0.18 : r * 0.12;
+        ctx.save();
+        ctx.rotate(a);
+
+        // Right half dark sepia / crimson for North
+        ctx.beginPath();
+        ctx.moveTo(0, -tip);
+        ctx.lineTo(side, 0);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fillStyle = i === 0 ? "#B91C1C" : "#292018";
+        ctx.fill();
+
+        // Left half burnished gold
+        ctx.beginPath();
+        ctx.moveTo(0, -tip);
+        ctx.lineTo(-side, 0);
+        ctx.lineTo(0, 0);
+        ctx.closePath();
+        ctx.fillStyle = "#B45309";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.11, 0, TAU);
+      ctx.fillStyle = "#EFE6D2";
+      ctx.fill();
+      ctx.strokeStyle = "#292018";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+      drawPaperBackground(ctx, W, H, "#EFE6D2", "#292018", 204);
+
+      // Antique double folio frame around safe margin
+      ctx.save();
+      ctx.strokeStyle = "rgba(41, 32, 24, 0.42)";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(safe.left - 18, safe.top - 12, safe.w + 36, safe.h - (isPortrait ? 85 : 55));
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(safe.left - 11, safe.top - 5, safe.w + 22, safe.h - (isPortrait ? 99 : 69));
+      ctx.restore();
+
+      // Animated historical year indicator
+      const yearVal = t < 4
+        ? Math.round(lerp(1200, 1340, clamp(t / 3.8, 0, 1)))
+        : t < 8
+        ? Math.round(lerp(1340, 1498, Easing.easeInOutCubic(clamp((t - 4) / 2.2, 0, 1))))
+        : 1510;
+
+      st.drawText("CHRONICA MUNDI · TRADE ATLAS", safe.left + 8, safe.top + 30, {
+        size: 19,
+        weight: 700,
+        family: SERIF,
+        color: "#574433",
+        letterSpacing: 2,
+      });
+      st.drawText(`ANNO DOMINI ${yearVal}`, safe.right - 8, safe.top + 30, {
+        size: 21,
+        weight: 900,
+        family: SERIF,
+        color: "#B91C1C",
+        align: "right",
+        letterSpacing: 1.2,
+      });
+
+      const mapBox = isPortrait
+        ? { x: safe.left + 6, y: safe.top + 220, w: safe.w - 12, h: 720 }
+        : { x: safe.left + 24, y: safe.top + 115, w: safe.w - 48, h: 660 };
+
+      // Beat 1: AD 1200 Overland Silk Road (0 - 4.05s)
+      const s1 = sceneWindow(t, 0, 4.05, 0.3, 0.28);
+      if (s1.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.99, 1.03, s1.p), x: lerp(-8, 12, s1.p), t }, () => {
+          ctx.save();
+          ctx.globalAlpha = s1.alpha;
+          drawWorldMap(ctx, mapBox, {
+            fill: "rgba(180, 138, 86, 0.28)",
+            stroke: "rgba(41, 32, 24, 0.62)",
+            graticule: "rgba(120, 88, 48, 0.16)",
+            lineWidth: 1.7,
+          });
+          drawCompassRose(
+            ctx,
+            mapBox.x + (isPortrait ? 95 : 140),
+            mapBox.y + mapBox.h - (isPortrait ? 95 : 120),
+            isPortrait ? 52 : 68,
+            t * 0.14
+          );
+
+          const xian = lonLatToXY(108.9, 34.3, mapBox);
+          const samarkand = lonLatToXY(66.9, 39.6, mapBox);
+          const constantinople = lonLatToXY(28.9, 41.0, mapBox);
+          const venice = lonLatToXY(12.3, 45.4, mapBox);
+
+          drawRouteArc(ctx, xian, samarkand, clamp((s1.localT - 0.25) / 0.9, 0, 1), {
+            color: "#B91C1C",
+            lift: 0.16,
+            lineWidth: 4.2,
+            dashed: true,
+          });
+          drawRouteArc(ctx, samarkand, constantinople, clamp((s1.localT - 1.1) / 0.9, 0, 1), {
+            color: "#B91C1C",
+            lift: 0.14,
+            lineWidth: 4.2,
+            dashed: true,
+          });
+          drawRouteArc(ctx, constantinople, venice, clamp((s1.localT - 1.95) / 0.7, 0, 1), {
+            color: "#B45309",
+            lift: 0.18,
+            lineWidth: 4,
+          });
+          ctx.restore();
+
+          drawMapPin(ctx, st, xian.x, xian.y, "CHANG'AN", clamp((s1.localT - 0.15) / 0.4, 0, 1) * s1.alpha, {
+            color: "#B91C1C",
+            pulsePhase: t * 0.7,
+            labelOffsetY: 46,
+          });
+          drawMapPin(ctx, st, samarkand.x, samarkand.y, "SAMARKAND", clamp((s1.localT - 1.05) / 0.4, 0, 1) * s1.alpha, {
+            color: "#B45309",
+            pulsePhase: t * 0.7 + 0.3,
+            labelOffsetY: -24,
+          });
+          drawMapPin(ctx, st, venice.x, venice.y, "VENICE", clamp((s1.localT - 2.0) / 0.4, 0, 1) * s1.alpha, {
+            color: "#B91C1C",
+            pulsePhase: t * 0.7 + 0.6,
+            labelOffsetY: -26,
+          });
+        });
+
+        const headY = safe.top + (isPortrait ? 105 : 96);
+        st.drawText("The Overland Silk & Spice Relay (AD 1200–1340)", safe.left + 8, headY, {
+          size: isPortrait ? 36 : 42,
+          weight: 900,
+          family: SERIF,
+          color: "#292018",
+          maxWidth: safe.w - 16,
+          alpha: s1.alpha,
+        });
+
+        const cardW = isPortrait ? safe.w - 16 : 560;
+        const cardH = 132;
+        const cardX = isPortrait ? safe.left + 8 : safe.right - cardW - 16;
+        const cardY = isPortrait ? mapBox.y + mapBox.h + 40 : safe.bottom - 235;
+        drawRippedPaperCard(ctx, cardX, cardY, cardW, cardH, {
+          fill: "#FAF5E8",
+          seed: 41,
+          alpha: s1.alpha,
+        });
+        st.drawText("6,400 km · 12 Middleman Tolls", cardX + 28, cardY + 52, {
+          size: 28,
+          weight: 900,
+          family: SERIF,
+          color: "#B91C1C",
+          alpha: s1.alpha,
+        });
+        st.drawText("Pepper & silk gained 1,200% markup by Venice", cardX + 28, cardY + 96, {
+          size: 21,
+          weight: 600,
+          family: SERIF,
+          color: "#443627",
+          alpha: s1.alpha,
+        });
+      }
+
+      // Beat 2: AD 1498 Oceanic Spice Route (4.0 - 8.05s)
+      const s2 = sceneWindow(t, 4.0, 8.05, 0.3, 0.28);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.03, 1.0, s2.p), y: lerp(-6, 8, s2.p), t }, () => {
+          ctx.save();
+          ctx.globalAlpha = s2.alpha;
+          drawWorldMap(ctx, mapBox, {
+            fill: "rgba(180, 138, 86, 0.3)",
+            stroke: "rgba(41, 32, 24, 0.65)",
+            graticule: "rgba(120, 88, 48, 0.16)",
+            lineWidth: 1.7,
+          });
+          drawCompassRose(
+            ctx,
+            mapBox.x + (isPortrait ? 95 : 140),
+            mapBox.y + mapBox.h - (isPortrait ? 95 : 120),
+            isPortrait ? 52 : 68,
+            t * 0.18
+          );
+
+          const lisbon = lonLatToXY(-9.1, 38.7, mapBox);
+          const cape = lonLatToXY(18.5, -34.4, mapBox);
+          const calicut = lonLatToXY(75.8, 11.2, mapBox);
+          const malacca = lonLatToXY(102.2, 2.2, mapBox);
+
+          drawRouteArc(ctx, lisbon, cape, clamp((s2.localT - 0.2) / 1.0, 0, 1), {
+            color: "#1D4ED8",
+            lift: 0.26,
+            lineWidth: 4.5,
+          });
+          drawRouteArc(ctx, cape, calicut, clamp((s2.localT - 1.15) / 1.0, 0, 1), {
+            color: "#1D4ED8",
+            lift: 0.22,
+            lineWidth: 4.5,
+          });
+          drawRouteArc(ctx, calicut, malacca, clamp((s2.localT - 2.05) / 0.7, 0, 1), {
+            color: "#B45309",
+            lift: -0.18,
+            lineWidth: 4.2,
+          });
+          ctx.restore();
+
+          drawMapPin(ctx, st, lisbon.x, lisbon.y, "LISBON", clamp((s2.localT - 0.15) / 0.4, 0, 1) * s2.alpha, {
+            color: "#1D4ED8",
+            pulsePhase: t * 0.8,
+            labelOffsetY: -26,
+          });
+          drawMapPin(ctx, st, cape.x, cape.y, "CAPE 1488", clamp((s2.localT - 1.05) / 0.4, 0, 1) * s2.alpha, {
+            color: "#B45309",
+            pulsePhase: t * 0.8 + 0.3,
+            labelOffsetY: 46,
+          });
+          drawMapPin(ctx, st, calicut.x, calicut.y, "CALICUT 1498", clamp((s2.localT - 1.95) / 0.4, 0, 1) * s2.alpha, {
+            color: "#1D4ED8",
+            pulsePhase: t * 0.8 + 0.6,
+            labelOffsetY: -24,
+          });
+
+          drawStamp(
+            ctx,
+            st,
+            isPortrait ? W * 0.5 : safe.right - 290,
+            isPortrait ? mapBox.y + mapBox.h + 95 : safe.top + 185,
+            "SEA ROUTE OPENED",
+            clamp((s2.localT - 1.9) / 0.5, 0, 1),
+            { color: "#B91C1C", size: isPortrait ? 30 : 34, angle: -0.09 }
+          );
+        });
+
+        const headY = safe.top + (isPortrait ? 105 : 96);
+        st.drawText("Vasco da Gama & The Oceanic Bypass (AD 1498)", safe.left + 8, headY, {
+          size: isPortrait ? 36 : 42,
+          weight: 900,
+          family: SERIF,
+          color: "#292018",
+          maxWidth: safe.w - 16,
+          alpha: s2.alpha,
+        });
+      }
+
+      // Beat 3: Archival Chronicle Comparison Ledger (8.0 - 12.0s)
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.3, 0.25);
+      if (s3.alpha > 0.01) {
+        const headY = safe.top + (isPortrait ? 105 : 98);
+        st.drawText("Why Sail Eclipsed the Caravan Overnight", safe.left + 8, headY, {
+          size: isPortrait ? 38 : 44,
+          weight: 900,
+          family: SERIF,
+          color: "#292018",
+          maxWidth: safe.w - 16,
+          alpha: s3.alpha,
+        });
+
+        const folioX = safe.left + 12;
+        const folioY = headY + 46;
+        const folioW = safe.w - 24;
+        const folioH = isPortrait ? 1040 : 590;
+
+        drawRippedPaperCard(ctx, folioX, folioY, folioW, folioH, {
+          fill: "#FCF8EE",
+          seed: 73,
+          alpha: s3.alpha,
+        });
+
+        st.drawText("ARCHIVAL MERCHANT LEDGER · PAYLOAD IN METRIC TONS", folioX + 44, folioY + 52, {
+          size: 19,
+          weight: 700,
+          family: SERIF,
+          color: "#785A3A",
+          letterSpacing: 1.5,
+          alpha: s3.alpha,
+        });
+
+        const bars = [
+          { label: "100-Camel Caravan", value: 22, color: "#B45309", format: (v) => `${Math.round(v)} Tons` },
+          { label: "Venetian Galley", value: 180, color: "#92400E", format: (v) => `${Math.round(v)} Tons` },
+          { label: "Ocean Carrack (Nau)", value: 900, color: "#1D4ED8", format: (v) => `${Math.round(v)} Tons` },
+        ];
+
+        drawBarChart(
+          ctx,
+          st,
+          {
+            x: folioX + (isPortrait ? 44 : 68),
+            y: folioY + 96,
+            w: folioW - (isPortrait ? 88 : 136),
+            h: isPortrait ? 520 : 350,
+          },
+          bars,
+          clamp((s3.localT - 0.15) / 1.35, 0, 1),
+          {
+            horizontal: true,
+            maxVal: 1050,
+            labelColor: "#292018",
+            valueColor: "#1E293B",
+            radius: 10,
+          }
+        );
+
+        const footY = isPortrait ? folioY + 690 : folioY + folioH - 92;
+        st.drawText("Lisbon Pepper Wholesale Price (1499–1504): -68%", folioX + 44, footY, {
+          size: isPortrait ? 28 : 30,
+          weight: 900,
+          family: SERIF,
+          color: "#B91C1C",
+          maxWidth: folioW - 88,
+          alpha: s3.alpha,
+        });
+        st.drawText("Atlantic port cities surged while Silk Road oasis taxes collapsed.", folioX + 44, footY + 46, {
+          size: isPortrait ? 22 : 22,
+          weight: 600,
+          family: SERIF,
+          color: "#574433",
+          maxWidth: folioW - 88,
+          alpha: s3.alpha,
+        });
+      }
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(41, 32, 24, 0.92)",
+        color: "#FAF5E8",
+        accent: "#F59E0B",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#B91C1C",
+        track: "rgba(41, 32, 24, 0.18)",
+        textColor: "rgba(41, 32, 24, 0.62)",
+        activeTextColor: "#292018",
+      });
+    });
+  </script>
+</body>
+</html>

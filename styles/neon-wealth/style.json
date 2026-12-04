@@ -1,0 +1,20 @@
+{
+  "id": "neon-wealth",
+  "station": "03-finance",
+  "stationTitleEn": "Finance, Markets & Wealth",
+  "stationTitleZh": "华尔街财经与商业复盘",
+  "order": 10,
+  "titleEn": "Dark Glass Portfolio",
+  "titleZh": "暗金霓虹财富仪表盘",
+  "taglineEn": "Obsidian frosted-glass cards, emerald & gold radial glows, rolling net-worth counters, and glowing cashflow streams.",
+  "taglineZh": "黑曜石磨砂玻璃卡片、翡翠绿与鎏金呼吸光晕、滚动净资产计数器与贝塞尔现金流粒子。",
+  "palette": ["#090D16", "#10B981", "#FBBF24", "#38BDF8", "#F8FAFC"],
+  "bgm": "finance_drive",
+  "bestForEn": ["Personal wealth & compounding", "SaaS & creator cashflow splits", "Asset allocation & portfolio design"],
+  "bestForZh": ["个人财富复利与资产配置", "一人公司现金流拆解", "投资组合与被动收入科普"],
+  "demoTitleEn": "How a $2.48M Flywheel Compounds",
+  "demoTitleZh": "248万美元财富飞轮的复利路径",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Frosted Glass UI", "Bezier Cashflow", "Donut Allocation"]
+}

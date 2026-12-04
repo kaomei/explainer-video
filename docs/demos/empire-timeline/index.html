@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corporate Rise & Fall — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import { clamp, lerp, spring, stagger, sceneWindow, withAlpha, Easing } from "../../runtime/motion.js";
+    import {
+      drawTechGrid,
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+      drawLineChart,
+      drawStamp,
+    } from "../../runtime/primitives.js";
+
+    const SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    const stage = new ExplainerStage({
+      id: "empire-timeline",
+      title: "From $320B Titan to Total Collapse",
+      duration: 12,
+      fps: 30,
+      bgm: "docu_drone",
+      chapters: [
+        { title: "01 · Three Eras", start: 0, end: 4 },
+        { title: "02 · $320B Peak & Fall", start: 4, end: 8 },
+        { title: "03 · Fatal Turning Points", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "In 19 years, an untouchable hardware giant rose and vanished." },
+        { start: 4.1, end: 7.8, text: "Market cap peaked at $320B in 2007 — then plunged 92%." },
+        { start: 8.1, end: 11.8, text: "Three boardroom blind spots turned dominance into extinction." },
+      ],
+      events: [
+        { t: 0.2, sfx: "tick", gain: 0.7 },
+        { t: 1.8, sfx: "whoosh", gain: 0.65 },
+        { t: 4.05, sfx: "riser", gain: 0.65 },
+        { t: 5.85, sfx: "stamp", gain: 0.8 },
+        { t: 8.15, sfx: "pop", gain: 0.7 },
+      ],
+    });
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Rich documentary slate background
+      ctx.fillStyle = "#0D1117";
+      ctx.fillRect(0, 0, W, H);
+      drawTechGrid(ctx, W, H, {
+        spacing: 72,
+        minor: "rgba(255,255,255,0.02)",
+        major: "rgba(234, 179, 8, 0.06)",
+        majorEvery: 3,
+      });
+      drawRadialGlow(ctx, W * 0.35, H * 0.28, Math.max(W, H) * 0.48, "#EAB308", 0.11);
+      drawRadialGlow(ctx, W * 0.72, H * 0.65, Math.max(W, H) * 0.45, "#F43F5E", 0.10);
+
+      // Archival masthead rule
+      ctx.save();
+      ctx.strokeStyle = "rgba(234, 179, 8, 0.28)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 42);
+      ctx.lineTo(safe.right, safe.top + 42);
+      ctx.stroke();
+      ctx.restore();
+
+      st.drawText("CORPORATE CHRONICLE · CASE FILE #1997-2016", safe.left, safe.top + 26, {
+        size: isPortrait ? 17 : 18,
+        weight: 700,
+        family: MONO,
+        color: "#EAB308",
+        letterSpacing: 1.5,
+      });
+
+      st.drawText("ARCHIVE SERIES", safe.right, safe.top + 26, {
+        size: isPortrait ? 17 : 18,
+        weight: 700,
+        family: MONO,
+        color: "#94A3B8",
+        align: "right",
+      });
+
+      // Beat 1: 0s - 4s (Horizontal Chronological Era Ruler: 1997 -> 2007 -> 2016)
+      const s1 = sceneWindow(t, 0, 4.06, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.99, 1.02, s1.p), x: lerp(-18, 18, s1.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 98 : 92);
+          st.drawText("Two Decades of Rise, Hubris & Collapse", safe.left, headY, {
+            size: isPortrait ? 36 : 44,
+            weight: 900,
+            family: SERIF,
+            color: "#F8FAFC",
+            alpha: s1.alpha,
+          });
+
+          // Horizontal Era Ruler
+          const rulerY = headY + (isPortrait ? 84 : 88);
+          const rLeft = safe.left + (isPortrait ? 48 : 90);
+          const rRight = safe.right - (isPortrait ? 48 : 90);
+          const rSpan = rRight - rLeft;
+          const sweepP = Easing.easeInOutCubic(clamp(s1.localT / 2.5, 0, 1));
+
+          ctx.save();
+          ctx.globalAlpha = s1.alpha;
+          // Base ruler line
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(rLeft, rulerY);
+          ctx.lineTo(rRight, rulerY);
+          ctx.stroke();
+
+          // Tick marks along ruler
+          const ticks = 24;
+          for (let i = 0; i <= ticks; i++) {
+            const tx = rLeft + (i / ticks) * rSpan;
+            const major = i % 12 === 0;
+            ctx.strokeStyle = major ? "#EAB308" : "rgba(148, 163, 184, 0.32)";
+            ctx.lineWidth = major ? 2.5 : 1.2;
+            ctx.beginPath();
+            ctx.moveTo(tx, rulerY - (major ? 16 : 8));
+            ctx.lineTo(tx, rulerY + (major ? 16 : 8));
+            ctx.stroke();
+          }
+
+          // Active swept gold->crimson line
+          const grad = ctx.createLinearGradient(rLeft, 0, rRight, 0);
+          grad.addColorStop(0, "#EAB308");
+          grad.addColorStop(0.6, "#EAB308");
+          grad.addColorStop(1, "#F43F5E");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(rLeft, rulerY);
+          ctx.lineTo(rLeft + rSpan * sweepP, rulerY);
+          ctx.stroke();
+          ctx.restore();
+
+          const eras = [
+            {
+              year: "1997",
+              tag: "ERA I · ASCENT",
+              title: "Global Scale Breakthrough",
+              stat: "21% -> 38% Share",
+              desc: "Supply-chain mastery turns mobile hardware into a mass utility.",
+              color: "#EAB308",
+            },
+            {
+              year: "2007",
+              tag: "ERA II · ZENITH",
+              title: "51% Market Monopoly",
+              stat: "$320B Peak Value",
+              desc: "1 in every 2 phones on Earth carries the empire's emblem.",
+              color: "#FACC15",
+            },
+            {
+              year: "2016",
+              tag: "ERA III · ECLIPSE",
+              title: " Core Handset Exit",
+              stat: "< 3% Market Share",
+              desc: "Software ecosystems swallow legacy hardware margins whole.",
+              color: "#F43F5E",
+            },
+          ];
+
+          // Year nodes on ruler
+          eras.forEach((era, idx) => {
+            const nx = rLeft + (idx / 2) * rSpan;
+            const reached = clamp((sweepP - idx * 0.42) / 0.16, 0, 1);
+            ctx.save();
+            ctx.globalAlpha = s1.alpha;
+            ctx.beginPath();
+            ctx.arc(nx, rulerY, 11, 0, Math.PI * 2);
+            ctx.fillStyle = reached > 0.2 ? era.color : "#1E293B";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#F8FAFC";
+            ctx.stroke();
+            ctx.restore();
+
+            st.drawText(era.year, nx, rulerY - 26, {
+              size: isPortrait ? 24 : 26,
+              weight: 900,
+              family: MONO,
+              color: reached > 0.2 ? era.color : "#94A3B8",
+              align: "center",
+              alpha: s1.alpha,
+            });
+          });
+
+          // Era Dossier Cards
+          if (!isPortrait) {
+            const gap = 28;
+            const cW = (safe.w - gap * 2) / 3;
+            const cH = 440;
+            const cY = rulerY + 56;
+
+            eras.forEach((era, i) => {
+              const p = stagger(s1.localT, i, 0.25, 0.45, 0.6);
+              const cx = safe.left + i * (cW + gap);
+              const a = s1.alpha * p;
+
+              drawCard(ctx, cx, cY + lerp(28, 0, p), cW, cH, {
+                radius: 20,
+                fill: "rgba(19, 25, 35, 0.92)",
+                stroke: withAlpha(era.color, 0.45),
+                alpha: a,
+                accentTop: era.color,
+              });
+
+              st.drawText(era.tag, cx + 32, cY + 54, {
+                size: 17,
+                weight: 800,
+                family: MONO,
+                color: era.color,
+                letterSpacing: 1.5,
+                alpha: a,
+              });
+              st.drawText(era.year, cx + 32, cY + 132, {
+                size: 62,
+                weight: 900,
+                family: SERIF,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawText(era.title.trim(), cx + 32, cY + 195, {
+                size: 26,
+                weight: 800,
+                color: "#E2E8F0",
+                maxWidth: cW - 64,
+                alpha: a,
+              });
+              st.drawChip(era.stat, cx + 32, cY + 230, {
+                size: 19,
+                weight: 800,
+                bg: withAlpha(era.color, 0.15),
+                border: era.color,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawParagraph(era.desc, cx + 32, cY + 325, cW - 64, 30, {
+                size: 20,
+                weight: 500,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          } else {
+            // Portrait 9:16: 3 vertically stacked dossier cards
+            const startY = rulerY + 52;
+            const cH = 310;
+            const gap = 24;
+
+            eras.forEach((era, i) => {
+              const p = stagger(s1.localT, i, 0.25, 0.42, 0.6);
+              const cy = startY + i * (cH + gap);
+              const a = s1.alpha * p;
+
+              drawCard(ctx, safe.left, cy + lerp(22, 0, p), safe.w, cH, {
+                radius: 20,
+                fill: "rgba(19, 25, 35, 0.92)",
+                stroke: withAlpha(era.color, 0.45),
+                alpha: a,
+                accentTop: era.color,
+              });
+
+              st.drawText(`${era.year} · ${era.tag}`, safe.left + 34, cy + 56, {
+                size: 20,
+                weight: 800,
+                family: MONO,
+                color: era.color,
+                alpha: a,
+              });
+              st.drawChip(era.stat, safe.right - 34, cy + 32, {
+                size: 18,
+                weight: 800,
+                bg: withAlpha(era.color, 0.16),
+                border: era.color,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: a,
+              });
+              st.drawText(era.title.trim(), safe.left + 34, cy + 128, {
+                size: 32,
+                weight: 900,
+                family: SERIF,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+              st.drawParagraph(era.desc, safe.left + 34, cy + 188, safe.w - 68, 34, {
+                size: 22,
+                weight: 500,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          }
+        });
+      }
+
+      // Beat 2: 4s - 8s (Peak & Collapse Valuation Mountain hitting $320B Peak)
+      const s2 = sceneWindow(t, 3.96, 8.06, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.02, 0.99, s2.p), y: lerp(8, -6, s2.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 98 : 92);
+          st.drawText("Market Capitalization Mountain ($ Billions)", safe.left, headY, {
+            size: isPortrait ? 34 : 42,
+            weight: 900,
+            family: SERIF,
+            color: "#F8FAFC",
+            alpha: s2.alpha,
+          });
+
+          const paneY = headY + (isPortrait ? 48 : 38);
+          const paneH = isPortrait ? 960 : 620;
+          drawCard(ctx, safe.left, paneY, safe.w, paneH, {
+            radius: 22,
+            fill: "rgba(16, 21, 30, 0.92)",
+            stroke: "rgba(244, 63, 94, 0.32)",
+            alpha: s2.alpha,
+            accentTop: "#EAB308",
+          });
+
+          const vals = [22, 64, 138, 228, 320, 254, 148, 68, 26];
+          const yrs = ["1997", "2000", "2003", "2005", "2007", "2009", "2011", "2014", "2016"];
+          const lineProg = Easing.easeInOutCubic(clamp((s2.localT - 0.15) / 2.25, 0, 1));
+          const isCollapsing = lineProg > 0.54;
+
+          const chartBox = {
+            x: safe.left + (isPortrait ? 56 : 84),
+            y: paneY + (isPortrait ? 150 : 120),
+            w: safe.w - (isPortrait ? 112 : 168),
+            h: paneH - (isPortrait ? 270 : 210),
+          };
+
+          drawLineChart(ctx, st, chartBox, vals, lineProg, {
+            color: isCollapsing ? "#F43F5E" : "#EAB308",
+            fillTopAlpha: 0.28,
+            lineWidth: 6,
+            gridColor: "rgba(148, 163, 184, 0.1)",
+            labels: yrs,
+            labelColor: "#94A3B8",
+            minVal: 0,
+            maxVal: 360,
+            formatTip: null,
+          });
+
+          // Summit Callout at index 4 (50% across chartBox)
+          const summitP = spring(s2.localT - 1.05, { stiffness: 195, damping: 18 });
+          if (summitP > 0.02) {
+            const sx = chartBox.x + 0.5 * chartBox.w;
+            const sy = chartBox.y + chartBox.h - (320 / 360) * chartBox.h;
+
+            ctx.save();
+            ctx.globalAlpha = s2.alpha * clamp(summitP, 0, 1);
+            ctx.beginPath();
+            ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+            ctx.fillStyle = "#EAB308";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.stroke();
+            ctx.restore();
+
+            st.drawChip("$320B PEAK · NOV 2007", sx, paneY + 34, {
+              size: isPortrait ? 20 : 22,
+              weight: 900,
+              family: MONO,
+              bg: "rgba(234, 179, 8, 0.2)",
+              border: "#EAB308",
+              color: "#FEF08A",
+              align: "center",
+              alpha: s2.alpha * clamp(summitP, 0, 1),
+            });
+          }
+
+          // Dramatic Collapse Stamp on right descent
+          drawStamp(
+            ctx,
+            st,
+            chartBox.x + chartBox.w * 0.78,
+            chartBox.y + chartBox.h * 0.36,
+            "-92% COLLAPSE",
+            clamp((s2.localT - 1.95) / 0.5, 0, 1),
+            { color: "#F43F5E", size: isPortrait ? 32 : 38, angle: -0.11 }
+          );
+
+          st.drawText("VALUATION DESTROYED: -$294 BILLION IN 9 YEARS", chartBox.x, paneY + paneH - 34, {
+            size: isPortrait ? 19 : 21,
+            weight: 800,
+            family: MONO,
+            color: "#F43F5E",
+            alpha: s2.alpha * clamp((s2.localT - 1.7) / 0.5, 0, 1),
+          });
+        });
+      }
+
+      // Beat 3: 8s - 12s (Spotlight 3 Strategic Turning-Point Cards)
+      const s3 = sceneWindow(t, 7.96, 12.0, 0.3, 0.22);
+      if (s3.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.97, 1.02, s3.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 98 : 92);
+          st.drawText("The 3 Strategic Turning Points", safe.left, headY, {
+            size: isPortrait ? 36 : 44,
+            weight: 900,
+            family: SERIF,
+            color: "#F8FAFC",
+            alpha: s3.alpha,
+          });
+
+          const points = [
+            {
+              idx: "TURNING POINT 01 · 2007",
+              title: "Dismissing Capacitive Touch",
+              metric: "18-Month R&D Delay",
+              body: "Leadership bet on physical keypads and drop-test durability while multi-touch redefined phones overnight.",
+              accent: "#EAB308",
+            },
+            {
+              idx: "TURNING POINT 02 · 2010",
+              title: "Internal OS Civil War",
+              metric: "3 Competing Platforms",
+              body: "Engineering teams split across legacy C++ firmware and incompatible rewrites as rivals unified developer APIs.",
+              accent: "#FB923C",
+            },
+            {
+              idx: "TURNING POINT 03 · 2013",
+              title: "App Store Network Lockout",
+              metric: "94% Dev Attrition",
+              body: "Without flagship third-party apps, even superior camera hardware could no longer retain premium buyers.",
+              accent: "#F43F5E",
+            },
+          ];
+
+          if (!isPortrait) {
+            const gap = 28;
+            const cW = (safe.w - gap * 2) / 3;
+            const cH = 560;
+            const cY = headY + 46;
+
+            points.forEach((pt, i) => {
+              const pop = spring(s3.localT - i * 0.14, { stiffness: 185, damping: 19 });
+              const cx = safe.left + i * (cW + gap);
+              const cy = cY + lerp(32, 0, pop);
+              const a = s3.alpha * clamp(pop, 0, 1);
+
+              drawCard(ctx, cx, cy, cW, cH, {
+                radius: 22,
+                fill: "rgba(18, 24, 34, 0.94)",
+                stroke: withAlpha(pt.accent, 0.5),
+                alpha: a,
+                accentTop: pt.accent,
+              });
+
+              st.drawText(pt.idx, cx + 34, cy + 58, {
+                size: 17,
+                weight: 800,
+                family: MONO,
+                color: pt.accent,
+                alpha: a,
+              });
+
+              st.drawParagraph(pt.title, cx + 34, cy + 122, cW - 68, 42, {
+                size: 32,
+                weight: 900,
+                family: SERIF,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+
+              st.drawChip(pt.metric, cx + 34, cy + 225, {
+                size: 19,
+                weight: 800,
+                family: MONO,
+                bg: withAlpha(pt.accent, 0.16),
+                border: pt.accent,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+
+              st.drawParagraph(pt.body, cx + 34, cy + 325, cW - 68, 34, {
+                size: 21,
+                weight: 500,
+                color: "#CBD5E1",
+                alpha: a,
+              });
+            });
+          } else {
+            // Portrait 9:16 stacked turning point cards
+            const startY = headY + 46;
+            const cH = 345;
+            const gap = 24;
+
+            points.forEach((pt, i) => {
+              const pop = spring(s3.localT - i * 0.14, { stiffness: 185, damping: 19 });
+              const cy = startY + i * (cH + gap) + lerp(24, 0, pop);
+              const a = s3.alpha * clamp(pop, 0, 1);
+
+              drawCard(ctx, safe.left, cy, safe.w, cH, {
+                radius: 22,
+                fill: "rgba(18, 24, 34, 0.94)",
+                stroke: withAlpha(pt.accent, 0.5),
+                alpha: a,
+                accentTop: pt.accent,
+              });
+
+              st.drawText(pt.idx, safe.left + 34, cy + 54, {
+                size: 18,
+                weight: 800,
+                family: MONO,
+                color: pt.accent,
+                alpha: a,
+              });
+
+              st.drawChip(pt.metric, safe.right - 34, cy + 30, {
+                size: 18,
+                weight: 800,
+                family: MONO,
+                bg: withAlpha(pt.accent, 0.16),
+                border: pt.accent,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: a,
+              });
+
+              st.drawText(pt.title, safe.left + 34, cy + 124, {
+                size: 32,
+                weight: 900,
+                family: SERIF,
+                color: "#F8FAFC",
+                maxWidth: safe.w - 68,
+                alpha: a,
+              });
+
+              st.drawParagraph(pt.body, safe.left + 34, cy + 184, safe.w - 68, 34, {
+                size: 22,
+                weight: 500,
+                color: "#CBD5E1",
+                alpha: a,
+              });
+            });
+          }
+        });
+      }
+
+      drawVignette(ctx, W, H, 0.44, "#04060A");
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(13, 17, 23, 0.92)",
+        color: "#F8FAFC",
+        accent: "#EAB308",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#EAB308",
+        track: "rgba(255, 255, 255, 0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

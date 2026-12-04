@@ -1,0 +1,14 @@
+{
+  "name": "kaomei-explainer-video",
+  "owner": {
+    "name": "Crazy Mei",
+    "url": "https://github.com/kaomei"
+  },
+  "plugins": [
+    {
+      "name": "explainer-video",
+      "source": "./",
+      "description": "Turn any script or topic into pure-code motion graphics & YouTube explainer videos across 32 styles (16:9 & 9:16, $0 image API cost)."
+    }
+  ]
+}

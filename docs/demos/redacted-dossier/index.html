@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classified Investigation — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, withAlpha, Easing, TAU } from "../../runtime/motion.js";
+    import { drawCard, drawTechGrid, drawRadialGlow, drawVignette, drawStamp } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "redacted-dossier",
+      title: "Following the $4.2B Offshore Shell Trail",
+      duration: 12,
+      fps: 30,
+      bg: "#111318",
+      chapters: [
+        { title: "01 · Redacted Memo", start: 0, end: 4 },
+        { title: "02 · Crimson Thread Map", start: 4, end: 8 },
+        { title: "03 · Smoking-Gun Ledger", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Unsealed audit memos exposed a $4.2 billion gap hidden behind black ink." },
+        { start: 4.1, end: 7.8, text: "Three shell entities routed wire transfers through zero-tax offshore hubs." },
+        { start: 8.1, end: 11.8, text: "Declassified port ledgers traced every dollar back to one beneficial owner." },
+      ],
+      events: [
+        { t: 0.2, sfx: "paper_flip", gain: 0.8 },
+        { t: 1.15, sfx: "marker", gain: 0.75 },
+        { t: 4.05, sfx: "whoosh", gain: 0.68 },
+        { t: 5.3, sfx: "tick", gain: 0.75 },
+        { t: 9.25, sfx: "stamp", gain: 0.9 },
+      ],
+    });
+
+    const MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace';
+    const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+
+    function drawPushPin(ctx, x, y, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, TAU);
+      ctx.fillStyle = "#DC2626";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.beginPath();
+      ctx.arc(x - 3, y - 3, 4, 0, TAU);
+      ctx.fillStyle = "#FCA5A5";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, TAU);
+      ctx.fillStyle = "#E5E7EB";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCrimsonString(ctx, p1, p2, progress, alpha = 1) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0.01) return null;
+      const mx = (p1.x + p2.x) * 0.5;
+      const sag = Math.min(48, Math.hypot(p2.x - p1.x, p2.y - p1.y) * 0.08);
+      const my = (p1.y + p2.y) * 0.5 + sag;
+
+      const sample = (u) => {
+        const inv = 1 - u;
+        return {
+          x: inv * inv * p1.x + 2 * inv * u * mx + u * u * p2.x,
+          y: inv * inv * p1.y + 2 * inv * u * my + u * u * p2.y,
+        };
+      };
+
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 6;
+      ctx.shadowColor = "rgba(0,0,0,0.55)";
+      ctx.strokeStyle = "#EF4444";
+      ctx.lineWidth = 3.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      const steps = 36;
+      for (let i = 0; i <= steps; i++) {
+        const pt = sample((i / steps) * p);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+      return sample(0.5);
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Dark investigative desk + cutting mat grid + overhead lamp pool
+      ctx.fillStyle = "#111318";
+      ctx.fillRect(0, 0, W, H);
+      drawTechGrid(ctx, W, H, {
+        spacing: 56,
+        minor: "rgba(255,255,255,0.025)",
+        major: "rgba(255,255,255,0.055)",
+        majorEvery: 4,
+      });
+      drawRadialGlow(ctx, W * 0.5, H * 0.42, Math.max(W, H) * 0.62, "#F59E0B", 0.09);
+      drawVignette(ctx, W, H, 0.55, "#040507");
+
+      // Top classified header bar
+      ctx.save();
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.42)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 42);
+      ctx.lineTo(safe.right, safe.top + 42);
+      ctx.stroke();
+      ctx.restore();
+
+      st.drawText("CASE FILE NO. 884-B  //  FORENSIC AUDIT UNIT", safe.left, safe.top + 26, {
+        size: isPortrait ? 17 : 18,
+        weight: 700,
+        family: MONO,
+        color: "#EF4444",
+        letterSpacing: 1.5,
+      });
+      st.drawText("CLEARANCE: LEVEL 4", safe.right, safe.top + 26, {
+        size: isPortrait ? 17 : 18,
+        weight: 700,
+        family: MONO,
+        color: "#94A3B8",
+        align: "right",
+      });
+
+      // =========================================================================
+      // BEAT 1 (0 - 4s): Classified Manila Memo & Peeling Redaction Bars
+      // =========================================================================
+      const s1 = sceneWindow(t, 0, 4.1, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        const drop = spring(s1.localT, { stiffness: 175, damping: 19 });
+        st.useCamera({ zoom: lerp(0.97, 1.03, s1.p), rotate: lerp(-0.008, 0.004, s1.p), t }, () => {
+          const cardW = isPortrait ? safe.w - 16 : Math.min(1260, safe.w * 0.8);
+          const cardH = isPortrait ? 920 : 590;
+          const cx = W / 2 - cardW / 2;
+          const cy = (isPortrait ? safe.top + 170 : safe.top + 100) + lerp(42, 0, drop);
+
+          // Manila folder tab at top-left
+          ctx.save();
+          ctx.globalAlpha = s1.alpha;
+          ctx.fillStyle = "#D4C7AA";
+          ctx.beginPath();
+          ctx.roundRect(cx + 28, cy - 30, 290, 42, [10, 10, 0, 0]);
+          ctx.fill();
+          ctx.restore();
+
+          drawCard(ctx, cx, cy, cardW, cardH, {
+            radius: 10,
+            fill: "#E7DEC8",
+            stroke: "#B8AA8E",
+            strokeWidth: 2,
+            shadowBlur: 40,
+            shadowY: 18,
+            shadowColor: "rgba(0,0,0,0.65)",
+            alpha: s1.alpha,
+          });
+
+          st.drawText("FOIA EXHIBIT A-19  ·  TREASURY WIRE MEMORANDUM", cx + 44, cy + 52, {
+            size: isPortrait ? 19 : 21,
+            weight: 800,
+            family: MONO,
+            color: "#7C2D12",
+            letterSpacing: 1.2,
+            alpha: s1.alpha,
+          });
+
+          ctx.save();
+          ctx.globalAlpha = s1.alpha;
+          ctx.strokeStyle = "rgba(24, 24, 27, 0.22)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + 44, cy + 76);
+          ctx.lineTo(cx + cardW - 44, cy + 76);
+          ctx.stroke();
+          ctx.restore();
+
+          const rows = [
+            {
+              field: "ORIGIN ESCROW:",
+              secret: "ZURICH PRIVATE VAULT #14",
+              peelStart: 0.75,
+              hi: "#FEF08A",
+            },
+            {
+              field: "SHELL CONDUIT:",
+              secret: "APEX MARITIME CAYMAN LTD.",
+              peelStart: 1.35,
+              hi: "#FEF08A",
+            },
+            {
+              field: "UNREPORTED GAP:",
+              secret: "$4,200,000,000 WIREOUT",
+              peelStart: 1.95,
+              hi: "#FECACA",
+            },
+          ];
+
+          rows.forEach((r, idx) => {
+            const ry = cy + (isPortrait ? 155 + idx * 225 : 132 + idx * 132);
+            const peel = Easing.easeInOutQuart(clamp((s1.localT - r.peelStart) / 0.78, 0, 1));
+
+            st.drawText(r.field, cx + 48, ry, {
+              size: isPortrait ? 22 : 22,
+              weight: 700,
+              family: MONO,
+              color: "#57534E",
+              alpha: s1.alpha,
+            });
+
+            const boxX = cx + (isPortrait ? 48 : 310);
+            const boxY = isPortrait ? ry + 26 : ry - 34;
+            const boxW = isPortrait ? cardW - 96 : cardW - 366;
+            const boxH = isPortrait ? 78 : 62;
+
+            // Highlighted secret underneath
+            ctx.save();
+            ctx.globalAlpha = s1.alpha;
+            ctx.fillStyle = r.hi;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+            ctx.fill();
+            ctx.strokeStyle = idx === 2 ? "#EF4444" : "rgba(24,24,27,0.22)";
+            ctx.lineWidth = idx === 2 ? 2 : 1;
+            ctx.stroke();
+            ctx.restore();
+
+            // Only register revealed text once redaction bar has peeled > 45%
+            if (peel > 0.35) {
+              st.drawText(r.secret, boxX + 20, boxY + boxH / 2, {
+                size: isPortrait ? 30 : 32,
+                weight: 800,
+                family: MONO,
+                color: idx === 2 ? "#B91C1C" : "#18181B",
+                baseline: "middle",
+                maxWidth: boxW - 40,
+                alpha: s1.alpha * clamp((peel - 0.3) / 0.4, 0, 1),
+              });
+            }
+
+            // Black censor redaction bar sliding/peeling off to the right
+            const remW = boxW * (1 - peel);
+            if (remW > 3) {
+              ctx.save();
+              ctx.globalAlpha = s1.alpha;
+              ctx.fillStyle = "#0A0B0E";
+              ctx.fillRect(boxX + (boxW - remW), boxY - 2, remW, boxH + 4);
+              // Crimson peel edge razor line
+              if (peel > 0.02 && peel < 0.98) {
+                ctx.fillStyle = "#EF4444";
+                ctx.fillRect(boxX + (boxW - remW), boxY - 4, 4, boxH + 8);
+              }
+              ctx.restore();
+            }
+          });
+
+          st.drawText("STATUS: REDACTION OVERRIDE AUTHORIZED BY SUBPOENA #409", cx + 48, cy + cardH - 36, {
+            size: isPortrait ? 17 : 19,
+            weight: 700,
+            family: MONO,
+            color: "#44403C",
+            maxWidth: cardW - 96,
+            alpha: s1.alpha,
+          });
+        });
+      }
+
+      // =========================================================================
+      // BEAT 2 (4 - 8s): 3 Evidence Cards + Animated Crimson Strings & Pins
+      // =========================================================================
+      const s2 = sceneWindow(t, 3.95, 8.1, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.02, 0.99, s2.p), x: lerp(-14, 14, s2.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 108 : 98);
+          st.drawText("EVIDENCE BOARD  ·  THREE-HOP SHELL ROUTING", safe.left, headY, {
+            size: isPortrait ? 28 : 34,
+            weight: 800,
+            family: MONO,
+            color: "#F8FAFC",
+            letterSpacing: 1.2,
+            alpha: s2.alpha,
+          });
+
+          const nodes = isPortrait
+            ? [
+                {
+                  x: safe.left + 16,
+                  y: headY + 64,
+                  w: safe.w - 120,
+                  h: 290,
+                  code: "NODE 01 · ORIGIN",
+                  name: "ZURICH ESCROW",
+                  detail: "Wire Out: $4.20B USD",
+                  sub: "14 Shell Tranches",
+                },
+                {
+                  x: safe.left + 104,
+                  y: headY + 430,
+                  w: safe.w - 120,
+                  h: 290,
+                  code: "NODE 02 · CONDUIT",
+                  name: "CAYMAN HOLDING",
+                  detail: "0% Tax Pass-Through",
+                  sub: "Nominee Directors Only",
+                },
+                {
+                  x: safe.left + 16,
+                  y: headY + 796,
+                  w: safe.w - 120,
+                  h: 290,
+                  code: "NODE 03 · DESTINATION",
+                  name: "FREEPORT LEDGER",
+                  detail: "Net Retained: $4.18B",
+                  sub: "Bearer Share Vault",
+                },
+              ]
+            : [
+                {
+                  x: safe.left + 10,
+                  y: headY + 95,
+                  w: 490,
+                  h: 340,
+                  code: "NODE 01 · ORIGIN",
+                  name: "ZURICH ESCROW",
+                  detail: "Wire Out: $4.20B USD",
+                  sub: "14 Split Wire Tranches",
+                },
+                {
+                  x: W / 2 - 245,
+                  y: headY + 265,
+                  w: 490,
+                  h: 340,
+                  code: "NODE 02 · CONDUIT",
+                  name: "CAYMAN HOLDING",
+                  detail: "0% Tax Pass-Through",
+                  sub: "Nominee Directors Only",
+                },
+                {
+                  x: safe.right - 500,
+                  y: headY + 80,
+                  w: 490,
+                  h: 340,
+                  code: "NODE 03 · DESTINATION",
+                  name: "FREEPORT LEDGER",
+                  detail: "Retained: $4.18B USD",
+                  sub: "Bearer Share Vault #9",
+                },
+              ];
+
+          const pins = nodes.map((n) => ({ x: n.x + n.w * 0.5, y: n.y + 20 }));
+
+          // Draw evidence cards first
+          nodes.forEach((n, idx) => {
+            const pCard = spring(Math.max(0, s2.localT - idx * 0.28), { stiffness: 185, damping: 19 });
+            const cAlpha = s2.alpha * clamp(pCard * 1.3, 0, 1);
+            const dy = lerp(30, 0, pCard);
+
+            drawCard(ctx, n.x, n.y + dy, n.w, n.h, {
+              radius: 8,
+              fill: "#E7DEC8",
+              stroke: "#EF4444",
+              strokeWidth: idx === 2 ? 2.5 : 1.2,
+              shadowBlur: 32,
+              shadowY: 14,
+              shadowColor: "rgba(0,0,0,0.6)",
+              alpha: cAlpha,
+            });
+
+            // Dark photo/exhibit header strip inside card
+            ctx.save();
+            ctx.globalAlpha = cAlpha;
+            ctx.fillStyle = "#181B22";
+            ctx.beginPath();
+            ctx.roundRect(n.x + 18, n.y + 42 + dy, n.w - 36, 48, 6);
+            ctx.fill();
+            ctx.restore();
+
+            st.drawText(n.code, n.x + 34, n.y + 66 + dy, {
+              size: 17,
+              weight: 800,
+              family: MONO,
+              color: "#F59E0B",
+              baseline: "middle",
+              alpha: cAlpha,
+            });
+
+            st.drawText(n.name, n.x + 28, n.y + 142 + dy, {
+              size: isPortrait ? 34 : 34,
+              weight: 900,
+              family: SANS,
+              color: "#111318",
+              maxWidth: n.w - 56,
+              alpha: cAlpha,
+            });
+
+            st.drawText(n.detail, n.x + 28, n.y + 198 + dy, {
+              size: isPortrait ? 25 : 25,
+              weight: 800,
+              family: MONO,
+              color: "#B91C1C",
+              maxWidth: n.w - 56,
+              alpha: cAlpha,
+            });
+
+            st.drawText(n.sub, n.x + 28, n.y + 244 + dy, {
+              size: 20,
+              weight: 600,
+              family: MONO,
+              color: "#44403C",
+              maxWidth: n.w - 56,
+              alpha: cAlpha,
+            });
+          });
+
+          // Draw crimson investigation strings on top between pushpins
+          const str1 = clamp((s2.localT - 0.75) / 0.85, 0, 1);
+          const str2 = clamp((s2.localT - 1.55) / 0.85, 0, 1);
+          drawCrimsonString(ctx, pins[0], pins[1], Easing.easeOutCubic(str1), s2.alpha);
+          drawCrimsonString(ctx, pins[1], pins[2], Easing.easeOutCubic(str2), s2.alpha);
+
+          pins.forEach((pt, idx) => {
+            const pPin = clamp((s2.localT - idx * 0.28) * 2.5, 0, 1);
+            drawPushPin(ctx, pt.x, pt.y, s2.alpha * pPin);
+          });
+
+          // Bottom wire velocity chip
+          if (str2 > 0.5) {
+            st.drawChip(
+              "TOTAL ELAPSED SETTLEMENT TIME: 47 MINUTES ACROSS 3 JURISDICTIONS",
+              W / 2,
+              isPortrait ? headY + 1140 : safe.bottom - 135,
+              {
+                size: isPortrait ? 18 : 19,
+                weight: 700,
+                family: MONO,
+                bg: "rgba(239, 68, 68, 0.16)",
+                border: "#EF4444",
+                color: "#FCA5A5",
+                align: "center",
+                radius: 8,
+                alpha: s2.alpha * clamp((str2 - 0.5) * 2, 0, 1),
+              }
+            );
+          }
+        });
+      }
+
+      // =========================================================================
+      // BEAT 3 (8 - 12s): Smoking-Gun Ledger & DECLASSIFIED Stamp Slam
+      // =========================================================================
+      const s3 = sceneWindow(t, 7.95, 12.0, 0.3, 0.25);
+      if (s3.alpha > 0.01) {
+        const stampStart = 1.25;
+        const stampProg = clamp((s3.localT - stampStart) / 0.55, 0, 1);
+        const impactEnv = s3.localT > stampStart ? Math.exp(-(s3.localT - stampStart) * 8) * 14 : 0;
+
+        st.useCamera({ zoom: lerp(0.98, 1.03, s3.p), shake: impactEnv, t }, () => {
+          const cardW = isPortrait ? safe.w - 16 : Math.min(1300, safe.w * 0.82);
+          const cardH = isPortrait ? 940 : 600;
+          const cx = W / 2 - cardW / 2;
+          const cy = isPortrait ? safe.top + 165 : safe.top + 96;
+
+          drawCard(ctx, cx, cy, cardW, cardH, {
+            radius: 10,
+            fill: "#EFE7D4",
+            stroke: "#EF4444",
+            strokeWidth: 2.5,
+            shadowBlur: 44,
+            shadowY: 20,
+            shadowColor: "rgba(0,0,0,0.7)",
+            accentTop: "#EF4444",
+            alpha: s3.alpha,
+          });
+
+          st.drawChip("SMOKING-GUN LEDGER · ACCOUNT #9941-X", cx + 44, cy + 40, {
+            size: 18,
+            weight: 800,
+            family: MONO,
+            bg: "#111318",
+            border: "#EF4444",
+            color: "#F8FAFC",
+            radius: 6,
+            alpha: s3.alpha,
+          });
+
+          st.drawText("CONFIRMED BENEFICIAL OWNER MATCH", cx + 44, cy + (isPortrait ? 148 : 138), {
+            size: isPortrait ? 34 : 42,
+            weight: 900,
+            family: SANS,
+            color: "#111318",
+            maxWidth: cardW - 88,
+            alpha: s3.alpha,
+          });
+
+          // Big verified amount box
+          const amtY = cy + (isPortrait ? 195 : 176);
+          const amtH = isPortrait ? 195 : 155;
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+          ctx.fillStyle = "#181B22";
+          ctx.beginPath();
+          ctx.roundRect(cx + 44, amtY, cardW - 88, amtH, 10);
+          ctx.fill();
+          ctx.restore();
+
+          st.drawText("$4,200,000,000", cx + 72, amtY + amtH * 0.5, {
+            size: isPortrait ? 64 : 82,
+            weight: 900,
+            family: MONO,
+            color: "#F59E0B",
+            baseline: "middle",
+            maxWidth: cardW - 144,
+            alpha: s3.alpha,
+          });
+
+          // Forensic ledger line items
+          const ledgerRows = [
+            ["SIGNATURE KEY:", "RSA-4096 MATCH · DIRECTOR ID #0081"],
+            ["RECOVERY ORDER:", "SWISS-CAYMAN ASSET FREEZE GRANTED"],
+            ["FILING STATUS:", "PUBLIC INDICTMENT UNSEALED"],
+          ];
+          ledgerRows.forEach(([k, v], idx) => {
+            const ly = amtY + amtH + (isPortrait ? 78 + idx * 125 : 58 + idx * 62);
+            st.drawText(k, cx + 48, ly, {
+              size: isPortrait ? 20 : 21,
+              weight: 800,
+              family: MONO,
+              color: "#7C2D12",
+              alpha: s3.alpha,
+            });
+            st.drawText(v, isPortrait ? cx + 48 : cx + 310, isPortrait ? ly + 38 : ly, {
+              size: isPortrait ? 24 : 23,
+              weight: 700,
+              family: MONO,
+              color: "#18181B",
+              maxWidth: isPortrait ? cardW - 96 : cardW - 360,
+              alpha: s3.alpha,
+            });
+          });
+
+          // Heavy crimson DECLASSIFIED stamp slam
+          drawStamp(
+            ctx,
+            st,
+            cx + cardW * (isPortrait ? 0.55 : 0.74),
+            cy + cardH * (isPortrait ? 0.84 : 0.72),
+            "DECLASSIFIED",
+            stampProg,
+            {
+              color: "#DC2626",
+              angle: -0.15,
+              size: isPortrait ? 44 : 52,
+            }
+          );
+        });
+      }
+
+      // Captions & Chapter Rail
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(10, 12, 16, 0.92)",
+        color: "#F8FAFC",
+        accent: "#EF4444",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#EF4444",
+        track: "rgba(255, 255, 255, 0.14)",
+        textColor: "rgba(226, 232, 240, 0.6)",
+        activeTextColor: "#FFFFFF",
+      });
+    });
+  </script>
+</body>
+</html>

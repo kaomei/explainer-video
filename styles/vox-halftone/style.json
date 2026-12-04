@@ -1,0 +1,20 @@
+{
+  "id": "vox-halftone",
+  "station": "01-editorial",
+  "stationTitleEn": "Editorial & Investigation",
+  "stationTitleZh": "报刊拆解与深度调查",
+  "order": 1,
+  "titleEn": "Vox Paper & Highlighter",
+  "titleZh": "暖纸荧光笔拆解",
+  "taglineEn": "Tactile newsprint grain, torn-paper evidence cards, yellow marker sweeps, and spring-loaded charts.",
+  "taglineZh": "暖米黄新闻纸纹、撕纸证据卡片、荧光笔划重点与弹簧数据图表，一秒拉满百万播放商业拆解质感。",
+  "palette": ["#F4EFE4", "#171513", "#FDE047", "#E11D48", "#2563EB"],
+  "bgm": "editorial_pulse",
+  "bestForEn": ["Journalism & policy explainers", "Business model breakdowns", "Economics & consumer psychology"],
+  "bestForZh": ["商业模式拆解", "经济学与消费心理科普", "深度新闻与行业调查"],
+  "demoTitleEn": "The Hidden Profit Inside $29 Flights",
+  "demoTitleZh": "29美元特价机票的真实利润表",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Procedural Paper", "Highlighter Physics", "Data Charts"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "bar-chart-race",
+  "station": "08-kinetic",
+  "stationTitleEn": "High-Tempo Rankings & Simulations",
+  "stationTitleZh": "快节奏榜单与粒子模拟",
+  "order": 30,
+  "titleEn": "Dynamic Leaderboard Race",
+  "titleZh": "年度动态排行榜超车竞速",
+  "taglineEn": "Continuous 2020–2026 horizontal bar-chart race with smooth rank-swap overtakes, live axis rescaling, and giant year watermark.",
+  "taglineZh": "丝滑插值的 2020–2026 年度排位竞速：横向彩条动态超车、数值实时跳动与巨型年份水印。",
+  "palette": ["#0A0F1C", "#10B981", "#38BDF8", "#A855F7", "#F43F5E"],
+  "bgm": "finance_drive",
+  "bestForEn": ["Market share & adoption history", "Tech ecosystem overtaking stories", "Multi-year revenue leaderboards"],
+  "bestForZh": ["市场份额十年变迁", "技术赛道逆袭超车史", "全球品牌与营收排位赛"],
+  "demoTitleEn": "How AI-Native Workflows Overtook the Stack (2020–2026)",
+  "demoTitleZh": "AI 原生工作流如何从垫底逆袭登顶 (2020–2026)",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Continuous Rank Interpolation", "Dynamic Axis Scaling", "Watermark Typography"]
+}

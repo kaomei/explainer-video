@@ -1,0 +1,20 @@
+{
+  "id": "nyt-scrollstory",
+  "station": "01-editorial",
+  "stationTitleEn": "Editorial & Investigation",
+  "stationTitleZh": "报刊拆解与深度调查",
+  "order": 2,
+  "titleEn": "Editorial Scrollytelling",
+  "titleZh": "数据新闻长卷叙事",
+  "taglineEn": "Crisp ivory newsroom typography, hairline column rules, shaded divergence curves, and precision data callouts.",
+  "taglineZh": "纽约时报式象牙白数据长卷、衬线大标题、极细分割线与红灰剪刀差面积图，赋予宏观议题顶级媒体的权威叙事感。",
+  "palette": ["#FAF9F5", "#121212", "#D0021B", "#334155", "#D6D3CD"],
+  "bgm": "editorial_pulse",
+  "bestForEn": ["Data journalism & macroeconomics", "Public policy & housing reports", "Annual research takeaways"],
+  "bestForZh": ["数据新闻与宏观经济解读", "房地产与收入差距拆解", "年度行业研报可视化"],
+  "demoTitleEn": "When Home Prices Broke Away From Wages",
+  "demoTitleZh": "房价何时彻底甩开了工资涨幅",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Divergence Area Hatching", "Editorial Serif Grid", "Scrollytelling Camera"]
+}

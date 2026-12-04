@@ -1,0 +1,20 @@
+{
+  "id": "3d-globe-network",
+  "station": "05-maps",
+  "stationTitleEn": "Maps, History & Geopolitics",
+  "stationTitleZh": "3D 地图航线与历史沙盘",
+  "order": 18,
+  "titleEn": "Three.js Orbital Network",
+  "titleZh": "3D 地球卫星与海底光缆网",
+  "taglineEn": "Real-time Three.js WebGL globe, Fibonacci city beacons, pulsing subsea & satellite arcs, and crisp latency HUDs.",
+  "taglineZh": "真实 Three.js 3D 线框地球、斐波那契城市光点、跨洋海底光缆与近地轨道脉冲弧，硬核网络基础设施大片质感。",
+  "palette": ["#040B1A", "#0D2447", "#22D3EE", "#38BDF8", "#A855F7"],
+  "bgm": "cyber_grid",
+  "bestForEn": ["Cloud & internet infrastructure", "Satellite constellations & subsea cables", "Global fintech & AI network topology"],
+  "bestForZh": ["全球海底光缆与云计算网络", "低轨卫星星座与航天科普", "跨国金融结算与全球算力拓扑"],
+  "demoTitleEn": "99% of the Internet Lives on the Ocean Floor",
+  "demoTitleZh": "99% 的全球互联网数据都在海底狂奔",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Three.js WebGL", "3D Bezier Arcs", "Fibonacci Sphere", "Canvas 2D HUD"]
+}

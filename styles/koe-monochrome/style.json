@@ -1,0 +1,20 @@
+{
+  "id": "koe-monochrome",
+  "station": "02-minimal",
+  "stationTitleEn": "Minimalist Philosophy & Essays",
+  "stationTitleZh": "极简认知与哲学随笔",
+  "order": 5,
+  "titleEn": "Dan Koe Hairline & Orbits",
+  "titleZh": "极简黑白几何哲学",
+  "taglineEn": "Obsidian void, luminous 1.8px hairlines, orbital focus vectors, recursive choice trees, and essay typography.",
+  "taglineZh": "纯黑曜石底色、1.8px发光极细几何线、同心轨道指针与递归决策树，一秒进入百万粉认知哲学长视频心流。",
+  "palette": ["#07080A", "#F8FAFC", "#FDE68A", "#64748B", "#1E293B"],
+  "bgm": "minimal_pad",
+  "bestForEn": ["Creator philosophy & mental models", "Productivity & focus essays", "Systems thinking monologues"],
+  "bestForZh": ["个人成长与认知觉醒随笔", "专注力与精神熵增科普", "一人公司与系统思维独白"],
+  "demoTitleEn": "Entropy vs. Intentional Focus",
+  "demoTitleZh": "精神熵增与单点破局的几何学",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "1.8px Hairline Geometry", "Recursive Binary Tree", "Orbital Vector Physics"]
+}

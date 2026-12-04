@@ -1,0 +1,20 @@
+{
+  "id": "exploded-3d",
+  "station": "06-science",
+  "stationTitleEn": "Science, Space & Teardowns",
+  "stationTitleZh": "科学宇宙与工程剖面",
+  "order": 23,
+  "titleEn": "Three.js Exploded Teardown",
+  "titleZh": "3D 硬件分层爆炸拆解",
+  "taglineEn": "Real Three.js 3D hardware stack, smooth vertical Y-axis exploded teardown, copper/silicon PBR lighting, and leader callouts.",
+  "taglineZh": "真实 Three.js 硬件分层爆炸视图、均热板/HBM硅晶粒/中介层丝滑纵向拆解与引线规格标注，发布会级产品透视质感。",
+  "palette": ["#0B0F17", "#F59E0B", "#38BDF8", "#10B981", "#94A3B8"],
+  "bgm": "bento_warm",
+  "bestForEn": ["Semiconductor & AI chip teardowns", "Consumer electronics & hardware launches", "Battery & industrial product architecture"],
+  "bestForZh": ["AI 芯片与先进封装拆解", "硬核消费电子产品透视", "固态电池与精密硬件结构科普"],
+  "demoTitleEn": "Inside a 1,200W CoWoS AI Superchip",
+  "demoTitleZh": "拆开一颗 1200W 算力芯片的四层内脏",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Three.js WebGL", "Exploded View Kinematics", "3D-to-2D Projection", "Canvas Leader HUD"]
+}

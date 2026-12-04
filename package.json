@@ -1,0 +1,44 @@
+{
+  "name": "explainer-video",
+  "version": "1.0.0",
+  "description": "Open-source AI Agent Skill & Plugin for Google Antigravity, Claude Code & Codex: Turn any topic or script into pure-code motion graphics & YouTube explainer videos (32 styles, 16:9 & 9:16, $0 image API cost, MIT).",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Crazy Mei",
+    "url": "https://github.com/kaomei"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kaomei/explainer-video.git"
+  },
+  "homepage": "https://kaomei.github.io/explainer-video/",
+  "keywords": [
+    "explainer-video",
+    "motion-graphics",
+    "google-antigravity",
+    "antigravity-plugin",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "faceless-youtube",
+    "kinetic-typography",
+    "code-animation",
+    "threejs",
+    "canvas"
+  ],
+  "scripts": {
+    "render": "node core/render/render-video.mjs",
+    "readcheck": "node core/render/readcheck.mjs",
+    "serve": "node core/render/server.mjs",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "build:gallery": "node scripts/build-gallery.mjs",
+    "build:cards": "node scripts/build-readme-assets.mjs",
+    "mcp": "node mcp/server.mjs",
+    "test": "node tests/run-all-tests.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0",
+    "three": "^0.170.0"
+  }
+}

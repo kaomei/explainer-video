@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer CLI & Benchmark — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "../../runtime/stage.js";
+    import {
+      clamp,
+      lerp,
+      spring,
+      stagger,
+      sceneWindow,
+      withAlpha,
+      Easing,
+    } from "../../runtime/motion.js";
+    import {
+      drawTechGrid,
+      drawRadialGlow,
+      drawScanlines,
+      drawVignette,
+      drawCard,
+      drawWindowChrome,
+    } from "../../runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "cli-hacker-demo",
+      title: "60 FPS Video Build in 0.8s Cold Start",
+      duration: 12,
+      fps: 30,
+      bgm: "cyber_grid",
+      narration:
+        "Run npx explainer-video build at sixty frames per second. Parallel local workers saturate every core to hit one hundred percent in zero point eight seconds—with zero dollar API tax.",
+      chapters: [
+        { title: "01 · CLI Command", start: 0, end: 4 },
+        { title: "02 · Parallel Workers", start: 4, end: 8 },
+        { title: "03 · 0.8s Benchmark", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "One CLI command compiles pure code into 60 FPS video." },
+        { start: 4.1, end: 7.8, text: "Parallel local workers lock 100% deterministic frames." },
+        { start: 8.1, end: 11.8, text: "0.8s cold start. Local machine speed. $0 API tax." },
+      ],
+      events: [
+        { t: 0.3, sfx: "tick", gain: 0.75 },
+        { t: 2.0, sfx: "pop", gain: 0.75 },
+        { t: 4.1, sfx: "whoosh", gain: 0.7 },
+        { t: 8.15, sfx: "stamp", gain: 0.85 },
+      ],
+    });
+
+    const MONO = 'ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    function asciiBar(p, slots = 10) {
+      const filled = Math.round(clamp(p, 0, 1) * slots);
+      return `[${"█".repeat(filled)}${"░".repeat(Math.max(0, slots - filled))}] ${String(Math.round(clamp(p, 0, 1) * 100)).padStart(3, " ")}%`;
+    }
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Crisp #07090E developer launch film backdrop
+      ctx.fillStyle = "#07090E";
+      ctx.fillRect(0, 0, W, H);
+      drawRadialGlow(ctx, W * 0.5, H * 0.36, Math.max(W, H) * 0.5, "#10B981", 0.13);
+      drawRadialGlow(ctx, W * 0.78, H * 0.72, Math.max(W, H) * 0.4, "#38BDF8", 0.11);
+      drawTechGrid(ctx, W, H, {
+        spacing: 48,
+        minor: "rgba(56, 189, 248, 0.03)",
+        major: "rgba(16, 185, 129, 0.075)",
+        offsetY: t * 12,
+      });
+      drawScanlines(ctx, W, H, 0.045, 4);
+      drawVignette(ctx, W, H, 0.52, "#030407");
+
+      // Persistent top dev header
+      st.drawChip("OPEN-SOURCE RUNTIME · MIT", safe.left, safe.top + 4, {
+        size: isPortrait ? 18 : 17,
+        family: MONO,
+        bg: "rgba(16, 185, 129, 0.14)",
+        border: "rgba(16, 185, 129, 0.45)",
+        color: "#A7F3D0",
+        dotColor: "#10B981",
+      });
+      st.drawText("v2.4.0 · ARM64", safe.right, safe.top + 22, {
+        size: isPortrait ? 18 : 17,
+        weight: 700,
+        family: MONO,
+        color: "rgba(148, 163, 184, 0.78)",
+        align: "right",
+        baseline: "middle",
+      });
+
+      // Beat 1: 0s - 4.0s (Terminal typing $ npx explainer-video build --fps 60 + green checkmarks)
+      const s1 = sceneWindow(t, 0, 4.0, 0.25, 0.28);
+      if (s1.alpha > 0.01) {
+        const pop = spring(s1.localT, { stiffness: 190, damping: 20 });
+        st.useCamera({ zoom: lerp(0.97, 1.02, s1.p), y: lerp(20, 0, pop), t }, () => {
+          const termW = isPortrait ? safe.w - 16 : Math.min(1420, safe.w - 90);
+          const termH = isPortrait ? 920 : 560;
+          const termX = (W - termW) * 0.5;
+          const termY = isPortrait ? safe.top + 150 : safe.top + 105;
+
+          const inner = drawWindowChrome(ctx, st, termX, termY, termW, termH, {
+            title: "zsh — ~/explainer-video (main)",
+            dark: true,
+            radius: 18,
+            alpha: s1.alpha,
+            accent: "#10B981",
+          });
+
+          const fullCmd = "npx explainer-video build --fps 60";
+          const typedCount = Math.floor(clamp((s1.localT - 0.2) / 1.45, 0, 1) * fullCmd.length);
+          const typedCmd = fullCmd.slice(0, typedCount);
+          const showCursor = s1.localT < 1.85 || Math.floor(s1.localT * 4) % 2 === 0;
+          const cmdFontSize = isPortrait ? 27 : 34;
+          const lineX = inner.contentX + 12;
+          const cmdY = inner.contentY + (isPortrait ? 58 : 54);
+
+          st.drawText(
+            `$ ${typedCmd}${showCursor ? "▋" : ""}`,
+            lineX,
+            cmdY,
+            {
+              size: cmdFontSize,
+              weight: 700,
+              family: MONO,
+              color: "#F8FAFC",
+              maxWidth: inner.contentW - 24,
+              alpha: s1.alpha,
+            }
+          );
+
+          const logs = [
+            { t0: 1.8, text: "✓ Loaded deterministic stage & analytical spring math", meta: "12ms" },
+            { t0: 2.18, text: "✓ Verified 16:9 + 9:16 safe-zone bounding boxes", meta: "19ms" },
+            { t0: 2.56, text: "✓ Synthesized procedural WebAudio track (-14 LUFS)", meta: "28ms" },
+            { t0: 2.94, text: "✓ Ready to dispatch 4 local headless render workers", meta: "0 API calls" },
+          ];
+
+          const logGap = isPortrait ? 132 : 92;
+          logs.forEach((item, idx) => {
+            const lp = Easing.easeOutCubic(clamp((s1.localT - item.t0) / 0.35, 0, 1));
+            if (lp <= 0.02) return;
+            const ly = cmdY + (isPortrait ? 110 : 94) + idx * logGap + lerp(14, 0, lp);
+
+            st.drawText(item.text, lineX, ly, {
+              size: isPortrait ? 23 : 26,
+              weight: 600,
+              family: MONO,
+              color: "#34D399",
+              maxWidth: isPortrait ? inner.contentW - 24 : inner.contentW - 210,
+              alpha: s1.alpha * lp,
+            });
+
+            st.drawChip(item.meta, isPortrait ? lineX : inner.contentX + inner.contentW - 12, isPortrait ? ly + 22 : ly - 24, {
+              size: 17,
+              family: MONO,
+              align: isPortrait ? "left" : "right",
+              bg: "rgba(56, 189, 248, 0.14)",
+              border: "rgba(56, 189, 248, 0.4)",
+              color: "#7DD3FC",
+              alpha: s1.alpha * lp,
+            });
+          });
+        });
+      }
+
+      // Beat 2: 4.0s - 8.0s (Live parallel worker progress bars [██████████] 100%)
+      const s2 = sceneWindow(t, 4.0, 8.0, 0.28, 0.28);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.99, 1.03, s2.p), t }, () => {
+          const termW = isPortrait ? safe.w - 16 : Math.min(1420, safe.w - 90);
+          const termH = isPortrait ? 1020 : 600;
+          const termX = (W - termW) * 0.5;
+          const termY = isPortrait ? safe.top + 125 : safe.top + 92;
+
+          const inner = drawWindowChrome(ctx, st, termX, termY, termW, termH, {
+            title: "explainer-video · parallel-worker-pool (8 threads)",
+            dark: true,
+            radius: 18,
+            alpha: s2.alpha,
+            accent: "#38BDF8",
+          });
+
+          const totalP = clamp((s2.localT - 0.15) / 2.2, 0, 1);
+          const frameCount = Math.round(lerp(0, 720, Easing.easeOutCubic(totalP)));
+
+          st.drawText("PARALLEL RENDER POOL · 60.0 FPS LOCKED", inner.contentX + 12, inner.contentY + 42, {
+            size: isPortrait ? 25 : 28,
+            weight: 800,
+            family: MONO,
+            color: "#38BDF8",
+            alpha: s2.alpha,
+          });
+          st.drawText(`Frames: ${frameCount} / 720`, inner.contentX + inner.contentW - 12, inner.contentY + 42, {
+            size: isPortrait ? 22 : 25,
+            weight: 700,
+            family: MONO,
+            color: "#E2E8F0",
+            align: "right",
+            alpha: s2.alpha,
+          });
+
+          const workers = [
+            { name: "worker-01 · 16:9 Canvas", color: "#10B981", delay: 0.08, dur: 1.75 },
+            { name: "worker-02 · 9:16 Shorts", color: "#38BDF8", delay: 0.22, dur: 1.85 },
+            { name: "worker-03 · LUFS Audio", color: "#A855F7", delay: 0.14, dur: 1.55 },
+            { name: "worker-04 · H.264 Muxer", color: "#F59E0B", delay: 0.34, dur: 1.95 },
+          ];
+
+          const startY = inner.contentY + (isPortrait ? 102 : 92);
+          const rowH = isPortrait ? 195 : 108;
+
+          workers.forEach((w, idx) => {
+            const wp = Easing.easeOutCubic(clamp((s2.localT - w.delay) / w.dur, 0, 1));
+            const ry = startY + idx * rowH;
+
+            drawCard(ctx, inner.contentX + 8, ry, inner.contentW - 16, rowH - 18, {
+              radius: 14,
+              fill: "rgba(15, 23, 42, 0.78)",
+              stroke: wp >= 0.99 ? withAlpha(w.color, 0.6) : "rgba(255,255,255,0.09)",
+              shadowBlur: 0,
+              alpha: s2.alpha,
+            });
+
+            if (isPortrait) {
+              st.drawText(w.name, inner.contentX + 30, ry + 48, {
+                size: 25,
+                weight: 700,
+                family: MONO,
+                color: "#F8FAFC",
+                alpha: s2.alpha,
+              });
+              st.drawText(asciiBar(wp, 10), inner.contentX + 30, ry + 108, {
+                size: 28,
+                weight: 800,
+                family: MONO,
+                color: w.color,
+                alpha: s2.alpha,
+              });
+              // Vector glow bar underneath
+              ctx.save();
+              ctx.globalAlpha = s2.alpha;
+              ctx.fillStyle = "rgba(255,255,255,0.08)";
+              ctx.beginPath();
+              ctx.roundRect(inner.contentX + 30, ry + 132, inner.contentW - 76, 12, 6);
+              ctx.fill();
+              ctx.fillStyle = w.color;
+              ctx.beginPath();
+              ctx.roundRect(inner.contentX + 30, ry + 132, Math.max(8, (inner.contentW - 76) * wp), 12, 6);
+              ctx.fill();
+              ctx.restore();
+            } else {
+              st.drawText(w.name, inner.contentX + 32, ry + (rowH - 18) * 0.5, {
+                size: 24,
+                weight: 700,
+                family: MONO,
+                color: "#F8FAFC",
+                baseline: "middle",
+                alpha: s2.alpha,
+              });
+
+              // Vector sleek fill bar in middle
+              const barX = inner.contentX + 430;
+              const barW = inner.contentW - 830;
+              const barY = ry + (rowH - 18) * 0.5 - 10;
+              ctx.save();
+              ctx.globalAlpha = s2.alpha;
+              ctx.fillStyle = "rgba(255,255,255,0.08)";
+              ctx.beginPath();
+              ctx.roundRect(barX, barY, barW, 20, 10);
+              ctx.fill();
+              ctx.fillStyle = w.color;
+              ctx.beginPath();
+              ctx.roundRect(barX, barY, Math.max(10, barW * wp), 20, 10);
+              ctx.fill();
+              ctx.restore();
+
+              st.drawText(asciiBar(wp, 10), inner.contentX + inner.contentW - 32, ry + (rowH - 18) * 0.5, {
+                size: 24,
+                weight: 800,
+                family: MONO,
+                color: w.color,
+                align: "right",
+                baseline: "middle",
+                alpha: s2.alpha,
+              });
+            }
+          });
+        });
+      }
+
+      // Beat 3: 8.0s - 12.0s (Dramatic Benchmark Comparison: 0.8s Cold Start · $0 API Tax)
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.28, 0.22);
+      if (s3.alpha > 0.01) {
+        const slam = spring(s3.localT, { stiffness: 185, damping: 18 });
+        st.useCamera({ zoom: lerp(0.96, 1.02, s3.p), t }, () => {
+          const boxW = isPortrait ? safe.w - 16 : Math.min(1380, safe.w - 110);
+          const boxH = isPortrait ? 1040 : 610;
+          const boxX = (W - boxW) * 0.5;
+          const boxY = isPortrait ? safe.top + 120 : safe.top + 92;
+
+          drawCard(ctx, boxX, boxY + lerp(26, 0, slam), boxW, boxH, {
+            radius: 24,
+            fill: "rgba(11, 16, 26, 0.95)",
+            stroke: "rgba(16, 185, 129, 0.48)",
+            strokeWidth: 2,
+            alpha: s3.alpha,
+            accentTop: "#10B981",
+          });
+
+          const padX = isPortrait ? 42 : 64;
+          const headY = boxY + (isPortrait ? 78 : 74) + lerp(26, 0, slam);
+
+          st.drawChip("BENCHMARK · 1080P MP4 BUILD", boxX + padX, headY - 26, {
+            size: 18,
+            family: MONO,
+            bg: "rgba(245, 158, 11, 0.16)",
+            border: "rgba(245, 158, 11, 0.5)",
+            color: "#FDE68A",
+            alpha: s3.alpha,
+          });
+
+          st.drawText("0.8s Cold Start · $0 API Tax", boxX + padX, headY + (isPortrait ? 78 : 88), {
+            size: isPortrait ? 52 : 68,
+            weight: 900,
+            color: "#FFFFFF",
+            maxWidth: boxW - padX * 2,
+            alpha: s3.alpha,
+          });
+
+          st.drawText("60x faster startup than cloud render queues — 100% local & deterministic", boxX + padX, headY + (isPortrait ? 136 : 146), {
+            size: isPortrait ? 23 : 25,
+            weight: 500,
+            color: "#94A3B8",
+            maxWidth: boxW - padX * 2,
+            alpha: s3.alpha,
+          });
+
+          // 2 Comparison Rows
+          const rows = [
+            {
+              label: "explainer-video CLI",
+              sub: "0.8s Cold Start · $0.00 / video",
+              ratio: 0.06,
+              color: "#10B981",
+              badge: "60x FASTER",
+            },
+            {
+              label: "Legacy Cloud Render API",
+              sub: "48.0s Queue + Spin-up · $19.00 / mo",
+              ratio: 1.0,
+              color: "#EF4444",
+              badge: "API TAX",
+            },
+          ];
+
+          const compY = headY + (isPortrait ? 210 : 204);
+          const compGap = isPortrait ? 280 : 152;
+
+          rows.forEach((r, idx) => {
+            const rp = Easing.easeOutQuart(clamp((s3.localT - 0.25 - idx * 0.2) / 1.1, 0, 1));
+            const ry = compY + idx * compGap;
+            const trackW = boxW - padX * 2;
+
+            st.drawText(r.label, boxX + padX, ry, {
+              size: isPortrait ? 30 : 28,
+              weight: 800,
+              family: MONO,
+              color: "#F8FAFC",
+              alpha: s3.alpha * rp,
+            });
+
+            st.drawChip(r.badge, boxX + boxW - padX, ry - 26, {
+              size: 18,
+              family: MONO,
+              align: "right",
+              bg: withAlpha(r.color, 0.18),
+              border: withAlpha(r.color, 0.55),
+              color: "#FFFFFF",
+              alpha: s3.alpha * rp,
+            });
+
+            // Bar track
+            const barY = ry + (isPortrait ? 32 : 24);
+            const barH = isPortrait ? 38 : 30;
+            ctx.save();
+            ctx.globalAlpha = s3.alpha * rp;
+            ctx.fillStyle = "rgba(255,255,255,0.07)";
+            ctx.beginPath();
+            ctx.roundRect(boxX + padX, barY, trackW, barH, 10);
+            ctx.fill();
+
+            ctx.fillStyle = r.color;
+            ctx.beginPath();
+            ctx.roundRect(boxX + padX, barY, Math.max(24, trackW * r.ratio * rp), barH, 10);
+            ctx.fill();
+            ctx.restore();
+
+            st.drawText(r.sub, boxX + padX, barY + barH + (isPortrait ? 44 : 36), {
+              size: isPortrait ? 24 : 23,
+              weight: 700,
+              family: MONO,
+              color: idx === 0 ? "#6EE7B7" : "#FCA5A5",
+              alpha: s3.alpha * rp,
+            });
+          });
+        });
+      }
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(7, 9, 14, 0.9)",
+        color: "#F8FAFC",
+        accent: "#10B981",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#10B981",
+        track: "rgba(255,255,255,0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

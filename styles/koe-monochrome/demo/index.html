@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dan Koe Hairline & Orbits — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, createRng, withAlpha, Easing, TAU } from "/core/runtime/motion.js";
+    import { drawRadialGlow } from "/core/runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "koe-monochrome",
+      title: "Entropy vs. Intentional Focus",
+      duration: 12,
+      fps: 30,
+      bg: "#07080A",
+      chapters: [
+        { title: "01 · Orbital Singularity", start: 0, end: 4 },
+        { title: "02 · Recursive Choice Tree", start: 4, end: 8 },
+        { title: "03 · Pruning Thesis", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Without a fixed aim, your attention scatters into psychic entropy." },
+        { start: 4.1, end: 7.8, text: "Every daily decision bifurcates into noise—or one compounding path." },
+        { start: 8.1, end: 11.8, text: "Clarity is the art of pruning a thousand branches every morning." },
+      ],
+      events: [
+        { t: 0.2, sfx: "ping", gain: 0.72 },
+        { t: 1.4, sfx: "tick", gain: 0.65 },
+        { t: 4.05, sfx: "whoosh", gain: 0.6 },
+        { t: 5.8, sfx: "pop", gain: 0.7 },
+        { t: 8.15, sfx: "ping", gain: 0.68 },
+      ],
+    });
+
+    const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+    // Precompute deterministic star-dust field
+    const STARS = (() => {
+      const rng = createRng(505);
+      const arr = [];
+      for (let i = 0; i < 85; i++) {
+        arr.push({
+          nx: rng(),
+          ny: rng(),
+          r: 0.7 + rng() * 1.6,
+          speed: 4 + rng() * 12,
+          phase: rng() * TAU,
+          baseA: 0.12 + rng() * 0.36,
+        });
+      }
+      return arr;
+    })();
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Pure obsidian background + deterministic star-dust
+      ctx.fillStyle = "#07080A";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      for (const s of STARS) {
+        const sx = s.nx * W;
+        const sy = ((s.ny * H - t * s.speed) % H + H) % H;
+        const tw = 0.65 + 0.35 * Math.sin(t * 2.1 + s.phase);
+        ctx.fillStyle = withAlpha("#F8FAFC", s.baseA * tw);
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Top minimalist hairline header
+      ctx.save();
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 40);
+      ctx.lineTo(safe.right, safe.top + 40);
+      ctx.stroke();
+      ctx.restore();
+
+      st.drawText("ESSAY V  ·  ARCHITECTURE OF ATTENTION", safe.left, safe.top + 24, {
+        size: 16,
+        weight: 600,
+        family: MONO,
+        color: "rgba(248, 250, 252, 0.62)",
+        letterSpacing: 2.5,
+      });
+      st.drawText("05 // MONOCHROME", safe.right, safe.top + 24, {
+        size: 16,
+        weight: 600,
+        family: MONO,
+        color: "rgba(253, 230, 138, 0.78)",
+        align: "right",
+        letterSpacing: 2,
+      });
+
+      // =========================================================================
+      // BEAT 1 (0 - 4s): Glowing Point -> Concentric Orbits & Ticking Focus Vector
+      // =========================================================================
+      const s1 = sceneWindow(t, 0, 4.1, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.96, 1.03, s1.p), t }, () => {
+          const cx = W * 0.5;
+          const cy = isPortrait ? safe.top + 660 : H * 0.5 + 15;
+          const maxR = isPortrait ? 310 : 265;
+
+          // Title above orbit
+          st.drawText("ONE POINT OF INTENTION", cx, safe.top + (isPortrait ? 132 : 108), {
+            size: isPortrait ? 36 : 42,
+            weight: 300,
+            family: SANS,
+            color: "#F8FAFC",
+            align: "center",
+            letterSpacing: 5,
+            alpha: s1.alpha,
+          });
+
+          drawRadialGlow(ctx, cx, cy, maxR * 1.15, "#F8FAFC", 0.08 * s1.alpha);
+
+          // Crosshair axes
+          ctx.save();
+          ctx.globalAlpha = s1.alpha;
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - maxR - 55, cy);
+          ctx.lineTo(cx + maxR + 55, cy);
+          ctx.moveTo(cx, cy - maxR - 40);
+          ctx.lineTo(cx, cy + maxR + 40);
+          ctx.stroke();
+
+          // 3 Concentric 1.8px hairline orbital rings expanding out
+          const radii = [maxR * 0.38, maxR * 0.68, maxR];
+          radii.forEach((r, idx) => {
+            const pRing = spring(Math.max(0, s1.localT - 0.18 - idx * 0.22), { stiffness: 140, damping: 18 });
+            const curR = r * pRing;
+            if (curR <= 2) return;
+
+            ctx.strokeStyle = idx === 2 ? "rgba(248, 250, 252, 0.72)" : "rgba(248, 250, 252, 0.36)";
+            ctx.lineWidth = 1.8;
+            ctx.setLineDash(idx === 1 ? [8, 10] : []);
+            ctx.beginPath();
+            ctx.arc(cx, cy, curR, 0, TAU * clamp(pRing * 1.1, 0, 1));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Orbiting node bead on each ring
+            const ang = -Math.PI * 0.5 + t * (idx % 2 === 0 ? 0.65 : -0.45) + idx * 1.4;
+            const bx = cx + Math.cos(ang) * curR;
+            const by = cy + Math.sin(ang) * curR;
+            ctx.fillStyle = "#F8FAFC";
+            ctx.beginPath();
+            ctx.arc(bx, by, 4, 0, TAU);
+            ctx.fill();
+          });
+
+          // Ticking focus vector locking toward -45 deg (upper-right clarity vector)
+          const vecP = Easing.easeOutQuart(clamp((s1.localT - 0.65) / 1.4, 0, 1));
+          const stepTicks = Math.floor(s1.localT * 6) / 6;
+          const vecAngle = lerp(Math.PI * 0.85, -Math.PI * 0.28, Easing.easeOutBack(clamp((stepTicks - 0.4) / 1.8, 0, 1), 0.9));
+          const vecLen = maxR * 1.06 * vecP;
+          const vx = cx + Math.cos(vecAngle) * vecLen;
+          const vy = cy + Math.sin(vecAngle) * vecLen;
+
+          ctx.strokeStyle = "#FDE68A";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(vx, vy);
+          ctx.stroke();
+
+          ctx.fillStyle = "#FDE68A";
+          ctx.beginPath();
+          ctx.arc(vx, vy, 5.5, 0, TAU);
+          ctx.fill();
+
+          // Central glowing singularity point
+          const corePulse = 5 + Math.sin(t * 4) * 1.2;
+          drawRadialGlow(ctx, cx, cy, 42, "#FDE68A", 0.42 * s1.alpha);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(cx, cy, corePulse, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+
+          // Clean labels outside orbital circle
+          if (isPortrait) {
+            st.drawText("ENTROPY = SCATTERED VECTORS", cx, cy + maxR + 88, {
+              size: 21,
+              weight: 500,
+              family: MONO,
+              color: "#64748B",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s1.alpha,
+            });
+            st.drawText("FOCUS = ALIGNED SINGULAR VECTOR", cx, cy + maxR + 134, {
+              size: 22,
+              weight: 700,
+              family: MONO,
+              color: "#FDE68A",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s1.alpha * vecP,
+            });
+          } else {
+            st.drawText("DRIFT // NOISE", safe.left + 20, cy - 16, {
+              size: 19,
+              weight: 600,
+              family: MONO,
+              color: "#64748B",
+              letterSpacing: 2.5,
+              alpha: s1.alpha,
+            });
+            st.drawText("360° ENTROPY", safe.left + 20, cy + 20, {
+              size: 26,
+              weight: 300,
+              family: SANS,
+              color: "#94A3B8",
+              letterSpacing: 2,
+              alpha: s1.alpha,
+            });
+
+            st.drawText("VECTOR LOCK", safe.right - 20, cy - 16, {
+              size: 19,
+              weight: 700,
+              family: MONO,
+              color: "#FDE68A",
+              align: "right",
+              letterSpacing: 2.5,
+              alpha: s1.alpha * vecP,
+            });
+            st.drawText("01 SINGULAR AIM", safe.right - 20, cy + 20, {
+              size: 26,
+              weight: 600,
+              family: SANS,
+              color: "#F8FAFC",
+              align: "right",
+              letterSpacing: 2,
+              alpha: s1.alpha * vecP,
+            });
+          }
+        });
+      }
+
+      // =========================================================================
+      // BEAT 2 (4 - 8s): 5-Level Symmetric Recursive Binary Decision Tree
+      // =========================================================================
+      const s2 = sceneWindow(t, 3.95, 8.1, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.98, 1.025, s2.p), y: lerp(8, -6, s2.p), t }, () => {
+          const cx = W * 0.5;
+          const headY = safe.top + (isPortrait ? 124 : 104);
+
+          st.drawText("THE BIFURCATION OF DAILY CHOICES", cx, headY, {
+            size: isPortrait ? 32 : 38,
+            weight: 300,
+            family: SANS,
+            color: "#F8FAFC",
+            align: "center",
+            letterSpacing: 4,
+            alpha: s2.alpha,
+          });
+
+          // 5 levels (depth 0..4 => 1, 2, 4, 8, 16 nodes), growing bottom-up in 16:9 or top-down in 9:16
+          // Let's grow bottom-to-top like an ascending tree of mastery!
+          const treeBottom = isPortrait ? safe.top + 1140 : safe.bottom - 145;
+          const treeTop = headY + (isPortrait ? 135 : 95);
+          const treeW = isPortrait ? safe.w - 60 : Math.min(1380, safe.w - 140);
+          const levels = 5; // 0, 1, 2, 3, 4
+
+          // Optimal golden path bitmask at each step: [0, 1, 0, 1] (zig-zagging toward center-right apex)
+          const optChoices = [1, 0, 1, 1];
+          const levelNodes = [];
+          for (let d = 0; d < levels; d++) {
+            const count = 1 << d;
+            const ly = lerp(treeBottom, treeTop, d / (levels - 1));
+            const span = d === 0 ? 0 : treeW * (1 - Math.pow(0.52, d));
+            const row = [];
+            for (let k = 0; k < count; k++) {
+              const u = count === 1 ? 0.5 : k / (count - 1);
+              row.push({ x: cx - span * 0.5 + u * span, y: ly });
+            }
+            levelNodes.push(row);
+          }
+
+          // Compute optimal node index at each level
+          const optIdx = [0];
+          for (let d = 0; d < levels - 1; d++) {
+            optIdx.push(optIdx[d] * 2 + optChoices[d]);
+          }
+
+          ctx.save();
+          ctx.globalAlpha = s2.alpha;
+
+          // Draw all passive hairline branches level by level
+          for (let d = 0; d < levels - 1; d++) {
+            const segP = Easing.easeOutCubic(clamp((s2.localT - d * 0.34) / 0.55, 0, 1));
+            if (segP <= 0.01) continue;
+
+            for (let k = 0; k < levelNodes[d].length; k++) {
+              const p0 = levelNodes[d][k];
+              for (let branch = 0; branch < 2; branch++) {
+                const childIdx = k * 2 + branch;
+                const p1 = levelNodes[d + 1][childIdx];
+                const isOpt = k === optIdx[d] && childIdx === optIdx[d + 1];
+
+                const tx = lerp(p0.x, p1.x, segP);
+                const ty = lerp(p0.y, p1.y, segP);
+
+                ctx.strokeStyle = isOpt ? "#FDE68A" : "rgba(248, 250, 252, 0.22)";
+                ctx.lineWidth = isOpt ? 2.8 : 1.6;
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+              }
+            }
+          }
+
+          // Draw nodes & glowing optimal path beads
+          for (let d = 0; d < levels; d++) {
+            const nodeP = clamp((s2.localT - d * 0.34) * 2.5, 0, 1);
+            if (nodeP <= 0.01) continue;
+            levelNodes[d].forEach((pt, k) => {
+              const isOpt = k === optIdx[d];
+              if (isOpt) {
+                drawRadialGlow(ctx, pt.x, pt.y, 28, "#FDE68A", 0.38 * s2.alpha * nodeP);
+              }
+              ctx.fillStyle = isOpt ? "#FDE68A" : "#64748B";
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, isOpt ? 5.5 : 3.2, 0, TAU);
+              ctx.fill();
+            });
+          }
+          ctx.restore();
+
+          // Root & Apex clean labels
+          const rootPt = levelNodes[0][0];
+          const apexPt = levelNodes[levels - 1][optIdx[levels - 1]];
+
+          st.drawChip("DAY 01 · INITIAL IMPULSE", rootPt.x, rootPt.y + 18, {
+            size: 17,
+            weight: 600,
+            family: MONO,
+            bg: "rgba(15, 23, 42, 0.85)",
+            border: "rgba(248, 250, 252, 0.32)",
+            color: "#E2E8F0",
+            align: "center",
+            alpha: s2.alpha,
+          });
+
+          const apexShow = clamp((s2.localT - 1.55) / 0.5, 0, 1);
+          if (apexShow > 0.05) {
+            st.drawChip("COMPOUND MASTERY (1 OF 16 PATHS)", clamp(apexPt.x, safe.left + 230, safe.right - 230), apexPt.y - 54, {
+              size: 18,
+              weight: 700,
+              family: MONO,
+              bg: "rgba(253, 230, 138, 0.14)",
+              border: "#FDE68A",
+              color: "#FDE68A",
+              align: "center",
+              alpha: s2.alpha * apexShow,
+            });
+          }
+        });
+      }
+
+      // =========================================================================
+      // BEAT 3 (8 - 12s): Zoom Into Clean Philosophical Thesis Frame
+      // =========================================================================
+      const s3 = sceneWindow(t, 7.95, 12.0, 0.3, 0.25);
+      if (s3.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.95, 1.03, s3.p), t }, () => {
+          const cx = W * 0.5;
+          const cy = isPortrait ? safe.top + 690 : H * 0.5 - 10;
+          const frameW = isPortrait ? safe.w - 36 : Math.min(1320, safe.w - 140);
+          const frameH = isPortrait ? 640 : 450;
+          const fx = cx - frameW * 0.5;
+          const fy = cy - frameH * 0.5;
+
+          drawRadialGlow(ctx, cx, cy, frameW * 0.45, "#F8FAFC", 0.06 * s3.alpha);
+
+          // Architectural 1.8px hairline frame + subtle corner crosshairs
+          const pBox = Easing.easeOutQuart(clamp(s3.localT / 0.9, 0, 1));
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.65)";
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(fx, fy, frameW, frameH);
+
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.18)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(fx + 14, fy + 14, frameW - 28, frameH - 28);
+
+          // Corner geometric circles
+          [
+            [fx, fy],
+            [fx + frameW, fy],
+            [fx, fy + frameH],
+            [fx + frameW, fy + frameH],
+          ].forEach(([px, py]) => {
+            ctx.fillStyle = "#07080A";
+            ctx.beginPath();
+            ctx.arc(px, py, 6 * pBox, 0, TAU);
+            ctx.fill();
+            ctx.strokeStyle = "#FDE68A";
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          st.drawText("AXIOM 01  ·  SUBTRACTIVE CLARITY", cx, fy + (isPortrait ? 88 : 78), {
+            size: 18,
+            weight: 600,
+            family: MONO,
+            color: "#FDE68A",
+            align: "center",
+            letterSpacing: 3,
+            alpha: s3.alpha,
+          });
+
+          const line1Y = cy - (isPortrait ? 52 : 36);
+          st.drawText("Focus is not saying yes to one priority.", cx, line1Y, {
+            size: isPortrait ? 36 : 48,
+            weight: 300,
+            family: SANS,
+            color: "#CBD5E1",
+            align: "center",
+            maxWidth: frameW - 80,
+            alpha: s3.alpha,
+          });
+
+          st.drawText("It is pruning 1,000 branches at dawn.", cx, line1Y + (isPortrait ? 72 : 76), {
+            size: isPortrait ? 38 : 50,
+            weight: 700,
+            family: SANS,
+            color: "#F8FAFC",
+            align: "center",
+            maxWidth: frameW - 80,
+            alpha: s3.alpha * clamp((s3.localT - 0.35) / 0.6, 0, 1),
+          });
+
+          // Subtle center hairline divider + metric
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+          ctx.strokeStyle = "rgba(253, 230, 138, 0.55)";
+          ctx.lineWidth = 1.8;
+          const ruleHalf = 140 * pBox;
+          ctx.beginPath();
+          ctx.moveTo(cx - ruleHalf, fy + frameH - (isPortrait ? 128 : 108));
+          ctx.lineTo(cx + ruleHalf, fy + frameH - (isPortrait ? 128 : 108));
+          ctx.stroke();
+          ctx.restore();
+
+          st.drawText("ELIMINATE DRIFT  ·  COMPOUND DIRECTION", cx, fy + frameH - (isPortrait ? 74 : 62), {
+            size: 18,
+            weight: 600,
+            family: MONO,
+            color: "#94A3B8",
+            align: "center",
+            letterSpacing: 2.8,
+            alpha: s3.alpha,
+          });
+        });
+      }
+
+      // Captions & Chapter Rail
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(12, 14, 18, 0.9)",
+        color: "#F8FAFC",
+        accent: "#FDE68A",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#F8FAFC",
+        track: "rgba(248, 250, 252, 0.14)",
+        textColor: "rgba(248, 250, 252, 0.5)",
+        activeTextColor: "#FDE68A",
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keynote Bento Grid — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, smoothstep, withAlpha, Easing } from "/core/runtime/motion.js";
+    import {
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+    } from "/core/runtime/primitives.js";
+
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    const stage = new ExplainerStage({
+      id: "bento-apple",
+      title: "Inside the M-Series Neural Engine",
+      duration: 12,
+      fps: 30,
+      bgm: "bento_warm",
+      chapters: [
+        { title: "01 · Architecture Grid", start: 0, end: 4 },
+        { title: "02 · 14.2x Token Speed", start: 4, end: 8 },
+        { title: "03 · Zero-Copy Memory", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Five co-designed silicon blocks power local LLM inference." },
+        { start: 4.1, end: 7.8, text: "Speculative decoding hits 14.2x token throughput on-device." },
+        { start: 8.1, end: 11.8, text: "Unified 512 GB/s memory & zero-copy DMA eliminate bottlenecks." },
+      ],
+      events: [
+        { t: 0.18, sfx: "pop", gain: 0.75 },
+        { t: 4.05, sfx: "whoosh", gain: 0.7 },
+        { t: 5.2, sfx: "tick", gain: 0.65 },
+        { t: 8.05, sfx: "whoosh", gain: 0.7 },
+        { t: 8.85, sfx: "chime", gain: 0.75 },
+      ],
+    });
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Titanium dark studio background
+      ctx.fillStyle = "#0A0C10";
+      ctx.fillRect(0, 0, W, H);
+      drawRadialGlow(ctx, W * 0.32, H * 0.26, Math.max(W, H) * 0.52, "#8B5CF6", 0.13);
+      drawRadialGlow(ctx, W * 0.72, H * 0.62, Math.max(W, H) * 0.48, "#38BDF8", 0.11);
+
+      // Compute Bento Tile Geometry for 16:9 and 9:16
+      const gap = 22;
+      const gridTop = safe.top + (isPortrait ? 88 : 78);
+      let tiles = [];
+
+      if (!isPortrait) {
+        const row1H = 380;
+        const row2H = 320;
+        const t0W = Math.round((safe.w - gap) * 0.56);
+        const t1W = safe.w - gap - t0W;
+        const row2W = (safe.w - gap * 2) / 3;
+
+        tiles = [
+          { x: safe.left, y: gridTop, w: t0W, h: row1H },
+          { x: safe.left + t0W + gap, y: gridTop, w: t1W, h: row1H },
+          { x: safe.left, y: gridTop + row1H + gap, w: row2W, h: row2H },
+          { x: safe.left + row2W + gap, y: gridTop + row1H + gap, w: row2W, h: row2H },
+          { x: safe.left + (row2W + gap) * 2, y: gridTop + row1H + gap, w: row2W, h: row2H },
+        ];
+      } else {
+        const row1H = 440;
+        const row2H = 400;
+        const row3H = 360;
+        const halfW = (safe.w - gap) / 2;
+
+        tiles = [
+          { x: safe.left, y: gridTop, w: safe.w, h: row1H },
+          { x: safe.left, y: gridTop + row1H + gap, w: halfW, h: row2H },
+          { x: safe.left + halfW + gap, y: gridTop + row1H + gap, w: halfW, h: row2H },
+          { x: safe.left, y: gridTop + row1H + row2H + gap * 2, w: halfW, h: row3H },
+          { x: safe.left + halfW + gap, y: gridTop + row1H + row2H + gap * 2, w: halfW, h: row3H },
+        ];
+      }
+
+      // Camera Focus Envelope: Beat 2 (4.0s -> 8.0s) zooms smoothly into Tile 0 center
+      const zoomIn = smoothstep(4.0, 4.75, t) * (1 - smoothstep(7.35, 8.15, t));
+      const beat3Glow = smoothstep(8.05, 8.75, t);
+
+      const t0Center = {
+        x: tiles[0].x + tiles[0].w * 0.5,
+        y: tiles[0].y + tiles[0].h * 0.5,
+      };
+      const targetCamX = (t0Center.x - W * 0.5) * zoomIn;
+      const targetCamY = (t0Center.y - H * 0.46) * zoomIn;
+      const camZoom = lerp(1.0, isPortrait ? 1.12 : 1.36, zoomIn);
+
+      // Dim non-focused elements during Beat 2 closeup so peripheral text never clips screen edges
+      const secondaryDim = lerp(1.0, 0.08, zoomIn);
+      const beat3FocusDim = lerp(1.0, 0.55, beat3Glow);
+
+      st.useCamera({ x: targetCamX, y: targetCamY, zoom: camZoom, t }, () => {
+        // Keynote Eyebrow Header
+        st.drawText("SILICON ARCHITECTURE · NEURAL ENGINE X4", safe.left, safe.top + 26, {
+          size: isPortrait ? 18 : 19,
+          weight: 800,
+          family: MONO,
+          color: "#8B5CF6",
+          letterSpacing: 1.8,
+          alpha: secondaryDim,
+        });
+        st.drawText("KEYNOTE OVERVIEW", safe.right, safe.top + 26, {
+          size: isPortrait ? 18 : 19,
+          weight: 700,
+          color: "#94A3B8",
+          align: "right",
+          alpha: secondaryDim,
+        });
+
+        // --- TILE 0: 14.2x Token Speed (Hero Focus in Beat 2) ---
+        {
+          const b = tiles[0];
+          const p0 = spring(t - 0.08, { stiffness: 180, damping: 19 });
+          const yOff = lerp(34, 0, p0);
+          const a0 = clamp(p0, 0, 1) * lerp(1.0, 0.65, beat3Glow);
+          const activeStroke = zoomIn > 0.2 ? "#8B5CF6" : "rgba(255,255,255,0.14)";
+
+          if (zoomIn > 0.05) {
+            drawRadialGlow(ctx, b.x + b.w * 0.5, b.y + b.h * 0.5, b.w * 0.65, "#8B5CF6", 0.24 * zoomIn);
+          }
+
+          drawCard(ctx, b.x, b.y + yOff, b.w, b.h, {
+            radius: 28,
+            fill: "#141821",
+            stroke: activeStroke,
+            strokeWidth: lerp(1.5, 2.8, zoomIn),
+            alpha: a0,
+          });
+
+          st.drawChip("SPECULATIVE DECODING", b.x + 34, b.y + yOff + 30, {
+            size: 17,
+            weight: 800,
+            family: MONO,
+            bg: "rgba(139, 92, 246, 0.18)",
+            border: "#8B5CF6",
+            color: "#DDD6FE",
+            alpha: a0,
+          });
+
+          st.drawText("14.2x", b.x + 34, b.y + yOff + 168, {
+            size: isPortrait ? 82 : 88,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: a0,
+          });
+
+          st.drawText("Token Speed", b.x + 34, b.y + yOff + 224, {
+            size: 30,
+            weight: 800,
+            color: "#C4B5FD",
+            alpha: a0,
+          });
+
+          st.drawText("1,840 tok/s sustained FP4 draft-verify", b.x + 34, b.y + yOff + b.h - 38, {
+            size: 20,
+            weight: 600,
+            color: "#94A3B8",
+            alpha: a0,
+          });
+
+          // Animated Mini-Bars inside right side of Tile 0
+          const barAreaX = b.x + b.w * 0.52;
+          const barAreaW = b.w * 0.42;
+          const barBottom = b.y + yOff + b.h - 82;
+          const maxBarH = b.h - 165;
+          const heights = [0.24, 0.42, 0.61, 0.82, 1.0];
+          const labels = ["CPU", "GPU", "NPU-1", "NPU-2", "X4"];
+          const slotW = barAreaW / heights.length;
+
+          heights.forEach((ratio, idx) => {
+            const grow = clamp((t - 0.35 - idx * 0.08) / 0.65, 0, 1);
+            const liveBoost = zoomIn * Math.sin(t * 6 + idx) * 0.04;
+            const bh = Math.max(12, maxBarH * clamp(ratio + liveBoost, 0.1, 1.05) * Easing.easeOutQuart(grow));
+            const bx = barAreaX + idx * slotW + slotW * 0.16;
+            const bw = slotW * 0.68;
+
+            ctx.save();
+            ctx.globalAlpha = a0;
+            ctx.fillStyle = idx === 4 ? "#8B5CF6" : idx >= 3 ? "#38BDF8" : "rgba(148,163,184,0.28)";
+            ctx.beginPath();
+            ctx.roundRect(bx, barBottom - bh, bw, bh, [10, 10, 4, 4]);
+            ctx.fill();
+            ctx.restore();
+
+            st.drawText(labels[idx], bx + bw / 2, barBottom + 24, {
+              size: 15,
+              weight: 700,
+              family: MONO,
+              color: idx === 4 ? "#DDD6FE" : "#64748B",
+              align: "center",
+              alpha: a0,
+              decorative: true,
+            });
+          });
+        }
+
+        // --- TILE 1: 512 GB/s Unified Memory (Illuminated in Beat 3) ---
+        {
+          const b = tiles[1];
+          const p1 = spring(t - 0.18, { stiffness: 180, damping: 19 });
+          const yOff = lerp(34, 0, p1);
+          const a1 = clamp(p1, 0, 1) * secondaryDim;
+
+          if (beat3Glow > 0.05) {
+            drawRadialGlow(ctx, b.x + b.w * 0.5, b.y + b.h * 0.5, b.w * 0.7, "#38BDF8", 0.25 * beat3Glow);
+          }
+
+          drawCard(ctx, b.x, b.y + yOff, b.w, b.h, {
+            radius: 28,
+            fill: "#141821",
+            stroke: beat3Glow > 0.2 ? "#38BDF8" : "rgba(255,255,255,0.12)",
+            strokeWidth: lerp(1.5, 3, beat3Glow),
+            alpha: a1,
+          });
+
+          st.drawText("UNIFIED KV-CACHE", b.x + 32, b.y + yOff + 52, {
+            size: 17,
+            weight: 800,
+            family: MONO,
+            color: "#38BDF8",
+            alpha: a1,
+          });
+
+          st.drawText(isPortrait ? "512 GB/s" : "512 GB/s", b.x + 32, b.y + yOff + 150, {
+            size: isPortrait ? 58 : 74,
+            weight: 900,
+            color: "#F8FAFC",
+            maxWidth: b.w - 64,
+            alpha: a1,
+          });
+
+          st.drawText("Memory Bandwidth", b.x + 32, b.y + yOff + 206, {
+            size: isPortrait ? 24 : 28,
+            weight: 800,
+            color: "#BAE6FD",
+            alpha: a1,
+          });
+
+          // Bandwidth utilization bar
+          const barY = b.y + yOff + b.h - 92;
+          const barW = b.w - 64;
+          const fillRatio = clamp(0.88 + Math.sin(t * 4) * 0.04, 0, 1) * clamp((t - 0.5) / 0.8, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = a1;
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.beginPath();
+          ctx.roundRect(b.x + 32, barY, barW, 18, 9);
+          ctx.fill();
+          ctx.fillStyle = "#38BDF8";
+          ctx.beginPath();
+          ctx.roundRect(b.x + 32, barY, Math.max(16, barW * fillRatio), 18, 9);
+          ctx.fill();
+          ctx.restore();
+
+          st.drawText("128K Context Residency", b.x + 32, b.y + yOff + b.h - 34, {
+            size: 18,
+            weight: 600,
+            color: "#94A3B8",
+            maxWidth: b.w - 64,
+            alpha: a1,
+          });
+        }
+
+        // --- TILE 2: Zero-Copy DMA Fabric (Illuminated in Beat 3) ---
+        {
+          const b = tiles[2];
+          const p2 = spring(t - 0.28, { stiffness: 180, damping: 19 });
+          const yOff = lerp(34, 0, p2);
+          const a2 = clamp(p2, 0, 1) * secondaryDim;
+
+          if (beat3Glow > 0.05) {
+            drawRadialGlow(ctx, b.x + b.w * 0.5, b.y + b.h * 0.5, b.w * 0.7, "#8B5CF6", 0.25 * beat3Glow);
+          }
+
+          drawCard(ctx, b.x, b.y + yOff, b.w, b.h, {
+            radius: 28,
+            fill: "#141821",
+            stroke: beat3Glow > 0.2 ? "#8B5CF6" : "rgba(255,255,255,0.12)",
+            strokeWidth: lerp(1.5, 3, beat3Glow),
+            alpha: a2,
+          });
+
+          st.drawText("SHARED TENSOR BUS", b.x + 32, b.y + yOff + 52, {
+            size: 17,
+            weight: 800,
+            family: MONO,
+            color: "#A78BFA",
+            alpha: a2,
+          });
+
+          st.drawText("Zero-Copy", b.x + 32, b.y + yOff + 142, {
+            size: isPortrait ? 54 : 60,
+            weight: 900,
+            color: "#F8FAFC",
+            maxWidth: b.w - 64,
+            alpha: a2,
+          });
+
+          st.drawText("0 PCIe Duplication", b.x + 32, b.y + yOff + 196, {
+            size: 24,
+            weight: 700,
+            color: "#DDD6FE",
+            alpha: a2,
+          });
+
+          // Animated zero-copy bus pulse between GPU & NPU pills
+          const busY = b.y + yOff + b.h - 56;
+          ctx.save();
+          ctx.globalAlpha = a2;
+          ctx.strokeStyle = "#8B5CF6";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(b.x + 36, busY);
+          ctx.lineTo(b.x + b.w - 36, busY);
+          ctx.stroke();
+          const pktX = lerp(b.x + 42, b.x + b.w - 42, (t * 0.9) % 1);
+          ctx.beginPath();
+          ctx.arc(pktX, busY, 7, 0, Math.PI * 2);
+          ctx.fillStyle = "#38BDF8";
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // --- TILE 3: 4-Bit Quantized Matrix ---
+        {
+          const b = tiles[3];
+          const p3 = spring(t - 0.36, { stiffness: 180, damping: 19 });
+          const yOff = lerp(34, 0, p3);
+          const a3 = clamp(p3, 0, 1) * secondaryDim * beat3FocusDim;
+
+          drawCard(ctx, b.x, b.y + yOff, b.w, b.h, {
+            radius: 28,
+            fill: "#141821",
+            stroke: "rgba(255,255,255,0.12)",
+            alpha: a3,
+          });
+
+          st.drawText("NATIVE INT4 / FP4", b.x + 32, b.y + yOff + 52, {
+            size: 17,
+            weight: 800,
+            family: MONO,
+            color: "#38BDF8",
+            alpha: a3,
+          });
+
+          st.drawText("99.4%", b.x + 32, b.y + yOff + 144, {
+            size: isPortrait ? 60 : 64,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: a3,
+          });
+
+          st.drawText("FP16 Parity Retained", b.x + 32, b.y + yOff + 198, {
+            size: 24,
+            weight: 700,
+            color: "#CBD5E1",
+            maxWidth: b.w - 64,
+            alpha: a3,
+          });
+
+          st.drawText("3.6x Smaller Footprint", b.x + 32, b.y + yOff + b.h - 38, {
+            size: 19,
+            weight: 600,
+            color: "#94A3B8",
+            maxWidth: b.w - 64,
+            alpha: a3,
+          });
+        }
+
+        // --- TILE 4: 18W Thermal Envelope ---
+        {
+          const b = tiles[4];
+          const p4 = spring(t - 0.44, { stiffness: 180, damping: 19 });
+          const yOff = lerp(34, 0, p4);
+          const a4 = clamp(p4, 0, 1) * secondaryDim * beat3FocusDim;
+
+          drawCard(ctx, b.x, b.y + yOff, b.w, b.h, {
+            radius: 28,
+            fill: "#141821",
+            stroke: "rgba(255,255,255,0.12)",
+            alpha: a4,
+          });
+
+          st.drawText("THERMAL EFFICIENCY", b.x + 32, b.y + yOff + 52, {
+            size: 17,
+            weight: 800,
+            family: MONO,
+            color: "#34D399",
+            alpha: a4,
+          });
+
+          st.drawText("18 Watts", b.x + 32, b.y + yOff + 144, {
+            size: isPortrait ? 56 : 62,
+            weight: 900,
+            color: "#F8FAFC",
+            maxWidth: b.w - 64,
+            alpha: a4,
+          });
+
+          st.drawText("3.8x Perf / Watt", b.x + 32, b.y + yOff + 198, {
+            size: 24,
+            weight: 700,
+            color: "#A7F3D0",
+            alpha: a4,
+          });
+
+          st.drawText("Fanless Sustained Load", b.x + 32, b.y + yOff + b.h - 38, {
+            size: 19,
+            weight: 600,
+            color: "#94A3B8",
+            maxWidth: b.w - 64,
+            alpha: a4,
+          });
+        }
+      });
+
+      drawVignette(ctx, W, H, 0.34, "#030407");
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(10, 12, 16, 0.9)",
+        color: "#F8FAFC",
+        accent: "#8B5CF6",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#8B5CF6",
+        track: "rgba(255, 255, 255, 0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

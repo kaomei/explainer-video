@@ -1,0 +1,20 @@
+{
+  "id": "empire-timeline",
+  "station": "03-finance",
+  "stationTitleEn": "Finance, Markets & Wealth",
+  "stationTitleZh": "华尔街财经与商业复盘",
+  "order": 11,
+  "titleEn": "Corporate Rise & Fall",
+  "titleZh": "商业帝国兴衰编年史",
+  "taglineEn": "Documentary slate chronicle with warm gold era rulers, $320B peak-and-collapse valuation mountains, and post-mortem cards.",
+  "taglineZh": "纪录片级深岩灰叙事、鎏金年代标尺、3200亿美元市值巅峰崩塌山峰图与三大战略转折复盘卡片。",
+  "palette": ["#0D1117", "#EAB308", "#F43F5E", "#94A3B8", "#F8FAFC"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Corporate rise-and-fall documentaries", "Tech & retail empire histories", "M&A blunders & strategic post-mortems"],
+  "bestForZh": ["商业帝国兴衰复盘", "科技与零售巨头编年史", "经典商业败局与战略拆解"],
+  "demoTitleEn": "From $320B Titan to Total Collapse",
+  "demoTitleZh": "从3200亿市值霸主到帝国崩塌",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Chronological Ruler", "Peak-Collapse Mountain", "Archival Cards"]
+}

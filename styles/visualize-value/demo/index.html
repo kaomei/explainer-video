@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stark Contrast Leverage — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, sceneWindow, Easing, TAU } from "/core/runtime/motion.js";
+
+    const stage = new ExplainerStage({
+      id: "visualize-value",
+      title: "Selling Time vs. Building Leverage",
+      duration: 12,
+      fps: 30,
+      bg: "#09090B",
+      chapters: [
+        { title: "01 · Linear vs Exponential", start: 0, end: 4 },
+        { title: "02 · The Fulcrum", start: 4, end: 8 },
+        { title: "03 · High Leverage Venn", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Renting out your hours yields linear steps; code and media compound." },
+        { start: 4.1, end: 7.8, text: "Place the fulcrum close to the load—one tiny input lifts massive output." },
+        { start: 8.1, end: 11.8, text: "Combine specific knowledge with permissionless media for infinite leverage." },
+      ],
+      events: [
+        { t: 0.2, sfx: "tick", gain: 0.72 },
+        { t: 1.35, sfx: "whoosh", gain: 0.7 },
+        { t: 4.1, sfx: "pop", gain: 0.78 },
+        { t: 5.65, sfx: "stamp", gain: 0.75 },
+        { t: 8.2, sfx: "ping", gain: 0.75 },
+      ],
+    });
+
+    const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Pure stark #09090B void + crisp outer rule
+      ctx.fillStyle = "#09090B";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.strokeStyle = "#27272A";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 40);
+      ctx.lineTo(safe.right, safe.top + 40);
+      ctx.stroke();
+      ctx.restore();
+
+      st.drawText("VISUAL APHORISM // LEVERAGE MECHANICS", safe.left, safe.top + 24, {
+        size: 16,
+        weight: 800,
+        family: MONO,
+        color: "#A1A1AA",
+        letterSpacing: 2.2,
+      });
+      st.drawText("FIG. 06", safe.right, safe.top + 24, {
+        size: 16,
+        weight: 800,
+        family: MONO,
+        color: "#FAFAFA",
+        align: "right",
+        letterSpacing: 2,
+      });
+
+      // =========================================================================
+      // BEAT 1 (0 - 4s): Linear Labor Staircase vs Code & Media Exponential
+      // =========================================================================
+      const s1 = sceneWindow(t, 0, 4.1, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        const pDraw = Easing.easeInOutCubic(clamp((s1.localT - 0.15) / 2.1, 0, 1));
+        st.useCamera({ zoom: lerp(0.98, 1.02, s1.p), t }, () => {
+          const gap = 36;
+          const panels = isPortrait
+            ? [
+                { x: safe.left, y: safe.top + 88, w: safe.w, h: 550, mode: "linear" },
+                { x: safe.left, y: safe.top + 676, w: safe.w, h: 550, mode: "expo" },
+              ]
+            : [
+                { x: safe.left, y: safe.top + 88, w: (safe.w - gap) / 2, h: 660, mode: "linear" },
+                { x: safe.left + (safe.w + gap) / 2, y: safe.top + 88, w: (safe.w - gap) / 2, h: 660, mode: "expo" },
+              ];
+
+          panels.forEach((pan) => {
+            const isExpo = pan.mode === "expo";
+            ctx.save();
+            ctx.globalAlpha = s1.alpha;
+            ctx.strokeStyle = isExpo ? "#FAFAFA" : "#3F3F46";
+            ctx.lineWidth = isExpo ? 2 : 1.5;
+            ctx.strokeRect(pan.x, pan.y, pan.w, pan.h);
+
+            // Inner plot axes
+            const px0 = pan.x + 64;
+            const py0 = pan.y + pan.h - 76;
+            const pw = pan.w - 128;
+            const ph = pan.h - 195;
+
+            ctx.strokeStyle = "#3F3F46";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(px0, py0 - ph);
+            ctx.lineTo(px0, py0);
+            ctx.lineTo(px0 + pw, py0);
+            ctx.stroke();
+
+            if (!isExpo) {
+              // Flat linear staircase (6 steps reaching only 38% height)
+              const steps = 6;
+              const vis = pDraw * steps;
+              ctx.strokeStyle = "#A1A1AA";
+              ctx.lineWidth = 3.2;
+              ctx.beginPath();
+              ctx.moveTo(px0, py0);
+              for (let i = 0; i < steps; i++) {
+                const seg = clamp(vis - i, 0, 1);
+                if (seg <= 0) break;
+                const sx0 = px0 + (i / steps) * pw;
+                const sx1 = px0 + ((i + Math.min(0.5, seg) * 2) / steps) * pw;
+                const sy0 = py0 - (i / steps) * (ph * 0.38);
+                const sy1 = py0 - ((i + clamp((seg - 0.5) * 2, 0, 1)) / steps) * (ph * 0.38);
+                ctx.lineTo(sx1, sy0);
+                if (seg > 0.5) ctx.lineTo(sx1, sy1);
+              }
+              ctx.stroke();
+            } else {
+              // Steep compounding exponential curve
+              const samples = 56;
+              ctx.strokeStyle = "#FAFAFA";
+              ctx.lineWidth = 4.2;
+              ctx.beginPath();
+              let tipX = px0;
+              let tipY = py0;
+              for (let i = 0; i <= samples; i++) {
+                const u = (i / samples) * pDraw;
+                const ex = px0 + u * pw;
+                const ey = py0 - ((Math.exp(u * 4.2) - 1) / (Math.exp(4.2) - 1)) * ph;
+                if (i === 0) ctx.moveTo(ex, ey);
+                else ctx.lineTo(ex, ey);
+                tipX = ex;
+                tipY = ey;
+              }
+              ctx.stroke();
+
+              // Solid stark white beacon at exponential tip
+              ctx.fillStyle = "#FAFAFA";
+              ctx.beginPath();
+              ctx.arc(tipX, tipY, 8, 0, TAU);
+              ctx.fill();
+            }
+            ctx.restore();
+
+            st.drawText(isExpo ? "CODE & MEDIA LEVERAGE" : "LINEAR LABOR", pan.x + 48, pan.y + 54, {
+              size: isPortrait ? 28 : 30,
+              weight: 900,
+              family: SANS,
+              color: isExpo ? "#FAFAFA" : "#A1A1AA",
+              letterSpacing: 1.5,
+              alpha: s1.alpha,
+            });
+            st.drawText(
+              isExpo ? "BUILD ONCE · SELL INFINITELY" : "1 HOUR IN = 1 UNIT OUT",
+              pan.x + 48,
+              pan.y + 92,
+              {
+                size: 18,
+                weight: 700,
+                family: MONO,
+                color: "#71717A",
+                letterSpacing: 1.4,
+                alpha: s1.alpha,
+              }
+            );
+
+            st.drawText("TIME INPUT →", pan.x + pan.w - 54, pan.y + pan.h - 28, {
+              size: 16,
+              weight: 700,
+              family: MONO,
+              color: "#71717A",
+              align: "right",
+              alpha: s1.alpha,
+            });
+          });
+        });
+      }
+
+      // =========================================================================
+      // BEAT 2 (4 - 8s): Architectural Fulcrum Triangle Lifting Massive Output
+      // =========================================================================
+      const s2 = sceneWindow(t, 3.95, 8.1, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        const tiltSpring = spring(Math.max(0, s2.localT - 0.55), { stiffness: 135, damping: 15 });
+        st.useCamera({ zoom: lerp(0.98, 1.025, s2.p), t }, () => {
+          const cx = W * 0.5;
+          st.drawText("GIVE ME A LEVER LONG ENOUGH", cx, safe.top + (isPortrait ? 126 : 112), {
+            size: isPortrait ? 36 : 48,
+            weight: 900,
+            family: SANS,
+            color: "#FAFAFA",
+            align: "center",
+            letterSpacing: 3,
+            alpha: s2.alpha,
+          });
+
+          // Ground line & fulcrum pivot (shifted toward right so left arm is 3x longer!)
+          const groundY = isPortrait ? safe.top + 1060 : safe.bottom - 185;
+          const beamSpan = isPortrait ? safe.w - 90 : 1260;
+          const pivotX = cx + beamSpan * 0.2;
+          const triH = isPortrait ? 110 : 120;
+          const pivotY = groundY - triH;
+
+          // Beam tilt: positive angle pushes left arm down & lifts right monolith UP!
+          // Wait: in canvas (+y down), rotating clockwise (+angle) pushes right side down and left side up.
+          // Rotating counter-clockwise (-angle) pushes left side (-x) DOWN and right side (+x) UP!
+          const angle = lerp(0.11, -0.16, clamp(tiltSpring, 0, 1.15));
+          const leftArm = beamSpan * 0.68;
+          const rightArm = beamSpan * 0.3;
+
+          ctx.save();
+          ctx.globalAlpha = s2.alpha;
+
+          // Baseline horizon rule
+          ctx.strokeStyle = "#3F3F46";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx - beamSpan * 0.55, groundY);
+          ctx.lineTo(cx + beamSpan * 0.55, groundY);
+          ctx.stroke();
+
+          // Crisp solid white equilateral fulcrum triangle
+          ctx.fillStyle = "#FAFAFA";
+          ctx.beginPath();
+          ctx.moveTo(pivotX, pivotY);
+          ctx.lineTo(pivotX - triH * 0.62, groundY);
+          ctx.lineTo(pivotX + triH * 0.62, groundY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Rotated lever beam + input weight + massive output monolith
+          ctx.save();
+          ctx.translate(pivotX, pivotY);
+          ctx.rotate(angle);
+
+          // Stark lever beam
+          ctx.strokeStyle = "#FAFAFA";
+          ctx.lineWidth = 7;
+          ctx.lineCap = "square";
+          ctx.beginPath();
+          ctx.moveTo(-leftArm, 0);
+          ctx.lineTo(rightArm, 0);
+          ctx.stroke();
+
+          // Tiny 1x input weight dropping onto far left end
+          const dropP = Easing.easeOutCubic(clamp(s2.localT / 0.55, 0, 1));
+          const inSize = isPortrait ? 52 : 58;
+          const inY = lerp(-180, -inSize - 4, dropP);
+          ctx.fillStyle = "#FAFAFA";
+          ctx.fillRect(-leftArm + 10, inY, inSize, inSize);
+
+          // Massive hatched 100x output block resting on short right arm
+          const outW = isPortrait ? 190 : 240;
+          const outH = isPortrait ? 210 : 250;
+          const outX = rightArm - outW - 6;
+          const outY = -outH - 4;
+
+          ctx.fillStyle = "#09090B";
+          ctx.fillRect(outX, outY, outW, outH);
+          ctx.strokeStyle = "#FAFAFA";
+          ctx.lineWidth = 3.5;
+          ctx.strokeRect(outX, outY, outW, outH);
+
+          // Diagonal hatch lines inside massive monolith
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(outX, outY, outW, outH);
+          ctx.clip();
+          ctx.strokeStyle = "rgba(250, 250, 250, 0.25)";
+          ctx.lineWidth = 1.8;
+          for (let h = -outH; h < outW + outH; h += 18) {
+            ctx.beginPath();
+            ctx.moveTo(outX + h, outY + outH);
+            ctx.lineTo(outX + h + outH, outY);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Label inside massive block
+          st.drawText("100X", outX + outW / 2, outY + outH * 0.45, {
+            size: isPortrait ? 44 : 54,
+            weight: 900,
+            family: SANS,
+            color: "#FAFAFA",
+            align: "center",
+            baseline: "middle",
+            alpha: s2.alpha,
+          });
+          st.drawText("OUTPUT", outX + outW / 2, outY + outH * 0.68, {
+            size: 18,
+            weight: 800,
+            family: MONO,
+            color: "#A1A1AA",
+            align: "center",
+            baseline: "middle",
+            letterSpacing: 2,
+            alpha: s2.alpha,
+          });
+
+          ctx.restore();
+          ctx.restore();
+
+          // Static clean labels below ground line (zero rotation collision)
+          st.drawText("1X INPUT DECISION", pivotX - leftArm + 40, groundY + 48, {
+            size: 19,
+            weight: 800,
+            family: MONO,
+            color: "#A1A1AA",
+            letterSpacing: 1.5,
+            alpha: s2.alpha,
+          });
+          st.drawText("FULCRUM: CODE & MEDIA", pivotX, groundY + (isPortrait ? 96 : 48), {
+            size: 19,
+            weight: 800,
+            family: MONO,
+            color: "#FAFAFA",
+            align: "center",
+            letterSpacing: 1.5,
+            alpha: s2.alpha,
+          });
+        });
+      }
+
+      // =========================================================================
+      // BEAT 3 (8 - 12s): Two-Circle Venn Diagram Converging on "HIGH LEVERAGE"
+      // =========================================================================
+      const s3 = sceneWindow(t, 7.95, 12.0, 0.3, 0.25);
+      if (s3.alpha > 0.01) {
+        const conv = Easing.easeInOutQuart(clamp(s3.localT / 1.45, 0, 1));
+        st.useCamera({ zoom: lerp(0.97, 1.03, s3.p), t }, () => {
+          const cx = W * 0.5;
+          const cy = isPortrait ? safe.top + 730 : H * 0.5 + 22;
+
+          st.drawText("PERMISSIONLESS COMPOUNDING", cx, safe.top + (isPortrait ? 124 : 106), {
+            size: isPortrait ? 34 : 44,
+            weight: 900,
+            family: SANS,
+            color: "#FAFAFA",
+            align: "center",
+            letterSpacing: 3,
+            alpha: s3.alpha,
+          });
+
+          const R = isPortrait ? 265 : 255;
+          const offset = lerp(R * 1.28, R * 0.54, conv);
+
+          const c1 = isPortrait ? { x: cx, y: cy - offset } : { x: cx - offset, y: cy };
+          const c2 = isPortrait ? { x: cx, y: cy + offset } : { x: cx + offset, y: cy };
+
+          ctx.save();
+          ctx.globalAlpha = s3.alpha;
+
+          // Circle outlines
+          ctx.strokeStyle = "#FAFAFA";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(c1.x, c1.y, R, 0, TAU);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(c2.x, c2.y, R, 0, TAU);
+          ctx.stroke();
+
+          // Solid #FAFAFA lens intersection via geometric clip
+          const lensAlpha = clamp((conv - 0.25) / 0.75, 0, 1);
+          if (lensAlpha > 0.01) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(c1.x, c1.y, R, 0, TAU);
+            ctx.clip();
+            ctx.beginPath();
+            ctx.arc(c2.x, c2.y, R, 0, TAU);
+            ctx.fillStyle = `rgba(250, 250, 250, ${lensAlpha})`;
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Outer circle labels placed safely away from central overlap lens
+          if (isPortrait) {
+            st.drawText("SPECIFIC KNOWLEDGE", cx, c1.y - R * 0.52, {
+              size: 24,
+              weight: 800,
+              family: MONO,
+              color: "#A1A1AA",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+            st.drawText("SCALABLE MEDIA", cx, c2.y + R * 0.56, {
+              size: 24,
+              weight: 800,
+              family: MONO,
+              color: "#A1A1AA",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+          } else {
+            st.drawText("SPECIFIC", c1.x - R * 0.48, cy - 16, {
+              size: 24,
+              weight: 800,
+              family: MONO,
+              color: "#A1A1AA",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+            st.drawText("KNOWLEDGE", c1.x - R * 0.48, cy + 18, {
+              size: 24,
+              weight: 800,
+              family: MONO,
+              color: "#A1A1AA",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+
+            st.drawText("SCALABLE", c2.x + R * 0.48, cy - 16, {
+              size: 24,
+              weight: 800,
+              family: MONO,
+              color: "#A1A1AA",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+            st.drawText("MEDIA", c2.x + R * 0.48, cy + 18, {
+              size: 24,
+              weight: 800,
+              family: MONO,
+              color: "#A1A1AA",
+              align: "center",
+              letterSpacing: 2,
+              alpha: s3.alpha,
+            });
+          }
+
+          // Inverted black text inside luminous white Venn intersection
+          if (lensAlpha > 0.55) {
+            const txtA = s3.alpha * clamp((lensAlpha - 0.5) * 2, 0, 1);
+            st.drawText("HIGH", cx, cy - 18, {
+              size: isPortrait ? 32 : 34,
+              weight: 900,
+              family: SANS,
+              color: "#09090B",
+              align: "center",
+              baseline: "middle",
+              letterSpacing: 2,
+              alpha: txtA,
+            });
+            st.drawText("LEVERAGE", cx, cy + 22, {
+              size: isPortrait ? 32 : 34,
+              weight: 900,
+              family: SANS,
+              color: "#09090B",
+              align: "center",
+              baseline: "middle",
+              letterSpacing: 2,
+              alpha: txtA,
+            });
+          }
+        });
+      }
+
+      // Captions & Chapter Rail
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(24, 24, 27, 0.92)",
+        color: "#FAFAFA",
+        accent: "#FAFAFA",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#FAFAFA",
+        track: "rgba(250, 250, 250, 0.16)",
+        textColor: "rgba(250, 250, 250, 0.48)",
+        activeTextColor: "#FAFAFA",
+      });
+    });
+  </script>
+</body>
+</html>

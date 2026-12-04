@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vox Paper & Highlighter — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, stagger, sceneWindow, Easing } from "/core/runtime/motion.js";
+    import {
+      drawPaperBackground,
+      drawRippedPaperCard,
+      drawHighlighter,
+      drawBarChart,
+      drawLineChart,
+      drawStamp,
+    } from "/core/runtime/primitives.js";
+
+    const stage = new ExplainerStage({
+      id: "vox-halftone",
+      title: "The Hidden Profit Inside $29 Flights",
+      duration: 12,
+      fps: 30,
+      bgm: "editorial_pulse",
+      narration:
+        "How does an airline sell a twenty-nine dollar ticket and still make money? Because the seat itself loses nineteen dollars. The real profit hides in baggage fees, seat selection, and bank miles.",
+      chapters: [
+        { title: "01 · The $29 Paradox", start: 0, end: 4 },
+        { title: "02 · Real Profit Split", start: 4, end: 8 },
+        { title: "03 · The Ancillary Boom", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "How can a $29 flight actually turn a profit?" },
+        { start: 4.1, end: 7.8, text: "The base fare loses $19 — add-on fees make +$64." },
+        { start: 8.1, end: 11.8, text: "Ancillary revenue surged 410% over the past decade." },
+      ],
+      events: [
+        { t: 0.2, sfx: "paper_flip", gain: 0.8 },
+        { t: 1.15, sfx: "marker", gain: 0.85 },
+        { t: 4.05, sfx: "whoosh", gain: 0.65 },
+        { t: 6.1, sfx: "stamp", gain: 0.75 },
+        { t: 8.1, sfx: "pop", gain: 0.7 },
+      ],
+    });
+
+    const SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+      drawPaperBackground(ctx, W, H, "#F4EFE4", "#171513", 101);
+
+      // Subtle top editorial masthead rule
+      ctx.save();
+      ctx.strokeStyle = "rgba(23, 21, 19, 0.18)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, safe.top + 42);
+      ctx.lineTo(safe.right, safe.top + 42);
+      ctx.stroke();
+      ctx.restore();
+
+      st.drawText("INVESTIGATIVE BRIEFING · AVIATION ECONOMICS", safe.left, safe.top + 28, {
+        size: isPortrait ? 19 : 18,
+        weight: 800,
+        color: "#57534E",
+        letterSpacing: 2,
+      });
+      st.drawText("FIG. 01—03", safe.right, safe.top + 28, {
+        size: isPortrait ? 19 : 18,
+        weight: 700,
+        color: "#78716C",
+        align: "right",
+      });
+
+      // Beat 1: 0s - 4s (The $29 Ticket Paradox)
+      const s1 = sceneWindow(t, 0, 4.15, 0.35, 0.35);
+      if (s1.alpha > 0.01) {
+        const camZoom = lerp(0.97, 1.03, s1.p);
+        st.useCamera({ zoom: camZoom, x: lerp(-12, 8, s1.p), t }, () => {
+          const cardW = isPortrait ? safe.w - 20 : Math.min(1180, safe.w * 0.72);
+          const cardH = isPortrait ? 680 : 480;
+          const cx = W / 2 - cardW / 2;
+          const cy = isPortrait ? safe.top + 190 : H / 2 - cardH / 2 - 15;
+          const drop = spring(s1.localT, { stiffness: 180, damping: 18 });
+
+          ctx.save();
+          ctx.globalAlpha = s1.alpha;
+          drawRippedPaperCard(ctx, cx, cy + lerp(40, 0, drop), cardW, cardH, {
+            fill: "#FFFDF9",
+            seed: 31,
+          });
+
+          // Boarding pass dashed divider
+          const divY = cy + cardH * 0.56 + lerp(40, 0, drop);
+          ctx.setLineDash([10, 8]);
+          ctx.strokeStyle = "rgba(23,21,19,0.2)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + 36, divY);
+          ctx.lineTo(cx + cardW - 36, divY);
+          ctx.stroke();
+          ctx.restore();
+
+          st.drawChip("BOARDING PASS · ECONOMY BASIC", cx + 48, cy + 42 + lerp(40, 0, drop), {
+            size: 18,
+            bg: "#FEF3C7",
+            border: "#F59E0B",
+            color: "#92400E",
+            alpha: s1.alpha,
+          });
+
+          const hlProg = clamp((s1.localT - 1.05) / 0.65, 0, 1);
+          const priceY = cy + (isPortrait ? 195 : 165) + lerp(40, 0, drop);
+          drawHighlighter(ctx, cx + 44, priceY - (isPortrait ? 62 : 70), isPortrait ? 415 : 468, isPortrait ? 82 : 90, hlProg, "#FDE047", 0.85 * s1.alpha);
+
+          st.drawText("$29 FARE", cx + 52, priceY, {
+            size: isPortrait ? 76 : 86,
+            weight: 900,
+            family: SERIF,
+            color: "#171513",
+            alpha: s1.alpha,
+          });
+
+          st.drawText("SFO  ────✈────  LAS", cx + (isPortrait ? 52 : cardW - 48), isPortrait ? priceY + 74 : priceY - 12, {
+            size: isPortrait ? 30 : 34,
+            weight: 800,
+            color: "#2563EB",
+            align: isPortrait ? "left" : "right",
+            alpha: s1.alpha,
+          });
+
+          const subP = clamp((s1.localT - 1.55) / 0.5, 0, 1);
+          st.drawText("Operating cost per passenger seat: $92", cx + 52, divY + 66, {
+            size: isPortrait ? 30 : 34,
+            weight: 700,
+            color: "#44403C",
+            alpha: s1.alpha * subP,
+          });
+          st.drawText("Ticket Margin: -$19 LOSS BEFORE TAKEOFF", cx + 52, divY + 124, {
+            size: isPortrait ? 30 : 34,
+            weight: 900,
+            color: "#E11D48",
+            alpha: s1.alpha * clamp((s1.localT - 2.0) / 0.45, 0, 1),
+          });
+        });
+      }
+
+      // Beat 2: 4s - 8s (Profit Breakdown Per Seat)
+      const s2 = sceneWindow(t, 4.0, 8.15, 0.35, 0.35);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.02, 1.0, s2.p), x: lerp(18, 0, s2.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 115 : 105);
+          drawHighlighter(ctx, safe.left, headY - 38, isPortrait ? 520 : 620, 50, clamp(s2.localT / 0.6, 0, 1), "#FDE047", 0.8 * s2.alpha);
+          st.drawText("Where the $45 Net Profit Actually Comes From", safe.left, headY, {
+            size: isPortrait ? 40 : 46,
+            weight: 900,
+            family: SERIF,
+            color: "#171513",
+            maxWidth: safe.w - 20,
+            alpha: s2.alpha,
+          });
+
+          const cardX = safe.left;
+          const cardY = headY + (isPortrait ? 70 : 54);
+          const cardW = safe.w;
+          const cardH = isPortrait ? 880 : 560;
+
+          drawRippedPaperCard(ctx, cardX, cardY, cardW, cardH, {
+            fill: "#FFFDF9",
+            seed: 52,
+            alpha: s2.alpha,
+          });
+
+          const bars = [
+            { label: "Carry-On Bag", value: 28, color: "#2563EB", format: (v) => `+$${Math.round(v)}` },
+            { label: "Seat Pick", value: 19, color: "#0284C7", format: (v) => `+$${Math.round(v)}` },
+            { label: "Card Miles", value: 17, color: "#E11D48", format: (v) => `+$${Math.round(v)}` },
+            { label: "Priority", value: 9, color: "#64748B", format: (v) => `+$${Math.round(v)}` },
+          ];
+
+          drawBarChart(
+            ctx,
+            st,
+            {
+              x: cardX + (isPortrait ? 44 : 80),
+              y: cardY + (isPortrait ? 90 : 75),
+              w: cardW - (isPortrait ? 88 : 160),
+              h: cardH - (isPortrait ? 210 : 165),
+            },
+            bars,
+            clamp((s2.localT - 0.2) / 1.4, 0, 1),
+            {
+              horizontal: isPortrait,
+              maxVal: 34,
+              labelColor: "#292524",
+              valueColor: "#171513",
+              radius: 12,
+            }
+          );
+
+          drawStamp(
+            ctx,
+            st,
+            cardX + cardW - (isPortrait ? 220 : 250),
+            cardY + (isPortrait ? cardH - 95 : 120),
+            "+$64 ADD-ONS",
+            clamp((s2.localT - 1.8) / 0.5, 0, 1),
+            { color: "#E11D48", size: isPortrait ? 32 : 36, angle: -0.1 }
+          );
+        });
+      }
+
+      // Beat 3: 8s - 12s (10-Year Ancillary Revenue Curve)
+      const s3 = sceneWindow(t, 8.0, 12.0, 0.35, 0.25);
+      if (s3.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.98, 1.03, s3.p), y: lerp(10, -6, s3.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 115 : 105);
+          st.drawText("Global Airline Ancillary Revenue ($ Billions)", safe.left, headY, {
+            size: isPortrait ? 40 : 46,
+            weight: 900,
+            family: SERIF,
+            color: "#171513",
+            maxWidth: safe.w - 20,
+            alpha: s3.alpha,
+          });
+
+          const cardX = safe.left;
+          const cardY = headY + (isPortrait ? 68 : 50);
+          const cardW = safe.w;
+          const cardH = isPortrait ? 860 : 560;
+
+          drawRippedPaperCard(ctx, cardX, cardY, cardW, cardH, {
+            fill: "#FFFDF9",
+            seed: 88,
+            alpha: s3.alpha,
+          });
+
+          const series = [29, 38, 49, 65, 82, 93, 109, 128, 148];
+          const years = ["2014", "2016", "2018", "2019", "2021", "2022", "2024", "2025", "2026"];
+
+          drawLineChart(
+            ctx,
+            st,
+            {
+              x: cardX + 68,
+              y: cardY + 88,
+              w: cardW - 136,
+              h: cardH - 180,
+            },
+            series,
+            Easing.easeInOutCubic(clamp((s3.localT - 0.15) / 2.2, 0, 1)),
+            {
+              color: "#E11D48",
+              fillTopAlpha: 0.22,
+              lineWidth: 5.5,
+              gridColor: "rgba(23,21,19,0.1)",
+              labels: years,
+              labelColor: "#57534E",
+              minVal: 15,
+              maxVal: 165,
+              tipBg: "#171513",
+              formatTip: (v) => `$${Math.round(v)}B / yr`,
+            }
+          );
+
+          st.drawText("Source: IdeaWorks & DOT Filings · Unbundled fees now exceed ticket margins", cardX + 68, cardY + cardH - 28, {
+            size: isPortrait ? 19 : 20,
+            weight: 600,
+            color: "#78716C",
+            maxWidth: cardW - 136,
+            alpha: s3.alpha,
+          });
+        });
+      }
+
+      // Persistent Captions & Chapter Rail
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(23, 21, 19, 0.9)",
+        color: "#FFFBEB",
+        accent: "#FDE047",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#E11D48",
+        track: "rgba(23, 21, 19, 0.16)",
+        textColor: "rgba(23, 21, 19, 0.58)",
+        activeTextColor: "#171513",
+      });
+    });
+  </script>
+</body>
+</html>

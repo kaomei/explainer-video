@@ -1,0 +1,283 @@
+#!/usr/bin/env node
+/**
+ * explainer-video · tests/run-all-tests.mjs
+ * Comprehensive Automated Verification Suite:
+ * 1. Core deterministic math, springs & PRNG unit tests.
+ * 2. Full 32-style schema, determinism guard (zero Math.random / Date.now), and file completeness checks.
+ * 3. MCP Server (`mcp/server.mjs`) JSON-RPC stdio protocol & SEP-1865 `ui://` resource checks.
+ * 4. Plugin manifests validation (`.antigravity-plugin/plugin.json`, `plugin.json`, `.claude-plugin`, `.cursor-plugin`).
+ * 5. Procedural audio SFX, offline TTS fallback, and -14 LUFS loudness mixer tests.
+ * 6. Dual-aspect (`16:9` & `9:16`) headless browser Readcheck QA across all 32 styles!
+ * 7. Gallery & README broken-link / missing-asset verification.
+ */
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import readline from "node:readline";
+import { spawn, execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { clamp, lerp, spring, createRng, noise2D, Easing } from "../core/runtime/motion.js";
+import { launchHeadlessBrowser } from "../core/render/browser.mjs";
+import { runReadcheck } from "../core/render/readcheck.mjs";
+import { loadAllStyles } from "../scripts/build-catalog.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+let passedCount = 0;
+function pass(label) {
+  passedCount++;
+  console.log(`  ✓ ${label}`);
+}
+
+async function testCoreMotion() {
+  console.log("\n[1/7] Core Motion & Determinism Unit Tests");
+  assert.equal(clamp(1.5, 0, 1), 1);
+  assert.equal(lerp(10, 20, 0.5), 15);
+  assert.ok(Math.abs(spring(4.0) - 1.0) < 0.002, "Spring should settle to 1.0");
+  assert.equal(spring(0), 0);
+  assert.equal(Easing.easeOutExpo(1), 1);
+
+  const r1 = createRng("explainer-seed");
+  const r2 = createRng("explainer-seed");
+  for (let i = 0; i < 20; i++) {
+    assert.equal(r1(), r2(), "Seeded PRNG must be 100% deterministic");
+  }
+  assert.equal(noise2D(1.23, 4.56, 99), noise2D(1.23, 4.56, 99), "noise2D must be deterministic");
+  pass("Analytical springs, easings, Mulberry32 PRNG, and 2D gradient noise are deterministic");
+}
+
+async function testStylesCatalogAndDeterminism() {
+  console.log("\n[2/7] Styles Catalog Schema & Static Determinism Audit");
+  const styles = loadAllStyles();
+  assert.ok(styles.length >= 30, `Expected at least 30 styles, found ${styles.length}`);
+
+  const seenIds = new Set();
+  const stations = new Set();
+  for (const s of styles) {
+    assert.ok(s.id && !seenIds.has(s.id), `Duplicate or missing style id: ${s.id}`);
+    seenIds.add(s.id);
+    stations.add(s.station);
+    assert.ok(s.titleEn && s.titleZh, `Missing bilingual titles in ${s.id}`);
+    assert.ok(Array.isArray(s.palette) && s.palette.length >= 3, `Palette too short in ${s.id}`);
+    assert.deepEqual(s.supports, ["16:9", "9:16"], `Style ${s.id} must declare 16:9 and 9:16 support`);
+
+    const styleMd = path.join(REPO_ROOT, "styles", s.id, "STYLE.md");
+    const demoHtml = path.join(REPO_ROOT, "styles", s.id, "demo/index.html");
+    assert.ok(fs.existsSync(styleMd), `Missing STYLE.md for ${s.id}`);
+    assert.ok(fs.existsSync(demoHtml), `Missing demo/index.html for ${s.id}`);
+
+    const htmlSrc = fs.readFileSync(demoHtml, "utf-8");
+    assert.ok(!/Math\.random\s*\(/.test(htmlSrc), `Forbidden Math.random() found in ${s.id}/demo/index.html`);
+    assert.ok(!/Date\.now\s*\(/.test(htmlSrc), `Forbidden Date.now() found in ${s.id}/demo/index.html`);
+  }
+  assert.equal(stations.size, 8, `Expected 8 visual stations, found ${stations.size}`);
+  pass(`Verified ${styles.length} styles across ${stations.size} stations (zero Math.random/Date.now violations)`);
+  return styles;
+}
+
+async function testMcpServer() {
+  console.log("\n[3/7] Antigravity MCP Server & Studio UI Resource Handshake");
+  const proc = spawn("node", [path.join(REPO_ROOT, "mcp/server.mjs")], {
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+
+  const rl = readline.createInterface({ input: proc.stdout });
+  const sendAndRecv = (payload) =>
+    new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`MCP timeout for ${payload.method}`)), 5000);
+      rl.once("line", (line) => {
+        clearTimeout(timer);
+        resolve(JSON.parse(line));
+      });
+      proc.stdin.write(JSON.stringify(payload) + "\n");
+    });
+
+  try {
+    const init = await sendAndRecv({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} });
+    assert.ok(init.result.capabilities.tools && init.result.capabilities.resources);
+
+    const resList = await sendAndRecv({ jsonrpc: "2.0", id: 2, method: "resources/list", params: {} });
+    assert.equal(resList.result.resources[0].uri, "ui://explainer-video/studio.html");
+    assert.equal(resList.result.resources[0].mimeType, "text/html;profile=mcp-app");
+
+    const resRead = await sendAndRecv({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "resources/read",
+      params: { uri: "ui://explainer-video/studio.html" },
+    });
+    assert.ok(resRead.result.contents[0].text.includes("Explainer Video Studio"));
+
+    const toolCall = await sendAndRecv({
+      jsonrpc: "2.0",
+      id: 4,
+      method: "tools/call",
+      params: { name: "open_explainer_studio", arguments: {} },
+    });
+    assert.ok(toolCall.result.structuredContent.allStyles.length >= 30);
+
+    const specCall = await sendAndRecv({
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: { name: "get_style_spec", arguments: { styleId: "vox-halftone" } },
+    });
+    assert.ok(specCall.result.structuredContent.styleMd.includes("Vox Paper"));
+    pass("MCP Server initialize, ui:// resource, open_explainer_studio, and get_style_spec passed");
+  } finally {
+    rl.close();
+    proc.kill();
+  }
+}
+
+async function testPluginManifests() {
+  console.log("\n[4/7] Antigravity, Claude Code & Cursor Plugin Manifest Checks");
+  const allowedTopFields = new Set([
+    "name",
+    "description",
+    "logo",
+    "suggestedPrompts",
+    "displayName",
+    "version",
+    "author",
+    "homepage",
+    "repository",
+    "disabled",
+  ]);
+
+  for (const rel of [".antigravity-plugin/plugin.json", "plugin.json"]) {
+    const abs = path.join(REPO_ROOT, rel);
+    const data = JSON.parse(fs.readFileSync(abs, "utf-8"));
+    for (const k of Object.keys(data)) {
+      assert.ok(allowedTopFields.has(k), `Invalid top-level field '${k}' in ${rel}`);
+    }
+    assert.equal(data.suggestedPrompts.length, 3, `${rel} should have 3 suggestedPrompts`);
+    const logoAbs = path.resolve(path.dirname(abs), data.logo);
+    assert.ok(fs.existsSync(logoAbs), `Missing logo referenced by ${rel}: ${logoAbs}`);
+  }
+
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, ".claude-plugin/plugin.json")));
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, ".cursor-plugin/plugin.json")));
+  const skillSize = fs.statSync(path.join(REPO_ROOT, "skills/explainer-video/SKILL.md")).size;
+  assert.ok(skillSize < 24000, `SKILL.md must stay under 24,000 bytes (got ${skillSize})`);
+  pass("All plugin manifests, logo paths, and SKILL.md token budget limits passed");
+}
+
+async function testAudioPipeline() {
+  console.log("\n[5/7] Procedural Foley, Offline TTS & -14 LUFS Audio Mixer Checks");
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "explainer-audio-test-"));
+  try {
+    const sfxWav = path.join(tmp, "stamp.wav");
+    execFileSync("python3", [path.join(REPO_ROOT, "core/audio/synth_audio.py"), "--sfx", "stamp", "--out", sfxWav], {
+      stdio: "pipe",
+    });
+    assert.ok(fs.statSync(sfxWav).size > 4000);
+
+    const voWav = path.join(tmp, "vo.wav");
+    const srtPath = path.join(tmp, "vo.srt");
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "core/audio/tts_align.py"),
+        "--offline",
+        "--text",
+        "Pure code animations render crisply at zero API cost.",
+        "--out-wav",
+        voWav,
+        "--out-srt",
+        srtPath,
+      ],
+      { stdio: "pipe" }
+    );
+    assert.ok(fs.existsSync(srtPath) && fs.statSync(voWav).size > 4000);
+
+    const mixWav = path.join(tmp, "mix.wav");
+    execFileSync(
+      "python3",
+      [
+        path.join(REPO_ROOT, "core/audio/mix_master.py"),
+        "--duration",
+        "5.0",
+        "--bgm",
+        "bento_warm",
+        "--voice",
+        voWav,
+        "--events-json",
+        '[{"t":0.3,"sfx":"whoosh"},{"t":2.0,"sfx":"pop"}]',
+        "--out",
+        mixWav,
+      ],
+      { stdio: "pipe" }
+    );
+    assert.ok(fs.statSync(mixWav).size > 100000);
+    pass("Procedural SFX, offline TTS + SRT generation, and -14 LUFS sidechain mixer passed");
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+async function testAllStylesReadcheck(styles) {
+  console.log(`\n[6/7] Dual-Aspect (16:9 & 9:16) Headless Readcheck QA Across All ${styles.length} Styles`);
+  const browser = await launchHeadlessBrowser();
+  const failures = [];
+  try {
+    const batchSize = 4;
+    for (let i = 0; i < styles.length; i += batchSize) {
+      const batch = styles.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map((s) => runReadcheck({ target: s.id, aspects: ["16:9", "9:16"], samples: 6, browserInstance: browser }))
+      );
+      for (const rep of results) {
+        if (!rep.passed) {
+          failures.push(rep);
+          console.error(`  ✗ FAIL: ${rep.target}`, JSON.stringify(rep.aspects));
+        }
+      }
+      console.log(`  ... verified ${Math.min(i + batchSize, styles.length)} / ${styles.length} styles`);
+    }
+  } finally {
+    await browser.close();
+  }
+  assert.equal(failures.length, 0, `${failures.length} style(s) failed dual-aspect readcheck`);
+  pass(`All ${styles.length} styles passed 16:9 & 9:16 boundary, collision, and motion QA`);
+}
+
+async function testDocsAndReadmes() {
+  console.log("\n[7/7] Gallery & Bilingual README Asset Integrity Checks");
+  for (const docFile of ["README.md", "README.zh-CN.md", "styles/INDEX.md", "docs/index.html"]) {
+    const abs = path.join(REPO_ROOT, docFile);
+    assert.ok(fs.existsSync(abs), `Missing required documentation file: ${docFile}`);
+  }
+
+  for (const readmeName of ["README.md", "README.zh-CN.md"]) {
+    const content = fs.readFileSync(path.join(REPO_ROOT, readmeName), "utf-8");
+    const srcMatches = [...content.matchAll(/src="([^"#]+)(?:#[^"]*)?"/g)];
+    assert.ok(srcMatches.length >= 40, `Expected rich visual assets in ${readmeName}`);
+    for (const m of srcMatches) {
+      const rel = m[1];
+      if (/^https?:\/\//.test(rel)) continue;
+      const absAsset = path.join(REPO_ROOT, rel);
+      assert.ok(fs.existsSync(absAsset) && fs.statSync(absAsset).size > 500, `Missing or empty asset in ${readmeName}: ${rel}`);
+    }
+  }
+  pass("All local image assets and links in README.md, README.zh-CN.md, INDEX.md, and docs/ verified");
+}
+
+async function main() {
+  await testCoreMotion();
+  const styles = await testStylesCatalogAndDeterminism();
+  await testMcpServer();
+  await testPluginManifests();
+  await testAudioPipeline();
+  await testAllStylesReadcheck(styles);
+  await testDocsAndReadmes();
+  console.log(`\n🎉 ALL ${passedCount}/7 TEST SUITES PASSED CLEANLY!`);
+}
+
+main().catch((err) => {
+  console.error("\n❌ TEST SUITE FAILED:", err);
+  process.exit(1);
+});

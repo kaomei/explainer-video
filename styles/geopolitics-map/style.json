@@ -1,0 +1,20 @@
+{
+  "id": "geopolitics-map",
+  "station": "05-maps",
+  "stationTitleEn": "Maps, History & Geopolitics",
+  "stationTitleZh": "3D 地图航线与历史沙盘",
+  "order": 17,
+  "titleEn": "Global Route & Chokepoints",
+  "titleZh": "地缘航线与战略海峡沙盘",
+  "taglineEn": "Deep-ocean cartography, animated maritime arteries, virtual camera chokepoint zooms, and supply-shock freight cards.",
+  "taglineZh": "深海战略海图、跨洲际航线点亮、海峡咽喉推镜特写与航运成本冲击面板，重现顶级地缘纪录片质感。",
+  "palette": ["#061220", "#1E3A5F", "#38BDF8", "#F97316", "#FACC15"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Geopolitics & trade corridors", "Supply chain & energy chokepoints", "Macroeconomic & maritime briefings"],
+  "bestForZh": ["地缘政治与全球贸易解读", "供应链与能源海峡咽喉分析", "宏观经济与航运危机拆解"],
+  "demoTitleEn": "When One Strait Reroutes Global Trade",
+  "demoTitleZh": "一条海峡如何改写全球航运账单",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Vector Cartography", "Virtual Camera Zoom", "Route Arcs"]
+}

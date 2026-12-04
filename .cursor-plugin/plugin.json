@@ -1,0 +1,7 @@
+{
+  "name": "explainer-video",
+  "displayName": "Explainer Video Studio",
+  "version": "1.0.0",
+  "description": "Pure-code motion graphics & YouTube explainer video skill pack (32 styles, 16:9 & 9:16, MIT).",
+  "skills": ["./skills/explainer-video"]
+}

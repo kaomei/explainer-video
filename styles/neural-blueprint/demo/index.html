@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM & Agent Pipeline — Explainer Demo</title>
+</head>
+<body>
+  <script type="module">
+    import { ExplainerStage } from "/core/runtime/stage.js";
+    import { clamp, lerp, spring, stagger, sceneWindow, withAlpha, Easing } from "/core/runtime/motion.js";
+    import {
+      drawTechGrid,
+      drawRadialGlow,
+      drawVignette,
+      drawCard,
+      drawFlowEdge,
+    } from "/core/runtime/primitives.js";
+
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+    const stage = new ExplainerStage({
+      id: "neural-blueprint",
+      title: "How a Multi-Agent Loop Solves Tasks in 179ms",
+      duration: 12,
+      fps: 30,
+      bgm: "cyber_grid",
+      chapters: [
+        { title: "01 · Context Router", start: 0, end: 4 },
+        { title: "02 · Parallel Subagents", start: 4, end: 8 },
+        { title: "03 · Verified Convergence", start: 8, end: 12 },
+      ],
+      captions: [
+        { start: 0.2, end: 3.8, text: "Prompt tokens stream into the semantic Context Router." },
+        { start: 4.1, end: 7.8, text: "Three specialist tool subagents execute in parallel." },
+        { start: 8.1, end: 11.8, text: "Outputs converge into a verified answer in 179ms flat." },
+      ],
+      events: [
+        { t: 0.2, sfx: "click", gain: 0.7 },
+        { t: 1.2, sfx: "pop", gain: 0.75 },
+        { t: 4.05, sfx: "whoosh", gain: 0.7 },
+        { t: 5.35, sfx: "tick", gain: 0.7 },
+        { t: 8.15, sfx: "chime", gain: 0.8 },
+      ],
+    });
+
+    stage.start((t, st) => {
+      const { ctx, W, H, safe, isPortrait } = st;
+
+      // Deep cyber blueprint slate
+      ctx.fillStyle = "#080D1A";
+      ctx.fillRect(0, 0, W, H);
+      drawTechGrid(ctx, W, H, {
+        spacing: 52,
+        minor: "rgba(99, 102, 241, 0.05)",
+        major: "rgba(6, 182, 212, 0.11)",
+        majorEvery: 4,
+        offsetX: -t * 10,
+      });
+      drawRadialGlow(ctx, W * 0.35, H * 0.35, Math.max(W, H) * 0.48, "#6366F1", 0.16);
+      drawRadialGlow(ctx, W * 0.7, H * 0.62, Math.max(W, H) * 0.45, "#06B6D4", 0.14);
+
+      // Top Architecture Telemetry Header
+      st.drawChip("AGENTIC DAG PIPELINE · TRACE #A94F", safe.left, safe.top + 4, {
+        size: isPortrait ? 16 : 18,
+        weight: 800,
+        family: MONO,
+        bg: "rgba(99, 102, 241, 0.16)",
+        border: "#6366F1",
+        color: "#C7D2FE",
+        dotColor: "#06B6D4",
+      });
+
+      st.drawText("SLA < 200ms", safe.right, safe.top + 24, {
+        size: isPortrait ? 18 : 20,
+        weight: 800,
+        family: MONO,
+        color: "#10B981",
+        align: "right",
+        baseline: "middle",
+      });
+
+      // Beat 1: 0s - 4s (User Prompt -> Embedding & Context Router Node)
+      const s1 = sceneWindow(t, 0, 4.06, 0.3, 0.3);
+      if (s1.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.98, 1.02, s1.p), x: lerp(-12, 10, s1.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 92 : 82);
+          st.drawText("Stage 01 · Semantic Embedding & Intent Router", safe.left, headY, {
+            size: isPortrait ? 32 : 40,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s1.alpha,
+          });
+
+          const wireP = clamp((s1.localT - 0.35) / 0.85, 0, 1);
+
+          if (!isPortrait) {
+            const pCard = { x: safe.left, y: headY + 120, w: 660, h: 380 };
+            const rCard = { x: safe.right - 740, y: headY + 95, w: 740, h: 430 };
+
+            ctx.save();
+            ctx.globalAlpha = s1.alpha;
+            drawFlowEdge(
+              ctx,
+              { x: pCard.x + pCard.w, y: pCard.y + pCard.h * 0.5 },
+              { x: rCard.x, y: rCard.y + rCard.h * 0.5 },
+              wireP,
+              { color: "#06B6D4", packetT: t * 0.9, packetColor: "#22D3EE", lineWidth: 5, vertical: false }
+            );
+            ctx.restore();
+
+            // Prompt Node
+            const popA = spring(s1.localT, { stiffness: 190, damping: 18 });
+            drawCard(ctx, pCard.x, pCard.y + lerp(28, 0, popA), pCard.w, pCard.h, {
+              radius: 24,
+              fill: "rgba(13, 21, 38, 0.94)",
+              stroke: "#06B6D4",
+              strokeWidth: 2,
+              alpha: s1.alpha,
+              accentTop: "#06B6D4",
+            });
+
+            st.drawText("USER PROMPT INPUT", pCard.x + 36, pCard.y + 56, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              color: "#06B6D4",
+              alpha: s1.alpha,
+            });
+            st.drawParagraph('"Audit Q4 margin drop across EU SKUs and generate verified SQL fix."', pCard.x + 36, pCard.y + 124, pCard.w - 72, 40, {
+              size: 28,
+              weight: 700,
+              color: "#F8FAFC",
+              alpha: s1.alpha,
+            });
+            st.drawChip("42 TOKENS · STREAMING", pCard.x + 36, pCard.y + pCard.h - 76, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              bg: "rgba(6, 182, 212, 0.16)",
+              border: "#06B6D4",
+              color: "#A5F3FC",
+              alpha: s1.alpha,
+            });
+
+            // Context Router Node
+            const popB = spring(s1.localT - 0.35, { stiffness: 190, damping: 18 });
+            const aB = s1.alpha * clamp(popB, 0, 1);
+            drawCard(ctx, rCard.x, rCard.y + lerp(28, 0, popB), rCard.w, rCard.h, {
+              radius: 24,
+              fill: "rgba(15, 20, 44, 0.94)",
+              stroke: "#6366F1",
+              strokeWidth: 2.5,
+              alpha: aB,
+              accentTop: "#6366F1",
+            });
+
+            st.drawText("EMBEDDING & CONTEXT ROUTER", rCard.x + 38, rCard.y + 56, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              color: "#818CF8",
+              alpha: aB,
+            });
+            st.drawChip("14ms ROUTING", rCard.x + rCard.w - 38, rCard.y + 34, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              bg: "rgba(16, 185, 129, 0.18)",
+              border: "#10B981",
+              color: "#6EE7B7",
+              align: "right",
+              alpha: aB,
+            });
+
+            st.drawText("1,536-d Dense Vector", rCard.x + 38, rCard.y + 142, {
+              size: 40,
+              weight: 900,
+              color: "#F8FAFC",
+              alpha: aB,
+            });
+
+            const steps = [
+              "▸ Intent Classified: [SQL_SYNTH + RAG_AUDIT]",
+              "▸ KV Prefix Hit: 92% Cached System Context",
+              "▸ Dispatching 3 Parallel Tool Subagents",
+            ];
+            steps.forEach((line, idx) => {
+              st.drawText(line, rCard.x + 38, rCard.y + 225 + idx * 58, {
+                size: 22,
+                weight: 700,
+                family: MONO,
+                color: idx === 2 ? "#22D3EE" : "#CBD5E1",
+                alpha: aB * stagger(s1.localT, idx, 0.7, 0.15, 0.45),
+              });
+            });
+          } else {
+            // Portrait 9:16 vertical flow
+            const pCard = { x: safe.left, y: headY + 52, w: safe.w, h: 360 };
+            const rCard = { x: safe.left, y: headY + 560, w: safe.w, h: 480 };
+
+            ctx.save();
+            ctx.globalAlpha = s1.alpha;
+            drawFlowEdge(
+              ctx,
+              { x: W / 2, y: pCard.y + pCard.h },
+              { x: W / 2, y: rCard.y },
+              wireP,
+              { color: "#06B6D4", packetT: t * 0.9, packetColor: "#22D3EE", lineWidth: 5, vertical: true }
+            );
+            ctx.restore();
+
+            drawCard(ctx, pCard.x, pCard.y, pCard.w, pCard.h, {
+              radius: 24,
+              fill: "rgba(13, 21, 38, 0.94)",
+              stroke: "#06B6D4",
+              strokeWidth: 2,
+              alpha: s1.alpha,
+              accentTop: "#06B6D4",
+            });
+            st.drawText("USER PROMPT INPUT", pCard.x + 36, pCard.y + 54, {
+              size: 19,
+              weight: 800,
+              family: MONO,
+              color: "#06B6D4",
+              alpha: s1.alpha,
+            });
+            st.drawParagraph('"Audit Q4 margin drop across EU SKUs and generate verified SQL fix."', pCard.x + 36, pCard.y + 122, pCard.w - 72, 42, {
+              size: 30,
+              weight: 700,
+              color: "#F8FAFC",
+              alpha: s1.alpha,
+            });
+            st.drawChip("42 TOKENS · STREAMING", pCard.x + 36, pCard.y + pCard.h - 74, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              bg: "rgba(6, 182, 212, 0.16)",
+              border: "#06B6D4",
+              color: "#A5F3FC",
+              alpha: s1.alpha,
+            });
+
+            const popB = spring(s1.localT - 0.35, { stiffness: 190, damping: 18 });
+            const aB = s1.alpha * clamp(popB, 0, 1);
+            drawCard(ctx, rCard.x, rCard.y, rCard.w, rCard.h, {
+              radius: 24,
+              fill: "rgba(15, 20, 44, 0.94)",
+              stroke: "#6366F1",
+              strokeWidth: 2.5,
+              alpha: aB,
+              accentTop: "#6366F1",
+            });
+            st.drawText("CONTEXT ROUTER", rCard.x + 36, rCard.y + 56, {
+              size: 20,
+              weight: 800,
+              family: MONO,
+              color: "#818CF8",
+              alpha: aB,
+            });
+            st.drawChip("14ms ROUTING", rCard.x + rCard.w - 36, rCard.y + 32, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              bg: "rgba(16, 185, 129, 0.18)",
+              border: "#10B981",
+              color: "#6EE7B7",
+              align: "right",
+              alpha: aB,
+            });
+            st.drawText("1,536-d Intent Embedding", rCard.x + 36, rCard.y + 145, {
+              size: 40,
+              weight: 900,
+              color: "#F8FAFC",
+              alpha: aB,
+            });
+            [
+              "▸ Intent: [SQL_SYNTH + RAG_AUDIT]",
+              "▸ KV Prefix Hit: 92% Cached",
+              "▸ Fan-Out: 3 Parallel Subagents",
+            ].forEach((line, idx) => {
+              st.drawText(line, rCard.x + 36, rCard.y + 235 + idx * 66, {
+                size: 24,
+                weight: 700,
+                family: MONO,
+                color: idx === 2 ? "#22D3EE" : "#CBD5E1",
+                alpha: aB * stagger(s1.localT, idx, 0.7, 0.15, 0.45),
+              });
+            });
+          }
+        });
+      }
+
+      // Beat 2: 4s - 8s (Parallel Branch to 3 Subagent Tool Nodes with Live ms Badges)
+      const s2 = sceneWindow(t, 3.96, 8.06, 0.3, 0.3);
+      if (s2.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(1.02, 0.99, s2.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 92 : 82);
+          st.drawText("Stage 02 · Parallel Subagent Tool Execution", safe.left, headY, {
+            size: isPortrait ? 32 : 40,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s2.alpha,
+          });
+
+          const tools = [
+            { name: "SUBAGENT 01 · SEARCH", role: "Hybrid Vector + BM25 RAG", ms: 38, color: "#06B6D4", out: "12 Ledger Chunks Retrieved" },
+            { name: "SUBAGENT 02 · CODE", role: "Sandboxed SQL + AST Gen", ms: 112, color: "#6366F1", out: "JOIN Query & Rollup Tested" },
+            { name: "SUBAGENT 03 · VERIFY", role: "Deterministic Schema Guard", ms: 29, color: "#10B981", out: "Type & Row-Count Passed" },
+          ];
+
+          const fanP = clamp((s2.localT - 0.18) / 0.85, 0, 1);
+
+          if (!isPortrait) {
+            const hub = { x: safe.left, y: headY + 185, w: 390, h: 270 };
+            drawCard(ctx, hub.x, hub.y, hub.w, hub.h, {
+              radius: 22,
+              fill: "rgba(15, 20, 44, 0.94)",
+              stroke: "#6366F1",
+              alpha: s2.alpha,
+              accentTop: "#6366F1",
+            });
+            st.drawText("ORCHESTRATOR", hub.x + 32, hub.y + 58, {
+              size: 18,
+              weight: 800,
+              family: MONO,
+              color: "#818CF8",
+              alpha: s2.alpha,
+            });
+            st.drawText("Async Fan-Out", hub.x + 32, hub.y + 132, {
+              size: 38,
+              weight: 900,
+              color: "#F8FAFC",
+              alpha: s2.alpha,
+            });
+            st.drawText("Promise.all([3 Tools])", hub.x + 32, hub.y + 195, {
+              size: 22,
+              weight: 700,
+              family: MONO,
+              color: "#22D3EE",
+              alpha: s2.alpha,
+            });
+
+            const toolW = 790;
+            const toolX = safe.right - toolW;
+            const toolH = 184;
+            const gap = 26;
+            const startY = headY + 48;
+
+            tools.forEach((tl, i) => {
+              const ty = startY + i * (toolH + gap);
+              ctx.save();
+              ctx.globalAlpha = s2.alpha;
+              drawFlowEdge(
+                ctx,
+                { x: hub.x + hub.w, y: hub.y + hub.h * (0.25 + i * 0.25) },
+                { x: toolX, y: ty + toolH * 0.5 },
+                fanP,
+                { color: tl.color, packetT: t * 0.85 + i * 0.28, packetColor: tl.color, lineWidth: 4, vertical: false }
+              );
+              ctx.restore();
+
+              const pop = spring(s2.localT - 0.3 - i * 0.12, { stiffness: 190, damping: 19 });
+              const a = s2.alpha * clamp(pop, 0, 1);
+
+              drawCard(ctx, toolX + lerp(26, 0, pop), ty, toolW, toolH, {
+                radius: 20,
+                fill: "rgba(13, 21, 38, 0.94)",
+                stroke: withAlpha(tl.color, 0.55),
+                alpha: a,
+              });
+
+              st.drawText(tl.name, toolX + 34, ty + 48, {
+                size: 19,
+                weight: 800,
+                family: MONO,
+                color: tl.color,
+                alpha: a,
+              });
+
+              const liveMs = Math.round(tl.ms * clamp((s2.localT - 0.4) / 0.8, 0, 1));
+              st.drawChip(`${liveMs} ms`, toolX + toolW - 34, ty + 24, {
+                size: 19,
+                weight: 900,
+                family: MONO,
+                bg: withAlpha(tl.color, 0.18),
+                border: tl.color,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: a,
+              });
+
+              st.drawText(tl.role, toolX + 34, ty + 105, {
+                size: 30,
+                weight: 800,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+
+              st.drawText(`✓ ${tl.out}`, toolX + 34, ty + 150, {
+                size: 20,
+                weight: 600,
+                family: MONO,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          } else {
+            // Portrait 9:16: Compact Orchestrator bar -> 3 vertical streams -> 3 stacked Tool Cards
+            const hub = { x: safe.left, y: headY + 42, w: safe.w, h: 175 };
+            drawCard(ctx, hub.x, hub.y, hub.w, hub.h, {
+              radius: 22,
+              fill: "rgba(15, 20, 44, 0.94)",
+              stroke: "#6366F1",
+              alpha: s2.alpha,
+              accentTop: "#6366F1",
+            });
+            st.drawText("ORCHESTRATOR · ASYNC FAN-OUT", W / 2, hub.y + 62, {
+              size: 22,
+              weight: 800,
+              family: MONO,
+              color: "#818CF8",
+              align: "center",
+              alpha: s2.alpha,
+            });
+            st.drawText("Promise.all([Search, Code, Verify])", W / 2, hub.y + 124, {
+              size: 28,
+              weight: 800,
+              family: MONO,
+              color: "#22D3EE",
+              align: "center",
+              alpha: s2.alpha,
+            });
+
+            const cardsTop = hub.y + hub.h + 140;
+            const cH = 225;
+            const gap = 22;
+
+            tools.forEach((tl, i) => {
+              const p1 = { x: W / 2 + (i - 1) * 90, y: hub.y + hub.h };
+              const p2 = { x: safe.left + ((i + 0.5) / 3) * safe.w, y: cardsTop };
+              ctx.save();
+              ctx.globalAlpha = s2.alpha;
+              drawFlowEdge(ctx, p1, p2, fanP, {
+                color: tl.color,
+                packetT: t * 0.85 + i * 0.3,
+                packetColor: tl.color,
+                lineWidth: 4,
+                vertical: true,
+              });
+              ctx.restore();
+
+              const cy = cardsTop + i * (cH + gap);
+              const pop = spring(s2.localT - 0.3 - i * 0.12, { stiffness: 190, damping: 19 });
+              const a = s2.alpha * clamp(pop, 0, 1);
+
+              drawCard(ctx, safe.left, cy + lerp(20, 0, pop), safe.w, cH, {
+                radius: 20,
+                fill: "rgba(13, 21, 38, 0.94)",
+                stroke: withAlpha(tl.color, 0.55),
+                alpha: a,
+              });
+
+              st.drawText(tl.name, safe.left + 34, cy + 52, {
+                size: 20,
+                weight: 800,
+                family: MONO,
+                color: tl.color,
+                alpha: a,
+              });
+
+              const liveMs = Math.round(tl.ms * clamp((s2.localT - 0.4) / 0.8, 0, 1));
+              st.drawChip(`${liveMs} ms`, safe.right - 34, cy + 28, {
+                size: 20,
+                weight: 900,
+                family: MONO,
+                bg: withAlpha(tl.color, 0.18),
+                border: tl.color,
+                color: "#F8FAFC",
+                align: "right",
+                alpha: a,
+              });
+
+              st.drawText(tl.role, safe.left + 34, cy + 122, {
+                size: 32,
+                weight: 800,
+                color: "#F8FAFC",
+                alpha: a,
+              });
+
+              st.drawText(`✓ ${tl.out}`, safe.left + 34, cy + 178, {
+                size: 21,
+                weight: 600,
+                family: MONO,
+                color: "#94A3B8",
+                alpha: a,
+              });
+            });
+          }
+        });
+      }
+
+      // Beat 3: 8s - 12s (Converge into Verified Output Card)
+      const s3 = sceneWindow(t, 7.96, 12.0, 0.3, 0.22);
+      if (s3.alpha > 0.01) {
+        st.useCamera({ zoom: lerp(0.97, 1.02, s3.p), t }, () => {
+          const headY = safe.top + (isPortrait ? 92 : 82);
+          st.drawText("Stage 03 · Verified Synthesis Convergence", safe.left, headY, {
+            size: isPortrait ? 32 : 40,
+            weight: 900,
+            color: "#F8FAFC",
+            alpha: s3.alpha,
+          });
+
+          const mergeP = clamp((s3.localT - 0.1) / 0.8, 0, 1);
+          const miniSources = [
+            { label: "RAG CITATIONS", stat: "12 / 12 Grounded", color: "#06B6D4" },
+            { label: "SQL SANDBOX", stat: "0 Syntax Errors", color: "#6366F1" },
+            { label: "CRITIC GUARD", stat: "Schema Verified", color: "#10B981" },
+          ];
+
+          if (!isPortrait) {
+            const srcW = 460;
+            const srcH = 152;
+            const srcGap = 32;
+            const srcStartY = headY + 66;
+
+            const outW = 860;
+            const outX = safe.right - outW;
+            const outY = headY + 66;
+            const outH = srcH * 3 + srcGap * 2;
+
+            miniSources.forEach((ms, i) => {
+              const sy = srcStartY + i * (srcH + srcGap);
+              ctx.save();
+              ctx.globalAlpha = s3.alpha;
+              drawFlowEdge(
+                ctx,
+                { x: safe.left + srcW, y: sy + srcH * 0.5 },
+                { x: outX, y: outY + outH * (0.3 + i * 0.2) },
+                mergeP,
+                { color: ms.color, packetT: t * 0.9 + i * 0.33, packetColor: "#10B981", lineWidth: 4, vertical: false }
+              );
+              ctx.restore();
+
+              drawCard(ctx, safe.left, sy, srcW, srcH, {
+                radius: 18,
+                fill: "rgba(13, 21, 38, 0.9)",
+                stroke: withAlpha(ms.color, 0.5),
+                alpha: s3.alpha,
+              });
+              st.drawText(ms.label, safe.left + 30, sy + 54, {
+                size: 18,
+                weight: 800,
+                family: MONO,
+                color: ms.color,
+                alpha: s3.alpha,
+              });
+              st.drawText(ms.stat, safe.left + 30, sy + 108, {
+                size: 28,
+                weight: 800,
+                color: "#F8FAFC",
+                alpha: s3.alpha,
+              });
+            });
+
+            const outPop = spring(s3.localT - 0.35, { stiffness: 185, damping: 19 });
+            const aOut = s3.alpha * clamp(outPop, 0, 1);
+
+            drawRadialGlow(ctx, outX + outW * 0.5, outY + outH * 0.5, outW * 0.55, "#10B981", 0.2 * aOut);
+            drawCard(ctx, outX + lerp(24, 0, outPop), outY, outW, outH, {
+              radius: 26,
+              fill: "rgba(10, 24, 32, 0.95)",
+              stroke: "#10B981",
+              strokeWidth: 2.5,
+              alpha: aOut,
+              accentTop: "#10B981",
+            });
+
+            st.drawChip("✓ VERIFIED AGENT RESPONSE", outX + 44, outY + 42, {
+              size: 19,
+              weight: 900,
+              family: MONO,
+              bg: "rgba(16, 185, 129, 0.2)",
+              border: "#10B981",
+              color: "#6EE7B7",
+              alpha: aOut,
+            });
+
+            st.drawText("179 ms", outX + 44, outY + 188, {
+              size: 86,
+              weight: 900,
+              family: MONO,
+              color: "#F8FAFC",
+              alpha: aOut,
+            });
+
+            st.drawText("End-to-End Parallel Wall-Clock (vs 410ms Serial)", outX + 44, outY + 248, {
+              size: 24,
+              weight: 700,
+              color: "#34D399",
+              alpha: aOut,
+            });
+
+            st.drawParagraph("Root cause isolated to EU freight rebate lag (-3.4% margin). Deterministic SQL patch validated against 1.2M staging rows with zero hallucinations.", outX + 44, outY + 330, outW - 88, 36, {
+              size: 23,
+              weight: 500,
+              color: "#E2E8F0",
+              alpha: aOut,
+            });
+          } else {
+            // Portrait 9:16: 3 mini source pills on top -> merge edges -> large Verified Output card below
+            const pillGap = 16;
+            const pillW = (safe.w - pillGap * 2) / 3;
+            const pillH = 165;
+            const pillY = headY + 48;
+
+            const outY = pillY + pillH + 150;
+            const outH = 620;
+
+            miniSources.forEach((ms, i) => {
+              const px = safe.left + i * (pillW + pillGap);
+              ctx.save();
+              ctx.globalAlpha = s3.alpha;
+              drawFlowEdge(
+                ctx,
+                { x: px + pillW * 0.5, y: pillY + pillH },
+                { x: W / 2 + (i - 1) * 70, y: outY },
+                mergeP,
+                { color: ms.color, packetT: t * 0.9 + i * 0.33, packetColor: "#10B981", lineWidth: 4, vertical: true }
+              );
+              ctx.restore();
+
+              drawCard(ctx, px, pillY, pillW, pillH, {
+                radius: 18,
+                fill: "rgba(13, 21, 38, 0.92)",
+                stroke: withAlpha(ms.color, 0.55),
+                alpha: s3.alpha,
+                accentTop: ms.color,
+              });
+              st.drawText(ms.label.split(" ")[0], px + pillW / 2, pillY + 62, {
+                size: 20,
+                weight: 800,
+                family: MONO,
+                color: ms.color,
+                align: "center",
+                alpha: s3.alpha,
+              });
+              st.drawText("PASSED ✓", px + pillW / 2, pillY + 118, {
+                size: 22,
+                weight: 800,
+                color: "#F8FAFC",
+                align: "center",
+                alpha: s3.alpha,
+              });
+            });
+
+            const outPop = spring(s3.localT - 0.35, { stiffness: 185, damping: 19 });
+            const aOut = s3.alpha * clamp(outPop, 0, 1);
+
+            drawCard(ctx, safe.left, outY + lerp(24, 0, outPop), safe.w, outH, {
+              radius: 26,
+              fill: "rgba(10, 24, 32, 0.95)",
+              stroke: "#10B981",
+              strokeWidth: 2.5,
+              alpha: aOut,
+              accentTop: "#10B981",
+            });
+
+            st.drawChip("✓ VERIFIED AGENT OUTPUT", safe.left + 40, outY + 42, {
+              size: 19,
+              weight: 900,
+              family: MONO,
+              bg: "rgba(16, 185, 129, 0.2)",
+              border: "#10B981",
+              color: "#6EE7B7",
+              alpha: aOut,
+            });
+
+            st.drawText("179 ms", safe.left + 40, outY + 195, {
+              size: 92,
+              weight: 900,
+              family: MONO,
+              color: "#F8FAFC",
+              alpha: aOut,
+            });
+
+            st.drawText("2.3x Faster via Parallel Tool Execution", safe.left + 40, outY + 262, {
+              size: 26,
+              weight: 700,
+              color: "#34D399",
+              alpha: aOut,
+            });
+
+            st.drawParagraph("EU freight rebate lag isolated (-3.4% margin). SQL patch verified across 1.2M staging rows with 100% citation grounding.", safe.left + 40, outY + 355, safe.w - 80, 40, {
+              size: 26,
+              weight: 500,
+              color: "#E2E8F0",
+              alpha: aOut,
+            });
+          }
+        });
+      }
+
+      drawVignette(ctx, W, H, 0.36, "#03050B");
+
+      st.drawCaptions(t, st.meta.captions, {
+        bg: "rgba(8, 13, 26, 0.92)",
+        color: "#F8FAFC",
+        accent: "#06B6D4",
+      });
+      st.drawChapterRail(t, st.meta.chapters, {
+        accent: "#06B6D4",
+        track: "rgba(255, 255, 255, 0.14)",
+      });
+    });
+  </script>
+</body>
+</html>

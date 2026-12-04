@@ -1,0 +1,20 @@
+{
+  "id": "chat-story-thread",
+  "station": "07-product",
+  "stationTitleEn": "SaaS, Product & UI Motion",
+  "stationTitleZh": "产品发布与界面穿梭",
+  "order": 27,
+  "titleEn": "Agent Conversation Theater",
+  "titleZh": "智能体对话流推演剧场",
+  "taglineEn": "Frosted dark-glass AI chat thread with spring prompt bubbles, expanding tool-call reasoning steps, and inline video preview cards.",
+  "taglineZh": "暗色毛玻璃对话剧场：用户指令气泡弹入、Agent 工具链推理展开与内联成品视频卡片。",
+  "palette": ["#090D16", "#3B82F6", "#8B5CF6", "#10B981", "#F1F5F9"],
+  "bgm": "bento_warm",
+  "bestForEn": ["AI Agent & Copilot demos", "Prompt-to-artifact workflows", "Conversational product storytelling"],
+  "bestForZh": ["AI 智能体与 Copilot 演示", "一句话生成作品全流程", "对话式叙事产品宣传"],
+  "demoTitleEn": "From Q3 Report Prompt to 60s Video",
+  "demoTitleZh": "一句话把 Q3 财报变成 60 秒科普片",
+  "duration": 12,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Canvas 2D", "Spring Chat Bubbles", "Reasoning Accordion", "Inline Media Card"]
+}
