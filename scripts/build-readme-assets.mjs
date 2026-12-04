@@ -75,17 +75,18 @@ async function renderStyleCard(browser, baseUrl, style, force = false) {
   await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
   await page.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, { timeout: 12000 });
 
-  const dur = await page.evaluate(() => window.DUR || 12);
-  // Sample 36 frames across all 3 beats (Beat 1, Beat 2, Beat 3) so the animated card shows full choreography!
+  const dur = await page.evaluate(() => window.DUR || 20);
+  // Sample 40 frames across all 4 cinematic acts (Act 0, Act 1, Act 2, Act 3) so every gallery card plays a 4-shot mini-trailer!
   const windows = [
-    [dur * 0.10, dur * 0.28],
-    [dur * 0.44, dur * 0.62],
-    [dur * 0.76, dur * 0.92],
+    [dur * 0.08, dur * 0.20],
+    [dur * 0.32, dur * 0.44],
+    [dur * 0.58, dur * 0.70],
+    [dur * 0.80, dur * 0.92],
   ];
   const timestamps = [];
   for (const [a, b] of windows) {
-    for (let k = 0; k < 12; k++) {
-      timestamps.push(a + (k / 11) * (b - a));
+    for (let k = 0; k < 10; k++) {
+      timestamps.push(a + (k / 9) * (b - a));
     }
   }
 
@@ -96,7 +97,7 @@ async function renderStyleCard(browser, baseUrl, style, force = false) {
       const buf = await page.screenshot({ type: "jpeg", quality: 86 });
       fs.writeFileSync(path.join(tmpDir, `f_${String(i).padStart(3, "0")}.jpg`), buf);
     }
-    framesToAnimatedWebp(tmpDir, outWebp, 560, 95);
+    framesToAnimatedWebp(tmpDir, outWebp, 600, 85);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
     await ctx.close();
@@ -158,14 +159,14 @@ async function renderStationBanners(browser, stations) {
 }
 
 async function renderHeroCovers(browser, baseUrl, styles) {
-  // Capture 6 diverse visual showcase stills for the Hero Cover mosaic
+  // Capture 6 radically diverse visual showcase stills (3D, Paper, GLSL Black Hole, 3D Miniature City, Chalkboard, Corkboard)
   const candidateIds = [
+    "macbook-3d-showcase",
     "vox-halftone",
-    "koe-monochrome",
-    "bloomberg-terminal",
-    "bento-apple",
-    "3d-globe-network",
-    "kurzgesagt-cosmos",
+    "blackhole-glsl",
+    "isometric-city-3d",
+    "chalkboard-lecture",
+    "magnates-corkboard",
   ].filter((id) => fs.existsSync(path.join(REPO_ROOT, "styles", id, "demo/index.html")));
 
   const stillDataUrls = [];
@@ -174,7 +175,8 @@ async function renderHeroCovers(browser, baseUrl, styles) {
   for (const id of candidateIds) {
     await capPage.goto(`${baseUrl}/styles/${id}/demo/index.html?aspect=16:9&capture=1`, { waitUntil: "networkidle" });
     await capPage.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, { timeout: 12000 });
-    await capPage.evaluate(() => window.seekTo(5.6));
+    const d = await capPage.evaluate(() => window.DUR || 20);
+    await capPage.evaluate((sec) => window.seekTo(sec), d * 0.36);
     const jpg = await capPage.screenshot({ type: "jpeg", quality: 86 });
     stillDataUrls.push(`data:image/jpeg;base64,${jpg.toString("base64")}`);
   }
@@ -203,12 +205,12 @@ async function renderHeroCovers(browser, baseUrl, styles) {
       const title = lang === "zh" ? "Explainer Video" : "Explainer Video";
       const subtitle =
         lang === "zh"
-          ? `一句话生成百万播放级纯代码动画讲解视频。内置 ${styles.length} 套高定视觉风格 × 8 大站台，原生支持 16:9 横屏与 9:16 竖屏、免费配音对齐与 -14 LUFS 混音。`
-          : `Turn any topic or script into broadcast-grade pure-code motion graphics. ${styles.length} ready-to-run styles across 8 stations, native 16:9 & 9:16, neural TTS & -14 LUFS audio.`;
+          ? `一句话直出苹果发布会级 3D 实机片与百万播放讲解视频。内置 ${styles.length} 套高定风格 × 10 大视觉世界（Three.js 3D · GLSL 着色器 · 手绘粉笔 · 探案桌面），原生支持 16:9 & 9:16。`
+          : `Turn any topic or repo into studio-grade 3D product launches & YouTube explainers. ${styles.length} pure-code styles across 10 visual worlds (Three.js, GLSL, Chalk, Vox, Retro), 16:9 & 9:16.`;
       const chips =
         lang === "zh"
-          ? ["32 套纯代码动效", "16:9 & 9:16 双画幅", "Antigravity 侧边栏导演台", "自动防文字重叠 QA"]
-          : ["32 Pure-Code Styles", "16:9 & 9:16 Native", "Antigravity Studio Pane", "Automated Readcheck QA"];
+          ? [`${styles.length} 套纯代码大片`, "Three.js 3D & GLSL", "16:9 & 9:16 双画幅", "Antigravity 侧边栏导演台"]
+          : [`${styles.length} Pure-Code Styles`, "Three.js 3D & GLSL", "16:9 & 9:16 Native", "Antigravity Studio Pane"];
 
       const imgsHtml = stillDataUrls
         .map(

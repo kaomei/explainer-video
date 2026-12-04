@@ -1,20 +1,28 @@
 {
   "id": "bar-chart-race",
-  "station": "08-kinetic",
-  "stationTitleEn": "High-Tempo Rankings & Simulations",
-  "stationTitleZh": "快节奏榜单与粒子模拟",
-  "order": 30,
-  "titleEn": "Dynamic Leaderboard Race",
-  "titleZh": "年度动态排行榜超车竞速",
-  "taglineEn": "Continuous 2020–2026 horizontal bar-chart race with smooth rank-swap overtakes, live axis rescaling, and giant year watermark.",
-  "taglineZh": "丝滑插值的 2020–2026 年度排位竞速：横向彩条动态超车、数值实时跳动与巨型年份水印。",
-  "palette": ["#0A0F1C", "#10B981", "#38BDF8", "#A855F7", "#F43F5E"],
-  "bgm": "finance_drive",
-  "bestForEn": ["Market share & adoption history", "Tech ecosystem overtaking stories", "Multi-year revenue leaderboards"],
-  "bestForZh": ["市场份额十年变迁", "技术赛道逆袭超车史", "全球品牌与营收排位赛"],
-  "demoTitleEn": "How AI-Native Workflows Overtook the Stack (2020–2026)",
-  "demoTitleZh": "AI 原生工作流如何从垫底逆袭登顶 (2020–2026)",
-  "duration": 12,
+  "station": "10-viral",
+  "stationTitleEn": "Viral Social Threads, Telestrator & Crowd Sims",
+  "stationTitleZh": "爆款推文实锤、战术定格画笔、千人模拟与竞赛榜",
+  "order": 49,
+  "titleEn": "Multi-Decade Overtake Leaderboard Race",
+  "titleZh": "暖白财经报刊跨年代王座超车榜",
+  "taglineEn": "Warm FT/Economist broadsheet paper, continuous 6-lane rank-swap physics, mid-race overtake callouts, and 2026 #1 crown finish.",
+  "taglineZh": "经济学人暖白财经报刊纸张质感、6 赛道丝滑弹簧换位超车、中段逆袭角标与 2026 登顶夺冠定格。",
+  "palette": ["#F7F4EC", "#111827", "#2563EB", "#EF4444", "#10B981"],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Market-share history & multi-year leaderboard races",
+    "Tech stack adoption & category overtake stories",
+    "Financial Times / Economist style data journalism"
+  ],
+  "bestForZh": [
+    "跨年代市场份额演变与超车排行",
+    "技术栈渗透率逆袭与行业洗牌复盘",
+    "经济学人/金融时报风深度财经数据短片"
+  ],
+  "demoTitleEn": "2018 to 2026: How Deterministic Code Climbed From #6 to #1",
+  "demoTitleZh": "2018–2026 制作份额排位赛：纯代码引擎如何从第 6 逆袭登顶",
+  "duration": 20,
   "supports": ["16:9", "9:16"],
-  "tech": ["Canvas 2D", "Continuous Rank Interpolation", "Dynamic Axis Scaling", "Watermark Typography"]
+  "tech": ["Warm Broadsheet Paper", "Rank-Swap Interpolation", "Overtake Callout HUD", "Editorial Serif Grid"]
 }

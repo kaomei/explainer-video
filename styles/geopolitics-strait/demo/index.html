@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>27 · Tactical Maritime Chokepoint Atlas — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, stagger, Easing, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawWorldMap, lonLatToXY, drawRouteArc, drawRadialGlow } from "/core/runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "global_arteries", start: 0, end: 5.0 },
+    { id: "strait_zoom", start: 5.0, end: 10.0 },
+    { id: "cape_reroute", start: 10.0, end: 15.0 },
+    { id: "inflation_ripple", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.3, end: 4.8, text: "Every day, sixty percent of seaborne oil squeezes through three narrow straits." },
+    { start: 5.2, end: 9.8, text: "At Hormuz, twenty-one million barrels a day funnel through a two-mile lane." },
+    { start: 10.2, end: 14.8, text: "One blockade forces tankers around Africa—adding fourteen days and triple insurance." },
+    { start: 15.2, end: 19.7, text: "Within weeks, one maritime chokepoint reprices energy and inflation worldwide." },
+  ];
+
+  const EVENTS = [
+    { t: 0.2, sfx: "sub_hit" }, { t: 1.2, sfx: "ping" }, { t: 2.8, sfx: "ping" },
+    { t: 5.0, sfx: "whoosh" }, { t: 6.5, sfx: "riser" }, { t: 10.0, sfx: "impact" },
+    { t: 11.6, sfx: "whoosh" }, { t: 15.0, sfx: "sub_hit" }, { t: 16.4, sfx: "chime" },
+  ];
+
+  const PAL = {
+    ocean: "#0A2239", oceanDeep: "#061524", sand: "#D6C7B2", sandDark: "#B5A38B",
+    red: "#EF4444", gold: "#FACC15", cyan: "#38BDF8", white: "#F8FAFC",
+  };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+  const SERIF = 'Georgia, "Times New Roman", serif';
+
+  const stage = new ExplainerStage({
+    id: "geopolitics-strait", title: "How a 21-Mile Strait Prices the Global Economy",
+    duration: DURATION, fps: 30, bg: PAL.ocean, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  // Regional high-detail vector polygons in normalized [0..1] theater coordinates
+  const ARABIA_POLY = [[0.30, 0.30], [0.43, 0.28], [0.53, 0.39], [0.58, 0.43], [0.64, 0.41], [0.68, 0.49], [0.59, 0.64], [0.44, 0.72], [0.39, 0.66], [0.31, 0.44]];
+  const IRAN_POLY = [[0.44, 0.12], [0.78, 0.12], [0.84, 0.36], [0.72, 0.40], [0.63, 0.36], [0.55, 0.34], [0.46, 0.24]];
+  const HORN_AFRICA_POLY = [[0.14, 0.42], [0.27, 0.46], [0.37, 0.69], [0.47, 0.72], [0.42, 0.88], [0.14, 0.88]];
+  const AFRICA_CAPE_POLY = [[0.32, 0.18], [0.52, 0.19], [0.60, 0.34], [0.68, 0.38], [0.61, 0.56], [0.54, 0.76], [0.46, 0.84], [0.39, 0.76], [0.36, 0.56], [0.25, 0.44], [0.23, 0.29]];
+  const EURASIA_CAPE_POLY = [[0.30, 0.06], [0.88, 0.06], [0.88, 0.32], [0.74, 0.34], [0.66, 0.26], [0.57, 0.34], [0.52, 0.22], [0.32, 0.14]];
+
+  function drawOceanBackdrop(ctx, W, H, t) {
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.48, 60, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
+    g.addColorStop(0, "#0F3152");
+    g.addColorStop(0.65, PAL.ocean);
+    g.addColorStop(1, PAL.oceanDeep);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle bathymetric depth contour ovals
+    ctx.save();
+    ctx.strokeStyle = withAlpha(PAL.cyan, 0.07);
+    ctx.lineWidth = 1.2;
+    for (let i = 1; i <= 5; i++) {
+      ctx.beginPath();
+      ctx.ellipse(W * 0.52, H * 0.52, i * W * 0.11, i * H * 0.09, 0.18, 0, TAU);
+      ctx.stroke();
+    }
+    // Compass rose in upper-right ocean corner
+    const cx = W - 86;
+    const cy = 96;
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.sin(t * 0.25) * 0.04);
+    ctx.strokeStyle = withAlpha(PAL.sand, 0.22);
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, 0, TAU);
+    ctx.moveTo(-36, 0); ctx.lineTo(36, 0);
+    ctx.moveTo(0, -36); ctx.lineTo(0, 36);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPoly(ctx, poly, box, fill, stroke, shelfColor = null) {
+    ctx.save();
+    ctx.beginPath();
+    poly.forEach(([nx, ny], i) => {
+      const px = box.x + nx * box.w;
+      const py = box.y + ny * box.h;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    if (shelfColor) {
+      ctx.strokeStyle = shelfColor;
+      ctx.lineWidth = 12;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTankerChevron(ctx, x, y, angle, color = PAL.gold, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = withAlpha(color, 0.35);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-22, -4); ctx.lineTo(-8, 0); ctx.lineTo(-22, 4);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(-9, -7);
+    ctx.lineTo(-5, 0);
+    ctx.lineTo(-9, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function sampleCubic(p0, p1, p2, p3, u) {
+    const inv = 1 - u;
+    const x = inv ** 3 * p0.x + 3 * inv ** 2 * u * p1.x + 3 * inv * u ** 2 * p2.x + u ** 3 * p3.x;
+    const y = inv ** 3 * p0.y + 3 * inv ** 2 * u * p1.y + 3 * inv * u ** 2 * p2.y + u ** 3 * p3.y;
+    const dx = 3 * inv ** 2 * (p1.x - p0.x) + 6 * inv * u * (p2.x - p1.x) + 3 * u ** 2 * (p3.x - p2.x);
+    const dy = 3 * inv ** 2 * (p1.y - p0.y) + 6 * inv * u * (p2.y - p1.y) + 3 * u ** 2 * (p3.y - p2.y);
+    return { x, y, angle: Math.atan2(dy, dx) };
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    drawOceanBackdrop(ctx, W, H, t);
+    const botSafeY = isPortrait ? H - 310 : H - 135;
+
+    // ACT 0: GLOBAL MARITIME ENERGY ARTERIES
+    if (act === 0) {
+      const headY = safe.top + 8;
+      stage.drawChip("STRATEGIC MARITIME ATLAS · SEABORNE CRUDE & LNG", W * 0.5, headY, {
+        align: "center", bg: "rgba(10, 34, 57, 0.88)", border: PAL.cyan, color: PAL.cyan, size: isPortrait ? 19 : 18,
+      });
+      stage.drawText("Global Chokepoints Carry 60% of Oil", W * 0.5, headY + (isPortrait ? 96 : 92), {
+        size: isPortrait ? 50 : 58, weight: 900, family: SERIF, color: PAL.white, align: "center", maxWidth: safe.w - 20, role: "headline",
+      });
+
+      const mapBox = {
+        x: safe.left, y: headY + (isPortrait ? 148 : 126),
+        w: safe.w, h: botSafeY - (headY + (isPortrait ? 168 : 140)),
+      };
+      drawWorldMap(ctx, mapBox, {
+        fill: PAL.sand, stroke: PAL.sandDark, graticule: "rgba(56, 189, 248, 0.14)", lineWidth: 1.8,
+      });
+
+      const hormuz = lonLatToXY(56, 26, mapBox);
+      const redSea = lonLatToXY(43, 13, mapBox);
+      const rotterdam = lonLatToXY(4, 52, mapBox);
+      const malacca = lonLatToXY(102, 2, mapBox);
+      const tokyo = lonLatToXY(139, 35, mapBox);
+      const usGulf = lonLatToXY(-90, 28, mapBox);
+
+      const routes = [[hormuz, malacca, PAL.gold, -0.18], [malacca, tokyo, PAL.gold, -0.22], [hormuz, redSea, PAL.gold, 0.16], [redSea, rotterdam, PAL.gold, 0.24], [usGulf, rotterdam, PAL.cyan, 0.28]];
+      routes.forEach(([a, b, col, lift], i) => drawRouteArc(ctx, a, b, clamp((localT - 0.25 * i) / 1.5, 0, 1), { color: col, lift, lineWidth: 4 }));
+
+      const pins = [
+        { pt: hormuz, label: "HORMUZ · 21M b/d", col: PAL.red, dy: -46 },
+        { pt: redSea, label: "BAB EL-MANDEB", col: PAL.gold, dy: 28 },
+        { pt: malacca, label: "MALACCA · 16M b/d", col: PAL.cyan, dy: 28 },
+      ];
+      pins.forEach((pn, idx) => {
+        const pr = clamp((localT - 0.8 - idx * 0.25) / 0.6, 0, 1);
+        if (pr <= 0) return;
+        const ring = 8 + ((t * 1.6 + idx * 0.3) % 1) * 24;
+        ctx.beginPath();
+        ctx.arc(pn.pt.x, pn.pt.y, ring, 0, TAU);
+        ctx.strokeStyle = withAlpha(pn.col, (1 - ((t * 1.6 + idx * 0.3) % 1)) * 0.8);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(pn.pt.x, pn.pt.y, 7, 0, TAU);
+        ctx.fillStyle = pn.col;
+        ctx.fill();
+        stage.drawChip(pn.label, clamp(pn.pt.x, safe.left + 130, safe.right - 130), pn.pt.y + pn.dy, {
+          align: "center", bg: "rgba(6, 21, 36, 0.92)", border: pn.col, color: PAL.white, size: isPortrait ? 17 : 18, alpha: pr,
+        });
+      });
+    }
+
+    // ACT 1: 2.2X TACTICAL CAMERA ZOOM INTO STRAIT OF HORMUZ
+    if (act === 1) {
+      const zoom = lerp(1.18, 2.2, Easing.easeInOutCubic(clamp(localT / 3.4, 0, 1)));
+      const regBox = { x: safe.left, y: safe.top + 80, w: safe.w, h: botSafeY - safe.top - 90 };
+      const straitWorld = { x: regBox.x + 0.63 * regBox.w, y: regBox.y + 0.39 * regBox.h };
+      const camX = (straitWorld.x - W * 0.5) * 0.78;
+      const camY = (straitWorld.y - H * 0.5) * 0.65;
+
+      stage.useCamera({ zoom, x: camX, y: camY, t }, () => {
+        drawPoly(ctx, ARABIA_POLY, regBox, PAL.sand, PAL.sandDark, withAlpha(PAL.cyan, 0.18));
+        drawPoly(ctx, IRAN_POLY, regBox, PAL.sand, PAL.sandDark, withAlpha(PAL.cyan, 0.18));
+        drawPoly(ctx, HORN_AFRICA_POLY, regBox, PAL.sand, PAL.sandDark, withAlpha(PAL.cyan, 0.15));
+
+        // Shipping lane & VLCC tanker chevrons steaming toward blockade
+        const lane0 = { x: regBox.x + 0.49 * regBox.w, y: regBox.y + 0.31 * regBox.h };
+        const lane1 = { x: regBox.x + 0.62 * regBox.w, y: regBox.y + 0.39 * regBox.h };
+        const lane2 = { x: regBox.x + 0.77 * regBox.w, y: regBox.y + 0.48 * regBox.h };
+        ctx.save();
+        ctx.strokeStyle = withAlpha(PAL.gold, 0.5);
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lane0.x, lane0.y);
+        ctx.lineTo(lane1.x, lane1.y);
+        ctx.lineTo(lane2.x, lane2.y);
+        ctx.stroke();
+        ctx.restore();
+
+        for (let k = 0; k < 4; k++) {
+          const u = clamp(0.18 + k * 0.21 + p * 0.16, 0, 0.92);
+          const tx = lerp(lane0.x, lane1.x, u);
+          const ty = lerp(lane0.y, lane1.y, u);
+          drawTankerChevron(ctx, tx, ty, Math.atan2(lane1.y - lane0.y, lane1.x - lane0.x), PAL.gold, 0.95);
+        }
+
+        // Pulsing Crimson Naval Blockade Ring at Hormuz pinch point
+        const pulse = (t * 1.8) % 1;
+        drawRadialGlow(ctx, straitWorld.x, straitWorld.y, 75, PAL.red, 0.36);
+        ctx.save();
+        ctx.strokeStyle = PAL.red;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.arc(straitWorld.x, straitWorld.y, 38, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = withAlpha(PAL.red, (1 - pulse) * 0.9);
+        ctx.beginPath();
+        ctx.arc(straitWorld.x, straitWorld.y, 16 + pulse * 44, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Screen-space tactical HUD & anchored readout (never clips viewport!)
+      stage.drawChip(`TACTICAL OPTICS ${zoom.toFixed(1)}× · 26°34'N 56°15'E`, W * 0.5, safe.top + 8, {
+        align: "center", bg: "rgba(6, 21, 36, 0.92)", border: PAL.cyan, color: PAL.cyan, size: isPortrait ? 19 : 18,
+      });
+
+      const cardW = isPortrait ? safe.w : 520;
+      const cardH = isPortrait ? 168 : 178;
+      const cardX = isPortrait ? safe.left : safe.right - cardW;
+      const cardY = isPortrait ? botSafeY - cardH - 12 : safe.top + 76;
+      ctx.save();
+      ctx.fillStyle = "rgba(6, 21, 36, 0.92)";
+      ctx.fillRect(cardX, cardY, cardW, cardH);
+      ctx.strokeStyle = PAL.red;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cardX, cardY, cardW, cardH);
+      ctx.fillStyle = PAL.red;
+      ctx.fillRect(cardX, cardY, 8, cardH);
+      ctx.restore();
+
+      stage.drawText("STRAIT OF HORMUZ BLOCKADE", cardX + 26, cardY + 42, {
+        size: 19, weight: 800, family: MONO, color: PAL.red, maxWidth: cardW - 44,
+      });
+      stage.drawText("21M Barrels / Day", cardX + 26, cardY + 104, {
+        size: isPortrait ? 44 : 46, weight: 900, family: SERIF, color: PAL.gold, maxWidth: cardW - 44, role: "headline",
+      });
+      stage.drawText("20% GLOBAL OIL · 2-MILE SHIPPING CHANNEL", cardX + 26, cardY + 148, {
+        size: 17, weight: 700, family: MONO, color: PAL.white, maxWidth: cardW - 44,
+      });
+    }
+
+    // ACT 2: CAPE OF GOOD HOPE REROUTE + TRANSIT & INSURANCE GAUGES
+    if (act === 2) {
+      const mapW = isPortrait ? safe.w : safe.w * 0.56;
+      const mapH = isPortrait ? (botSafeY - safe.top) * 0.56 : botSafeY - safe.top - 10;
+      const mBox = { x: safe.left, y: safe.top + 8, w: mapW, h: mapH };
+
+      ctx.fillStyle = "rgba(6, 21, 36, 0.55)";
+      ctx.fillRect(mBox.x, mBox.y, mBox.w, mBox.h);
+      ctx.strokeStyle = withAlpha(PAL.cyan, 0.32);
+      ctx.strokeRect(mBox.x, mBox.y, mBox.w, mBox.h);
+
+      drawPoly(ctx, EURASIA_CAPE_POLY, mBox, PAL.sand, PAL.sandDark, withAlpha(PAL.cyan, 0.14));
+      drawPoly(ctx, AFRICA_CAPE_POLY, mBox, PAL.sand, PAL.sandDark, withAlpha(PAL.cyan, 0.16));
+
+      // Severed Red Sea / Suez direct line
+      const gulfPt = { x: mBox.x + 0.70 * mBox.w, y: mBox.y + 0.36 * mBox.h };
+      const suezPt = { x: mBox.x + 0.53 * mBox.w, y: mBox.y + 0.22 * mBox.h };
+      const eurPt = { x: mBox.x + 0.30 * mBox.w, y: mBox.y + 0.13 * mBox.h };
+      ctx.save();
+      ctx.strokeStyle = PAL.red;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(gulfPt.x, gulfPt.y);
+      ctx.lineTo(suezPt.x, suezPt.y);
+      ctx.lineTo(eurPt.x, eurPt.y);
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawChip("✕ SUEZ SEVERED", suezPt.x, suezPt.y - 18, {
+        align: "center", bg: "rgba(127, 29, 29, 0.92)", border: PAL.red, color: "#FEE2E2", size: 16,
+      });
+
+      // Golden Cape of Good Hope Reroute Bezier
+      const c1 = { x: mBox.x + 0.78 * mBox.w, y: mBox.y + 0.92 * mBox.h };
+      const c2 = { x: mBox.x + 0.12 * mBox.w, y: mBox.y + 0.96 * mBox.h };
+      const detourP = Easing.easeOutCubic(clamp(localT / 3.0, 0.05, 1));
+
+      ctx.save();
+      ctx.beginPath();
+      const steps = 54;
+      for (let i = 0; i <= steps; i++) {
+        const pt = sampleCubic(gulfPt, c1, c2, eurPt, (i / steps) * detourP);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 4.5;
+      ctx.stroke();
+      ctx.restore();
+
+      for (let k = 0; k < 3; k++) {
+        const u = ((t * 0.26 + k * 0.28) % 1) * detourP;
+        if (u > 0.06) {
+          const ship = sampleCubic(gulfPt, c1, c2, eurPt, u);
+          drawTankerChevron(ctx, ship.x, ship.y, ship.angle, PAL.gold, 1.15);
+        }
+      }
+      stage.drawChip("CAPE OF GOOD HOPE DETOUR", mBox.x + mBox.w * 0.46, mBox.y + mBox.h - 52, {
+        align: "center", bg: "rgba(6, 21, 36, 0.92)", border: PAL.gold, color: PAL.gold, size: 17,
+      });
+
+      // Right / Bottom Gauges: +14 Days Transit & +310% Freight Insurance
+      const gx = isPortrait ? safe.left : mBox.x + mapW + 22;
+      const gy = isPortrait ? mBox.y + mapH + 18 : mBox.y;
+      const gw = isPortrait ? safe.w : safe.w - mapW - 22;
+      const gh = isPortrait ? botSafeY - gy : mapH;
+      const cardH = (gh - 18) * 0.5;
+
+      // Card 1: +14 Days Transit Delay
+      ctx.fillStyle = "rgba(6, 21, 36, 0.90)";
+      ctx.fillRect(gx, gy, gw, cardH);
+      ctx.strokeStyle = withAlpha(PAL.gold, 0.6);
+      ctx.strokeRect(gx, gy, gw, cardH);
+
+      const days = Math.round(14 * Easing.easeOutCubic(clamp(localT / 2.2, 0, 1)));
+      stage.drawText("CAPE VOYAGE SURCHARGE", gx + 24, gy + 38, {
+        size: 18, weight: 800, family: MONO, color: PAL.cyan, maxWidth: gw - 48,
+      });
+      stage.drawText(`+${days} Days Transit`, gx + 24, gy + (isPortrait ? 96 : 112), {
+        size: isPortrait ? 44 : 52, weight: 900, family: SERIF, color: PAL.gold, maxWidth: gw - 48, role: "headline",
+      });
+      stage.drawText("+6,500 NM EXTRA FUEL BURN", gx + 24, gy + cardH - 26, {
+        size: 18, weight: 700, family: MONO, color: PAL.white, maxWidth: gw - 48,
+      });
+
+      // Card 2: +310% Freight Insurance Radial Gauge
+      const iy = gy + cardH + 18;
+      ctx.fillStyle = "rgba(6, 21, 36, 0.90)";
+      ctx.fillRect(gx, iy, gw, cardH);
+      ctx.strokeStyle = withAlpha(PAL.red, 0.65);
+      ctx.strokeRect(gx, iy, gw, cardH);
+
+      const gaugeP = Easing.easeOutQuart(clamp((localT - 0.3) / 2.6, 0, 1));
+      const insPct = Math.round(310 * gaugeP);
+      const rCx = gx + gw - (isPortrait ? 105 : 115);
+      const rCy = iy + cardH * 0.66;
+      const rRad = isPortrait ? 64 : 74;
+      ctx.save();
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(255,255,255,0.10)";
+      ctx.beginPath();
+      ctx.arc(rCx, rCy, rRad, Math.PI, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = gaugeP > 0.6 ? PAL.red : PAL.gold;
+      ctx.beginPath();
+      ctx.arc(rCx, rCy, rRad, Math.PI, Math.PI + Math.PI * gaugeP);
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText("WAR-RISK INSURANCE", gx + 24, iy + 38, {
+        size: 18, weight: 800, family: MONO, color: PAL.red, maxWidth: gw - 210,
+      });
+      stage.drawText(`+${insPct}%`, gx + 24, iy + (isPortrait ? 102 : 118), {
+        size: isPortrait ? 52 : 60, weight: 900, family: MONO, color: PAL.white, maxWidth: gw - 210,
+      });
+      stage.drawText("HULL & CARGO PREMIUM", gx + 24, iy + cardH - 26, {
+        size: 17, weight: 700, family: MONO, color: PAL.sand, maxWidth: gw - 210,
+      });
+    }
+
+    // ACT 3: GLOBAL INFLATION RIPPLE SUMMARY
+    if (act === 3) {
+      drawWorldMap(ctx, { x: safe.left, y: safe.top + 110, w: safe.w, h: botSafeY - safe.top - 120 }, {
+        fill: withAlpha(PAL.sand, 0.22), stroke: withAlpha(PAL.sand, 0.35), graticule: null,
+      });
+      for (let r = 0; r < 4; r++) {
+        const rp = (localT * 0.48 + r * 0.25) % 1;
+        ctx.beginPath();
+        ctx.arc(W * 0.56, H * 0.46, rp * Math.max(W, H) * 0.55, 0, TAU);
+        ctx.strokeStyle = withAlpha(r % 2 === 0 ? PAL.red : PAL.gold, (1 - rp) * 0.45);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      const topY = safe.top + 10;
+      stage.drawChip("MACRO SHOCKWAVE · SUPPLY CHAIN CONTAGION", W * 0.5, topY, {
+        align: "center", bg: "rgba(6, 21, 36, 0.92)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+      });
+      stage.drawText("One Narrow Strait Reprices the World.", W * 0.5, topY + (isPortrait ? 98 : 96), {
+        size: isPortrait ? 48 : 58, weight: 900, family: SERIF, color: PAL.white, align: "center", maxWidth: safe.w - 20, role: "headline",
+      });
+
+      const gridY = topY + (isPortrait ? 156 : 142);
+      const gridH = botSafeY - gridY - 12;
+      const gap = 20;
+      const cw = (safe.w - gap) * 0.5;
+      const ch = (gridH - gap) * 0.5;
+      const ripples = [
+        { k: "BRENT CRUDE BENCHMARK", v: "$118 / bbl", sub: "+42% SUPPLY PREMIUM", col: PAL.gold },
+        { k: "ASIAN SPOT LNG CARGO", v: "+84% Surge", sub: "QATAR CORRIDOR PINCH", col: PAL.red },
+        { k: "ASIA-EUROPE CONTAINER", v: "3.4× Rate", sub: "VESSEL CAPACITY DRAIN", col: PAL.cyan },
+        { k: "GLOBAL HEADLINE CPI", v: "+1.6% Shock", sub: "SECOND-WAVE INFLATION", col: PAL.gold },
+      ];
+      ripples.forEach((it, i) => {
+        const a = stagger(localT, i, 0.1, 0.12, 0.45);
+        const cx = safe.left + (i % 2) * (cw + gap);
+        const cy = gridY + Math.floor(i / 2) * (ch + gap);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "rgba(6, 21, 36, 0.88)";
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.strokeStyle = withAlpha(it.col, 0.72);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cy, cw, ch);
+        ctx.fillStyle = it.col;
+        ctx.fillRect(cx, cy, cw, 6);
+        ctx.restore();
+
+        stage.drawText(it.k, cx + 26, cy + ch * 0.26, {
+          size: isPortrait ? 18 : 20, weight: 800, family: MONO, color: PAL.sand, maxWidth: cw - 52, alpha: a,
+        });
+        stage.drawText(it.v, cx + 26, cy + ch * 0.62, {
+          size: isPortrait ? 42 : 52, weight: 900, family: SERIF, color: it.col, maxWidth: cw - 52, alpha: a,
+        });
+        stage.drawText(it.sub, cx + 26, cy + ch * 0.84, {
+          size: isPortrait ? 17 : 18, weight: 700, family: MONO, color: PAL.white, maxWidth: cw - 52, alpha: a,
+        });
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.42, lightLeak: 0.12 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow");
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: PAL.gold, window: 0.20 });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>05 · Daylight Titanium Keynote Bento — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, withAlpha, lerpColor } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawTechGrid, drawCard } from "/core/runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "snap", start: 0.0, end: 5.0 },
+    { id: "neural", start: 5.0, end: 10.0 },
+    { id: "whip", start: 10.0, end: 15.0 },
+    { id: "wall", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Stage every flagship spec on a crisp daylight titanium Bento grid." },
+    { start: 5.2, end: 9.7, text: "Dive 2.3x into custom neural silicon with live sixty-hertz bus traces." },
+    { start: 10.2, end: 14.7, text: "Whip-pan across deterministic 120fps clocks and 22x render efficiency." },
+    { start: 15.2, end: 19.6, text: "Six iconic keynote proofs—engineered in one zero-API codebase." },
+  ];
+
+  const EVENTS = [
+    { t: 0.25, sfx: "pop" },
+    { t: 0.65, sfx: "pop" },
+    { t: 1.05, sfx: "pop" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 5.7, sfx: "ping" },
+    { t: 10.0, sfx: "shutter" },
+    { t: 12.15, sfx: "whoosh" },
+    { t: 15.0, sfx: "shutter" },
+    { t: 15.8, sfx: "impact" },
+    { t: 17.0, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "bento-keynote", title: "Present Six Flagship Specs in One Keynote Grid", duration: DURATION, fps: 30,
+    bg: "#ECEFF4", captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  const TILES_META = [
+    { id: "neural", tag: "CUSTOM SILICON CORE", stat: "48 TOPS", sub: "16-core neural render engine", accent: "#2563EB" },
+    { id: "dial", tag: "FRAME PACING LOCK", stat: "120 FPS", sub: "Deterministic harmonic clock", accent: "#7C3AED" },
+    { id: "battery", tag: "LOCAL THROUGHPUT", stat: "22× FASTER", sub: "All-day Apple Silicon pipeline", accent: "#F97316" },
+    { id: "cost", tag: "UNIT ECONOMICS", stat: "$0.00 API", sub: "Zero external token or cloud fees", accent: "#2563EB" },
+    { id: "aspect", tag: "UNIVERSAL OUTPUT", stat: "16:9 + 9:16", sub: "Automatic dual safe-zone framing", accent: "#7C3AED" },
+    { id: "audio", tag: "BROADCAST MASTER", stat: "-14 LUFS", sub: "Auto BGM synth & SFX ducking", accent: "#F97316" },
+  ];
+
+  function computeTileRects(isPortrait, safe) {
+    if (!isPortrait) {
+      const gap = 24;
+      const x0 = safe.left;
+      const y0 = 204;
+      const cw = (safe.w - gap * 2) / 3;
+      const ch = (708 - gap) / 2;
+      return TILES_META.map((m, idx) => {
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        const x = x0 + col * (cw + gap);
+        const y = y0 + row * (ch + gap);
+        return { ...m, idx, x, y, w: cw, h: ch, cx: x + cw * 0.5, cy: y + ch * 0.5 };
+      });
+    }
+    // Portrait 2x3: place Tile 1 & Tile 2 side-by-side on Row 1 so Act 2 is a pure horizontal whip-pan!
+    const orderMap = [
+      [0, 0], // Tile 0: col 0, row 0
+      [0, 1], // Tile 1: col 0, row 1
+      [1, 1], // Tile 2: col 1, row 1
+      [1, 0], // Tile 3: col 1, row 0
+      [0, 2], // Tile 4: col 0, row 2
+      [1, 2], // Tile 5: col 1, row 2
+    ];
+    const gap = 22;
+    const x0 = safe.left;
+    const y0 = 296;
+    const cw = (safe.w - gap) / 2;
+    const ch = (1256 - gap * 2) / 3;
+    return TILES_META.map((m, idx) => {
+      const [col, row] = orderMap[idx];
+      const x = x0 + col * (cw + gap);
+      const y = y0 + row * (ch + gap);
+      return { ...m, idx, x, y, w: cw, h: ch, cx: x + cw * 0.5, cy: y + ch * 0.5 };
+    });
+  }
+
+  function drawTileIllustration(ctx, stage, tile, t) {
+    const cx = tile.cx;
+    const cy = tile.y + tile.h * 0.43;
+
+    ctx.save();
+    if (tile.id === "neural") {
+      // 24 precision PCB traces + racing pulses + 4x4 neural silicon die
+      for (let side = 0; side < 4; side++) {
+        for (let k = 0; k < 6; k++) {
+          const offset = (k - 2.5) * 14;
+          const len = side % 2 === 0 ? 112 : 52;
+          const col = k % 3 === 0 ? "#2563EB" : k % 3 === 1 ? "#7C3AED" : "#F97316";
+          ctx.strokeStyle = withAlpha(col, 0.35);
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          if (side === 0) { ctx.moveTo(cx - 52, cy + offset); ctx.lineTo(cx - 52 - len, cy + offset); }
+          if (side === 1) { ctx.moveTo(cx + offset, cy - 52); ctx.lineTo(cx + offset, cy - 52 - len * 0.6); }
+          if (side === 2) { ctx.moveTo(cx + 52, cy + offset); ctx.lineTo(cx + 52 + len, cy + offset); }
+          if (side === 3) { ctx.moveTo(cx + offset, cy + 52); ctx.lineTo(cx + offset, cy + 52 + len * 0.6); }
+          ctx.stroke();
+
+          // Animated light packet along horizontal buses
+          if (side === 0 || side === 2) {
+            const pulse = (t * 1.4 + k * 0.17 + side * 0.3) % 1;
+      const dir = side === 0 ? -1 : 1;
+      const px = cx + dir * (52 + pulse * len);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(px, cy + offset, 3.2, 0, TAU);
+      ctx.fill();
+          }
+        }
+      }
+
+      // Matte anodized silicon die package
+      ctx.fillStyle = "#0F172A";
+      ctx.beginPath();
+      ctx.roundRect(cx - 54, cy - 54, 108, 108, 18);
+      ctx.fill();
+      ctx.strokeStyle = "#2563EB";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // 4x4 iridescent NPU compute cores
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const glow = 0.5 + 0.5 * Math.sin(t * 5.2 + r * 1.1 + c * 0.8);
+      ctx.fillStyle = lerpColor("#2563EB", "#F97316", glow);
+      ctx.beginPath();
+      ctx.roundRect(cx - 38 + c * 20, cy - 38 + r * 20, 15, 15, 4);
+      ctx.fill();
+        }
+      }
+    } else if (tile.id === "dial") {
+      // 36-tick 120fps tachometer arc + live sine wave
+      const rad = 68;
+      for (let i = 0; i < 28; i++) {
+        const u = i / 27;
+      const ang = lerp(Math.PI * 0.82, Math.PI * 2.18, u);
+      const active = u <= 0.82 + 0.14 * Math.sin(t * 3.2);
+      ctx.strokeStyle = active ? lerpColor("#2563EB", "#7C3AED", u) : "rgba(15,23,42,0.12)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * (rad - 12), cy + 12 + Math.sin(ang) * (rad - 12));
+      ctx.lineTo(cx + Math.cos(ang) * rad, cy + 12 + Math.sin(ang) * rad);
+      ctx.stroke();
+      }
+      ctx.strokeStyle = "#2563EB";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let x = -44; x <= 44; x += 4) {
+        const wy = cy + 16 + Math.sin(x * 0.14 - t * 9) * 14 * Math.cos(x * 0.03);
+      if (x === -44) ctx.moveTo(cx + x, wy);
+      else ctx.lineTo(cx + x, wy);
+      }
+      ctx.stroke();
+    } else if (tile.id === "battery") {
+      // 14-segment high-density titanium efficiency bar
+      const bw = Math.min(300, tile.w - 90);
+      const bh = 68;
+      const bx = cx - bw * 0.5;
+      const by = cy - bh * 0.5;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.22)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 16);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+      ctx.beginPath();
+      ctx.roundRect(bx + bw + 5, cy - 14, 7, 28, 3);
+      ctx.fill();
+
+      const cells = 12;
+      const fillRatio = clamp(0.72 + 0.26 * (0.5 + 0.5 * Math.sin(t * 2.6)), 0, 1);
+      const cw = (bw - 24 - (cells - 1) * 5) / cells;
+      for (let i = 0; i < cells; i++) {
+        const u = i / (cells - 1);
+      ctx.fillStyle = u <= fillRatio ? lerpColor("#2563EB", "#F97316", u) : "rgba(15,23,42,0.08)";
+      ctx.beginPath();
+      ctx.roundRect(bx + 12 + i * (cw + 5), by + 12, cw, bh - 24, 6);
+      ctx.fill();
+      }
+    } else if (tile.id === "cost") {
+      // Zero-API local silicon emblem + rising savings curve
+      ctx.fillStyle = "rgba(37, 99, 235, 0.10)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 56, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = "#2563EB";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 44 + 4 * Math.sin(t * 3.5), 0, TAU);
+      ctx.stroke();
+      stage.drawText("$0", cx, cy + 2, {
+        size: 38, weight: 900, color: "#0F172A", align: "center", baseline: "middle", decorative: true,
+      });
+    } else if (tile.id === "aspect") {
+      // Interlocking 16:9 widescreen + 9:16 vertical safe-zone frames
+      const pulse = 4 * Math.sin(t * 3.0);
+      ctx.strokeStyle = "#2563EB";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 78 - pulse, cy - 38, 128, 74, 10);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#7C3AED";
+      ctx.fillStyle = "rgba(124, 58, 237, 0.09)";
+      ctx.beginPath();
+      ctx.roundRect(cx + 12 + pulse, cy - 56, 64, 110, 10);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // 16-bar broadcast loudness spectrum analyzer
+      const bars = 16;
+      const totalW = Math.min(280, tile.w - 96);
+      const step = totalW / bars;
+      for (let b = 0; b < bars; b++) {
+        const wave = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 6.8 + b * 0.65));
+      const bh = 16 + wave * 74;
+      const bx = cx - totalW * 0.5 + b * step + 2;
+      ctx.fillStyle = b % 3 === 0 ? "#F97316" : b % 2 === 0 ? "#7C3AED" : "#2563EB";
+      ctx.beginPath();
+      ctx.roundRect(bx, cy + 44 - bh, step - 5, bh, 4);
+      ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    // 1. Crisp Daylight Architectural Silver Stage (#ECEFF4)
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#F6F8FC");
+    bgGrad.addColorStop(0.52, "#ECEFF4");
+    bgGrad.addColorStop(1, "#DDE3EE");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    drawTechGrid(ctx, W, H, { spacing: 64, minor: "rgba(15, 23, 42, 0.032)", major: "rgba(15, 23, 42, 0.068)", majorEvery: 4 });
+
+    const tiles = computeTileRects(isPortrait, safe);
+
+    // 2. Compute 4-Act Virtual Camera (zoom, camX, camY) & Per-Tile Focus Weights
+    let camX = 0;
+    let camY = 0;
+    let camZoom = 1.0;
+    let headerAlpha = 1.0;
+    const textWeights = [1, 1, 1, 1, 1, 1];
+    const cardWeights = [1, 1, 1, 1, 1, 1];
+
+    if (act === 1) {
+      // Act 1: 2.3x camera dive into Tile 0 (Neural Silicon Core)
+      const dive = Easing.easeOutQuart(clamp(localT / 1.15, 0, 1));
+      camZoom = lerp(1.55, 2.3, dive);
+      camX = tiles[0].cx - W * 0.5;
+      camY = tiles[0].cy - H * 0.5 + (isPortrait ? 28 : 26);
+      headerAlpha = 0;
+      for (let i = 0; i < 6; i++) { cardWeights[i] = i === 0 ? 1.0 : 0.22;
+      textWeights[i] = i === 0 ? 1.0 : 0.0; }
+    } else if (act === 2) {
+      // Act 2: Horizontal camera whip-pan from Tile 1 (120fps Dial) -> Tile 2 (22x Battery)
+      const panP = Easing.easeInOutQuart(clamp((localT - 1.95) / 0.65, 0, 1));
+      camZoom = isPortrait ? 1.82 : 1.86;
+      camX = lerp(tiles[1].cx, tiles[2].cx, panP) - W * 0.5;
+      camY = lerp(tiles[1].cy, tiles[2].cy, panP) - H * 0.5 + (isPortrait ? 28 : 24);
+      headerAlpha = 0;
+      for (let i = 0; i < 6; i++) {
+        if (i === 1) { cardWeights[i] = lerp(1.0, 0.24, panP);
+      textWeights[i] = clamp(1 - panP * 3.2, 0, 1); } else if (i === 2) { cardWeights[i] = lerp(0.24, 1.0, panP);
+      textWeights[i] = clamp((panP - 0.68) * 3.2, 0, 1); } else { cardWeights[i] = 0.18;
+      textWeights[i] = 0.0; }
+      }
+    } else if (act === 3) {
+      const settle = Easing.easeOutCubic(clamp(localT / 0.85, 0, 1));
+      camZoom = lerp(1.12, 1.0, settle);
+      headerAlpha = settle;
+    }
+
+    // 3. Render 6-Tile Precision Bento Grid inside stage.useCamera
+    stage.useCamera({ x: camX, y: camY, zoom: camZoom, t }, () => {
+      if (headerAlpha > 0.05) {
+        const chipY = isPortrait ? safe.top + 4 : 58;
+        const titleStr = act === 3 ? "Six Flagship Specs. Zero Compromises." : "Daylight Titanium Keynote Bento.";
+        stage.drawChip("APPLE KEYNOTE ARCHITECTURE · PURE CODE", W * 0.5, chipY, {
+          align: "center", bg: "rgba(37, 99, 235, 0.10)", border: "rgba(37, 99, 235, 0.32)",
+          color: "#2563EB", dotColor: "#F97316", size: isPortrait ? 19 : 17, alpha: headerAlpha
+        });
+        stage.drawText(titleStr, W * 0.5, chipY + (isPortrait ? 102 : 98), {
+          size: isPortrait ? 48 : 54, weight: 900, letterSpacing: -1.8, color: "#0F172A",
+          align: "center", maxWidth: safe.w - 24, alpha: headerAlpha, role: "headline"
+        });
+      }
+
+      tiles.forEach((tile, idx) => {
+        const snap = act === 0
+          ? springStagger(localT, idx, 0.08, 0.09, { stiffness: 185, damping: 17 })
+          : 1;
+        if (snap <= 0.02) return;
+
+        const cAlpha = clamp(snap, 0, 1) * cardWeights[idx];
+        const tAlpha = clamp(snap, 0, 1) * textWeights[idx];
+        const liftY = 26 * (1 - snap);
+        const ty = tile.y + liftY;
+
+        drawCard(ctx, tile.x, ty, tile.w, tile.h, {
+          radius: 28, fill: "#FFFFFF", stroke: cardWeights[idx] > 0.8 ? withAlpha(tile.accent, 0.36) : "rgba(15, 23, 42, 0.09)", strokeWidth: cardWeights[idx] > 0.8 ? 2.0 : 1.4, shadowBlur: 30,
+          shadowY: 12, shadowColor: "rgba(15, 23, 42, 0.08)", accentTop: tile.accent, alpha: cAlpha
+        });
+
+        ctx.save();
+        ctx.globalAlpha = cAlpha;
+        drawTileIllustration(ctx, stage, { ...tile, y: ty }, t);
+        ctx.restore();
+
+        // Shimmering titanium diagonal sheen in Act 3
+        if (act === 3) {
+          const sheenX = lerp(tile.x - 160, tile.x + tile.w + 160, ((localT * 0.55 + idx * 0.12) % 1));
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(tile.x, ty, tile.w, tile.h, 28);
+      ctx.clip();
+      const sg = ctx.createLinearGradient(sheenX - 70, ty, sheenX + 70, ty + tile.h);
+      sg.addColorStop(0, "rgba(255,255,255,0)");
+      sg.addColorStop(0.5, "rgba(37, 99, 235, 0.09)");
+      sg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(tile.x, ty, tile.w, tile.h);
+      ctx.restore();
+        }
+
+        if (tAlpha >= 0.05) {
+          const textMaxW = Math.min(368, tile.w - 44);
+          stage.drawText(tile.tag, tile.cx, ty + 40, { size: 15, weight: 800, letterSpacing: 1.0, color: tile.accent, align: "center", maxWidth: textMaxW, alpha: tAlpha });
+          stage.drawText(tile.stat, tile.cx, ty + tile.h - 58, { size: 38, weight: 900, letterSpacing: -1.2, color: "#0F172A", align: "center", maxWidth: textMaxW, alpha: tAlpha });
+          stage.drawText(tile.sub, tile.cx, ty + tile.h - 22, { size: 17, weight: 600, color: "#475569", align: "center", maxWidth: textMaxW, alpha: tAlpha });
+        }
+      });
+    });
+
+    // Subtle HUD focus telemetry badge during zoomed Acts 1 & 2
+    if (act === 1 || act === 2) {
+      const hudLabel = act === 1
+        ? "MACRO OPTIC · 2.3× SILICON DIE"
+        : localT < 2.25 ? "WHIP-PAN 01 · 120FPS CLOCK" : "WHIP-PAN 02 · 22× EFFICIENCY";
+      stage.drawChip(hudLabel, W * 0.5, isPortrait ? safe.top + 8 : 34, {
+        align: "center", bg: "#0F172A", border: "#2563EB",
+        color: "#F8FAFC", dotColor: "#F97316", size: isPortrait ? 19 : 17
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.09, lightLeak: act === 3 ? 0.12 : 0.04 });
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", { bg: "#0F172A", accent: "#F97316", color: "#F8FAFC" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: "#F97316", secondary: "#0F172A", window: 0.2 });
+  });
+</script>
+</body>
+</html>

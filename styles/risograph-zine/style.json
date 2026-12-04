@@ -1,0 +1,20 @@
+{
+  "id": "risograph-zine",
+  "station": "02-editorial",
+  "stationTitleEn": "Investigative Print & Crime Desk",
+  "stationTitleZh": "深度调查报刊、探案软木板与丝网画报",
+  "order": 9,
+  "titleEn": "Two-Tone Risograph Print Studio",
+  "titleZh": "复古孔版错位丝网印刷画报",
+  "taglineEn": "Oatmeal printmaking paper, multiply-blended Fluorescent Pink & Cobalt Blue Risograph plates, 3px registration offset, and rolling stencil drums.",
+  "taglineZh": "燕麦版画纸肌理、荧光粉与钴蓝正片叠底孔版油墨、3像素套印错位、滚筒刷墨与半色调网点。",
+  "palette": ["#F2EAD8", "#FF3366", "#1D4ED8", "#FACC15", "#18181B"],
+  "bgm": "kinetic_drums",
+  "bestForEn": ["Creator economy & indie brand manifestos", "Music, culture & design essays", "Bold anti-establishment product launches"],
+  "bestForZh": ["创作者经济与独立品牌宣言", "音乐文化、设计与艺术科普", "高辨识度先锋产品首发片"],
+  "demoTitleEn": "Own Your Audience: The Indie Zine Manifesto",
+  "demoTitleZh": "逃离算法收割：独立创作者孔版画报宣言",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Multiply Overprint", "3px Misregistration", "Stencil Drum Wipe", "Halftone Collage"]
+}

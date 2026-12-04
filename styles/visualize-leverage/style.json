@@ -1,0 +1,28 @@
+{
+  "id": "visualize-leverage",
+  "station": "09-minimal",
+  "stationTitleEn": "Master Kinetic Typography & Minimalist Philosophy",
+  "stationTitleZh": "大师级满版动态字卡、包豪斯与极简认知",
+  "order": 44,
+  "titleEn": "Stark Geometric Business Metaphors",
+  "titleZh": "高反差几何商业杠杆图解",
+  "taglineEn": "Stark white-on-black architectural diagrams: Archimedes 100x lever fulcrum, linear stairs vs exponential rocket curve, and 3-circle moat Venn.",
+  "taglineZh": "极致黑白几何商业隐喻：阿基米德百倍杠杆支点、卖时间阶梯与零边际成本指数曲线、代码×媒体×分发黄金交集。",
+  "palette": ["#09090B", "#FAFAFA", "#FACC15", "#38BDF8", "#52525B"],
+  "bgm": "minimal_zen",
+  "bestForEn": [
+    "Indie hacker, SaaS & one-person business essays",
+    "Wealth, leverage & unit-economics visual threads",
+    "Executive strategy & mental-model explainers"
+  ],
+  "bestForZh": [
+    "独立开发者与一人公司商业认知拆解",
+    "纳瓦尔式财富杠杆与商业模式短视频",
+    "战略复盘与零边际成本经济学图解"
+  ],
+  "demoTitleEn": "Disconnect Your Output From Your Hours.",
+  "demoTitleZh": "切断时间与产出的线性绑定：用代码与媒体撬动百倍杠杆",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Archimedes Lever", "Linear vs Exponential", "Reuleaux Venn Clip", "Visual Equation"]
+}

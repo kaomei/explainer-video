@@ -1,0 +1,20 @@
+{
+  "id": "geopolitics-strait",
+  "station": "06-finance",
+  "stationTitleEn": "Wall Street Quant, Geopolitics & Empires",
+  "stationTitleZh": "华尔街多屏量化、地缘海峡与商业帝国",
+  "order": 27,
+  "titleEn": "Tactical Maritime Chokepoint Atlas",
+  "titleZh": "地缘战略海峡与全球能源沙盘",
+  "taglineEn": "Bathymetric ocean cartography, warm sandstone continents, 2.2x Hormuz & Red Sea tactical zoom, Cape of Good Hope reroute, and war-risk gauges.",
+  "taglineZh": "深海等深线测绘海图、暖砂岩大陆版图、2.2 倍霍尔木兹与红海战术推镜、好望角绕航轨迹与运费通胀冲击波。",
+  "palette": ["#0A2239", "#D6C7B2", "#EF4444", "#FACC15", "#38BDF8"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Geopolitics & energy supply-chain explainers", "Maritime trade & commodity shock analysis", "Macroeconomics, defense & global strategy"],
+  "bestForZh": ["地缘政治与全球能源供应链深度解析", "国际航运咽喉与大宗商品冲击推演", "宏观经济、防务战略与全球贸易沙盘"],
+  "demoTitleEn": "How a 21-Mile Strait Prices the Global Economy",
+  "demoTitleZh": "21 英里战略海峡如何改写全球通胀与供应链",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Vector Cartography", "2.2x Tactical Camera", "Tanker Convoy Sim", "Radial Risk Gauge"]
+}

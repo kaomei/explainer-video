@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>28 · Archival Corporate Rise & Collapse — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, stagger, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawRadialGlow, drawStamp } from "../../runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "timeline_wheel", start: 0, end: 5.0 },
+    { id: "mania_mountain", start: 5.0, end: 10.0 },
+    { id: "crimson_collapse", start: 10.0, end: 15.0 },
+    { id: "forensic_card", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.3, end: 4.8, text: "Every historic corporate collapse begins with a decade of unquestioned applause." },
+    { start: 5.2, end: 9.8, text: "At peak euphoria, Wall Street crowned a three-hundred-forty-billion-dollar titan." },
+    { start: 10.2, end: 14.8, text: "Beneath the gold facade, thirty-two-to-one hidden debt shattered overnight." },
+    { start: 15.2, end: 19.7, text: "Empires rarely die from competition—they die from concealed leverage." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "shutter" }, { t: 1.7, sfx: "click" }, { t: 3.3, sfx: "click" },
+    { t: 5.0, sfx: "whoosh" }, { t: 7.4, sfx: "riser" }, { t: 10.0, sfx: "impact" },
+    { t: 11.2, sfx: "sub_hit" }, { t: 15.0, sfx: "shutter" }, { t: 16.8, sfx: "stamp" },
+  ];
+
+  const PAL = {
+    bg: "#14100E", gold: "#F59E0B", red: "#EF4444", ivory: "#E7E5E4", stone: "#78716C",
+  };
+  const SERIF = 'Georgia, "Times New Roman", serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+
+  const stage = new ExplainerStage({
+    id: "coldfusion-empire", title: "Anatomy of a $340B Corporate Empire Collapse",
+    duration: DURATION, fps: 30, bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  function drawArchivalFrame(ctx, W, H, safe, isPortrait, act) {
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, W, H);
+    drawRadialGlow(ctx, W * 0.5, H * 0.42, Math.max(W, H) * 0.55, act === 2 ? PAL.red : PAL.gold, act === 2 ? 0.18 : 0.20);
+
+    // Subtle microfiche horizontal lines & corner L-brackets inside sprocket margin
+    const mx0 = safe.left + 6;
+    const mx1 = safe.right - 6;
+    const my0 = isPortrait ? safe.top - 12 : 76;
+    const my1 = isPortrait ? H - 296 : H - 134;
+    ctx.save();
+    ctx.strokeStyle = withAlpha(PAL.stone, 0.28);
+    ctx.lineWidth = 1.5;
+    const bLen = 22;
+    [
+      [mx0, my0, 1, 1], [mx1, my0, -1, 1],
+      [mx0, my1, 1, -1], [mx1, my1, -1, -1],
+    ].forEach(([bx, by, sx, sy]) => {
+      ctx.beginPath();
+      ctx.moveTo(bx, by + sy * bLen);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx + sx * bLen, by);
+      ctx.stroke();
+    });
+    ctx.restore();
+    return { x0: mx0 + 18, x1: mx1 - 18, y0: my0 + 16, y1: my1 - 16, w: mx1 - mx0 - 36, h: my1 - my0 - 32 };
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+    const frame = drawArchivalFrame(ctx, W, H, safe, isPortrait, act);
+
+    // ACT 0: SPINNING GOLDEN ARCHIVAL TIMELINE WHEEL (1996 -> 2000 -> 2008)
+    if (act === 0) {
+      stage.drawChip("CASE FILE NO. 08-941 · 35MM ARCHIVAL DOSSIER", W * 0.5, frame.y0, {
+        align: "center", bg: "rgba(20, 16, 14, 0.9)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 18 : 17,
+      });
+
+      const step1 = Easing.easeInOutCubic(clamp((localT - 1.35) / 0.75, 0, 1));
+      const step2 = Easing.easeInOutCubic(clamp((localT - 3.05) / 0.75, 0, 1));
+      const wheelPhase = step1 + step2; // 0 -> 1 -> 2
+      const activeIdx = wheelPhase < 0.5 ? 0 : wheelPhase < 1.5 ? 1 : 2;
+      const eras = [
+        { yr: "1996", tag: "DEREGULATION & SILENT EXPANSION", col: PAL.gold },
+        { yr: "2000", tag: "FORTUNE'S MOST ADMIRED TITAN", col: PAL.gold },
+        { yr: "2008", tag: "THE MIDNIGHT INSOLVENCY", col: PAL.red },
+      ];
+
+      const cx = W * 0.5;
+      const cy = frame.y0 + frame.h * (isPortrait ? 0.48 : 0.52);
+      const R = Math.min(frame.w * 0.36, frame.h * (isPortrait ? 0.28 : 0.34));
+      const rot = -wheelPhase * (TAU / 6) + Math.sin(t * 0.8) * 0.02;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Outer brass vernier rings & 60 degree ticks
+      ctx.strokeStyle = withAlpha(PAL.gold, 0.68);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = withAlpha(PAL.stone, 0.45);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.78, 0, TAU);
+      ctx.stroke();
+
+      for (let i = 0; i < 60; i++) {
+        const a = rot + (i / 60) * TAU;
+        const inner = i % 5 === 0 ? R * 0.86 : R * 0.93;
+        ctx.strokeStyle = i % 5 === 0 ? PAL.gold : withAlpha(PAL.stone, 0.5);
+        ctx.lineWidth = i % 5 === 0 ? 2.4 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+        ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+        ctx.stroke();
+      }
+      // Top vernier pointer triangle
+      ctx.fillStyle = eras[activeIdx].col;
+      ctx.beginPath();
+      ctx.moveTo(0, -R - 6);
+      ctx.lineTo(-11, -R - 24);
+      ctx.lineTo(11, -R - 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const cur = eras[activeIdx];
+      stage.drawText(cur.yr, cx, cy + (isPortrait ? 28 : 34), {
+        size: isPortrait ? 92 : 108, weight: 900, family: SERIF, color: cur.col === PAL.red ? "#FCA5A5" : PAL.ivory,
+        align: "center", maxWidth: R * 1.4, role: "headline",
+      });
+      stage.drawText(cur.tag, cx, frame.y1 - (isPortrait ? 38 : 18), {
+        size: isPortrait ? 23 : 26, weight: 800, family: MONO, color: cur.col,
+        align: "center", maxWidth: frame.w - 24,
+      });
+    }
+
+    // ACT 1: MONUMENTAL $340B GOLDEN EUPHORIA MOUNTAIN
+    if (act === 1) {
+      const zoom = lerp(1.0, 1.06, Easing.easeOutCubic(p));
+      stage.useCamera({ zoom, t }, () => {
+        stage.drawText("MARKET CAPITALIZATION · EUPHORIA ASCENT", frame.x0, frame.y0 + 26, {
+          size: isPortrait ? 19 : 20, weight: 800, family: MONO, color: PAL.stone, maxWidth: frame.w,
+        });
+        const capB = Math.round(lerp(14, 340, Easing.easeOutQuart(clamp(localT / 3.4, 0, 1))));
+        stage.drawText(`$${capB}B Valuation`, frame.x0, frame.y0 + (isPortrait ? 96 : 104), {
+          size: isPortrait ? 60 : 72, weight: 900, family: SERIF, color: PAL.gold, maxWidth: frame.w, role: "headline",
+        });
+
+        const baseLine = frame.y1 - 36;
+        const mTop = frame.y0 + (isPortrait ? 195 : 155);
+        const mH = baseLine - mTop;
+        const climbP = Easing.easeOutCubic(clamp(localT / 3.5, 0.08, 1));
+        const profile = [0.06, 0.14, 0.22, 0.35, 0.48, 0.66, 0.84, 1.0];
+        const peakX = frame.x0 + frame.w * 0.86;
+        const peakY = baseLine - mH * 0.92;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(frame.x0, baseLine);
+        const maxIdx = (profile.length - 1) * climbP;
+        let tipX = frame.x0;
+        let tipY = baseLine;
+        for (let i = 0; i < profile.length; i++) {
+          if (i > maxIdx + 0.99) break;
+          const u = Math.min(i, maxIdx) / (profile.length - 1);
+          const idxFloor = Math.floor(Math.min(i, maxIdx));
+          const frac = Math.min(i, maxIdx) - idxFloor;
+          const hFrac = idxFloor < profile.length - 1 ? lerp(profile[idxFloor], profile[idxFloor + 1], frac) : profile[idxFloor];
+          tipX = frame.x0 + u * (frame.w * 0.86);
+          tipY = baseLine - hFrac * (mH * 0.92);
+          ctx.lineTo(tipX, tipY);
+        }
+        ctx.lineTo(tipX, baseLine);
+        ctx.closePath();
+
+        const mg = ctx.createLinearGradient(0, mTop, 0, baseLine);
+        mg.addColorStop(0, withAlpha(PAL.gold, 0.65));
+        mg.addColorStop(1, withAlpha(PAL.gold, 0.04));
+        ctx.fillStyle = mg;
+        ctx.fill();
+
+        // Architectural vertical bronze pillars inside mountain
+        ctx.clip();
+        ctx.strokeStyle = withAlpha(PAL.ivory, 0.16);
+        ctx.lineWidth = 2;
+        for (let px = frame.x0 + 28; px < tipX; px += 34) {
+          ctx.beginPath();
+          ctx.moveTo(px, mTop);
+          ctx.lineTo(px, baseLine);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Glowing golden ridge stroke
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < profile.length; i++) {
+          if (i > maxIdx + 0.99) break;
+          const u = Math.min(i, maxIdx) / (profile.length - 1);
+          const idxFloor = Math.floor(Math.min(i, maxIdx));
+          const frac = Math.min(i, maxIdx) - idxFloor;
+          const hFrac = idxFloor < profile.length - 1 ? lerp(profile[idxFloor], profile[idxFloor + 1], frac) : profile[idxFloor];
+          const px = frame.x0 + u * (frame.w * 0.86);
+          const py = baseLine - hFrac * (mH * 0.92);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+
+        if (localT > 1.8) {
+          drawRadialGlow(ctx, tipX, tipY, 95, PAL.gold, 0.45);
+          stage.drawChip("PEAK MANIA · AAA RATED", clamp(peakX - 40, frame.x0 + 160, frame.x1 - 160), peakY - 52, {
+            align: "center", bg: "rgba(245, 158, 11, 0.22)", border: PAL.gold, color: PAL.ivory, size: isPortrait ? 19 : 20,
+          });
+        }
+      });
+    }
+
+    // ACT 2: CRIMSON FRACTURE (-94% WIPEOUT) + TOPPLING DEBT LEVERAGE BLOCKS
+    if (act === 2) {
+      const shake = localT < 2.2 ? (1 - localT / 2.2) * 8 : 1.5;
+      stage.useCamera({ shake, t }, () => {
+        stage.drawChip("ACCOUNTING BLACK HOLE EXPOSED · LIQUIDITY FREEZE", W * 0.5, frame.y0, {
+          align: "center", bg: "rgba(127, 29, 29, 0.85)", border: PAL.red, color: "#FECACA", size: isPortrait ? 18 : 18,
+        });
+        const dropPct = Math.round(lerp(18, 94, Easing.easeOutQuart(clamp(localT / 2.6, 0, 1))));
+        stage.drawText(`-${dropPct}% WIPEOUT`, W * 0.5, frame.y0 + (isPortrait ? 108 : 112), {
+          size: isPortrait ? 66 : 82, weight: 900, family: SERIF, color: PAL.red, align: "center", maxWidth: frame.w, role: "headline",
+        });
+
+        const areaY = frame.y0 + (isPortrait ? 156 : 148);
+        const areaH = frame.y1 - areaY - 12;
+        const cliffW = isPortrait ? frame.w : frame.w * 0.54;
+        const cliffH = isPortrait ? areaH * 0.46 : areaH;
+
+        // Fractured Golden Mountain plunging into Crimson Freefall
+        const baseY = areaY + cliffH - 18;
+        const summitX = frame.x0 + cliffW * 0.44;
+        const summitY = areaY + 28;
+        const crashP = Easing.easeOutCubic(clamp(localT / 2.4, 0.1, 1));
+        const crashX = lerp(summitX + 12, frame.x0 + cliffW * 0.94, crashP);
+        const crashY = lerp(summitY + 30, baseY - 10, crashP);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(frame.x0, baseY);
+        ctx.lineTo(frame.x0 + cliffW * 0.22, baseY - cliffH * 0.45);
+        ctx.lineTo(summitX, summitY);
+        ctx.lineTo(summitX, baseY);
+        ctx.closePath();
+        ctx.fillStyle = withAlpha(PAL.gold, 0.26);
+        ctx.fill();
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        // Jagged crimson freefall plunge + fracture lightning
+        ctx.beginPath();
+        ctx.moveTo(summitX, summitY);
+        ctx.lineTo(lerp(summitX, crashX, 0.35), lerp(summitY, crashY, 0.55));
+        ctx.lineTo(lerp(summitX, crashX, 0.62), lerp(summitY, crashY, 0.48));
+        ctx.lineTo(crashX, crashY);
+        ctx.strokeStyle = PAL.red;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.restore();
+
+        // Toppling 32x Debt Leverage Blocks (Right side on 16:9, Bottom half on 9:16)
+        const bx0 = isPortrait ? frame.x0 + frame.w * 0.5 : frame.x0 + cliffW + frame.w * 0.23;
+        const byBase = isPortrait ? frame.y1 - 24 : baseY;
+        const blocks = ["32× LEVERAGE", "HIDDEN SPE IV", "TOXIC SWAPS", "MARGIN CALL", "CORE DEBT"];
+        const bw = isPortrait ? 310 : 300;
+        const bh = isPortrait ? 44 : 50;
+
+        blocks.forEach((lbl, idx) => {
+          const rev = blocks.length - 1 - idx; // 0 = bottom, 4 = top
+          const fallT = clamp((localT - 0.35 - (4 - rev) * 0.18) / 2.2, 0, 1);
+          const dir = rev % 2 === 0 ? 1 : -1;
+          const dx = dir * Math.pow(fallT, 1.8) * (42 + rev * 26);
+          const dy = Math.pow(fallT, 2.1) * (rev * 34);
+          const ang = dir * Math.pow(fallT, 1.6) * (0.22 + rev * 0.16);
+          const cx = bx0 + dx;
+          const cy = byBase - (rev + 0.5) * (bh + 8) + dy;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.fillStyle = fallT > 0.2 ? "rgba(127, 29, 29, 0.88)" : "rgba(41, 32, 28, 0.94)";
+          ctx.strokeStyle = fallT > 0.2 ? PAL.red : PAL.gold;
+          ctx.lineWidth = 2;
+          ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
+          ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+          stage.drawText(lbl, 0, 0, {
+            size: 18, weight: 800, family: MONO, color: PAL.ivory, align: "center", baseline: "middle", decorative: true,
+          });
+          ctx.restore();
+        });
+
+        const capNoteY = isPortrait ? areaY + cliffH + 26 : areaY + 26;
+        const capNoteX = isPortrait ? W * 0.5 : bx0;
+        stage.drawText("32:1 OFF-BOOK DEBT CASCADE", capNoteX, capNoteY, {
+          size: isPortrait ? 21 : 22, weight: 800, family: MONO, color: "#FCA5A5", align: "center", maxWidth: isPortrait ? frame.w : frame.w * 0.44,
+        });
+      });
+    }
+
+    // ACT 3: FORENSIC DOCUMENTARY LESSON CARD
+    if (act === 3) {
+      stage.drawChip("FORENSIC POST-MORTEM · EXHIBIT D-11", W * 0.5, frame.y0, {
+        align: "center", bg: "rgba(20, 16, 14, 0.92)", border: PAL.stone, color: PAL.ivory, size: isPortrait ? 18 : 17,
+      });
+      stage.drawText("Hidden Leverage Kills Giants.", W * 0.5, frame.y0 + (isPortrait ? 98 : 98), {
+        size: isPortrait ? 52 : 64, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: frame.w - 20, role: "headline",
+      });
+
+      const findings = [
+        { v: "$340B", k: "EQUITY VALUE VAPORIZED", c: PAL.gold },
+        { v: "32 : 1", k: "CONCEALED DEBT LEVERAGE", c: PAL.red },
+        { v: "74 Days", k: "EUPHORIA PEAK TO ZERO", c: PAL.ivory },
+      ];
+      const boxTop = frame.y0 + (isPortrait ? 156 : 146);
+      const boxH = frame.y1 - boxTop - (isPortrait ? 90 : 30);
+
+      findings.forEach((fd, i) => {
+        const a = stagger(localT, i, 0.12, 0.15, 0.5);
+        const cw = isPortrait ? frame.w : (frame.w - 36) / 3;
+        const ch = isPortrait ? (boxH - 32) / 3 : boxH;
+        const cx = isPortrait ? frame.x0 : frame.x0 + i * (cw + 18);
+        const cy = isPortrait ? boxTop + i * (ch + 16) : boxTop;
+
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "rgba(28, 22, 19, 0.90)";
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.strokeStyle = withAlpha(fd.c, 0.55);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cy, cw, ch);
+        ctx.fillStyle = fd.c;
+        ctx.fillRect(cx, cy, isPortrait ? 8 : cw, isPortrait ? ch : 6);
+        ctx.restore();
+
+        stage.drawText(fd.v, cx + cw * 0.5, cy + ch * (isPortrait ? 0.48 : 0.46), {
+          size: isPortrait ? 54 : 68, weight: 900, family: SERIF, color: fd.c, align: "center", maxWidth: cw - 36, alpha: a,
+        });
+        stage.drawText(fd.k, cx + cw * 0.5, cy + ch * (isPortrait ? 0.80 : 0.72), {
+          size: isPortrait ? 19 : 20, weight: 800, family: MONO, color: PAL.ivory, align: "center", maxWidth: cw - 36, alpha: a,
+        });
+      });
+
+      drawStamp(ctx, stage, isPortrait ? W * 0.5 : frame.x1 - 190, frame.y1 - (isPortrait ? 38 : 56), "CHAPTER 11", clamp((localT - 1.5) / 0.5, 0, 1), {
+        color: PAL.red, angle: -0.1, size: isPortrait ? 34 : 38,
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, {
+      vignette: 0.52,
+      sprockets: true,
+      letterbox: isPortrait ? 0 : 0.055,
+      lightLeak: 0.55,
+      grain: 0.42,
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: isPortrait ? H - 255 : H - 104,
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: act === 2 ? "#FCA5A5" : "#FDE68A", window: 0.22 });
+  });
+</script>
+</body>
+</html>

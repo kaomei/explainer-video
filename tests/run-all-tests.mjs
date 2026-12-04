@@ -52,7 +52,7 @@ async function testCoreMotion() {
 async function testStylesCatalogAndDeterminism() {
   console.log("\n[2/7] Styles Catalog Schema & Static Determinism Audit");
   const styles = loadAllStyles();
-  assert.ok(styles.length >= 30, `Expected at least 30 styles, found ${styles.length}`);
+  assert.equal(styles.length, 50, `Expected 50 styles, found ${styles.length}`);
 
   const seenIds = new Set();
   const stations = new Set();
@@ -73,7 +73,7 @@ async function testStylesCatalogAndDeterminism() {
     assert.ok(!/Math\.random\s*\(/.test(htmlSrc), `Forbidden Math.random() found in ${s.id}/demo/index.html`);
     assert.ok(!/Date\.now\s*\(/.test(htmlSrc), `Forbidden Date.now() found in ${s.id}/demo/index.html`);
   }
-  assert.equal(stations.size, 8, `Expected 8 visual stations, found ${stations.size}`);
+  assert.equal(stations.size, 10, `Expected 10 visual stations, found ${stations.size}`);
   pass(`Verified ${styles.length} styles across ${stations.size} stations (zero Math.random/Date.now violations)`);
   return styles;
 }
@@ -123,9 +123,9 @@ async function testMcpServer() {
       jsonrpc: "2.0",
       id: 5,
       method: "tools/call",
-      params: { name: "get_style_spec", arguments: { styleId: "vox-halftone" } },
+      params: { name: "get_style_spec", arguments: { styleId: "macbook-3d-showcase" } },
     });
-    assert.ok(specCall.result.structuredContent.styleMd.includes("Vox Paper"));
+    assert.ok(specCall.result.structuredContent.styleMd.includes("Titanium Laptop"));
     pass("MCP Server initialize, ui:// resource, open_explainer_studio, and get_style_spec passed");
   } finally {
     rl.close();

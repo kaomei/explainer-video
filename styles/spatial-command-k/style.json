@@ -1,0 +1,28 @@
+{
+  "id": "spatial-command-k",
+  "station": "01-launch",
+  "stationTitleEn": "3D Product & SaaS Launch Reels",
+  "stationTitleZh": "3D 硬件实机与 SaaS 产品发布大片",
+  "order": 3,
+  "titleEn": "Spatial Command-K & Aurora Glass",
+  "titleZh": "空间毛玻璃快捷指令发布片",
+  "taglineEn": "GPU aurora silk-wave GLSL shader paired with Raycast-grade frosted-glass Command-K spotlight, cursor shockwaves, and global edge map.",
+  "taglineZh": "实时 GPU 极光丝绸着色器搭配 Raycast / Linear 级空间毛玻璃 ⌘K 搜索框、光标冲击波与全球边缘节点动效。",
+  "palette": ["#120826", "#38BDF8", "#C084FC", "#F43F5E", "#F8FAFC"],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Developer productivity & AI CLI/IDE tools",
+    "Cloud edge, serverless & API platform launches",
+    "Linear / Raycast style SaaS feature drops"
+  ],
+  "bestForZh": [
+    "开发者效率工具与 AI 快捷指令产品",
+    "云原生边缘计算与 API 平台首发片",
+    "Linear / Raycast 风格 SaaS 功能更新大片"
+  ],
+  "demoTitleEn": "Ship Global Infrastructure From One ⌘K Bar",
+  "demoTitleZh": "一键 ⌘K 极速部署：空间极光毛玻璃官宣片",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["GLSL Aurora Shader", "Spatial Frosted Glass", "Spring Command-K", "Edge Shockwave"]
+}

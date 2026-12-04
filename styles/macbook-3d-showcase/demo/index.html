@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>01 · Three.js Titanium Laptop Launch — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { clamp, lerp, spring, Easing, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { createThreeStage, build3DLaptop, THREE } from "/core/runtime/three-helpers.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "reveal", start: 0, end: 5.0 },
+    { id: "macro", start: 5.0, end: 10.2 },
+    { id: "spatial", start: 10.2, end: 15.2 },
+    { id: "payoff", start: 15.2, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.8, text: "Forget flat screen recordings—launch your product in real 3D space." },
+    { start: 5.2, end: 10.0, text: "Every pixel on the 3D display updates live at 60fps from pure code." },
+    { start: 10.4, end: 15.0, text: "Pop out spatial UI layers to spotlight speed, metrics, and architecture." },
+    { start: 15.4, end: 19.6, text: "Zero After Effects. Zero agency fees. Ready to ship in one prompt." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "sub_hit" },
+    { t: 1.1, sfx: "whoosh" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 7.2, sfx: "ping" },
+    { t: 10.2, sfx: "whoosh" },
+    { t: 11.4, sfx: "pop" },
+    { t: 15.2, sfx: "impact" },
+    { t: 16.5, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "macbook-3d-showcase",
+    title: "Ship Production Launch Films Straight From Code",
+    duration: DURATION,
+    fps: 30,
+    bg: "#070B16",
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "cyber_grid";
+
+  // Setup Three.js PBR Stage
+  const three = createThreeStage(stage, {
+    alpha: true,
+    fov: 36,
+    exposure: 1.28,
+    rimColor: 0x38bdf8,
+    fillColor: 0xa855f7,
+    rimIntensity: 3.4,
+    fillIntensity: 2.0,
+  });
+
+  const laptop = build3DLaptop({ bodyColor: 0x64748b, screenW: 1024, screenH: 640 });
+  laptop.group.position.set(0, -0.85, 0);
+  three.scene.add(laptop.group);
+
+  // Floating 3D holographic UI card above screen for Act III
+  const floatCanvas = document.createElement("canvas");
+  floatCanvas.width = 640;
+  floatCanvas.height = 300;
+  const floatCtx = floatCanvas.getContext("2d");
+  const floatTex = new THREE.CanvasTexture(floatCanvas);
+  floatTex.colorSpace = THREE.SRGBColorSpace;
+  const floatCard = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 1.22),
+    new THREE.MeshBasicMaterial({ map: floatTex, transparent: true, opacity: 0 })
+  );
+  laptop.lidPivot.add(floatCard);
+
+  // Subtle glowing studio floor grid
+  const grid = new THREE.GridHelper(22, 28, 0x1e3a8a, 0x0f172a);
+  grid.position.y = -0.96;
+  three.scene.add(grid);
+
+  function drawLaptopScreen(g, sw, sh, t, actIndex) {
+    g.clearRect(0, 0, sw, sh);
+    const bg = g.createLinearGradient(0, 0, sw, sh);
+    bg.addColorStop(0, "#090D1A");
+    bg.addColorStop(1, "#111827");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, sw, sh);
+
+    // macOS window chrome
+    g.fillStyle = "#1E293B";
+    g.fillRect(0, 0, sw, 42);
+    ["#EF4444", "#F59E0B", "#10B981"].forEach((c, i) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(24 + i * 20, 21, 6.5, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.fillStyle = "#94A3B8";
+    g.font = "600 15px ui-monospace, Menlo, monospace";
+    g.fillText("explainer-studio — production-launch.ts", 104, 26);
+
+    // Left code pane
+    g.fillStyle = "rgba(15, 23, 42, 0.9)";
+    g.fillRect(24, 62, 460, sh - 86);
+    g.strokeStyle = "rgba(56, 189, 248, 0.28)";
+    g.lineWidth = 2;
+    g.strokeRect(24, 62, 460, sh - 86);
+
+    const codeLines = [
+      ["const", "#C084FC", " stage = create3DLaunch({"],
+      ["  device:", "#38BDF8", " 'titanium-pro-16',"],
+      ["  fps:", "#38BDF8", " 60, resolution: '1080p',"],
+      ["  lighting:", "#38BDF8", " 'volumetric-keynote',"],
+      ["  apiCost:", "#4ADE80", " '$0.00 / unlimited'"],
+      ["});", "#E2E8F0", ""],
+      ["await", "#C084FC", " stage.renderMP4('launch.mp4');"],
+    ];
+    const revealLines = clamp((t - 0.8) / 3.2, 0, 1) * codeLines.length;
+    g.font = "600 19px ui-monospace, Menlo, monospace";
+    codeLines.forEach((ln, idx) => {
+      if (idx > revealLines) return;
+      const y = 108 + idx * 38;
+      if (actIndex === 1 && idx === 4) {
+        g.fillStyle = "rgba(56, 189, 248, 0.18)";
+        g.fillRect(34, y - 22, 440, 32);
+      }
+      g.fillStyle = ln[1];
+      g.fillText(ln[0], 46, y);
+      g.fillStyle = "#F1F5F9";
+      g.fillText(ln[2], 46 + g.measureText(ln[0]).width, y);
+    });
+
+    // Right live telemetry dashboard
+    const rx = 508;
+    const rw = sw - rx - 24;
+    g.fillStyle = "rgba(30, 41, 59, 0.65)";
+    g.beginPath();
+    g.roundRect(rx, 62, rw, 230, 14);
+    g.fill();
+    g.strokeStyle = "rgba(168, 85, 247, 0.4)";
+    g.stroke();
+
+    g.fillStyle = "#38BDF8";
+    g.font = "800 16px Inter, sans-serif";
+    g.fillText("LIVE RENDER THROUGHPUT", rx + 24, 98);
+
+    const pct = Math.min(100, Math.round(clamp((t - 1.0) / 8.0, 0.18, 1) * 100));
+    g.fillStyle = "#FFFFFF";
+    g.font = "900 58px Inter, sans-serif";
+    g.fillText(`${pct}%`, rx + 24, 166);
+
+    // Animated waveform bars
+    const bars = 16;
+    for (let b = 0; b < bars; b++) {
+      const bh = 24 + 54 * (0.5 + 0.5 * Math.sin(t * 5.2 + b * 0.55));
+      const bx = rx + 24 + b * 27;
+      g.fillStyle = b % 3 === 0 ? "#A855F7" : "#38BDF8";
+      g.fillRect(bx, 268 - bh, 18, bh);
+    }
+
+    // Bottom metric cards inside screen
+    const cards = [
+      { k: "FRAME PRECISION", v: "Deterministic", col: "#4ADE80" },
+      { k: "DUAL ASPECT", v: "16:9 + 9:16", col: "#FACC15" },
+    ];
+    cards.forEach((cd, i) => {
+      const cx = rx + i * (rw * 0.5 + 8);
+      const cw = rw * 0.5 - 8;
+      g.fillStyle = "rgba(15, 23, 42, 0.92)";
+      g.beginPath();
+      g.roundRect(cx, 314, cw, 260, 14);
+      g.fill();
+      g.fillStyle = "#94A3B8";
+      g.font = "700 14px Inter, sans-serif";
+      g.fillText(cd.k, cx + 18, 356);
+      g.fillStyle = cd.col;
+      g.font = "900 26px Inter, sans-serif";
+      g.fillText(cd.v, cx + 18, 404);
+    });
+  }
+
+  function drawFloatingCard(t) {
+    floatCtx.clearRect(0, 0, 640, 300);
+    const grd = floatCtx.createLinearGradient(0, 0, 640, 300);
+    grd.addColorStop(0, "rgba(14, 165, 233, 0.92)");
+    grd.addColorStop(1, "rgba(124, 58, 237, 0.92)");
+    floatCtx.fillStyle = grd;
+    floatCtx.beginPath();
+    floatCtx.roundRect(8, 8, 624, 284, 28);
+    floatCtx.fill();
+    floatCtx.strokeStyle = "rgba(255,255,255,0.75)";
+    floatCtx.lineWidth = 4;
+    floatCtx.stroke();
+
+    floatCtx.fillStyle = "rgba(255,255,255,0.85)";
+    floatCtx.font = "800 22px Inter, sans-serif";
+    floatCtx.fillText("⚡ SPATIAL LAUNCH ENGINE", 42, 68);
+    floatCtx.fillStyle = "#FFFFFF";
+    floatCtx.font = "900 68px Inter, sans-serif";
+    const speed = (1.0 + clamp((t - 10.2) / 3.0, 0, 1) * 9.0).toFixed(1);
+    floatCtx.fillText(`${speed}x FASTER`, 42, 162);
+    floatCtx.font = "700 26px Inter, sans-serif";
+    floatCtx.fillStyle = "#FEF08A";
+    floatCtx.fillText("60fps WebGL + -14 LUFS Broadcast Mix", 42, 228);
+    floatTex.needsUpdate = true;
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    // 1. Studio volumetric backdrop on 2D canvas behind/around WebGL?
+    // Note: glContainer is beneath 2D canvas, so set document wrapper background radial glow via CSS or keep canvas transparent except overlays!
+    stage.wrapper.style.background =
+      act === 2
+        ? "radial-gradient(circle at 50% 35%, #1e1b4b 0%, #090d1a 58%, #03050a 100%)"
+        : "radial-gradient(circle at 50% 28%, #0f294a 0%, #070b16 58%, #03050a 100%)";
+
+    // 2. Update live 3D Laptop Screen & Hinged Lid
+    laptop.updateScreen((g, sw, sh) => drawLaptopScreen(g, sw, sh, t, act));
+
+    const zPull = isPortrait ? 3.2 : 0;
+    if (act === 0) {
+      // Dramatic lid opening + slow orbit
+      const openSpring = spring(localT * 1.15, { stiffness: 110, damping: 16 });
+      laptop.lidPivot.rotation.x = lerp(1.42, -0.18, clamp(openSpring, 0, 1.04));
+      laptop.group.rotation.y = lerp(-0.48, 0.12, Easing.easeOutCubic(p));
+      three.camera.position.set(lerp(-2.2, 0.4, p), lerp(1.5, 2.2, p), 8.2 + zPull);
+      three.camera.lookAt(0, isPortrait ? 0.55 : 0.35, 0);
+      floatCard.material.opacity = 0;
+    } else if (act === 1) {
+      // Angled macro glide across live code & charts
+      laptop.lidPivot.rotation.x = -0.18;
+      laptop.group.rotation.y = lerp(0.28, -0.26, Easing.easeInOutCubic(p));
+      three.camera.position.set(lerp(2.4, -1.8, p), 1.95, 6.1 + zPull * 0.85);
+      three.camera.lookAt(0, 0.55, 0);
+      floatCard.material.opacity = 0;
+    } else if (act === 2) {
+      // Exploded Spatial 3D HUD Layer lifts off display!
+      laptop.lidPivot.rotation.x = -0.22;
+      laptop.group.rotation.y = lerp(-0.35, 0.32, p);
+      const lift = spring(localT * 1.6, { stiffness: 150, damping: 15 });
+      floatCard.material.opacity = clamp(lift, 0, 0.96);
+      floatCard.position.set(0.25, 1.55, 0.12 + 0.72 * lift);
+      drawFloatingCard(t);
+      three.camera.position.set(1.8 * Math.cos(p * 1.3), 2.35, 7.6 + zPull);
+      three.camera.lookAt(0, 0.65, 0);
+    } else {
+      // Act 3 (15.2-20s): Keynote Hero Lockup
+      laptop.lidPivot.rotation.x = -0.16;
+      laptop.group.rotation.y = Math.sin(localT * 0.7) * 0.14;
+      floatCard.material.opacity = clamp(1 - localT * 3, 0, 1);
+      const pull = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
+      three.camera.position.set(0, lerp(1.6, isPortrait ? 2.4 : 1.95, pull), lerp(6.8, 8.8 + zPull, pull));
+      three.camera.lookAt(0, isPortrait ? 0.95 : 0.48, 0);
+    }
+
+    three.lights.rim.position.x = -7 * Math.cos(t * 0.6);
+    three.render();
+
+    // 3. Crisp 2D Keynote Typography & 3D-Tracked Vector Callouts
+    if (act === 0) {
+      const enter = spring(localT * 1.5, { stiffness: 160, damping: 16 });
+      const chipY = isPortrait ? safe.top + 12 : safe.top + 8;
+      stage.drawChip("THREE.JS PBR · LIVE CANVASTEXTURE", W * 0.5, chipY, {
+        align: "center",
+        bg: "rgba(56, 189, 248, 0.16)",
+        border: "rgba(56, 189, 248, 0.45)",
+        color: "#7DD3FC",
+        size: isPortrait ? 20 : 18,
+        alpha: clamp(localT * 2.5, 0, 1),
+      });
+      stage.drawText("3D Product Launch Reels", W * 0.5, chipY + (isPortrait ? 112 : 114) + 22 * (1 - enter), {
+        size: isPortrait ? 64 : 74,
+        weight: 900,
+        letterSpacing: -2,
+        color: "#FFFFFF",
+        align: "center",
+        maxWidth: safe.w - 20,
+        alpha: clamp(localT * 2, 0, 1),
+        role: "headline",
+      });
+    } else if (act === 1) {
+      // 3D-projected vector callout badge tracking top-right corner of laptop display
+      const anchor3D = new THREE.Vector3(1.8, 1.35, 0).applyMatrix4(laptop.group.matrixWorld);
+      const pt = three.project(anchor3D);
+      const badgeX = isPortrait ? W * 0.5 : clamp(pt.x + 90, safe.left + 290, safe.right - 290);
+      const badgeY = clamp(pt.y - (isPortrait ? 240 : 130), safe.top + 50, H * 0.42);
+
+      ctx.save();
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.lineTo(badgeX, badgeY + 26);
+      ctx.stroke();
+      ctx.fillStyle = "#38BDF8";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      stage.drawChip("LIVE 60FPS CODE TEXTURE · ZERO VIDEO ASSETS", badgeX, badgeY - 18, {
+        align: "center",
+        bg: "rgba(9, 13, 26, 0.88)",
+        border: "#38BDF8",
+        color: "#F8FAFC",
+        dotColor: "#4ADE80",
+        size: isPortrait ? 21 : 20,
+      });
+    } else if (act === 3) {
+      const topY = isPortrait ? safe.top + 70 : safe.top + 38;
+      stage.drawText("Ship Keynote-Grade Launch Videos.", W * 0.5, topY + 22, {
+        size: isPortrait ? 56 : 64,
+        weight: 900,
+        letterSpacing: -1.8,
+        color: "#F8FAFC",
+        align: "center",
+        maxWidth: safe.w - 24,
+        role: "headline",
+      });
+
+      const pills = ["100% MIT Open Source", "$0 Image API Cost", "16:9 & 9:16 Ready"];
+      const rowY = isPortrait ? topY + 115 : topY + 92;
+      if (isPortrait) {
+        pills.forEach((label, idx) => {
+          stage.drawChip(label, W * 0.5, rowY + idx * 54, {
+            align: "center",
+            bg: "rgba(56,189,248,0.14)",
+            border: "rgba(168,85,247,0.45)",
+            color: "#E0F2FE",
+            size: 21,
+          });
+        });
+      } else {
+        const spacing = 310;
+        pills.forEach((label, idx) => {
+          stage.drawChip(label, W * 0.5 + (idx - 1) * spacing, rowY, {
+            align: "center",
+            bg: "rgba(56,189,248,0.14)",
+            border: "rgba(168,85,247,0.45)",
+            color: "#E0F2FE",
+            size: 19,
+          });
+        });
+      }
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.38, lightLeak: act === 3 ? 0.45 : 0.15 });
+    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial");
+    drawCutTransition(stage, t, [5.0, 10.2, 15.2], "flash", { color: "#BAE6FD", window: 0.18 });
+  });
+</script>
+</body>
+</html>

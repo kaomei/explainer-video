@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>26 · Multi-Pane Institutional Trading Desk — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { clamp, lerp, spring, stagger, Easing, createRng, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawTechGrid, drawScanlines, drawCandlestickChart, drawLineChart } from "../../runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "quad_boot", start: 0, end: 5.0 },
+    { id: "l2_depth", start: 5.0, end: 10.0 },
+    { id: "gamma_squeeze", start: 10.0, end: 15.0 },
+    { id: "sharpe_alpha", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.3, end: 4.8, text: "Four institutional feeds lock onto NVDA as breakout volume floods the tape." },
+    { start: 5.2, end: 9.8, text: "Inside the Level-2 book, stacked emerald bid walls absorb every red ask." },
+    { start: 10.2, end: 14.8, text: "Crossing the zero-gamma flip forces dealers to chase a vertical squeeze." },
+    { start: 15.2, end: 19.7, text: "Systematic flow capture compounds into a 3.14 Sharpe institutional edge." },
+  ];
+
+  const EVENTS = [
+    { t: 0.2, sfx: "type_tick" }, { t: 1.1, sfx: "ping" }, { t: 3.4, sfx: "pop" },
+    { t: 5.0, sfx: "shutter" }, { t: 6.4, sfx: "click" }, { t: 10.0, sfx: "shutter" },
+    { t: 10.5, sfx: "riser" }, { t: 12.2, sfx: "impact" }, { t: 15.0, sfx: "shutter" }, { t: 16.2, sfx: "chime" },
+  ];
+
+  const PAL = { bg: "#05080D", amber: "#F59E0B", emerald: "#10B981", red: "#EF4444", cyan: "#38BDF8", muted: "#94A3B8", white: "#F8FAFC" };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+
+  const stage = new ExplainerStage({
+    id: "bloomberg-quant", title: "Inside a Multi-Billion Quantitative Gamma Squeeze",
+    duration: DURATION, fps: 30, bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "cyber_grid";
+
+  const rng = createRng(2606);
+  const CANDLES = [];
+  let price = 134.2;
+  for (let i = 0; i < 22; i++) {
+    const drift = i > 13 ? 0.95 : 0.12;
+    const open = price;
+    const close = open + (rng() - 0.44) * 1.65 + drift;
+    const high = Math.max(open, close) + rng() * 0.95;
+    const low = Math.min(open, close) - rng() * 0.85;
+    const vol = 0.35 + rng() * 0.45 + (i > 14 ? (i - 13) * 0.24 : 0);
+    CANDLES.push({ open, close, high, low, vol });
+    price = close;
+  }
+
+  const US10Y_SERIES = [4.31, 4.29, 4.30, 4.27, 4.25, 4.26, 4.22, 4.21, 4.19, 4.20, 4.18, 4.17, 4.18];
+  const VIX_SERIES = [16.8, 16.4, 16.1, 15.9, 15.4, 15.1, 14.8, 14.5, 14.2, 14.0, 13.9, 13.85];
+  const EQUITY_CURVE = [100, 102.4, 104.1, 103.6, 107.2, 110.5, 112.9, 112.1, 116.8, 120.4, 124.2, 128.4];
+
+  const TICKERS = [
+    { sym: "NVDA", px: "142.86", chg: "+4.82%", up: true }, { sym: "SPX", px: "5,942.10", chg: "+1.14%", up: true },
+    { sym: "US10Y", px: "4.184%", chg: "-6.2bp", up: false }, { sym: "DXY", px: "103.42", chg: "-0.38%", up: false },
+    { sym: "VIX", px: "13.85", chg: "-8.40%", up: false }, { sym: "NDX", px: "21,180", chg: "+1.68%", up: true },
+    { sym: "XAU", px: "2,748.5", chg: "+0.92%", up: true }, { sym: "BTC", px: "96,420", chg: "+3.45%", up: true },
+  ];
+
+  function drawTerminalPane(ctx, x, y, w, h, code, title, accent = PAL.amber, alpha = 1) {
+    const hh = 34;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "rgba(9, 15, 24, 0.92)";
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = withAlpha(accent, 0.48);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, y, w, h);
+    ctx.fillStyle = withAlpha(accent, 0.16);
+    ctx.fillRect(x, y, w, hh);
+    ctx.fillStyle = accent;
+    ctx.fillRect(x, y, 54, hh);
+    ctx.restore();
+
+    stage.drawText(code, x + 27, y + hh * 0.5, {
+      size: 16, weight: 900, family: MONO, color: PAL.bg, align: "center", baseline: "middle", alpha, decorative: true,
+    });
+    stage.drawText(title, x + 66, y + hh * 0.5, {
+      size: 16, weight: 800, family: MONO, color: accent, baseline: "middle", maxWidth: w - 80, alpha,
+    });
+    return { cx: x + 16, cy: y + hh + 14, cw: w - 32, ch: h - hh - 26 };
+  }
+
+  function drawTopChrome(ctx, W, isPortrait, safe, t, act) {
+    const tapeY = isPortrait ? 68 : 14;
+    const tapeH = 34;
+    ctx.save();
+    ctx.fillStyle = "#0A101A";
+    ctx.fillRect(0, tapeY, W, tapeH);
+    ctx.strokeStyle = withAlpha(PAL.amber, 0.42);
+    ctx.beginPath();
+    ctx.moveTo(0, tapeY + tapeH);
+    ctx.lineTo(W, tapeY + tapeH);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(0, tapeY, W, tapeH);
+    ctx.clip();
+
+    const slotW = 245;
+    const cycleW = slotW * TICKERS.length;
+    const scrollX = -((t * 115) % cycleW);
+    for (let rep = 0; rep < 3; rep++) {
+      TICKERS.forEach((tk, i) => {
+        const tx = scrollX + rep * cycleW + i * slotW + 18;
+        if (tx < -slotW || tx > W + 40) return;
+        stage.drawText(`${tk.sym} ${tk.px} ${tk.chg}`, tx, tapeY + tapeH * 0.5, {
+          size: 16, weight: 700, family: MONO, color: tk.up ? PAL.emerald : PAL.red, baseline: "middle", decorative: true,
+        });
+      });
+    }
+    ctx.restore();
+
+    const cmdY = isPortrait ? safe.top + 8 : 62;
+    const cmdH = 38;
+    ctx.save();
+    ctx.fillStyle = "rgba(245, 158, 11, 0.12)";
+    ctx.fillRect(safe.left, cmdY, safe.w, cmdH);
+    ctx.strokeStyle = withAlpha(PAL.amber, 0.55);
+    ctx.strokeRect(safe.left, cmdY, safe.w, cmdH);
+    ctx.restore();
+
+    const cmds = [
+      "QUANT<GO> · MULTI-ASSET DESK",
+      "NVDA US <EQUITY> · L2 BOOK",
+      "GEX<GO> · DEALER GAMMA",
+      "PORT<GO> · ALPHA ATTRIBUTION",
+    ];
+    stage.drawText(cmds[act], safe.left + 14, cmdY + cmdH * 0.5, {
+      size: isPortrait ? 18 : 17, weight: 800, family: MONO, color: PAL.amber, baseline: "middle", maxWidth: safe.w * 0.65,
+    });
+    const utcSec = (14 * 3600 + 30 * 60 + Math.floor(t * 17)) % 86400;
+    const hh = String(Math.floor(utcSec / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((utcSec % 3600) / 60)).padStart(2, "0");
+    const ss = String(utcSec % 60).padStart(2, "0");
+    stage.drawText(`NY4 · ${hh}:${mm}:${ss}`, safe.right - 14, cmdY + cmdH * 0.5, {
+      size: isPortrait ? 17 : 16, weight: 700, family: MONO, color: PAL.cyan, align: "right", baseline: "middle", maxWidth: safe.w * 0.3,
+    });
+    return cmdY + cmdH + 18;
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, W, H);
+    drawTechGrid(ctx, W, H, {
+      spacing: 48, minor: "rgba(245, 158, 11, 0.03)", major: "rgba(56, 189, 248, 0.07)", offsetX: -t * 8,
+    });
+
+    const workTop = drawTopChrome(ctx, W, isPortrait, safe, t, act);
+    const workBot = isPortrait ? H - 310 : H - 134;
+    const workH = workBot - workTop;
+
+    // ACT 0: 4-QUADRANT INSTITUTIONAL TERMINAL BOOT
+    if (act === 0) {
+      const zoom = 1 + 0.04 * Easing.easeInOutCubic(clamp((localT - 3.2) / 1.8, 0, 1));
+      stage.useCamera({ zoom, x: isPortrait ? 0 : -18 * (zoom - 1) * 10, t }, () => {
+        const gap = 16;
+        const pw = (safe.w - gap) * 0.5;
+        const ph = (workH - gap) * 0.5;
+
+        const a0 = stagger(localT, 0, 0.05, 0.14, 0.45);
+        const p1 = drawTerminalPane(ctx, safe.left, workTop, pw, ph, "F1", "NVDA US · OHLC BREAKOUT", PAL.amber, a0);
+        const liveNvda = (138.4 + 4.46 * Easing.easeOutCubic(clamp(localT / 3.6, 0, 1))).toFixed(2);
+        stage.drawText(`$${liveNvda}  +4.82%`, p1.cx, p1.cy + 22, {
+          size: isPortrait ? 25 : 28, weight: 900, family: MONO, color: PAL.emerald, maxWidth: p1.cw, alpha: a0,
+        });
+        const cBox = { x: p1.cx, y: p1.cy + 42, w: p1.cw, h: p1.ch - 88 };
+        drawCandlestickChart(ctx, cBox, CANDLES, clamp(localT / 3.4, 0.15, 1), {
+          upColor: PAL.emerald, downColor: PAL.red, maColor: PAL.cyan,
+        });
+        const vCount = Math.ceil(clamp(localT / 3.4, 0.15, 1) * CANDLES.length);
+        const slotW = cBox.w / CANDLES.length;
+        for (let i = 0; i < vCount; i++) {
+          const cd = CANDLES[i];
+          const vh = clamp(cd.vol / 2.6, 0.08, 1) * 34;
+          ctx.fillStyle = cd.close >= cd.open ? withAlpha(PAL.emerald, 0.65) : withAlpha(PAL.red, 0.55);
+          ctx.fillRect(cBox.x + i * slotW + 2, p1.cy + p1.ch - vh, Math.max(3, slotW - 4), vh);
+        }
+
+        const a1 = stagger(localT, 1, 0.05, 0.14, 0.45);
+        const p2 = drawTerminalPane(ctx, safe.left + pw + gap, workTop, pw, ph, "F2", "US10Y · TREASURY YIELD", PAL.cyan, a1);
+        stage.drawText("4.184%  -6.2 bps", p2.cx, p2.cy + 22, {
+          size: isPortrait ? 24 : 27, weight: 800, family: MONO, color: PAL.cyan, maxWidth: p2.cw, alpha: a1,
+        });
+        drawLineChart(ctx, stage, { x: p2.cx, y: p2.cy + 48, w: p2.cw, h: p2.ch - 62 }, US10Y_SERIES, clamp((localT - 0.2) / 3.2, 0, 1), {
+          color: PAL.cyan, fillTopAlpha: 0.24, lineWidth: 3.5,
+        });
+
+        const a2 = stagger(localT, 2, 0.05, 0.14, 0.45);
+        const p3 = drawTerminalPane(ctx, safe.left, workTop + ph + gap, pw, ph, "F3", "DXY · FX FLOW MATRIX", PAL.amber, a2);
+        stage.drawText("103.42  RISK-ON FLOW", p3.cx, p3.cy + 22, {
+          size: isPortrait ? 23 : 26, weight: 800, family: MONO, color: PAL.amber, maxWidth: p3.cw, alpha: a2,
+        });
+        const fxPairs = [
+          { pair: "USD/JPY  151.24", ratio: 0.76, col: PAL.emerald },
+          { pair: "EUR/USD  1.0862", ratio: 0.62, col: PAL.cyan },
+          { pair: "GBP/USD  1.2740", ratio: 0.54, col: PAL.amber },
+          { pair: "AUD/USD  0.6618", ratio: 0.82, col: PAL.emerald },
+        ];
+        const rowStep = Math.min(58, (p3.ch - 52) / fxPairs.length);
+        fxPairs.forEach((fx, idx) => {
+          const ry = p3.cy + 58 + idx * rowStep;
+          const barGrow = Easing.easeOutCubic(clamp((localT - 0.5 - idx * 0.15) / 1.6, 0, 1));
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fillRect(p3.cx, ry + 8, p3.cw, 10);
+          ctx.fillStyle = fx.col;
+          ctx.fillRect(p3.cx, ry + 8, p3.cw * fx.ratio * barGrow, 10);
+          stage.drawText(fx.pair, p3.cx, ry, {
+            size: isPortrait ? 17 : 18, weight: 700, family: MONO, color: PAL.white, maxWidth: p3.cw, alpha: a2,
+          });
+        });
+
+        const a3 = stagger(localT, 3, 0.05, 0.14, 0.45);
+        const p4 = drawTerminalPane(ctx, safe.left + pw + gap, workTop + ph + gap, pw, ph, "F4", "VIX · VOLATILITY REGIME", PAL.emerald, a3);
+        stage.drawText("13.85  -8.4% CRUSH", p4.cx, p4.cy + 22, {
+          size: isPortrait ? 23 : 26, weight: 800, family: MONO, color: PAL.emerald, maxWidth: p4.cw, alpha: a3,
+        });
+        drawLineChart(ctx, stage, { x: p4.cx, y: p4.cy + 48, w: p4.cw, h: p4.ch - 62 }, VIX_SERIES, clamp((localT - 0.35) / 3.2, 0, 1), {
+          color: PAL.emerald, fillTopAlpha: 0.22, lineWidth: 3.5,
+        });
+      });
+    }
+
+    // ACT 1: LEVEL-2 BID / ASK LIQUIDITY DEPTH WALL
+    if (act === 1) {
+      const box = drawTerminalPane(ctx, safe.left, workTop, safe.w, workH, "L2", "NVDA · TOTALVIEW ORDER BOOK & LIQUIDITY WALL", PAL.emerald, 1);
+      const imb = Math.round(lerp(52, 74, p));
+      stage.drawText(`MID $142.86 · SPREAD $0.01 · BUY ABSORPTION ${imb}%`, box.cx + box.cw * 0.5, box.cy + 20, {
+        size: isPortrait ? 20 : 23, weight: 800, family: MONO, color: PAL.amber, align: "center", maxWidth: box.cw - 16,
+      });
+
+      const depthY = box.cy + 46;
+      const depthH = isPortrait ? box.ch * 0.40 : box.ch * 0.46;
+      const midX = box.cx + box.cw * 0.5 + lerp(0, box.cw * 0.08, Easing.easeInOutCubic(p));
+
+      ctx.save();
+      const steps = 8;
+      ctx.beginPath();
+      ctx.moveTo(midX - 6, depthY + depthH);
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const sx = lerp(midX - 6, box.cx, u);
+        const sy = depthY + depthH - Math.pow(u, 0.72) * depthH * (0.82 + 0.14 * Math.sin(t * 3 + i));
+        ctx.lineTo(sx, sy);
+      }
+      ctx.lineTo(box.cx, depthY + depthH);
+      ctx.closePath();
+      ctx.fillStyle = withAlpha(PAL.emerald, 0.26);
+      ctx.fill();
+      ctx.strokeStyle = PAL.emerald;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(midX + 6, depthY + depthH);
+      const askShrink = lerp(0.88, 0.46, p);
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const sx = lerp(midX + 6, box.cx + box.cw, u);
+        const sy = depthY + depthH - Math.pow(u, 0.85) * depthH * askShrink;
+        ctx.lineTo(sx, sy);
+      }
+      ctx.lineTo(box.cx + box.cw, depthY + depthH);
+      ctx.closePath();
+      ctx.fillStyle = withAlpha(PAL.red, 0.22);
+      ctx.fill();
+      ctx.strokeStyle = PAL.red;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.strokeStyle = PAL.amber;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(midX, depthY);
+      ctx.lineTo(midX, depthY + depthH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let k = 0; k < 4; k++) {
+        const pulse = (t * 2.2 + k * 0.25) % 1;
+        ctx.beginPath();
+        ctx.arc(midX, depthY + depthH - pulse * depthH * 0.85, 5 + pulse * 8, 0, Math.PI * 2);
+        ctx.fillStyle = withAlpha(PAL.emerald, (1 - pulse) * 0.75);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const ladderTop = depthY + depthH + 26;
+      const rows = 5;
+      const rowH = Math.min(isPortrait ? 86 : 54, (box.cy + box.ch - ladderTop) / rows);
+      const halfW = (box.cw - 24) * 0.5;
+      const bids = [["64,200", "$142.85", 0.72], ["92,800", "$142.84", 0.88], ["148,500", "$142.82", 1.0], ["81,400", "$142.80", 0.64], ["112,000", "$142.78", 0.82]];
+      const asks = [["$142.86", "18,400", 0.28], ["$142.88", "24,100", 0.36], ["$142.90", "31,900", 0.45], ["$142.95", "42,600", 0.58], ["$143.00", "68,000", 0.76]];
+
+      for (let r = 0; r < rows; r++) {
+        const ry = ladderTop + r * rowH;
+        const bw = halfW * bids[r][2] * (0.92 + 0.08 * Math.sin(t * 6 + r * 1.7));
+        const aw = halfW * asks[r][2] * lerp(1, 0.58, p);
+        ctx.fillStyle = withAlpha(PAL.emerald, r === 2 ? 0.34 : 0.18);
+        ctx.fillRect(box.cx + halfW - bw, ry + 4, bw, rowH - 10);
+        ctx.fillStyle = withAlpha(PAL.red, 0.18);
+        ctx.fillRect(box.cx + halfW + 24, ry + 4, aw, rowH - 10);
+        stage.drawText(`${bids[r][0]} SH  @  ${bids[r][1]}`, box.cx + halfW - 14, ry + rowH * 0.5, { size: isPortrait ? 21 : 20, weight: 800, family: MONO, color: r === 2 ? "#A7F3D0" : PAL.emerald, align: "right", baseline: "middle", maxWidth: halfW - 24 });
+        stage.drawText(`${asks[r][0]}  ×  ${asks[r][1]} SH`, box.cx + halfW + 38, ry + rowH * 0.5, { size: isPortrait ? 21 : 20, weight: 700, family: MONO, color: "#FCA5A5", align: "left", baseline: "middle", maxWidth: halfW - 24 });
+      }
+    }
+
+    // ACT 2: OPTIONS GAMMA SQUEEZE SURGE + FLASHING AMBER ALERT BANNER
+    if (act === 2) {
+      const shake = localT > 1.2 ? 5.5 * Math.sin(clamp((localT - 1.2) / 2.2, 0, 1) * Math.PI) : 0;
+      stage.useCamera({ shake, t }, () => {
+        const flash = 0.65 + 0.35 * Math.sin(t * 14);
+        const banH = isPortrait ? 68 : 58;
+        ctx.save();
+        ctx.fillStyle = withAlpha(PAL.amber, 0.18 + 0.14 * flash);
+        ctx.fillRect(safe.left, workTop, safe.w, banH);
+        ctx.strokeStyle = PAL.amber;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(safe.left, workTop, safe.w, banH);
+        ctx.restore();
+        stage.drawText("▲ GAMMA SQUEEZE TRIGGERED · DEALER HEDGE +$4.2B", W * 0.5, workTop + banH * 0.5, { size: isPortrait ? 23 : 26, weight: 900, family: MONO, color: "#FDE68A", align: "center", baseline: "middle", maxWidth: safe.w - 32 });
+
+        const bodyY = workTop + banH + 18;
+        const bodyH = workBot - bodyY;
+        const chartW = isPortrait ? safe.w : safe.w * 0.68;
+        const chartH = isPortrait ? bodyH * 0.64 : bodyH;
+        const gBox = drawTerminalPane(ctx, safe.left, bodyY, chartW, chartH, "GEX", "CONVEX GAMMA EXPOSURE & CALL WALLS", PAL.amber, 1);
+
+        const strikes = [{ k: "$135P", gex: -0.32 }, { k: "$140 FLIP", gex: 0.08 }, { k: "$145C", gex: 0.52 }, { k: "$150C", gex: 0.86 }, { k: "$155C", gex: 1.0 }];
+        const plotY = gBox.cy + 16;
+        const plotH = gBox.ch - 56;
+        const zeroY = plotY + plotH * 0.78;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(148,163,184,0.28)";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(gBox.cx, zeroY);
+        ctx.lineTo(gBox.cx + gBox.cw, zeroY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const colSlot = gBox.cw / strikes.length;
+        strikes.forEach((st, idx) => {
+          const sx = gBox.cx + (idx + 0.5) * colSlot;
+          const grow = Easing.easeOutCubic(clamp((localT - idx * 0.12) / 1.5, 0, 1));
+          const bh = Math.abs(st.gex) * (plotH * 0.68) * grow;
+          ctx.fillStyle = st.gex >= 0 ? withAlpha(PAL.emerald, 0.34) : withAlpha(PAL.red, 0.34);
+          ctx.fillRect(sx - colSlot * 0.24, st.gex >= 0 ? zeroY - bh : zeroY, colSlot * 0.48, bh);
+
+          stage.drawText(st.k, sx, plotY + plotH + 26, {
+            size: isPortrait ? 17 : 18, weight: 700, family: MONO, color: idx === 1 ? PAL.cyan : PAL.muted, align: "center", maxWidth: colSlot - 8,
+          });
+        });
+
+        const curveP = Easing.easeOutQuart(clamp(localT / 3.4, 0.05, 1));
+        const segs = 48;
+        ctx.beginPath();
+        let tipX = gBox.cx;
+        let tipY = zeroY;
+        for (let i = 0; i <= segs; i++) {
+          const u = (i / segs) * curveP;
+          tipX = gBox.cx + u * gBox.cw;
+          tipY = zeroY + 28 * (1 - u) - Math.pow(u, 3.1) * (plotH * 0.86);
+          if (i === 0) ctx.moveTo(tipX, tipY);
+          else ctx.lineTo(tipX, tipY);
+        }
+        ctx.strokeStyle = PAL.amber;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = PAL.amber;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+
+        const stats = [
+          { k: "DEALER GAMMA", v: "-$3.8B SHORT", c: PAL.red },
+          { k: "FORCED BUYING", v: `+${(29.4 * p).toFixed(1)}M SH`, c: PAL.emerald },
+          { k: "CALL IV SKEW", v: "+18.6 VOL PTS", c: PAL.cyan },
+        ];
+        stats.forEach((st, idx) => {
+          const sw = isPortrait ? (safe.w - 24) / 3 : safe.w - chartW - 18;
+          const sh = isPortrait ? bodyH - chartH - 16 : (bodyH - 28) / 3;
+          const sx = isPortrait ? safe.left + idx * (sw + 12) : safe.left + chartW + 18;
+          const sy = isPortrait ? bodyY + chartH + 16 : bodyY + idx * (sh + 14);
+          ctx.fillStyle = "rgba(9,15,24,0.92)";
+          ctx.fillRect(sx, sy, sw, sh);
+          ctx.strokeStyle = withAlpha(st.c, 0.55);
+          ctx.strokeRect(sx, sy, sw, sh);
+          const tx = isPortrait ? sx + sw * 0.5 : sx + 22;
+          const align = isPortrait ? "center" : "left";
+          stage.drawText(st.k, tx, sy + sh * 0.35, { size: isPortrait ? 16 : 18, weight: 700, family: MONO, color: PAL.muted, align, maxWidth: sw - 24 });
+          stage.drawText(st.v, tx, sy + sh * 0.74, { size: isPortrait ? 22 : 32, weight: 900, family: MONO, color: st.c, align, maxWidth: sw - 24 });
+        });
+      });
+    }
+
+    // ACT 3: PORTFOLIO SHARPE 3.14 & ALPHA ATTRIBUTION MATRIX
+    if (act === 3) {
+      const enter = spring(localT * 1.4, { stiffness: 150, damping: 18 });
+      const leftW = isPortrait ? safe.w : safe.w * 0.44;
+      const leftH = isPortrait ? workH * 0.46 : workH;
+      const sBox = drawTerminalPane(ctx, safe.left, workTop, leftW, leftH, "PORT", "RISK-ADJUSTED TEAR SHEET", PAL.emerald, 1);
+
+      stage.drawText("NET SHARPE RATIO (FY)", sBox.cx, sBox.cy + 22, {
+        size: 19, weight: 800, family: MONO, color: PAL.amber, maxWidth: sBox.cw,
+      });
+      stage.drawText((3.14 * clamp(enter, 0, 1)).toFixed(2), sBox.cx, sBox.cy + (isPortrait ? 132 : 148), {
+        size: isPortrait ? 92 : 108, weight: 900, letterSpacing: -3, color: PAL.white, maxWidth: sBox.cw, role: "headline",
+      });
+      stage.drawText("NET ALPHA +28.4%  ·  MAX DD -3.8%", sBox.cx, sBox.cy + (isPortrait ? 186 : 206), {
+        size: isPortrait ? 21 : 22, weight: 800, family: MONO, color: PAL.emerald, maxWidth: sBox.cw,
+      });
+
+      const eqY = sBox.cy + (isPortrait ? 214 : 238);
+      const eqH = Math.max(80, sBox.cy + sBox.ch - eqY - 8);
+      drawLineChart(ctx, stage, { x: sBox.cx, y: eqY, w: sBox.cw, h: eqH }, EQUITY_CURVE, clamp(localT / 2.2, 0.2, 1), {
+        color: PAL.emerald, fillTopAlpha: 0.28, lineWidth: 4,
+      });
+
+      const matX = isPortrait ? safe.left : safe.left + leftW + 18;
+      const matY = isPortrait ? workTop + leftH + 18 : workTop;
+      const matW = isPortrait ? safe.w : safe.w - leftW - 18;
+      const matH = isPortrait ? workH - leftH - 18 : workH;
+      const mBox = drawTerminalPane(ctx, matX, matY, matW, matH, "ATTR", "4-POD ALPHA ATTRIBUTION MATRIX", PAL.cyan, 1);
+
+      const pods = [
+        { name: "STAT-ARB HFT MICROSTRUCTURE", bps: "+1,120 bps", frac: 0.92, col: PAL.emerald },
+        { name: "OPTIONS GAMMA FLOW CAPTURE", bps: "+860 bps", frac: 0.74, col: PAL.amber },
+        { name: "INDEX VOLATILITY DISPERSION", bps: "+540 bps", frac: 0.52, col: PAL.cyan },
+        { name: "SOVEREIGN MACRO RATES CARRY", bps: "+320 bps", frac: 0.36, col: PAL.emerald },
+      ];
+      const slotH = (mBox.ch - 12) / pods.length;
+      pods.forEach((pod, idx) => {
+        const py = mBox.cy + 8 + idx * slotH;
+        const grow = Easing.easeOutCubic(clamp((localT - 0.18 * idx) / 1.4, 0, 1));
+        stage.drawText(`${pod.name}   ${pod.bps}`, mBox.cx, py + 24, {
+          size: isPortrait ? 20 : 21, weight: 800, family: MONO, color: PAL.white, maxWidth: mBox.cw,
+        });
+        const barY = py + 38;
+        const barH = Math.min(26, slotH - 48);
+        ctx.fillStyle = "rgba(255,255,255,0.07)";
+        ctx.fillRect(mBox.cx, barY, mBox.cw, barH);
+        ctx.fillStyle = pod.col;
+        ctx.fillRect(mBox.cx, barY, mBox.cw * pod.frac * grow, barH);
+      });
+    }
+
+    drawScanlines(ctx, W, H, 0.05, 4);
+    drawCinemaAtmosphere(stage, t, { vignette: 0.36, lightLeak: 0.08 });
+    drawStyledCaptions(stage, t, CAPTIONS, "terminal_cli", {
+      bg: "rgba(5, 8, 13, 0.94)", accent: PAL.amber, color: "#FDE68A",
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", {
+      color: PAL.amber, secondary: PAL.bg, window: 0.18,
+    });
+  });
+</script>
+</body>
+</html>

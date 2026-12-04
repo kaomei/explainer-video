@@ -1,0 +1,28 @@
+{
+  "id": "crowd-1000-sim",
+  "station": "10-viral",
+  "stationTitleEn": "Viral Social Threads, Telestrator & Crowd Sims",
+  "stationTitleZh": "爆款推文实锤、战术定格画笔、千人模拟与竞赛榜",
+  "order": 48,
+  "titleEn": "400-Agent Pareto Wealth Simulation",
+  "titleZh": "400 粒子帕累托分布实时物理模拟",
+  "taglineEn": "360 equal-wealth agent particles, live random-walk collision swarming, 5-column decile sorting, and 80/20 Gini power-law curve.",
+  "taglineZh": "360 个等额初始粒子阵列、随机游走碰撞分化、五档财富柱丝滑归类与 80/20 帕累托幂律曲线复盘。",
+  "palette": ["#0F172A", "#38BDF8", "#FACC15", "#F43F5E", "#94A3B8"],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Economics, wealth inequality & power-law explainers",
+    "Epidemiology, network effects & Monte Carlo simulations",
+    "Veritasium / 3Blue1Brown style quantitative stories"
+  ],
+  "bestForZh": [
+    "经济学、二八定律与复利分化科普",
+    "网络效应、群体博弈与蒙特卡洛模拟",
+    "硬核数据可视化与数理机制深度解读"
+  ],
+  "demoTitleEn": "Start Equal at $100: Watch 360 Agents Form an 80/20 Power Law",
+  "demoTitleZh": "全员初始 100 美元：实测 360 个智能体如何演化出二八定律",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["360-Agent Physics", "Pareto Emergence", "Spatial Decile Sort", "Lorenz Gini Curve"]
+}

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>50 · S-to-D Tier Slam & Crown Verdict — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawTechGrid, drawRadialGlow, drawCard } from "../../runtime/primitives.js";
+  import { drawHalftoneDots } from "../../runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "board-slam", start: 0.0, end: 5.0 },
+    { id: "rapid-tiers", start: 5.0, end: 10.0 },
+    { id: "fakeout-launch", start: 10.0, end: 15.0 },
+    { id: "s-crown-slam", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Five tiers from D to S—only one video workflow earns the crown." },
+    { start: 5.25, end: 9.75, text: "Slides hit D, templates C, pricey AI gacha B, manual keyframes A." },
+    { start: 10.25, end: 14.75, text: "Does Pure-Code Studio belong in A-tier? Wait—override and launch higher!" },
+    { start: 15.25, end: 19.65, text: "Boom—nine point nine out of ten! Undisputed S-tier sovereign crown." },
+  ];
+
+  const EVENTS = [
+    { t: 0.28, sfx: "impact" }, { t: 0.85, sfx: "whoosh" }, { t: 5.0, sfx: "shutter" },
+    { t: 5.4, sfx: "pop" }, { t: 6.3, sfx: "pop" }, { t: 7.2, sfx: "pop" }, { t: 8.1, sfx: "impact" },
+    { t: 10.0, sfx: "shutter" }, { t: 12.85, sfx: "riser" }, { t: 15.0, sfx: "sub_hit" },
+  ];
+
+  const C = {
+    bg: "#10121A",
+    sCrimson: "#FF3B5C",
+    aOrange: "#FB923C",
+    bYellow: "#FACC15",
+    cEmerald: "#22C55E",
+    dSlate: "#64748B",
+    white: "#F8FAFC",
+  };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "tier-list-arena",
+    title: "Ranking Every Video Stack From D-Tier to 9.9/10 S-Tier Crown",
+    duration: DURATION,
+    fps: 30,
+    bg: C.bg,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  const TIERS = [
+    { tier: "S", col: C.sCrimson, darkText: false },
+    { tier: "A", col: C.aOrange, darkText: true },
+    { tier: "B", col: C.bYellow, darkText: true },
+    { tier: "C", col: C.cEmerald, darkText: true },
+    { tier: "D", col: C.dSlate, darkText: false },
+  ];
+
+  const CONTENDERS = [
+    { rowIdx: 4, enterAt: 0.35, title: "Wall-of-Text Slides", score: "2.8/10", col: C.dSlate },
+    { rowIdx: 3, enterAt: 1.25, title: "Cookie-Cutter Templates", score: "5.1/10", col: C.cEmerald },
+    { rowIdx: 2, enterAt: 2.15, title: "$4/sec AI Gacha", score: "6.6/10", col: C.bYellow },
+    { rowIdx: 1, enterAt: 3.05, title: "40-Hr Manual Keyframing", score: "8.1/10", col: C.aOrange },
+  ];
+
+  function drawArenaBackdrop(t, act) {
+    const { ctx, W, H } = stage;
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawTechGrid(ctx, W, H, {
+      spacing: 64, minor: "rgba(255,255,255,0.03)", major: "rgba(255, 59, 92, 0.08)", offsetY: t * 12,
+    });
+    drawHalftoneDots(ctx, 0, 0, W, H * 0.36, { spacing: 18, radius: 2.4, color: "rgba(255, 59, 92, 0.08)" });
+
+    drawRadialGlow(ctx, W * 0.5, H * 0.24, W * 0.52, act === 3 ? C.bYellow : C.sCrimson, act === 3 ? 0.26 : 0.16);
+    drawRadialGlow(ctx, W * 0.82, H * 0.72, W * 0.36, C.aOrange, 0.10);
+  }
+
+  function drawArenaHeader(badge, headline, accent = C.sCrimson) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = safe.top + 4;
+    stage.drawChip(badge, W * 0.5, chipY, {
+      align: "center", bg: withAlpha(accent, 0.18), border: accent, color: C.white,
+      dotColor: accent, size: isPortrait ? 18 : 17, weight: 900, family: MONO,
+    });
+    const headY = chipY + (isPortrait ? 90 : 86);
+    stage.drawText(headline, W * 0.5, headY, {
+      size: isPortrait ? 43 : 50, weight: 900, letterSpacing: -1.4, color: C.white,
+      align: "center", maxWidth: safe.w - 28, role: "headline",
+    });
+    return headY;
+  }
+
+  function getBoardMetrics(headY) {
+    const { H, isPortrait, safe } = stage;
+    const top = headY + (isPortrait ? 52 : 34);
+    const bot = isPortrait ? H - 360 : H - 154;
+    const totalH = bot - top;
+    const pitch = totalH / 5;
+    const rowH = pitch - (isPortrait ? 16 : 12);
+    const badgeW = isPortrait ? 128 : 144;
+    const x = safe.left + (isPortrait ? 8 : 28);
+    const w = safe.w - (isPortrait ? 16 : 56);
+    return { x, top, w, pitch, rowH, badgeW, trackX: x + badgeW + 14, trackW: w - badgeW - 14 };
+  }
+
+  function drawCrownIcon(ctx, cx, cy, s) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = C.bYellow;
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-s, s * 0.6);
+    ctx.lineTo(-s * 0.85, -s * 0.45);
+    ctx.lineTo(-s * 0.3, s * 0.1);
+    ctx.lineTo(0, -s * 0.72);
+    ctx.lineTo(s * 0.3, s * 0.1);
+    ctx.lineTo(s * 0.85, -s * 0.45);
+    ctx.lineTo(s, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTierRows(bm, act, localT, rowAlpha = 1) {
+    const { ctx, isPortrait } = stage;
+
+    TIERS.forEach((tr, idx) => {
+      const sp = act === 0 ? springStagger(localT, idx, 0.18, 0.16, { stiffness: 210, damping: 16 }) : 1;
+      if (sp <= 0.02) return;
+      const slideX = (1 - sp) * (idx % 2 === 0 ? -90 : 90);
+      const ry = bm.top + idx * bm.pitch;
+      const alpha = idx === 0 && act >= 2 ? 1 : rowAlpha * clamp(sp, 0, 1);
+
+      // Left Neon Tier Letter Box
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (idx === 0) {
+        const g = ctx.createLinearGradient(bm.x + slideX, ry, bm.x + slideX + bm.badgeW, ry + bm.rowH);
+        g.addColorStop(0, C.sCrimson);
+        g.addColorStop(1, C.aOrange);
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = tr.col;
+      }
+      ctx.beginPath();
+      ctx.roundRect(bm.x + slideX, ry, bm.badgeW, bm.rowH, 16);
+      ctx.fill();
+      ctx.strokeStyle = idx === 0 ? C.bYellow : "rgba(255,255,255,0.35)";
+      ctx.lineWidth = idx === 0 ? 3 : 1.5;
+      ctx.stroke();
+
+      // Right Dark Track Lane
+      ctx.fillStyle = idx === 0 && act === 3 ? "rgba(255, 59, 92, 0.16)" : "rgba(22, 26, 38, 0.88)";
+      ctx.beginPath();
+      ctx.roundRect(bm.trackX + slideX, ry, bm.trackW, bm.rowH, 16);
+      ctx.fill();
+      ctx.strokeStyle = withAlpha(tr.col, idx === 0 ? 0.65 : 0.28);
+      ctx.lineWidth = idx === 0 ? 2.5 : 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText(tr.tier, bm.x + slideX + bm.badgeW * 0.5, ry + bm.rowH * 0.5 + (isPortrait ? 20 : 18), {
+        size: isPortrait ? 58 : 52, weight: 900,
+        color: tr.darkText ? "#10121A" : "#FFFFFF", align: "center", alpha, decorative: idx > 0 && alpha < 0.55,
+      });
+
+      if (act === 0 && idx === 0 && sp > 0.6) {
+        stage.drawText("[ ? UNCLAIMED S-TIER CROWN SLOT ]", bm.trackX + bm.trackW * 0.5, ry + bm.rowH * 0.5 + 8, {
+          size: isPortrait ? 22 : 24, weight: 800, family: MONO, color: "rgba(250, 204, 21, 0.82)",
+          align: "center", maxWidth: bm.trackW - 40,
+        });
+      }
+    });
+  }
+
+  function drawContenderCard(x, y, w, h, title, score, accent, alpha = 1, isDecorative = false) {
+    const { ctx, isPortrait } = stage;
+    drawCard(ctx, x, y, w, h, {
+      radius: 14, fill: "rgba(14, 17, 26, 0.96)", stroke: accent, strokeWidth: 2.2,
+      shadowBlur: 18, alpha,
+    });
+
+    // Score Pill on Right Edge of Card
+    const pillW = isPortrait ? 116 : 124;
+    const pillH = Math.min(44, h - 20);
+    const px = x + w - pillW - 16;
+    const py = y + (h - pillH) * 0.5;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = withAlpha(accent, 0.20);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pillW, pillH, 999);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    stage.drawText(title, x + 22, y + h * 0.5 + 8, {
+      size: isPortrait ? 23 : 24, weight: 800, color: C.white,
+      maxWidth: w - pillW - 52, alpha, decorative: isDecorative,
+    });
+
+    stage.drawText(score, px + pillW * 0.5, y + h * 0.5 + 7, {
+      size: 18, weight: 900, family: MONO, color: accent === C.dSlate ? "#E2E8F0" : accent,
+      align: "center", maxWidth: pillW - 12, alpha, decorative: isDecorative,
+    });
+  }
+
+  function drawPlacedDCBA(bm, act, localT, alphaOverride = 1) {
+    const { isPortrait } = stage;
+    CONTENDERS.forEach((ct) => {
+      const prog = act === 1 ? spring((localT - ct.enterAt) * 1.8, { stiffness: 220, damping: 15 }) : 1;
+      if (prog <= 0.03) return;
+      const appear = clamp(prog, 0, 1) * alphaOverride;
+
+      const ry = bm.top + ct.rowIdx * bm.pitch;
+      // In 9:16 A-Tier (rowIdx 1), keep Slot 1 cleanly in the upper half so Act 2 hover has the lower half!
+      const splitPortraitA = isPortrait && ct.rowIdx === 1;
+      const ch = splitPortraitA ? (bm.rowH - 26) * 0.48 : bm.rowH - 22;
+      const cy = splitPortraitA ? ry + 10 : ry + 11;
+      const cw = isPortrait ? bm.trackW - 28 : Math.min(640, (bm.trackW - 44) * 0.48);
+      const cx = bm.trackX + 14 + (1 - prog) * 44;
+
+      drawContenderCard(cx, cy, cw, ch, ct.title, ct.score, ct.col, appear, appear < 0.5);
+    });
+  }
+
+  function drawAct2FakeoutAndLaunch(bm, localT) {
+    const { ctx, isPortrait } = stage;
+    const launchStart = 2.75;
+    const isLaunching = localT >= launchStart;
+    const launchP = Easing.easeInCubic(clamp((localT - launchStart) / 1.65, 0, 1));
+
+    // Hover slot inside A-Tier (Slot 2 on right in 16:9, lower sub-slot in 9:16!)
+    const aRowY = bm.top + 1 * bm.pitch;
+    const sRowY = bm.top + 0 * bm.pitch;
+
+    const cw = isPortrait ? bm.trackW - 28 : Math.min(640, (bm.trackW - 44) * 0.48);
+    const ch = isPortrait ? (bm.rowH - 26) * 0.48 : bm.rowH - 22;
+
+    const hoverX = isPortrait ? bm.trackX + 14 : bm.trackX + 28 + cw;
+    const hoverY = isPortrait ? aRowY + 16 + ch : aRowY + 11;
+    const targetX = bm.trackX + (bm.trackW - cw) * 0.5;
+    const targetY = sRowY + (bm.rowH - ch) * 0.5;
+
+    const wobbleY = isLaunching ? 0 : Math.sin(localT * 6.5) * 6;
+    const hx = lerp(hoverX, targetX, launchP);
+    const hy = lerp(hoverY + wobbleY, targetY, launchP);
+
+    if (isLaunching) {
+      drawRadialGlow(ctx, hx + cw * 0.5, hy + ch * 0.5, 190, C.sCrimson, 0.45);
+      // Glowing vertical magnetic thruster streaks beneath launching card
+      ctx.save();
+      ctx.strokeStyle = withAlpha(C.bYellow, 0.75 * (1 - launchP * 0.4));
+      ctx.lineWidth = 4;
+      for (let i = -1; i <= 1; i++) {
+        const lx = hx + cw * 0.5 + i * 90;
+        ctx.beginPath();
+        ctx.moveTo(lx, hy + ch);
+        ctx.lineTo(lx, hy + ch + 85 * launchP);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const enter = spring(localT * 1.6, { stiffness: 185, damping: 16 });
+    const statusScore = isLaunching ? "⚡ S-LAUNCH" : "A-TIER...?";
+    const borderCol = isLaunching ? C.bYellow : C.sCrimson;
+    drawContenderCard(hx, hy, cw, ch, "Pure-Code Studio", statusScore, borderCol, clamp(enter, 0, 1), false);
+  }
+
+  function drawAct3SCrownVerdict(bm, localT) {
+    const { ctx, isPortrait } = stage;
+    const slam = spring(localT * 2.1, { stiffness: 250, damping: 14 });
+    const ry = bm.top;
+    const cx = bm.trackX + 14;
+    const cw = bm.trackW - 28;
+    const ch = bm.rowH - 18;
+    const cy = ry + 9;
+
+    // Expanding Golden-Crimson Shockwave Rings
+    const waveP = clamp(localT / 1.35, 0, 1);
+    if (waveP < 1) {
+      ctx.save();
+      ctx.strokeStyle = withAlpha(C.bYellow, (1 - waveP) * 0.85);
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(cx + cw * 0.5, cy + ch * 0.5, 40 + waveP * 460, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawRadialGlow(ctx, cx + cw * 0.5, cy + ch * 0.5, cw * 0.55, C.sCrimson, 0.34);
+
+    drawCard(ctx, cx, cy, cw, ch, {
+      radius: 16, fill: "rgba(24, 12, 22, 0.96)", stroke: C.bYellow, strokeWidth: 3.2,
+      shadowBlur: 34, shadowColor: "rgba(255, 59, 92, 0.55)", alpha: clamp(slam, 0, 1),
+    });
+
+    drawCrownIcon(ctx, cx + 44, cy + (isPortrait ? 56 : ch * 0.5 - 2), 20);
+
+    if (isPortrait) {
+      stage.drawText("Pure-Code Studio", cx + 82, cy + 66, {
+        size: 36, weight: 900, color: C.white, maxWidth: cw - 104,
+      });
+      stage.drawChip("S-TIER · 9.9/10 CROWN", cx + cw * 0.5, cy + ch - 78, {
+        align: "center", bg: C.bYellow, border: "#FFFFFF", color: "#10121A",
+        size: 22, weight: 900, family: MONO,
+      });
+    } else {
+      stage.drawText("Pure-Code Studio  ·  60fps MIT Engine", cx + 84, cy + ch * 0.5 + 11, {
+        size: 33, weight: 900, color: C.white, maxWidth: cw - 420,
+      });
+      stage.drawChip("S-TIER · 9.9/10 CROWN", cx + cw - 24, cy + ch * 0.5 - 23, {
+        align: "right", bg: C.bYellow, border: "#FFFFFF", color: "#10121A",
+        size: 21, weight: 900, family: MONO,
+      });
+    }
+  }
+
+  stage.start((t) => {
+    const { index: act, localT } = resolveScene(t, SCENES);
+    drawArenaBackdrop(t, act);
+
+    const titles = [
+      ["2026 TIER LIST ARENA", "5 Tiers. Only One Workflow Claims S-Crown.", C.sCrimson],
+      ["CONTENDER PLACEMENT", "Ranking Traditional Slides, Templates & AI Gacha", C.aOrange],
+      ["FINAL CONTENDER · FAKE-OUT", "Hovering Over A-Tier... Magnetic S-Launch!", C.bYellow],
+      ["UNDISPUTED VERDICT", "Pure-Code Studio Slams Into S-Tier (9.9/10)", C.bYellow],
+    ];
+    const headY = drawArenaHeader(titles[act][0], titles[act][1], titles[act][2]);
+    const bm = getBoardMetrics(headY);
+
+    let shake = 0;
+    if (act === 0 && localT > 0.25 && localT < 0.55) shake = 6;
+    if (act === 1 && [0.35, 1.25, 2.15, 3.05].some((s) => localT > s && localT < s + 0.18)) shake = 6;
+    if (act === 3 && localT < 0.55) shake = 14 * (1 - localT / 0.55);
+
+    const lowerDim = act === 2 && localT >= 2.75 ? 0.38 : act === 3 ? 0.80 : 1.0;
+
+    stage.useCamera({ shake, t }, () => {
+      drawTierRows(bm, act, localT, lowerDim);
+      if (act >= 1) drawPlacedDCBA(bm, act, localT, lowerDim);
+      if (act === 2) drawAct2FakeoutAndLaunch(bm, localT);
+      if (act === 3) drawAct3SCrownVerdict(bm, localT);
+    });
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.36, lightLeak: act === 3 ? 0.30 : 0.08 });
+    drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", { accent: C.bYellow, activeText: "#10121A" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: C.sCrimson, secondary: C.bg, window: 0.18 });
+  });
+</script>
+</body>
+</html>

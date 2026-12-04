@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>40 · High-Voltage Cyber Yellow Glitch HUD — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { clamp, lerp, smoothstep, Easing, spring, noise2D, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "warning", start: 0.0, end: 5.0 },
+    { id: "breach", start: 5.0, end: 10.0 },
+    { id: "throughput", start: 10.0, end: 15.0 },
+    { id: "lockup", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Warning: Legacy render pipelines choke when real-time data hits maximum voltage." },
+    { start: 5.3, end: 9.7, text: "Engage Breach Protocol—locking synthetic telemetry streams at 99.8% neural sync." },
+    { start: 10.3, end: 14.7, text: "Crush 14-megabyte bottlenecks with 248 gigabytes per second of raw throughput." },
+    { start: 15.3, end: 19.6, text: "Maximum voltage. Zero latency. Engineered for high-frequency visual combat." },
+  ];
+
+  const EVENTS = [
+    { t: 0.15, sfx: "sub_hit" }, { t: 0.85, sfx: "glitch" }, { t: 5.0, sfx: "glitch" },
+    { t: 6.2, sfx: "type_tick" }, { t: 7.8, sfx: "ping" }, { t: 10.0, sfx: "glitch" },
+    { t: 11.2, sfx: "riser" }, { t: 12.6, sfx: "impact" }, { t: 15.0, sfx: "sub_hit" },
+
+  ];
+
+  const PAL = {
+    yellow: "#FCEE0A",
+    black: "#09090B",
+    cyan: "#00F0FF",
+    red: "#FF003C",
+    white: "#FFFFFF",
+  };
+
+  const stage = new ExplainerStage({
+    id: "cyberpunk-glitch",
+    title: "Breach Protocol 99.8%: High-Voltage Neural Throughput",
+    duration: DURATION,
+    fps: 30,
+    bg: PAL.black,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "cyber_grid";
+
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+  const DISPLAY = 'Inter, -apple-system, "SF Pro Display", sans-serif';
+
+  function chamferPath(ctx, x, y, w, h, cTL = 24, cTR = 0, cBR = 24, cBL = 0) {
+    ctx.beginPath();
+    ctx.moveTo(x + cTL, y);
+    ctx.lineTo(x + w - cTR, y);
+    if (cTR > 0) ctx.lineTo(x + w, y + cTR);
+    ctx.lineTo(x + w, y + h - cBR);
+    if (cBR > 0) ctx.lineTo(x + w - cBR, y + h);
+    ctx.lineTo(x + cBL, y + h);
+    if (cBL > 0) ctx.lineTo(x, y + h - cBL);
+    ctx.lineTo(x, y + cTL);
+    ctx.closePath();
+  }
+
+  function drawHazardStrip(ctx, x, y, w, h, scroll = 0, fg = PAL.black, bg = PAL.yellow) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+
+    ctx.fillStyle = fg;
+    const step = 36;
+    const off = ((scroll % step) + step) % step;
+    for (let sx = x - h - step + off; sx < x + w + h; sx += step) {
+      ctx.beginPath();
+      ctx.moveTo(sx, y + h);
+      ctx.lineTo(sx + h, y);
+      ctx.lineTo(sx + h + step * 0.5, y);
+      ctx.lineTo(sx + step * 0.5, y + h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBarcode(ctx, x, y, w, h, color, t) {
+    ctx.save();
+    ctx.fillStyle = color;
+    let cur = x;
+    let idx = 0;
+    while (cur < x + w - 4) {
+      const bw = ((idx * 7 + 3) % 5) + 2;
+      const gap = ((idx * 3 + 2) % 4) + 2;
+      const pulse = 0.7 + 0.3 * Math.sin(t * 9 + idx * 0.8);
+      ctx.fillRect(cur, y + h * (1 - pulse), bw, h * pulse);
+      cur += bw + gap;
+      idx++;
+    }
+    ctx.restore();
+  }
+
+  function drawRGBGlitchSlices(ctx, W, H, t, intensity = 0.45) {
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      const n = noise2D(i * 4.3, t * 22, 2077);
+      if (Math.abs(n) < 0.52) continue;
+      const y = ((i * 137 + Math.floor(t * 16) * 89) % (H - 180)) + 40;
+      const h = 4 + Math.abs(n) * 14;
+      const dx = n * 65;
+      ctx.fillStyle = i % 2 === 0
+        ? withAlpha(PAL.cyan, 0.28 * intensity)
+        : withAlpha(PAL.red, 0.30 * intensity);
+      ctx.fillRect(W * 0.1 + dx, y, W * 0.8, h);
+    }
+    ctx.restore();
+  }
+
+  const HEX_MATRIX = [
+    ["1C", "55", "BD", "E9", "7A"],
+    ["E9", "BD", "1C", "55", "FF"],
+    ["55", "7A", "E9", "BD", "1C"],
+    ["BD", "1C", "55", "FF", "E9"],
+  ];
+  const LOCK_NODES = [[0, 2], [1, 0], [2, 3], [1, 4]];
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+    const floorY = isPortrait ? H - 325 : H - 155;
+    const midX = W * 0.5;
+
+    if (act === 0) {
+      // Act 0: Full-Screen CYBER YELLOW #FCEE0A Industrial Warning Frame!
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Top & Lower 45-degree Void Black Hazard Strips
+      drawHazardStrip(ctx, safe.left, safe.top, safe.w, 28, t * 85, PAL.black, PAL.yellow);
+      drawHazardStrip(ctx, safe.left, floorY - 28, safe.w, 28, -t * 85, PAL.black, PAL.yellow);
+
+      // Chamfered Outer Black Tactical Border
+      const frameY = safe.top + 44;
+      const frameH = floorY - frameY - 44;
+      ctx.save();
+      chamferPath(ctx, safe.left, frameY, safe.w, frameH, 34, 0, 34, 0);
+      ctx.strokeStyle = PAL.black;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Crimson Chamfered Alert Tag
+      const tagW = isPortrait ? 430 : 470;
+      const tagX = safe.left + 32;
+      const tagY = frameY + 34;
+      ctx.save();
+      chamferPath(ctx, tagX, tagY, tagW, 48, 0, 18, 18, 0);
+      ctx.fillStyle = PAL.red;
+      ctx.fill();
+      ctx.restore();
+
+      stage.drawText("SYS.WARNING // 800V NEURAL CORE", tagX + 20, tagY + 25, { size: isPortrait ? 19 : 20, weight: 900, family: MONO, color: PAL.white, baseline: "middle", maxWidth: tagW - 36 });
+
+      // Live Scanning Industrial Barcode + Telemetry Serial
+      const bcW = isPortrait ? safe.w - 64 : 340;
+      const bcX = isPortrait ? tagX : safe.right - bcW - 36;
+      const bcY = isPortrait ? frameY + frameH - 120 : tagY;
+      drawBarcode(ctx, bcX, bcY, bcW, 46, PAL.black, t);
+      stage.drawText("NC-2077 // TELEMETRY ID: 994-X0", bcX, bcY + 68, { size: 16, weight: 900, family: MONO, color: PAL.black, maxWidth: bcW });
+
+      // Giant Chamfered Black Industrial Typography + Void Plaque
+      const heroY = tagY + (isPortrait ? 155 : 135);
+      const slide = spring(localT * 1.5, { stiffness: 190, damping: 17 });
+      stage.drawText("HIGH-VOLTAGE", tagX + 24 * (1 - slide), heroY, {
+        size: isPortrait ? 74 : 96, weight: 900, family: DISPLAY,
+        letterSpacing: -3, color: PAL.black, maxWidth: safe.w - 64, role: "headline",
+      });
+
+      const plaqueY = heroY + (isPortrait ? 44 : 40);
+      const plaqueW = Math.min(safe.w - 64, isPortrait ? 820 : 1040);
+      const plaqueH = isPortrait ? 118 : 126;
+      ctx.save();
+      chamferPath(ctx, tagX, plaqueY, plaqueW, plaqueH, 24, 0, 24, 0);
+      ctx.fillStyle = PAL.black;
+      ctx.fill();
+      ctx.fillStyle = PAL.cyan;
+      ctx.fillRect(tagX + plaqueW - 18, plaqueY, 18, plaqueH);
+      ctx.restore();
+
+      stage.drawText("CYBERNETIC RUNTIME", tagX + 28, plaqueY + plaqueH * 0.5 + 3, {
+        size: isPortrait ? 52 : 70, weight: 900, family: DISPLAY,
+        letterSpacing: -2, color: PAL.yellow, baseline: "middle", maxWidth: plaqueW - 64,
+      });
+
+      stage.drawText("DETERMINISTIC 60FPS  //  ZERO THERMAL THROTTLING", tagX, plaqueY + plaqueH + 56, {
+        size: isPortrait ? 21 : 24, weight: 900,
+        family: MONO, color: PAL.black, maxWidth: safe.w - 64,
+      });
+    } else if (act === 1) {
+      // Act 1: Inverted Void Black #09090B / Cyan #00F0FF Neural-Link Breach HUD
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle Cyan Cyber Grid
+      ctx.save();
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = safe.left; gx <= safe.right; gx += 64) {
+        ctx.beginPath();
+        ctx.moveTo(gx, safe.top);
+        ctx.lineTo(gx, floorY);
+        ctx.stroke();
+      }
+      for (let gy = safe.top; gy <= floorY; gy += 64) {
+        ctx.beginPath();
+        ctx.moveTo(safe.left, gy);
+        ctx.lineTo(safe.right, gy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Top Tactical HUD Header
+      ctx.save();
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(safe.left, safe.top, 14, 54);
+      ctx.restore();
+      stage.drawText("NEURAL-LINK HUD // DAEMON SCANNER", safe.left + 30, safe.top + 36, { size: isPortrait ? 26 : 30, weight: 900, family: MONO, color: PAL.cyan, maxWidth: safe.w - 40 });
+
+      const bodyTop = safe.top + 82;
+      const bodyH = floorY - bodyTop - 16;
+      let matBox, statBox;
+      if (isPortrait) {
+        matBox = { x: safe.left, y: bodyTop, w: safe.w, h: bodyH * 0.50 };
+        statBox = { x: safe.left, y: bodyTop + bodyH * 0.54, w: safe.w, h: bodyH * 0.44 };
+      } else {
+        matBox = { x: safe.left, y: bodyTop, w: safe.w * 0.48, h: bodyH };
+        statBox = { x: safe.left + safe.w * 0.52, y: bodyTop, w: safe.w * 0.48, h: bodyH };
+      }
+
+      // Left/Top: Hexadecimal Code Matrix Buffer
+      ctx.save();
+      chamferPath(ctx, matBox.x, matBox.y, matBox.w, matBox.h, 24, 0, 24, 0);
+      ctx.fillStyle = "rgba(0, 240, 255, 0.06)";
+      ctx.fill();
+      ctx.strokeStyle = PAL.cyan;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText("CODE MATRIX // BUFFER LOCK", matBox.x + 26, matBox.y + 42, { size: 19, weight: 900, family: MONO, color: PAL.yellow, maxWidth: matBox.w - 52 });
+
+      const lockedCount = Math.min(4, Math.floor(p * 4.5) + 1);
+      const gridX = matBox.x + 32, gridY = matBox.y + 72;
+      const cellW = (matBox.w - 64) / 5;
+      const cellH = (matBox.h - 96) / 4;
+
+      HEX_MATRIX.forEach((row, r) => {
+        row.forEach((hex, c) => {
+          const cx = gridX + c * cellW, cy = gridY + r * cellH;
+          const lockIdx = LOCK_NODES.findIndex(([lr, lc]) => lr === r && lc === c);
+          const isLocked = lockIdx >= 0 && lockIdx < lockedCount;
+
+          if (isLocked) {
+            ctx.save();
+            ctx.fillStyle = lockIdx === lockedCount - 1 ? PAL.yellow : PAL.red;
+            ctx.fillRect(cx + 6, cy + 6, cellW - 12, cellH - 12);
+            ctx.restore();
+          }
+          stage.drawText(hex, cx + cellW * 0.5, cy + cellH * 0.5 + 2, {
+            size: isPortrait ? 24 : 26, weight: 900, family: MONO,
+            color: isLocked ? PAL.black : PAL.cyan, align: "center", baseline: "middle", decorative: true,
+          });
+        });
+      });
+
+      // Right/Bottom: BREACH PROTOCOL: 99.8% & Synthetic Data Stream Bars
+      ctx.save();
+      chamferPath(ctx, statBox.x, statBox.y, statBox.w, statBox.h, 0, 28, 0, 28);
+      ctx.fillStyle = "rgba(255, 0, 60, 0.08)";
+      ctx.fill();
+      ctx.strokeStyle = PAL.red;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      const pct = lerp(64.2, 99.8, Easing.easeOutQuart(p)).toFixed(1);
+      stage.drawText("BREACH PROTOCOL:", statBox.x + 32, statBox.y + (isPortrait ? 62 : 76), { size: isPortrait ? 24 : 26, weight: 900, family: MONO, color: PAL.red, maxWidth: statBox.w - 64 });
+      stage.drawText(`${pct}%`, statBox.x + 32, statBox.y + (isPortrait ? 156 : 182), { size: isPortrait ? 78 : 92, weight: 900, family: DISPLAY, letterSpacing: -3, color: PAL.yellow, maxWidth: statBox.w - 64, role: "headline" });
+      stage.drawText("ICE BYPASSED  ·  0.4ms SYNC  ·  4/4 DAEMONS", statBox.x + 32, statBox.y + (isPortrait ? 212 : 244), { size: isPortrait ? 18 : 19, weight: 800, family: MONO, color: PAL.white, maxWidth: statBox.w - 64 });
+
+      // Synthetic Data Stream Equalizer Bars
+      const streamY = statBox.y + statBox.h - 32;
+      const streamMaxH = isPortrait ? 110 : 160;
+      const nBars = 22;
+      const bStep = (statBox.w - 64) / nBars;
+      ctx.save();
+      for (let b = 0; b < nBars; b++) {
+        const amp = 0.22 + 0.78 * Math.abs(noise2D(b * 0.4, t * 5.2, 404));
+        const bh = streamMaxH * amp;
+        ctx.fillStyle = b % 4 === 0 ? PAL.yellow : PAL.cyan;
+        ctx.fillRect(statBox.x + 32 + b * bStep, streamY - bh, bStep * 0.68, bh);
+      }
+      ctx.restore();
+    } else if (act === 2) {
+      // Act 2: Split Yellow / Crimson Threat-vs-Defense Throughput Shockwave
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(0, 0, W, H);
+
+      // Diagonal Cyber Yellow corner wedge accent
+      ctx.save();
+      ctx.fillStyle = PAL.yellow;
+      ctx.beginPath();
+      ctx.moveTo(W - 260, 0);
+      ctx.lineTo(W, 0);
+      ctx.lineTo(W, 260);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      stage.drawChip("THROUGHPUT BENCHMARK // THREAT VS DEFENSE", safe.left, safe.top + 6, { family: MONO, size: 17, radius: 2, bg: PAL.yellow, border: PAL.yellow, color: PAL.black });
+
+      stage.drawText("SHATTER THE BOTTLENECK", safe.left, safe.top + (isPortrait ? 104 : 96), { size: isPortrait ? 48 : 60, weight: 900, family: DISPLAY, letterSpacing: -2, color: PAL.white, maxWidth: safe.w - 30, role: "headline" });
+
+      const bayTop = safe.top + (isPortrait ? 165 : 140);
+      const bayGap = isPortrait ? 44 : 34;
+      const bayH = ((floorY - bayTop - 24) - bayGap) * 0.5;
+
+      // Bay 1: Crimson Legacy Threat Bottleneck
+      ctx.save();
+      chamferPath(ctx, safe.left, bayTop, safe.w, bayH, 24, 0, 24, 0);
+      ctx.fillStyle = "#16070C";
+      ctx.fill();
+      ctx.strokeStyle = PAL.red;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText("THREAT // LEGACY DOM PIPELINE", safe.left + 30, bayTop + 48, { size: isPortrait ? 22 : 25, weight: 900, family: MONO, color: PAL.red, maxWidth: safe.w - 60 });
+      stage.drawText("14.2 MB/s  [CPU THROTTLED · DROPPED FRAMES]", safe.left + 30, bayTop + 94, { size: isPortrait ? 19 : 21, weight: 800, family: MONO, color: PAL.white, maxWidth: safe.w - 60 });
+
+      const barTrackW = safe.w - 60;
+      const b1Y = bayTop + bayH - (isPortrait ? 86 : 74);
+      ctx.fillStyle = "rgba(255, 0, 60, 0.16)";
+      ctx.fillRect(safe.left + 30, b1Y, barTrackW, 40);
+      ctx.fillStyle = PAL.red;
+      ctx.fillRect(safe.left + 30, b1Y, barTrackW * (0.14 + noise2D(t * 9, 1, 9) * 0.02), 40);
+
+      // Bay 2: Cyber Yellow + Cyan Overdrive Defense Throughput
+      const bay2Y = bayTop + bayH + bayGap;
+      ctx.save();
+      chamferPath(ctx, safe.left, bay2Y, safe.w, bayH, 0, 28, 0, 28);
+      ctx.fillStyle = "#141405";
+      ctx.fill();
+      ctx.strokeStyle = PAL.yellow;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+
+      const surge = Easing.easeOutExpo(clamp(localT / 1.8, 0, 1));
+      const gbps = (248.0 * surge).toFixed(1);
+
+      stage.drawText("DEFENSE // CYBERNETIC GPU STREAM", safe.left + 30, bay2Y + 48, { size: isPortrait ? 22 : 25, weight: 900, family: MONO, color: PAL.cyan, maxWidth: safe.w - 60 });
+      stage.drawText(`${gbps} GB/s  [17.5x OVERDRIVE · 60FPS LOCKED]`, safe.left + 30, bay2Y + 94, { size: isPortrait ? 21 : 24, weight: 900, family: MONO, color: PAL.yellow, maxWidth: safe.w - 60 });
+
+      const b2Y = bay2Y + bayH - (isPortrait ? 86 : 74);
+      ctx.save();
+      ctx.fillStyle = "rgba(252, 238, 10, 0.14)";
+      ctx.fillRect(safe.left + 30, b2Y, barTrackW, 44);
+      chamferPath(ctx, safe.left + 30, b2Y, Math.max(30, barTrackW * 0.96 * surge), 44, 0, 18, 18, 0);
+      ctx.fillStyle = PAL.yellow;
+      ctx.fill();
+      ctx.fillStyle = PAL.cyan;
+      ctx.fillRect(safe.left + 30 + Math.max(30, barTrackW * 0.96 * surge) - 24, b2Y, 16, 44);
+      ctx.restore();
+    } else {
+      // Act 3: Chamfered Cybernetic Badge Lockup on Full Cyber Yellow Tactical Armor
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(0, 0, W, H);
+      drawHazardStrip(ctx, safe.left, safe.top, safe.w, 24, t * 70, PAL.black, PAL.yellow);
+
+      const cardW = safe.w;
+      const cardH = floorY - safe.top - 56;
+      const cardY = safe.top + 42;
+
+      // Central Octagonal Chamfered Void Black Cyber Crest
+      ctx.save();
+      chamferPath(ctx, safe.left, cardY, cardW, cardH, 44, 44, 44, 44);
+      ctx.fillStyle = PAL.black;
+      ctx.fill();
+      ctx.strokeStyle = PAL.red;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Twin Vector Cyber-Chevrons Emblem inside top of crest
+      const embY = cardY + (isPortrait ? 125 : 95);
+      for (const [dx, col] of [[-5, PAL.cyan], [5, PAL.red], [0, PAL.yellow]]) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(midX - 68 + dx, embY - 26);
+        ctx.lineTo(midX + dx, embY + 24);
+        ctx.lineTo(midX + 68 + dx, embY - 26);
+        ctx.moveTo(midX - 44 + dx, embY - 50);
+        ctx.lineTo(midX + dx, embY - 14);
+        ctx.lineTo(midX + 44 + dx, embY - 50);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const headY = cardY + (isPortrait ? 265 : 210);
+      stage.drawText("MAXIMUM VOLTAGE.", midX, headY, {
+        size: isPortrait ? 56 : 72, weight: 900, family: DISPLAY, letterSpacing: -2.2,
+        color: PAL.yellow, align: "center", maxWidth: cardW - 64, role: "headline",
+      });
+
+      stage.drawText("ZERO LATENCY.", midX, headY + (isPortrait ? 88 : 96), {
+        size: isPortrait ? 52 : 66, weight: 900, family: DISPLAY,
+        letterSpacing: -2.0, color: PAL.cyan, align: "center", maxWidth: cardW - 64,
+      });
+
+      const specs = ["99.8% NEURAL SYNC", "248 GB/s STREAM", "16:9 + 9:16 READY"];
+      specs.forEach((sp, idx) => {
+        const sx = isPortrait ? midX : safe.left + ((idx + 0.5) / 3) * cardW;
+        const sy = isPortrait ? headY + 160 + idx * 58 : headY + 154;
+        stage.drawChip(sp, sx, sy, {
+          align: "center", family: MONO, size: 18, radius: 3, bg: idx === 0 ? PAL.red : "rgba(252, 238, 10, 0.14)",
+          border: idx === 0 ? PAL.red : PAL.yellow, color: idx === 0 ? PAL.white : PAL.yellow,
+        });
+      });
+    }
+
+    drawRGBGlitchSlices(ctx, W, H, t, act === 2 ? 0.75 : 0.45);
+
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", {
+      bg: PAL.black,
+      accent: PAL.red,
+      color: PAL.yellow,
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "glitch");
+  });
+</script>
+</body>
+</html>

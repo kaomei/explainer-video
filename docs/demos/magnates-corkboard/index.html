@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>07 · Crime & Money Corkboard Thriller — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, createRng, noise2D, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawRippedPaperCard, drawStamp } from "../../runtime/primitives.js";
+  import { drawPolaroidCard, drawRedYarn } from "../../runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "founder-polaroid", start: 0.0, end: 5.0 },
+    { id: "yarn-follow", start: 5.0, end: 10.0 },
+    { id: "conspiracy-web", start: 10.0, end: 15.0 },
+    { id: "indictment-slam", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "On paper, the founder ran an eight-billion-dollar financial empire." },
+    { start: 5.25, end: 9.75, text: "Follow the red thread—midnight wires drained customer deposits offshore." },
+    { start: 10.25, end: 14.75, text: "Four shell vaults cycled loans until three point four billion vanished." },
+    { start: 15.25, end: 19.65, text: "When the ledger cracked at dawn, federal prosecutors unsealed the trap." },
+  ];
+
+  const EVENTS = [
+    { t: 0.18, sfx: "click" }, { t: 0.65, sfx: "sub_hit" },
+    { t: 3.4, sfx: "whoosh" }, { t: 5.0, sfx: "shutter" },
+    { t: 6.1, sfx: "paper" }, { t: 7.4, sfx: "type_tick" },
+    { t: 10.0, sfx: "shutter" }, { t: 11.2, sfx: "riser" },
+    { t: 15.0, sfx: "sub_hit" }, { t: 15.75, sfx: "stamp" },
+  ];
+
+  const PALETTE = { mahogany: "#231710", amber: "#D97706", crimson: "#DC2626", cream: "#FAF7F0", canary: "#FDE047" };
+
+  const MONO = 'ui-monospace, "Courier New", Menlo, monospace';
+  const SERIF = 'Georgia, "Times New Roman", serif';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+
+  const stage = new ExplainerStage({
+    id: "magnates-corkboard", title: "Anatomy of a $3.4B Offshore Vanishing Act", duration: DURATION, fps: 30,
+    bg: PALETTE.mahogany, captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  // Precompute deterministic corkboard grain & floating dust motes
+  const corkSpecks = (() => {
+    const rng = createRng(707);
+    const arr = [];
+    for (let i = 0; i < 520; i++) {
+      arr.push({
+        u: rng(), v: rng(), r: 1.0 + rng() * 3.2,
+        tone: rng() > 0.55 ? PALETTE.amber : rng() > 0.25 ? "#5C3A21" : "#120A06", a: 0.12 + rng() * 0.22
+      });
+    }
+    return arr;
+  })();
+
+  function drawCorkboardSurface(ctx, W, H) {
+    ctx.save();
+    // Mahogany outer frame
+    ctx.fillStyle = "#160D08";
+    ctx.fillRect(0, 0, W, H);
+
+    const frame = stage.isPortrait ? 24 : 30;
+    const grd = ctx.createRadialGradient(W * 0.5, H * 0.48, 80, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
+    grd.addColorStop(0, "#3B2618");
+    grd.addColorStop(0.65, PALETTE.mahogany);
+    grd.addColorStop(1, "#180F0A");
+    ctx.fillStyle = grd;
+    ctx.fillRect(frame, frame, W - frame * 2, H - frame * 2);
+
+    ctx.strokeStyle = withAlpha(PALETTE.amber, 0.34);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(frame, frame, W - frame * 2, H - frame * 2);
+
+    // Cork texture flecks
+    for (let i = 0; i < corkSpecks.length; i++) {
+      const sp = corkSpecks[i];
+      ctx.fillStyle = withAlpha(sp.tone, sp.a);
+      ctx.fillRect(frame + sp.u * (W - frame * 2), frame + sp.v * (H - frame * 2), sp.r, sp.r * 0.85);
+    }
+
+    // Subtle forensic chalk grid lines on cork
+    ctx.strokeStyle = "rgba(250, 247, 240, 0.045)";
+    ctx.lineWidth = 1;
+    const step = 90;
+    for (let x = frame + step; x < W - frame; x += step) { ctx.beginPath();
+      ctx.moveTo(x, frame);
+      ctx.lineTo(x, H - frame);
+      ctx.stroke(); }
+    for (let y = frame + step; y < H - frame; y += step) { ctx.beginPath();
+      ctx.moveTo(frame, y);
+      ctx.lineTo(W - frame, y);
+      ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawFlashlightCone(ctx, W, H, spotX, spotY, radius, beamPower, t) {
+    ctx.save();
+    // Angled volumetric flashlight ray cone from bottom-left detective hand
+    const srcX = -W * 0.08;
+    const srcY = H * 1.08;
+    const ang = Math.atan2(spotY - srcY, spotX - srcX);
+    const perpX = -Math.sin(ang) * radius * 0.88;
+    const perpY = Math.cos(ang) * radius * 0.88;
+
+    ctx.globalCompositeOperation = "screen";
+    const rayGrad = ctx.createLinearGradient(srcX, srcY, spotX, spotY);
+    rayGrad.addColorStop(0, withAlpha(PALETTE.canary, 0.02 * beamPower));
+    rayGrad.addColorStop(0.7, withAlpha(PALETTE.amber, 0.09 * beamPower));
+    rayGrad.addColorStop(1, withAlpha(PALETTE.canary, 0.16 * beamPower));
+    ctx.fillStyle = rayGrad;
+    ctx.beginPath();
+    ctx.moveTo(srcX, srcY);
+    ctx.lineTo(spotX + perpX, spotY + perpY);
+    ctx.lineTo(spotX - perpX, spotY - perpY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Warm hotspot glow
+    const hot = ctx.createRadialGradient(spotX, spotY, 10, spotX, spotY, radius);
+    hot.addColorStop(0, withAlpha(PALETTE.canary, 0.2 * beamPower));
+    hot.addColorStop(0.55, withAlpha(PALETTE.amber, 0.08 * beamPower));
+    hot.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = hot;
+    ctx.beginPath();
+    ctx.arc(spotX, spotY, radius, 0, TAU);
+    ctx.fill();
+
+    // Floating dust motes illuminated inside beam
+    for (let m = 0; m < 18; m++) {
+      const mx = spotX + noise2D(m * 3.1, t * 0.35, 51) * radius * 0.75;
+      const my = spotY + noise2D(t * 0.32, m * 4.7, 83) * radius * 0.75;
+      ctx.fillStyle = withAlpha(PALETTE.cream, 0.28 * beamPower);
+      ctx.beginPath();
+      ctx.arc(mx, my, 1.8 + (m % 3), 0, TAU);
+      ctx.fill();
+    }
+
+    // Surrounding darkness outside spotlight cone
+    ctx.globalCompositeOperation = "source-over";
+    const darkMask = ctx.createRadialGradient(spotX, spotY, radius * 0.42, spotX, spotY, Math.hypot(W, H) * 0.72);
+    const surroundAlpha = lerp(0.88, 0.62, beamPower);
+    darkMask.addColorStop(0, "rgba(10, 6, 4, 0)");
+    darkMask.addColorStop(0.55, `rgba(10, 6, 4, ${0.34 * surroundAlpha})`);
+    darkMask.addColorStop(1, `rgba(8, 5, 3, ${surroundAlpha})`);
+    ctx.fillStyle = darkMask;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function drawFounderPhoto(g, px, py, pw, ph) {
+    // Noir skyscraper dusk backdrop
+    const sky = g.createLinearGradient(px, py, px, py + ph);
+    sky.addColorStop(0, "#1E1B18");
+    sky.addColorStop(1, "#090807");
+    g.fillStyle = sky;
+    g.fillRect(px, py, pw, ph);
+
+    g.fillStyle = "rgba(217, 119, 6, 0.22)";
+    for (let b = 0; b < 6; b++) {
+      const bw = pw * 0.14;
+      const bh = ph * (0.28 + (b % 3) * 0.16);
+      g.fillRect(px + 14 + b * (bw + 8), py + ph - bh, bw, bh);
+    }
+
+    // Executive suit & head silhouette
+    const cx = px + pw * 0.5;
+    const bottom = py + ph;
+    g.fillStyle = "#050505";
+    g.beginPath();
+    g.moveTo(cx - pw * 0.36, bottom);
+    g.quadraticCurveTo(cx - pw * 0.32, bottom - ph * 0.34, cx, bottom - ph * 0.36);
+    g.quadraticCurveTo(cx + pw * 0.32, bottom - ph * 0.34, cx + pw * 0.36, bottom);
+    g.closePath();
+    g.fill();
+
+    // Tie highlight
+    g.fillStyle = PALETTE.crimson;
+    g.beginPath();
+    g.moveTo(cx, bottom - ph * 0.34);
+    g.lineTo(cx - 8, bottom - ph * 0.1);
+    g.lineTo(cx, bottom - ph * 0.03);
+    g.lineTo(cx + 8, bottom - ph * 0.1);
+    g.closePath();
+    g.fill();
+
+    // Head + redacted bar across eyes
+    g.fillStyle = "#0A0A0A";
+    g.beginPath();
+    g.ellipse(cx, bottom - ph * 0.56, pw * 0.15, ph * 0.18, 0, 0, TAU);
+    g.fill();
+
+    g.fillStyle = PALETTE.crimson;
+    g.fillRect(cx - pw * 0.19, bottom - ph * 0.61, pw * 0.38, ph * 0.075);
+  }
+
+  function drawOffshorePhoto(kind) {
+    return (g, px, py, pw, ph) => {
+      g.fillStyle = "#121316";
+      g.fillRect(px, py, pw, ph);
+      const cx = px + pw * 0.5;
+      const cy = py + ph * 0.52;
+      if (kind === "cayman") {
+        // Neoclassical offshore bank columns
+        g.fillStyle = "#D6D3D1";
+        g.beginPath();
+        g.moveTo(cx - pw * 0.34, cy - ph * 0.12);
+        g.lineTo(cx, cy - ph * 0.34);
+        g.lineTo(cx + pw * 0.34, cy - ph * 0.12);
+        g.closePath();
+        g.fill();
+        for (let c = -2; c <= 2; c++) {
+          g.fillRect(cx + c * (pw * 0.13) - 5, cy - ph * 0.1, 10, ph * 0.38);
+        }
+        g.fillStyle = PALETTE.amber;
+        g.fillRect(cx - pw * 0.36, cy + ph * 0.28, pw * 0.72, 8);
+      } else if (kind === "panama") {
+        // Cargo vessel / port shell silhouette
+        g.strokeStyle = PALETTE.canary;
+        g.lineWidth = 2.5;
+        g.strokeRect(px + 18, py + 22, pw - 36, ph - 44);
+        g.fillStyle = PALETTE.crimson;
+        g.fillRect(px + 30, cy - 8, pw - 60, 22);
+      } else {
+        // Swiss vault dial
+        g.strokeStyle = PALETTE.cream;
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(cx, cy, Math.min(pw, ph) * 0.28, 0, TAU);
+        g.stroke();
+        for (let a = 0; a < 8; a++) {
+          const rad = (a / 8) * TAU;
+      g.beginPath();
+      g.moveTo(cx, cy);
+      g.lineTo(cx + Math.cos(rad) * pw * 0.22, cy + Math.sin(rad) * pw * 0.22);
+      g.stroke();
+        }
+      }
+    };
+  }
+
+  function drawEvidenceHeader(tag, title) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = safe.top + 4;
+    stage.drawChip(tag, W * 0.5, chipY, {
+      align: "center", bg: "rgba(220, 38, 38, 0.92)", border: PALETTE.canary, color: PALETTE.cream,
+      size: isPortrait ? 18 : 18, weight: 800, family: MONO, radius: 4
+    });
+    const headY = chipY + (isPortrait ? 94 : 96);
+    stage.drawText(title, W * 0.5, headY, {
+      size: isPortrait ? 46 : 54, weight: 900, family: SERIF, color: PALETTE.cream, align: "center",
+      maxWidth: safe.w - 30, shadowBlur: 16, shadowColor: "rgba(0,0,0,0.85)", role: "headline"
+    });
+    return headY;
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    drawCorkboardSurface(ctx, W, H);
+
+    let spotX = W * 0.5;
+    let spotY = H * 0.52;
+    let spotR = isPortrait ? 460 : 540;
+    let beamPower = 1;
+
+    if (act === 0) {
+      // Tungsten flashlight click-on flicker
+      beamPower =
+        localT < 0.16 ? 0.08 : localT < 0.28 ? 0.95 : localT < 0.36 ? 0.25 : clamp((localT - 0.3) * 3.5, 0.5, 1);
+
+      const headY = drawEvidenceHeader("CASE FILE #26-409 · EXHIBIT A", "The $8B Golden Boy Facade", localT);
+      const cardW = isPortrait ? 420 : 390;
+      const cardH = isPortrait ? 470 : 430;
+      const cx = isPortrait ? W * 0.5 : W * 0.44;
+      const cy = isPortrait ? headY + 340 : headY + 268;
+
+      spotX = cx + Math.sin(localT * 1.4) * 28;
+      spotY = cy - 10;
+
+      stage.useCamera(
+        { x: lerp(-16, 18, p), y: lerp(8, -6, p), zoom: lerp(0.98, 1.05, Easing.easeOutCubic(p)), t },
+        () => {
+          // Outgoing red yarn shooting right in second half of Act 0
+          const yarnProg = clamp((localT - 2.6) / 1.4, 0, 1);
+          drawRedYarn(ctx, cx, cy - cardH * 0.5 + 10, W - 40, cy - 40, yarnProg, { color: PALETTE.crimson, width: 5, sag: 28 });
+
+          drawPolaroidCard(stage, cx, cy, cardW, cardH, -0.035, "THE FOUNDER · $8B VALUATION", drawFounderPhoto, { paperColor: PALETTE.cream, pinColor: PALETTE.crimson, labelSize: isPortrait ? 21 : 20 });
+
+          // Pinned canary sticky note beside/below Polaroid
+          const noteW = isPortrait ? 440 : 330;
+          const noteH = isPortrait ? 130 : 165;
+          const nx = isPortrait ? W * 0.5 - noteW * 0.5 : cx + cardW * 0.5 + 48;
+          const ny = isPortrait ? cy + cardH * 0.5 + 36 : cy - 70;
+
+          drawRippedPaperCard(ctx, nx, ny, noteW, noteH, { fill: PALETTE.canary, stroke: "rgba(35, 23, 16, 0.35)", seed: 31, jag: 5 });
+          stage.drawText("PUBLIC AUDIT: CLEAN", nx + noteW * 0.5, ny + 54, { size: 22, weight: 900, family: MONO, color: PALETTE.mahogany, align: "center", maxWidth: noteW - 28 });
+          stage.drawText("SECRET BACKDOOR: ACTIVE", nx + noteW * 0.5, ny + 98, { size: 21, weight: 800, family: MONO, color: PALETTE.crimson, align: "center", maxWidth: noteW - 28 });
+        }
+      );
+    } else if (act === 1) {
+      // Detective camera follows crimson yarn right into Polaroid #2 + Wire Memo
+      const headY = drawEvidenceHeader("EXHIBIT B · MIDNIGHT WIRE TRAIL", "Following The Crimson String Offshore", localT);
+      const follow = Easing.easeOutCubic(clamp(localT / 2.2, 0, 1));
+
+      const anchorX = isPortrait ? safe.left + 64 : safe.left + 110;
+      const anchorY = isPortrait ? headY + 235 : headY + 250;
+      const p2W = isPortrait ? 370 : 350;
+      const p2H = isPortrait ? 390 : 380;
+      const p2X = isPortrait ? W * 0.54 : W * 0.45;
+      const p2Y = isPortrait ? headY + 280 : headY + 275;
+
+      const memoW = isPortrait ? safe.w - 90 : 410;
+      const memoH = isPortrait ? 250 : 280;
+      const memoX = isPortrait ? W * 0.5 - memoW * 0.5 : p2X + p2W * 0.5 + 56;
+      const memoY = isPortrait ? p2Y + p2H * 0.5 + 48 : p2Y - 125;
+
+      spotX = lerp(anchorX + 60, isPortrait ? W * 0.52 : p2X + 140, follow);
+      spotY = lerp(anchorY, isPortrait ? p2Y + 120 : p2Y, follow);
+
+      stage.useCamera(
+        { x: lerp(isPortrait ? -30 : -75, isPortrait ? 8 : 22, follow), y: lerp(-8, 6, p), zoom: lerp(1.04, 1.0, follow), t },
+        () => {
+          // Left origin push-pin from Exhibit A
+          ctx.fillStyle = PALETTE.crimson;
+          ctx.beginPath();
+          ctx.arc(anchorX, anchorY, 11, 0, TAU);
+          ctx.fill();
+
+          const yarn1 = clamp(localT / 1.1, 0, 1);
+          const yarn2 = clamp((localT - 0.95) / 1.0, 0, 1);
+          drawRedYarn(ctx, anchorX, anchorY, p2X, p2Y - p2H * 0.5 + 10, yarn1, { color: PALETTE.crimson, width: 5, sag: 32 });
+          drawRedYarn(ctx, p2X, p2Y - p2H * 0.5 + 10, memoX + memoW * 0.5, memoY + 14, yarn2, { color: PALETTE.crimson, width: 4.5, sag: 22 });
+
+          drawPolaroidCard(stage, p2X, p2Y, p2W, p2H, 0.03, "CAYMAN SHELL #409", drawOffshorePhoto("cayman"), { paperColor: PALETTE.cream, pinColor: PALETTE.crimson, labelSize: 20 });
+
+          // Pinned SWIFT Wire Memo
+          const memoEnter = clamp((localT - 0.8) * 2.2, 0, 1);
+          drawRippedPaperCard(ctx, memoX, memoY, memoW, memoH, { fill: PALETTE.cream, stroke: "rgba(35, 23, 16, 0.35)", seed: 88, jag: 6, alpha: memoEnter });
+          ctx.save();
+          ctx.globalAlpha = memoEnter;
+          ctx.fillStyle = PALETTE.crimson;
+          ctx.beginPath();
+          ctx.arc(memoX + memoW * 0.5, memoY + 14, 9, 0, TAU);
+          ctx.fill();
+          ctx.restore();
+
+          const lines = [
+            ["SWIFT WIRE #8841-KY", PALETTE.crimson],
+            ["AMOUNT: $920,000,000", PALETTE.mahogany],
+            ["SOURCE: CLIENT CUSTODY", PALETTE.mahogany],
+            ["AUTH: SHADOW KEY 09", PALETTE.amber],
+          ];
+          lines.forEach((ln, idx) => {
+            stage.drawText(ln[0], memoX + 26, memoY + 66 + idx * 48, { size: isPortrait ? 23 : 21, weight: 800, family: MONO, color: ln[1], maxWidth: memoW - 52, alpha: memoEnter });
+          });
+        }
+      );
+    } else if (act === 2) {
+      // Zoom out to 4-Polaroid conspiracy network + ticking $3.4B MISSING counter
+      const headY = drawEvidenceHeader("FORENSIC RECONSTRUCTION · 4 SHELLS", "The $3.4 Billion Offshore Triangle", localT);
+      const zoomOut = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
+
+      const pw = isPortrait ? 270 : 255;
+      const ph = isPortrait ? 275 : 265;
+      const nodes = isPortrait
+        ? [
+            { x: W * 0.27, y: headY + 205, rot: -0.04, label: "FOUNDER HQ", kind: "founder" },
+            { x: W * 0.73, y: headY + 205, rot: 0.04, label: "CAYMAN #409", kind: "cayman" },
+            { x: W * 0.27, y: headY + 860, rot: 0.03, label: "PANAMA TRUST", kind: "panama" },
+            { x: W * 0.73, y: headY + 860, rot: -0.03, label: "ZURICH VAULT", kind: "zurich" },
+          ]
+        : [
+            { x: safe.left + 215, y: headY + 175, rot: -0.04, label: "FOUNDER HQ", kind: "founder" },
+            { x: safe.right - 215, y: headY + 175, rot: 0.04, label: "CAYMAN #409", kind: "cayman" },
+            { x: safe.left + 245, y: headY + 505, rot: 0.03, label: "PANAMA TRUST", kind: "panama" },
+            { x: safe.right - 245, y: headY + 505, rot: -0.03, label: "ZURICH VAULT", kind: "zurich" },
+          ];
+
+      const hubX = W * 0.5;
+      const hubY = isPortrait ? headY + 535 : headY + 345;
+      spotX = hubX + Math.cos(localT * 1.6) * (isPortrait ? 120 : 240);
+      spotY = hubY + Math.sin(localT * 1.6) * 90;
+      spotR = isPortrait ? 580 : 680;
+
+      stage.useCamera(
+        { zoom: lerp(1.06, 1.0, zoomOut), t },
+        () => {
+          // Conspiracy triangle yarn web connecting nodes & central hub
+          const links = [
+            [0, 1],
+            [0, 2],
+            [1, 3],
+            [2, 3],
+          ];
+          links.forEach(([a, b], idx) => {
+            const lp = clamp((localT - idx * 0.2) / 0.9, 0, 1);
+            drawRedYarn(
+              ctx,
+              nodes[a].x,
+              nodes[a].y - ph * 0.5 + 10,
+              nodes[b].x,
+              nodes[b].y - ph * 0.5 + 10,
+              lp,
+              { color: PALETTE.crimson, width: 4, sag: 18 }
+            );
+          });
+          nodes.forEach((nd, idx) => {
+            drawRedYarn(ctx, nd.x, nd.y - ph * 0.5 + 10, hubX, hubY, clamp((localT - 0.3 - idx * 0.15) / 0.8, 0, 1), { color: PALETTE.crimson, width: 4.5, sag: 14 });
+          });
+
+          // Draw 4 Polaroids
+          nodes.forEach((nd, idx) => {
+            const enter = springStagger(localT, idx, 0.05, 0.16, { stiffness: 190, damping: 18 });
+            if (enter <= 0.05) return;
+            const fn = nd.kind === "founder" ? drawFounderPhoto : drawOffshorePhoto(nd.kind);
+            drawPolaroidCard(stage, nd.x, nd.y, pw, ph, nd.rot, nd.label, fn, { paperColor: PALETTE.cream, pinColor: PALETTE.crimson, labelSize: 18 });
+          });
+
+          // Central canary missing-money dossier card
+          const cw = isPortrait ? 520 : 470;
+          const ch = isPortrait ? 215 : 210;
+          drawRippedPaperCard(ctx, hubX - cw * 0.5, hubY - ch * 0.5, cw, ch, { fill: PALETTE.canary, stroke: PALETTE.mahogany, seed: 303, jag: 5 });
+          const amt = (lerp(0.4, 3.4, Easing.easeOutQuart(clamp(localT / 2.8, 0, 1)))).toFixed(1);
+          stage.drawText("CUSTOMER DEFICIT LEDGER", hubX, hubY - 46, { size: 20, weight: 900, family: MONO, color: PALETTE.mahogany, align: "center", maxWidth: cw - 32 });
+          stage.drawText(`$${amt}B MISSING`, hubX, hubY + 34, { size: isPortrait ? 60 : 62, weight: 900, family: SANS, color: PALETTE.crimson, align: "center", maxWidth: cw - 28 });
+        }
+      );
+    } else {
+      // Act 3: Federal Indictment Dossier & Stamp Slam with Camera Shake
+      const headY = drawEvidenceHeader("U.S. DISTRICT COURT · UNSEALED", "The House of Cards Collapses", localT);
+      const slamT = localT - 0.72;
+      const shakeAmt = slamT > 0 && slamT < 0.38 ? (1 - slamT / 0.38) * 18 : 0;
+
+      const dw = isPortrait ? safe.w - 60 : 880;
+      const dh = isPortrait ? 620 : 450;
+      const dx = W * 0.5 - dw * 0.5;
+      const dy = isPortrait ? headY + 135 : headY + 70;
+
+      spotX = W * 0.5;
+      spotY = dy + dh * 0.5;
+      spotR = isPortrait ? 560 : 650;
+
+      stage.useCamera(
+        { zoom: lerp(1.03, 1.0, clamp(localT / 1.5, 0, 1)), shake: shakeAmt, t },
+        () => {
+          // Decorative framing crimson threads
+          drawRedYarn(ctx, safe.left + 40, dy + 24, dx + dw * 0.5, dy + 16, 1, { color: PALETTE.crimson, width: 4 });
+          drawRedYarn(ctx, safe.right - 40, dy + 24, dx + dw * 0.5, dy + 16, 1, { color: PALETTE.crimson, width: 4 });
+
+          // Manila / cream indictment folder
+          drawRippedPaperCard(ctx, dx, dy, dw, dh, { fill: PALETTE.cream, stroke: PALETTE.amber, seed: 409, jag: 5 });
+
+          ctx.fillStyle = PALETTE.mahogany;
+          ctx.fillRect(dx + 24, dy + 28, dw - 48, 54);
+          stage.drawText("DOJ FORENSIC TASK FORCE · CASE #26-CR-409", W * 0.5, dy + 63, { size: isPortrait ? 21 : 23, weight: 800, family: MONO, color: PALETTE.canary, align: "center", maxWidth: dw - 72 });
+
+          const counts = [
+            "COUNT I  · WIRE FRAUD ACROSS 4 SHELLS",
+            "COUNT II · $3.4B COMMINGLED DEPOSITS",
+            "STATUS   · ALL OFFSHORE ASSETS FROZEN",
+          ];
+          counts.forEach((line, idx) => {
+            stage.drawText(line, dx + 48, dy + (isPortrait ? 168 : 154) + idx * (isPortrait ? 86 : 72), {
+              size: isPortrait ? 28 : 30, weight: 800, family: MONO,
+              color: idx === 2 ? PALETTE.crimson : PALETTE.mahogany, maxWidth: dw - 96
+            });
+          });
+
+          // Giant crimson FEDERAL INDICTMENT stamp slam
+          const stampProg = clamp(slamT / 0.52, 0, 1);
+          drawStamp(ctx, stage, W * 0.5, dy + dh - (isPortrait ? 135 : 95), "FEDERAL INDICTMENT", stampProg, { color: PALETTE.crimson, angle: -0.1, size: isPortrait ? 31 : 40 });
+        }
+      );
+    }
+
+    drawFlashlightCone(ctx, W, H, spotX, spotY, spotR, beamPower, t);
+    drawCinemaAtmosphere(stage, t, { vignette: 0.42, grain: 0.32 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", { color: PALETTE.canary });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: PALETTE.canary, window: 0.16 });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>29 · Emerald & Gold Cashflow Flywheel — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, stagger, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawDotGrid, drawRadialGlow, drawCard } from "../../runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "sankey_pipes", start: 0, end: 5.0 },
+    { id: "flywheel_spin", start: 5.0, end: 10.0 },
+    { id: "escape_crossover", start: 10.0, end: 15.0 },
+    { id: "vault_pillars", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.3, end: 4.8, text: "Wealth begins the moment your cashflow splits away from lifestyle leaks." },
+    { start: 5.2, end: 9.8, text: "Every reinvested dividend feeds the flywheel—accelerating principal over decades." },
+    { start: 10.2, end: 14.8, text: "At crossover, passive monthly yield overtakes living costs forever." },
+    { start: 15.2, end: 19.7, text: "Anchor four enduring asset pillars—and let compounding work for life." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "whoosh" }, { t: 1.4, sfx: "pop" }, { t: 5.0, sfx: "shutter" },
+    { t: 6.2, sfx: "riser" }, { t: 8.4, sfx: "ping" }, { t: 10.0, sfx: "whoosh" },
+    { t: 12.1, sfx: "chime" }, { t: 15.0, sfx: "impact" }, { t: 16.5, sfx: "chime" },
+  ];
+
+  const PAL = {
+    bg: "#051B14", gold: "#FBBF24", emerald: "#34D399", forest: "#065F46", ivory: "#F8FAFC",
+  };
+  const SERIF = 'Georgia, "Times New Roman", serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+
+  const stage = new ExplainerStage({
+    id: "wealth-compounding", title: "Engineering the Financial Escape Velocity Flywheel",
+    duration: DURATION, fps: 30, bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "bento_warm";
+
+  function bezierPt(p0, c1, c2, p3, u) {
+    const inv = 1 - u;
+    return {
+      x: inv ** 3 * p0.x + 3 * inv ** 2 * u * c1.x + 3 * inv * u ** 2 * c2.x + u ** 3 * p3.x,
+      y: inv ** 3 * p0.y + 3 * inv ** 2 * u * c1.y + 3 * inv * u ** 2 * c2.y + u ** 3 * p3.y,
+    };
+  }
+
+  function drawSankeyPipe(ctx, p0, p3, width, progress, color, vertical, t, droplets = 6) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0.01) return;
+    const c1 = vertical ? { x: p0.x, y: lerp(p0.y, p3.y, 0.5) } : { x: lerp(p0.x, p3.x, 0.5), y: p0.y };
+    const c2 = vertical ? { x: p3.x, y: lerp(p0.y, p3.y, 0.5) } : { x: lerp(p0.x, p3.x, 0.5), y: p3.y };
+
+    ctx.save();
+    ctx.beginPath();
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const pt = bezierPt(p0, c1, c2, p3, (i / steps) * p);
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    }
+    ctx.lineCap = "round";
+    ctx.strokeStyle = withAlpha(color, 0.24);
+    ctx.lineWidth = width + 14;
+    ctx.stroke();
+    ctx.strokeStyle = withAlpha(color, 0.78);
+    ctx.lineWidth = width;
+    ctx.stroke();
+
+    for (let d = 0; d < droplets; d++) {
+      const u = ((t * 0.48 + d / droplets) % 1) * p;
+      const dp = bezierPt(p0, c1, c2, p3, u);
+      ctx.beginPath();
+      ctx.arc(dp.x, dp.y, Math.max(4, width * 0.22), 0, TAU);
+      ctx.fillStyle = "#FFFBEB";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
+    bgGrad.addColorStop(0, "#082C21");
+    bgGrad.addColorStop(0.6, PAL.bg);
+    bgGrad.addColorStop(1, "#020E0A");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+    drawDotGrid(ctx, W, H, { spacing: 46, radius: 1.3, color: "rgba(251, 191, 36, 0.10)" });
+    drawRadialGlow(ctx, W * 0.5, H * 0.38, Math.max(W, H) * 0.42, PAL.gold, 0.12);
+
+    const botLimit = isPortrait ? H - 315 : H - 140;
+
+    // ACT 0: LIQUID-GOLD BEZIER SANKEY CASHFLOW PIPES
+    if (act === 0) {
+      const topY = safe.top + 8;
+      stage.drawChip("CASHFLOW ARCHITECTURE · SANKEY CAPITAL SPLIT", W * 0.5, topY, {
+        align: "center", bg: "rgba(6, 95, 70, 0.55)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+      });
+      stage.drawText("Redirect The Golden Stream", W * 0.5, topY + (isPortrait ? 96 : 92), {
+        size: isPortrait ? 52 : 60, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
+      });
+
+      const flowP = Easing.easeOutCubic(clamp(localT / 2.2, 0.05, 1));
+      if (!isPortrait) {
+        const srcBox = { x: safe.left, y: 390, w: 360, h: 170 };
+        const invBox = { x: safe.right - 430, y: 255, w: 430, h: 185 };
+        const leakBox = { x: safe.right - 430, y: 545, w: 430, h: 185 };
+
+        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w, y: srcBox.y + 62 }, { x: invBox.x, y: invBox.y + 92 }, 32, flowP, PAL.gold, false, t, 7);
+        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w, y: srcBox.y + 118 }, { x: leakBox.x, y: leakBox.y + 92 }, 46, flowP, PAL.forest, false, t * 0.6, 5);
+
+        drawCard(ctx, srcBox.x, srcBox.y, srcBox.w, srcBox.h, { fill: "rgba(6, 48, 36, 0.94)", stroke: PAL.gold, strokeWidth: 2.2 });
+        stage.drawText("GROSS MONTHLY INFLOW", srcBox.x + 26, srcBox.y + 52, { size: 18, weight: 800, family: MONO, color: PAL.gold, maxWidth: srcBox.w - 52 });
+        stage.drawText("$10,000", srcBox.x + 26, srcBox.y + 126, { size: 56, weight: 900, family: SERIF, color: PAL.ivory, maxWidth: srcBox.w - 52 });
+
+        drawCard(ctx, invBox.x, invBox.y, invBox.w, invBox.h, { fill: "rgba(6, 78, 59, 0.92)", stroke: PAL.emerald, strokeWidth: 2.5 });
+        stage.drawText("35% INVESTED CAPITAL", invBox.x + 26, invBox.y + 48, { size: 19, weight: 800, family: MONO, color: PAL.emerald, maxWidth: invBox.w - 52 });
+        stage.drawText("$3,500 / mo", invBox.x + 26, invBox.y + 114, { size: 48, weight: 900, family: SERIF, color: PAL.gold, maxWidth: invBox.w - 52 });
+        stage.drawText("COMPOUNDING ASSETS", invBox.x + 26, invBox.y + 156, { size: 17, weight: 700, family: MONO, color: PAL.ivory, maxWidth: invBox.w - 52 });
+
+        drawCard(ctx, leakBox.x, leakBox.y, leakBox.w, leakBox.h, { fill: "rgba(5, 27, 20, 0.90)", stroke: "rgba(248,250,252,0.22)", strokeWidth: 1.5 });
+        stage.drawText("65% CONSUMPTION LEAK", leakBox.x + 26, leakBox.y + 48, { size: 19, weight: 800, family: MONO, color: "rgba(248,250,252,0.65)", maxWidth: leakBox.w - 52 });
+        stage.drawText("-$6,500 / mo", leakBox.x + 26, leakBox.y + 114, { size: 46, weight: 900, family: SERIF, color: "rgba(248,250,252,0.78)", maxWidth: leakBox.w - 52 });
+        stage.drawText("DEPRECIATING OUTFLOW", leakBox.x + 26, leakBox.y + 156, { size: 17, weight: 700, family: MONO, color: "rgba(248,250,252,0.55)", maxWidth: leakBox.w - 52 });
+      } else {
+        const srcBox = { x: safe.left + 110, y: topY + 150, w: safe.w - 220, h: 175 };
+        const destY = botLimit - 240;
+        const dw = (safe.w - 24) * 0.5;
+        const invBox = { x: safe.left, y: destY, w: dw, h: 220 };
+        const leakBox = { x: safe.left + dw + 24, y: destY, w: dw, h: 220 };
+
+        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w * 0.35, y: srcBox.y + srcBox.h }, { x: invBox.x + dw * 0.5, y: invBox.y }, 30, flowP, PAL.gold, true, t, 7);
+        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w * 0.68, y: srcBox.y + srcBox.h }, { x: leakBox.x + dw * 0.5, y: leakBox.y }, 42, flowP, PAL.forest, true, t * 0.6, 5);
+
+        drawCard(ctx, srcBox.x, srcBox.y, srcBox.w, srcBox.h, { fill: "rgba(6, 48, 36, 0.94)", stroke: PAL.gold, strokeWidth: 2.2 });
+        stage.drawText("GROSS MONTHLY INFLOW", W * 0.5, srcBox.y + 52, { size: 18, weight: 800, family: MONO, color: PAL.gold, align: "center", maxWidth: srcBox.w - 40 });
+        stage.drawText("$10,000 / mo", W * 0.5, srcBox.y + 130, { size: 52, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: srcBox.w - 40 });
+
+        drawCard(ctx, invBox.x, invBox.y, invBox.w, invBox.h, { fill: "rgba(6, 78, 59, 0.94)", stroke: PAL.emerald, strokeWidth: 2.5 });
+        stage.drawText("35% INVESTED", invBox.x + dw * 0.5, invBox.y + 52, { size: 19, weight: 800, family: MONO, color: PAL.emerald, align: "center", maxWidth: dw - 32 });
+        stage.drawText("$3,500", invBox.x + dw * 0.5, invBox.y + 126, { size: 48, weight: 900, family: SERIF, color: PAL.gold, align: "center", maxWidth: dw - 32 });
+        stage.drawText("COMPOUND ENGINE", invBox.x + dw * 0.5, invBox.y + 180, { size: 17, weight: 700, family: MONO, color: PAL.ivory, align: "center", maxWidth: dw - 32 });
+
+        drawCard(ctx, leakBox.x, leakBox.y, leakBox.w, leakBox.h, { fill: "rgba(5, 27, 20, 0.92)", stroke: "rgba(248,250,252,0.22)", strokeWidth: 1.5 });
+        stage.drawText("65% LEAKED", leakBox.x + dw * 0.5, leakBox.y + 52, { size: 19, weight: 800, family: MONO, color: "rgba(248,250,252,0.65)", align: "center", maxWidth: dw - 32 });
+        stage.drawText("-$6,500", leakBox.x + dw * 0.5, leakBox.y + 126, { size: 46, weight: 900, family: SERIF, color: "rgba(248,250,252,0.78)", align: "center", maxWidth: dw - 32 });
+        stage.drawText("CONSUMPTION", leakBox.x + dw * 0.5, leakBox.y + 180, { size: 17, weight: 700, family: MONO, color: "rgba(248,250,252,0.55)", align: "center", maxWidth: dw - 32 });
+      }
+    }
+
+    // ACT 1: SPINNING EMERALD & GOLD COMPOUNDING FLYWHEEL
+    if (act === 1) {
+      const cx = isPortrait ? W * 0.5 : safe.left + safe.w * 0.32;
+      const cy = isPortrait ? safe.top + 430 : H * 0.47;
+      const R = isPortrait ? 215 : 225;
+      const spinAngle = localT * 1.4 + localT * localT * 0.55; // smooth angular acceleration!
+
+      drawRadialGlow(ctx, cx, cy, R * 1.5, PAL.emerald, 0.28);
+
+      // Overhead Yield Recirculation Feedback Arc
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = withAlpha(PAL.gold, 0.45);
+      ctx.lineWidth = 4;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 42, -Math.PI * 0.85, Math.PI * 0.15);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let d = 0; d < 8; d++) {
+        const u = (localT * (0.45 + p * 0.5) + d / 8) % 1;
+        const a = lerp(Math.PI * 0.15, -Math.PI * 0.85, u);
+        const rad = lerp(R + 42, R * 0.45, Math.pow(u, 2.2));
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, 6, 0, TAU);
+        ctx.fillStyle = PAL.gold;
+        ctx.fill();
+      }
+
+      // Rotating 16-blade Emerald & Gold Turbine Flywheel
+      ctx.rotate(spinAngle);
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, TAU);
+      ctx.stroke();
+
+      for (let b = 0; b < 16; b++) {
+        const ba = (b / 16) * TAU;
+        ctx.save();
+        ctx.rotate(ba);
+        ctx.fillStyle = b % 2 === 0 ? PAL.gold : PAL.emerald;
+        ctx.beginPath();
+        ctx.moveTo(R * 0.42, -6);
+        ctx.lineTo(R * 0.92, -14);
+        ctx.lineTo(R * 0.92, 6);
+        ctx.lineTo(R * 0.42, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = PAL.bg;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.42, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = PAL.emerald;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText("PRINCIPAL", cx, cy + 7, {
+        size: 20, weight: 900, family: MONO, color: PAL.gold, align: "center", maxWidth: R * 0.72,
+      });
+
+      // Right / Bottom Compounding Horizon Panel
+      const px = isPortrait ? safe.left : safe.left + safe.w * 0.56;
+      const py = isPortrait ? cy + R + 95 : safe.top + 88;
+      const pw = isPortrait ? safe.w : safe.w * 0.44;
+      const stageIdx = localT < 1.6 ? 0 : localT < 3.2 ? 1 : 2;
+      const yrs = [
+        { y: "YEAR 01", val: "$44,800", sub: "SEED PRINCIPAL · 6% YIELD SHARE" },
+        { y: "YEAR 10", val: "$682,000", sub: "MOMENTUM BUILDS · 44% YIELD SHARE" },
+        { y: "YEAR 25", val: "$4.82M", sub: "COMPOUND SURGE · 83% PURE YIELD" },
+      ];
+
+      stage.drawChip("REINVESTED DIVIDEND FLYWHEEL", isPortrait ? W * 0.5 : px, isPortrait ? safe.top + 8 : py, {
+        align: isPortrait ? "center" : "left", bg: "rgba(6, 95, 70, 0.6)", border: PAL.emerald, color: PAL.emerald, size: 18,
+      });
+
+      const active = yrs[stageIdx];
+      const baseTextY = isPortrait ? py + 36 : py + 115;
+      const align = isPortrait ? "center" : "left";
+      const anchorX = isPortrait ? W * 0.5 : px;
+      stage.drawText(active.y, anchorX, baseTextY, {
+        size: 26, weight: 800, family: MONO, color: PAL.emerald, align, maxWidth: pw,
+      });
+      stage.drawText(active.val, anchorX, baseTextY + (isPortrait ? 92 : 108), {
+        size: isPortrait ? 78 : 92, weight: 900, family: SERIF, color: PAL.gold, align, maxWidth: pw, role: "headline",
+      });
+      stage.drawText(active.sub, anchorX, baseTextY + (isPortrait ? 148 : 168), {
+        size: isPortrait ? 20 : 21, weight: 700, family: MONO, color: PAL.ivory, align, maxWidth: pw,
+      });
+
+      const pillY = baseTextY + (isPortrait ? 195 : 225);
+      const pillGap = isPortrait ? 265 : 230;
+      ["YR 1 · 1.0×", "YR 10 · 3.4×", "YR 25 · 14.2×"].forEach((lbl, idx) => {
+        const bx = isPortrait ? W * 0.5 + (idx - 1) * pillGap : px + idx * pillGap;
+        stage.drawChip(lbl, bx, pillY, {
+          align: isPortrait ? "center" : "left",
+          bg: idx === stageIdx ? "rgba(251, 191, 36, 0.24)" : "rgba(6, 95, 70, 0.35)",
+          border: idx === stageIdx ? PAL.gold : "rgba(255,255,255,0.2)",
+          color: idx === stageIdx ? PAL.gold : PAL.ivory,
+          size: 17,
+        });
+      });
+    }
+
+    // ACT 2: CROSSOVER POINT REVEAL (FINANCIAL ESCAPE VELOCITY)
+    if (act === 2) {
+      const topY = safe.top + 8;
+      stage.drawChip("THE WEALTH INFLECTION · PASSIVE INCOME > EXPENSES", W * 0.5, topY, {
+        align: "center", bg: "rgba(6, 95, 70, 0.6)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+      });
+      stage.drawText("Financial Escape Velocity", W * 0.5, topY + (isPortrait ? 96 : 92), {
+        size: isPortrait ? 52 : 62, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
+      });
+
+      const cBox = { x: safe.left, y: topY + (isPortrait ? 148 : 132), w: safe.w, h: botLimit - (topY + (isPortrait ? 164 : 146)) };
+      drawCard(ctx, cBox.x, cBox.y, cBox.w, cBox.h, { fill: "rgba(6, 42, 31, 0.86)", stroke: "rgba(52, 211, 153, 0.4)", strokeWidth: 2 });
+
+      const px0 = cBox.x + 48;
+      const px1 = cBox.x + cBox.w - 48;
+      const pyBot = cBox.y + cBox.h - 48;
+      const pyTop = cBox.y + 58;
+      const ph = pyBot - pyTop;
+      const expY = pyBot - ph * 0.42;
+
+      // Living Expense flat dashed line
+      ctx.save();
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([9, 7]);
+      ctx.beginPath();
+      ctx.moveTo(px0, expY);
+      ctx.lineTo(px1, expY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Exponential Passive Yield Curve
+      const curveP = Easing.easeOutCubic(clamp(localT / 3.2, 0.06, 1));
+      const segs = 56;
+      const yieldAt = (u) => pyBot - (0.06 + Math.pow(u, 2.35) * 0.88) * ph;
+
+      ctx.beginPath();
+      ctx.moveTo(px0, pyBot);
+      for (let i = 0; i <= segs; i++) {
+        const u = (i / segs) * curveP;
+        ctx.lineTo(lerp(px0, px1, u), yieldAt(u));
+      }
+      ctx.lineTo(lerp(px0, px1, curveP), pyBot);
+      ctx.closePath();
+      const yg = ctx.createLinearGradient(0, pyTop, 0, pyBot);
+      yg.addColorStop(0, withAlpha(PAL.gold, 0.36));
+      yg.addColorStop(1, withAlpha(PAL.emerald, 0.02));
+      ctx.fillStyle = yg;
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const u = (i / segs) * curveP;
+        const x = lerp(px0, px1, u);
+        const y = yieldAt(u);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText("LIVING EXPENSES · $6,200 / MO", px0 + 8, expY - 18, {
+        size: isPortrait ? 18 : 20, weight: 800, family: MONO, color: PAL.ivory, maxWidth: (px1 - px0) * 0.55,
+      });
+
+      // Crossover beacon at u = 0.62 (where 0.06 + 0.62^2.35 * 0.88 ≈ 0.35 -> solve exact uCross = ((0.42-0.06)/0.88)^(1/2.35) = 0.684)
+      const uCross = 0.684;
+      if (curveP >= uCross) {
+        const crossX = lerp(px0, px1, uCross);
+        drawRadialGlow(ctx, crossX, expY, 85, PAL.gold, 0.55);
+        ctx.beginPath();
+        ctx.arc(crossX, expY, 11, 0, TAU);
+        ctx.fillStyle = PAL.ivory;
+        ctx.fill();
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        stage.drawChip("★ CROSSOVER · $11,400/MO YIELD", clamp(crossX, cBox.x + 210, cBox.x + cBox.w - 210), expY - 76, {
+          align: "center", bg: "rgba(5, 27, 20, 0.94)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 20,
+        });
+      }
+    }
+
+    // ACT 3: 4-PILLAR SOVEREIGN ALLOCATION VAULT
+    if (act === 3) {
+      const topY = safe.top + 8;
+      stage.drawChip("ENDURING PORTFOLIO VAULT · 4-PILLAR ALLOCATION", W * 0.5, topY, {
+        align: "center", bg: "rgba(6, 95, 70, 0.6)", border: PAL.emerald, color: PAL.emerald, size: isPortrait ? 19 : 18,
+      });
+      stage.drawText("Own The Assets That Pay Forever.", W * 0.5, topY + (isPortrait ? 96 : 94), {
+        size: isPortrait ? 48 : 60, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
+      });
+
+      const pillars = [
+        { pct: 45, label: "INDEX CORE", col: PAL.emerald },
+        { pct: 25, label: "REAL ASSETS", col: PAL.gold },
+        { pct: 20, label: "T-BILL YIELD", col: PAL.emerald },
+        { pct: 10, label: "ASYMMETRY", col: PAL.gold },
+      ];
+      const baseLine = botLimit - 66;
+      const maxColH = baseLine - (topY + (isPortrait ? 245 : 215));
+      const slotW = safe.w / pillars.length;
+
+      // Golden vault plinth
+      ctx.fillStyle = PAL.forest;
+      ctx.fillRect(safe.left, baseLine, safe.w, 10);
+      ctx.fillStyle = PAL.gold;
+      ctx.fillRect(safe.left, baseLine, safe.w, 3);
+
+      pillars.forEach((pl, i) => {
+        const rise = spring(Math.max(0, localT - i * 0.14) * 1.4, { stiffness: 150, damping: 17 });
+        const colW = slotW * 0.68;
+        const cx = safe.left + (i + 0.5) * slotW;
+        const bx = cx - colW * 0.5;
+        const colH = Math.max(44, (pl.pct / 48) * maxColH * clamp(rise, 0, 1.05));
+        const by = baseLine - colH;
+
+        const cg = ctx.createLinearGradient(bx, by, bx, baseLine);
+        cg.addColorStop(0, withAlpha(pl.col, 0.85));
+        cg.addColorStop(1, "rgba(6, 95, 70, 0.35)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(bx, by, colW, colH);
+        ctx.strokeStyle = pl.col;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, colW, colH);
+        ctx.fillStyle = PAL.gold;
+        ctx.fillRect(bx - 4, by, colW + 8, 8);
+
+        stage.drawText(`${pl.pct}%`, cx, by - 18, {
+          size: isPortrait ? 34 : 42, weight: 900, family: SERIF, color: pl.col, align: "center", maxWidth: slotW - 16,
+        });
+        stage.drawText(pl.label, cx, baseLine + 40, {
+          size: isPortrait ? 18 : 20, weight: 800, family: MONO, color: PAL.ivory, align: "center", maxWidth: slotW - 14,
+        });
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.38, lightLeak: 0.16 });
+    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
+      bgTop: "rgba(6, 95, 70, 0.62)",
+      bgBottom: "rgba(5, 27, 20, 0.92)",
+      border: "rgba(251, 191, 36, 0.5)",
+      color: PAL.ivory,
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#FDE68A", window: 0.18 });
+  });
+</script>
+</body>
+</html>

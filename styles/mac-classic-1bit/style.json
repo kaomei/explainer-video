@@ -1,0 +1,20 @@
+{
+  "id": "mac-classic-1bit",
+  "station": "08-retro",
+  "stationTitleEn": "Retro CRT, VHS Tape, 1-Bit Mac & Pixel Arcade",
+  "stationTitleZh": "复古荧光示波器、VHS 磁带、1-Bit 桌面与像素闯关",
+  "order": 38,
+  "titleEn": "1984 Macintosh 1-Bit Dither Desktop",
+  "titleZh": "1984 经典苹果 1-Bit 点阵桌面动画",
+  "taglineEn": "Iconic 1984 System 1.0 warm-gray 1-bit checkerboard desktop, pinstriped windows, MacPaint pixel lightbulb & bicycle-for-the-mind canvas, and 128KB alert dialogs.",
+  "taglineZh": "致敬 1984 初代 Macintosh 1-Bit 棋盘格点阵桌面、横纹标题栏窗口、MacPaint 像素画板、128KB 弹窗与微笑电脑图标。",
+  "palette": ["#D8D5CC", "#141414", "#FAF9F5", "#52525B", "#EF4444"],
+  "bgm": "bento_warm",
+  "bestForEn": ["Design philosophy & UI/UX history essays", "Indie software craft & minimalism manifestos", "Developer tooling & creative coding stories"],
+  "bestForZh": ["设计美学、交互史与极简产品哲学", "独立开发者工匠精神与软件叙事", "创意编程、复古 UI 与技术文化科普"],
+  "demoTitleEn": "128 KB & 1-Bit: Why Constraints Breed Genius",
+  "demoTitleZh": "128KB 与 1-Bit 黑白点阵：为什么限制催生天才设计",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Atkinson 1-Bit Dither", "System 1.0 Window Chrome", "MacPaint Pixel Canvas", "ZoomRects Physics"]
+}

@@ -1,20 +1,28 @@
 {
   "id": "swiss-kinetic",
-  "station": "02-minimal",
-  "stationTitleEn": "Minimalist Philosophy & Essays",
-  "stationTitleZh": "极简认知与哲学随笔",
-  "order": 7,
-  "titleEn": "Swiss International Grid",
-  "titleZh": "瑞士国际主义网格字卡",
-  "taglineEn": "Visible Müller-Brockmann modular grid lines, giant asymmetric numerals, International Orange blocks, and kinetic grotesk.",
-  "taglineZh": "可见建筑级网格系统、不对称超大序号、国际主义橙色几何色块滑轨与粗黑无衬线宣言，设计感炸裂。",
-  "palette": ["#F2F0EB", "#111111", "#FF3B00", "#D6D3CD", "#525252"],
+  "station": "09-minimal",
+  "stationTitleEn": "Master Kinetic Typography & Minimalist Philosophy",
+  "stationTitleZh": "大师级满版动态字卡、包豪斯与极简认知",
+  "order": 42,
+  "titleEn": "Müller-Brockmann Brutalist Type Poster",
+  "titleZh": "瑞士国际主义满版网格动态海报",
+  "taglineEn": "Warm Swiss museum paper, visible hairline modular columns, International Orange slabs, counter-sliding grotesk bands, and diagonal rhythm posters.",
+  "taglineZh": "温暖瑞士美术馆纸张质感、可见模块化网格细线、国际主义橙色块、反向滑移无衬线字带与对角线韵律海报。",
+  "palette": ["#F4F1EA", "#0D0D0D", "#FF3B00", "#2563EB", "#78716C"],
   "bgm": "editorial_pulse",
-  "bestForEn": ["Design & product manifestos", "Brand architecture & creative frameworks", "Fast-paced 3-rule breakdowns"],
-  "bestForZh": ["设计与产品方法论拆解", "品牌视觉宣言与创意法则", "高节奏三段式核心铁律"],
-  "demoTitleEn": "Three Rules of Asymmetric Design",
-  "demoTitleZh": "瑞士国际主义网格的三条铁律",
-  "duration": 12,
+  "bestForEn": [
+    "Design system & typography manifestos",
+    "Architecture, brand identity & product principles",
+    "Cultural commentary & creative studio reels"
+  ],
+  "bestForZh": [
+    "设计系统与字体排版宣言大片",
+    "建筑美学、品牌视觉与产品设计准则",
+    "先锋文化评论与创意工作室作品集"
+  ],
+  "demoTitleEn": "The Grid Is Not a Cage. It Is Clarity.",
+  "demoTitleZh": "瑞士国际主义设计法则：网格不是牢笼，而是绝对秩序",
+  "duration": 20,
   "supports": ["16:9", "9:16"],
-  "tech": ["Canvas 2D", "Modular Bauhaus Grid", "Spring Rail Geometry", "Kinetic Grotesk Poster"]
+  "tech": ["Modular Column Grid", "Counter-Sliding Type", "Signal-to-Ink Matrix", "Diagonal Rhythm"]
 }

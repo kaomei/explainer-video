@@ -1,25 +1,54 @@
-# Style 18 · Three.js Orbital Network (`3d-globe-network`)
+# 11 · Three.js Orbital Subsea & Satellite Earth (`3d-globe-network`)
 
-## 1. Visual DNA & Audience Fit
-Engineered for cloud infrastructure, submarine fiber-optic cables, LEO satellite constellations, global payment rails, and planetary-scale systems explainers. Combines a real Three.js 3D rotating globe and curved orbital Bezier conduits with razor-sharp 2D Canvas telemetry overlays.
+## Visual DNA & Aesthetic Direction
+Designed for **global cloud infrastructure keynotes, cross-border payment explainers, subsea telecom documentaries, and satellite constellation launches**. Instead of flat 2D SVG maps, this style renders a real-time 3D planetarium in Three.js:
+- Deep-ocean PBR globe wrapped in latitude/longitude meridian graticules (`LineSegments`).
+- **900 deterministic Fibonacci golden-spiral continent beacons** (`THREE.Points`) clustered across real continental landmasses.
+- Custom back-side **GLSL Fresnel atmospheric rim halo** (`AdditiveBlending`) giving the planet volumetric horizon glow.
+- **8 elevated 3D great-circle fiber-optic splines** with animated photonic light packets racing between landing stations.
+- Tilted **12-satellite LEO orbital ring** rotating continuously above the stratosphere.
 
-## 2. Palette & Typography Tokens
-- **Orbital Void Ground**: `#040B1A` with deep sapphire atmospheric rim glow (`#1D4ED8`).
-- **3D Globe Mesh**: `#081C3A` core sphere, `#38BDF8` latitude/longitude wireframe cage, and `#22D3EE` Fibonacci surface city beacons.
-- **Network Arcs**: `#22D3EE` (transoceanic subsea fiber trunks), `#A855F7` (polar & Pacific interlinks), and `#FACC15` (high-frequency trading / satellite laser relays).
-- **Typography**: Clean geometric sans (`Inter`) for headlines paired with tabular monospace (`SFMono-Regular, Menlo, monospace`) for millisecond latency and terabit throughput readouts.
+## Color Palette & Material Tokens
+| Role | Hex | Usage |
+| :--- | :--- | :--- |
+| Deep Orbital Void | `#040814` | Radial space backdrop & nocturnal ocean hemisphere |
+| Ionosphere Cyan | `#0EA5E9` | Outer Fresnel corona, meridian graticules, secondary trunks |
+| Stratosphere Sky | `#38BDF8` | Continental coastal beacons, primary fiber arcs, HUD borders |
+| Photonic Gold | `#FACC15` | Flagship trans-oceanic light packets & landing-station cores |
+| Orbital Violet | `#A855F7` | LEO satellite ring track, redundant cross-routes & badges |
 
-## 3. Motion Choreography & Camera Rules
-1. **Beat 1 (0–4s · Planetary Backbone Reveal)**: Rotate the 3D globe from the Atlantic to Eurasia while pulsing 3D fiber arcs ignite between New York, London, Singapore, and Tokyo (`99% of Global Data Travels Undersea`).
-2. **Beat 2 (4–8s · Transoceanic Latency Matrix)**: Continue smooth orbital rotation while sliding in live round-trip latency cards (`NYC ⇄ LON: 58.4 ms`, `SIN ⇄ TYO: 66.2 ms`) synchronized with photon packets racing along the 3D arcs.
-3. **Beat 3 (8–12s · Subsea Fiber vs Orbital Mesh)**: Highlight dual LEO orbital rings around the globe and compare `3,800 Tbps` submarine lit capacity against `24 Tbps` orbital laser backhaul.
+## 4-Act Short-Film Choreography (20 Seconds)
+1. **Act 0 · Deep-Space Earth Rise (`0.0s–5.0s`)**
+   - Camera cranes over the dark horizon as the 3D Earth rises into key light (`y: -1.85 -> -0.15`) beneath the rotating LEO satellite ring.
+   - Headline lockup establishes the central thesis above the glowing atmospheric limb.
+2. **Act 1 · North Atlantic Corridor Macro (`5.0s–10.0s`)**
+   - Flash cut (`#BAE6FD`) zooms into the North Atlantic (`focusLon: -46° -> -28°`).
+   - Golden photonic packets traverse the 3D great-circle arc (`NYC ⇄ LON · 58ms RTT`), anchored to live 2D telemetry cards via `three.project()` vector leader lines.
+3. **Act 2 · Indo-Pacific Subsea Mesh Ignition (`10.0s–15.0s`)**
+   - Rapid orbital slew centers the Indo-Pacific (`focusLon: +160°`).
+   - Multi-corridor subsea arcs ignite across Tokyo, Singapore, Sydney, and San Francisco (`TYO ⇄ SIN ⇄ SFO`) with 3D-tracked station callouts.
+4. **Act 3 · Global 99% Subsea Telemetry Overview (`15.0s–20.0s`)**
+   - Wide crane pull-back reveals all 8 subsea trunks and the LEO failover constellation operating as one planetary mesh.
+   - Three crisp telemetry chips summarize `99% Global Subsea Traffic`, `58ms Photonic RTT`, and `LEO Satellite Failover`.
 
-## 4. Dual-Aspect Layout Contract (`16:9` & `9:16`)
-- **`16:9` (1920×1080)**: Asymmetric split — 3D globe positioned in the right 56% viewport sector while crisp 2D telemetry cards anchor the left 44% safe column.
-- **`9:16` (1080×1920)**: Vertical command stack — headline at top, 3D globe centered in the upper-middle theatre, and full-width telemetry cards below (`y: 1120..1560`).
+## Dual-Aspect Rules (`16:9` Landscape & `9:16` Shorts)
+- **Landscape (`1920x1080`)**:
+  - Frame `lookAt` slightly above globe center (`y: 0.20–0.45`) so upper headlines sit cleanly inside `safe.top`.
+  - Flank landing-station callouts (`TOKYO`, `SINGAPORE`, `SAN FRANCISCO`) across the left and right safe margins (`safe.left + 230` and `safe.right - 250`).
+- **Portrait (`1080x1920`)**:
+  - Offset `camera.z` by `+3.5` world units so the entire `R = 2.45` globe and `R = 3.28` LEO ring stay unclipped inside `1080px` width.
+  - Stack multi-hub telemetry chips vertically in dedicated bands (`safe.top + 86`, `H * 0.65`, `H * 0.71`) with at least `56px` vertical separation.
+- Keep all bottom callout chips above `y = H * 0.74` (`16:9`) and `y = H * 0.72` (`9:16`) so they never collide with `"glass_spatial"` captions.
 
-## 5. Sound Cues
-- `t=0.2s`: `whoosh` (orbital camera lock)
-- `t=0.9s`: `ping` (hub node illumination)
-- `t=4.1s`: `click` (latency telemetry matrix engage)
-- `t=8.1s`: `pop` (orbital constellation ring activation)
+## Audio & Sound Design Cues
+- **BGM**: `"docu_drone"` — deep atmospheric orbital pulse supporting infrastructure storytelling.
+- **SFX Synchronization**:
+  - `0.25s` `"sub_hit"` + `1.20s` `"riser"` on orbital horizon reveal.
+  - `5.00s` & `10.00s` `"whoosh"` aligned with flash transitions and globe slews.
+  - `6.10s` & `8.20s` `"ping"` synced to North Atlantic photonic packet arrivals.
+  - `15.00s` `"impact"` + `16.80s` `"chime"` on planetary mesh lockup.
+
+## Production Anti-Patterns
+- **Never** draw an opaque 2D `ctx.fillRect(0, 0, W, H)` over `stage.canvas`—drive the deep-space radial gradient via `stage.wrapper.style.background`.
+- **Never** let unconstrained `three.project()` coordinates stack two callouts on top of each other; route 2D leader lines from exact 3D points into dedicated, collision-free HUD slots.
+- **Never** call `Math.random()` or `Date.now()`; use Fibonacci lattice math, `createRng(seed)`, and `noise2D` for 100% frame-deterministic rendering.

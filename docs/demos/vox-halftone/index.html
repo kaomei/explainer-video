@@ -2,292 +2,445 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vox Paper & Highlighter — Explainer Demo</title>
+  <title>06 · Vox Torn-Paper & Highlighter Desk — explainer-video</title>
 </head>
 <body>
-  <script type="module">
-    import { ExplainerStage } from "../../runtime/stage.js";
-    import { clamp, lerp, spring, stagger, sceneWindow, Easing } from "../../runtime/motion.js";
-    import {
-      drawPaperBackground,
-      drawRippedPaperCard,
-      drawHighlighter,
-      drawBarChart,
-      drawLineChart,
-      drawStamp,
-    } from "../../runtime/primitives.js";
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawPaperBackground, drawTechGrid, drawRippedPaperCard, drawHighlighter, drawStamp } from "../../runtime/primitives.js";
+  import { drawHalftoneDots, drawMarkerStroke } from "../../runtime/sketch-fx.js";
 
-    const stage = new ExplainerStage({
-      id: "vox-halftone",
-      title: "The Hidden Profit Inside $29 Flights",
-      duration: 12,
-      fps: 30,
-      bgm: "editorial_pulse",
-      narration:
-        "How does an airline sell a twenty-nine dollar ticket and still make money? Because the seat itself loses nineteen dollars. The real profit hides in baggage fees, seat selection, and bank miles.",
-      chapters: [
-        { title: "01 · The $29 Paradox", start: 0, end: 4 },
-        { title: "02 · Real Profit Split", start: 4, end: 8 },
-        { title: "03 · The Ancillary Boom", start: 8, end: 12 },
-      ],
-      captions: [
-        { start: 0.2, end: 3.8, text: "How can a $29 flight actually turn a profit?" },
-        { start: 4.1, end: 7.8, text: "The base fare loses $19 — add-on fees make +$64." },
-        { start: 8.1, end: 11.8, text: "Ancillary revenue surged 410% over the past decade." },
-      ],
-      events: [
-        { t: 0.2, sfx: "paper_flip", gain: 0.8 },
-        { t: 1.15, sfx: "marker", gain: 0.85 },
-        { t: 4.05, sfx: "whoosh", gain: 0.65 },
-        { t: 6.1, sfx: "stamp", gain: 0.75 },
-        { t: 8.1, sfx: "pop", gain: 0.7 },
-      ],
+  const DURATION = 20;
+  const SCENES = [
+    { id: "ticket-hook", start: 0.0, end: 5.0 },
+    { id: "fuselage-pitch", start: 5.0, end: 10.0 },
+    { id: "receipt-tower", start: 10.0, end: 15.0 },
+    { id: "unit-economics", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "That twenty-nine dollar flight is deliberately engineered to lose money." },
+    { start: 5.25, end: 9.75, text: "First, airlines shrank legroom by six inches to pack thirty-six extra seats." },
+    { start: 10.25, end: 14.75, text: "Then every basic comfort was unbundled into a tower of checkout fees." },
+    { start: 15.25, end: 19.65, text: "They lose nineteen on the seat—and clear sixty-four in pure fee margin." },
+  ];
+
+  const EVENTS = [
+    { t: 0.25, sfx: "paper" },
+    { t: 0.55, sfx: "impact" },
+    { t: 1.45, sfx: "highlighter" },
+    { t: 2.35, sfx: "stamp" },
+    { t: 5.0, sfx: "paper" },
+    { t: 6.4, sfx: "whoosh" },
+    { t: 10.0, sfx: "paper" },
+    { t: 10.9, sfx: "pop" },
+    { t: 12.1, sfx: "highlighter" },
+    { t: 15.0, sfx: "stamp" },
+  ];
+
+  const PALETTE = { paper: "#F4EFE2", ink: "#171717", yellow: "#FFE600", crimson: "#E11D48", cobalt: "#2563EB" };
+
+  const SERIF = 'Georgia, "Times New Roman", "Songti SC", serif';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+
+  const stage = new ExplainerStage({
+    id: "vox-halftone", title: "How $29 Airline Tickets Secretly Print Billions", duration: DURATION, fps: 30,
+    bg: PALETTE.paper, captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  function drawEditorialDesk(ctx, W, H, t) {
+    drawPaperBackground(ctx, W, H, PALETTE.paper, PALETTE.ink, 606);
+    drawTechGrid(ctx, W, H, {
+      spacing: 56, minor: "rgba(23, 23, 23, 0.035)", major: "rgba(37, 99, 235, 0.075)",
+      majorEvery: 4, offsetX: t * 6, offsetY: 0
+    });
+    drawHalftoneDots(ctx, 0, 0, W * 0.34, H * 0.28, { spacing: 15, radius: 2.8, color: "rgba(23, 23, 23, 0.065)", angle: 0.24 });
+    drawHalftoneDots(ctx, W * 0.68, H * 0.66, W * 0.32, H * 0.34, { spacing: 15, radius: 3.0, color: "rgba(37, 99, 235, 0.075)", angle: -0.2 });
+
+    // Editorial top ruled bar
+    ctx.save();
+    ctx.strokeStyle = withAlpha(PALETTE.ink, 0.22);
+    ctx.lineWidth = 2;
+    const ruleY = stage.isPortrait ? stage.safe.top - 18 : stage.safe.top - 10;
+    ctx.beginPath();
+    ctx.moveTo(stage.safe.left, ruleY);
+    ctx.lineTo(stage.safe.right, ruleY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTopHeader(kicker, headline, localT) {
+    const { W, isPortrait, safe } = stage;
+    const enter = spring(localT * 1.6, { stiffness: 180, damping: 18 });
+    const chipY = safe.top + 6;
+    stage.drawChip(kicker, W * 0.5, chipY, {
+      align: "center", bg: PALETTE.ink, border: PALETTE.ink, color: PALETTE.paper,
+      size: isPortrait ? 19 : 18, weight: 800, family: MONO, radius: 6
     });
 
-    const SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
+    const headSize = isPortrait ? 52 : 62;
+    const headY = chipY + (isPortrait ? 102 : 108) + (1 - clamp(enter, 0, 1)) * 18;
+    stage.drawText(headline, W * 0.5, headY, {
+      size: headSize, weight: 900, family: SERIF, color: PALETTE.ink,
+      align: "center", maxWidth: safe.w - 24, letterSpacing: -1.2, role: "headline"
+    });
+    return headY;
+  }
 
-    stage.start((t, st) => {
-      const { ctx, W, H, safe, isPortrait } = st;
-      drawPaperBackground(ctx, W, H, "#F4EFE4", "#171513", 101);
+  function drawAct0BoardingPass(localT, p) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawTopHeader("INVESTIGATIVE DESK · UNIT ECONOMICS", "The $29 Ticket Illusion", localT);
 
-      // Subtle top editorial masthead rule
-      ctx.save();
-      ctx.strokeStyle = "rgba(23, 21, 19, 0.18)";
+    const slam = spring(Math.max(0, localT - 0.18) * 1.45, { stiffness: 210, damping: 16 });
+    const cw = isPortrait ? safe.w - 24 : Math.min(1140, safe.w - 120);
+    const ch = isPortrait ? 560 : 410;
+    const cx = W * 0.5;
+    const cy = isPortrait ? headY + 375 : (headY + (H - 150)) * 0.5 + 22;
+
+    stage.useCamera(
+      {
+        x: Math.sin(p * Math.PI) * 10, y: 0, zoom: lerp(0.96, 1.02, p),
+        shake: localT > 2.32 && localT < 2.65 ? 9 : 0, t: localT
+      },
+      () => {
+        // Offset halftone drop block behind boarding pass
+        drawHalftoneDots(ctx, cx - cw * 0.5 + 18, cy - ch * 0.5 + 20, cw, ch, { spacing: 12, radius: 3.1, color: "rgba(23, 23, 23, 0.16)", angle: 0.18 });
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        const rot = lerp(-0.09, -0.018, clamp(slam, 0, 1.1));
+        const sc = lerp(1.28, 1.0, clamp(slam, 0, 1.05));
+        ctx.rotate(rot);
+        ctx.scale(sc, sc);
+
+        drawRippedPaperCard(ctx, -cw * 0.5, -ch * 0.5, cw, ch, { fill: "#FFFDF8", stroke: "rgba(23, 23, 23, 0.3)", shadowColor: "rgba(23, 23, 23, 0.24)", seed: 61, jag: 8 });
+
+        // Cobalt airline top ribbon
+        ctx.fillStyle = PALETTE.cobalt;
+        ctx.fillRect(-cw * 0.5 + 2, -ch * 0.5 + 2, cw - 4, 58);
+
+        stage.drawText("VOX AIRWAYS · BOARDING PASS", -cw * 0.5 + 28, -ch * 0.5 + 39, { size: isPortrait ? 21 : 23, weight: 800, family: MONO, color: "#FFFFFF", maxWidth: cw - 60 });
+
+        // Perforated stub line
+        const stubX = isPortrait ? cw * 0.5 - 150 : cw * 0.22;
+        ctx.save();
+        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = "rgba(23, 23, 23, 0.32)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(stubX, -ch * 0.5 + 62);
+        ctx.lineTo(stubX, ch * 0.5 - 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // Route code
+        const leftX = -cw * 0.5 + 36;
+        const routeY = -ch * 0.5 + (isPortrait ? 152 : 158);
+        stage.drawText("JFK  ->  MIA", leftX, routeY, {
+          size: isPortrait ? 58 : 70, weight: 900, family: SANS,
+          color: PALETTE.ink, letterSpacing: -1.5, maxWidth: stubX - leftX - 24
+        });
+
+        stage.drawText("SEAT 31B · BASIC ECONOMY · NO CARRY-ON", leftX, routeY + 52, {
+          size: isPortrait ? 19 : 21, weight: 700, family: MONO,
+          color: "rgba(23, 23, 23, 0.68)", maxWidth: stubX - leftX - 20
+        });
+
+        // Live yellow highlighter sweep behind $29 FARE
+        const hlProg = clamp((localT - 1.35) / 0.65, 0, 1);
+        const priceY = isPortrait ? ch * 0.5 - 118 : ch * 0.5 - 78;
+        drawHighlighter(ctx, leftX - 8, priceY - (isPortrait ? 70 : 76), isPortrait ? 430 : 480, isPortrait ? 86 : 92, hlProg, PALETTE.yellow, 0.88);
+
+        stage.drawText("$29 BASE FARE", leftX, priceY, { size: isPortrait ? 62 : 74, weight: 900, family: SERIF, color: PALETTE.ink, maxWidth: stubX - leftX - 18 });
+
+        // Barcode stripes on right stub
+        const barX0 = stubX + 26;
+        const barW = cw * 0.5 - barX0 - 24;
+        if (barW > 40) {
+          ctx.fillStyle = PALETTE.ink;
+          for (let b = 0; b < 18; b++) {
+            const by = -ch * 0.5 + 90 + b * (isPortrait ? 22 : 15);
+      const thick = b % 3 === 0 ? 7 : b % 2 === 0 ? 4 : 2.5;
+      ctx.fillRect(barX0, by, barW * 0.82, thick);
+          }
+        }
+
+        // Rubber stamp slam: LOSS LEADER
+        const stampP = clamp((localT - 2.3) / 0.55, 0, 1);
+        drawStamp(ctx, stage, isPortrait ? 0 : stubX - 90, isPortrait ? 20 : -8, "LOSS LEADER", stampP, { color: PALETTE.crimson, angle: -0.16, size: isPortrait ? 34 : 42 });
+
+        ctx.restore();
+      }
+    );
+  }
+
+  function drawAct1Fuselage(localT, p) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawTopHeader("STEP 01 · DENSITY ENGINEERING", "Squeezing 36 Extra Flyers Inside", localT);
+
+    const squeeze = Easing.easeInOutCubic(clamp((localT - 0.8) / 2.8, 0, 1));
+    const pitchIn = Math.round(lerp(34, 28, squeeze));
+    const seatsShown = Math.round(lerp(6, 9, squeeze));
+
+    stage.useCamera(
+      { x: lerp(-18, 18, p), y: 0, zoom: lerp(1.0, 1.03, Math.sin(p * Math.PI)), t: localT },
+      () => {
+        const boxW = isPortrait ? safe.w - 30 : Math.min(1440, safe.w - 100);
+        const boxH = isPortrait ? 520 : 360;
+        const bx = W * 0.5 - boxW * 0.5;
+        const by = isPortrait ? headY + 135 : headY + 78;
+
+        // Blueprint backing sheet
+        drawRippedPaperCard(ctx, bx, by, boxW, boxH, { fill: "#FCF9F0", stroke: withAlpha(PALETTE.cobalt, 0.4), seed: 72, jag: 6 });
+        drawHalftoneDots(ctx, bx + 12, by + 12, boxW - 24, boxH - 24, { spacing: 16, radius: 2.2, color: "rgba(37, 99, 235, 0.08)", angle: 0 });
+
+        // Illustrated fuselage shell inside blueprint
+        const fuseX = bx + 44;
+        const fuseW = boxW - 88;
+        const fuseY = by + (isPortrait ? 130 : 72);
+        const fuseH = isPortrait ? 245 : 205;
+
+        ctx.save();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(fuseX + 40, fuseY);
+        ctx.lineTo(fuseX + fuseW - 110, fuseY);
+        ctx.quadraticCurveTo(fuseX + fuseW + 10, fuseY + fuseH * 0.58, fuseX + fuseW - 80, fuseY + fuseH);
+        ctx.lineTo(fuseX + 40, fuseY + fuseH);
+        ctx.quadraticCurveTo(fuseX - 10, fuseY + fuseH * 0.5, fuseX + 40, fuseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cabin floor beam
+        const floorY = fuseY + fuseH - 34;
+        ctx.fillStyle = PALETTE.cobalt;
+        ctx.fillRect(fuseX + 24, floorY, fuseW - 104, 8);
+
+        // Cabin oval windows
+        const winCount = isPortrait ? 8 : 13;
+        const cabinSpan = fuseW - 160;
+        for (let w = 0; w < winCount; w++) {
+          const wx = fuseX + 54 + (w / (winCount - 1)) * cabinSpan;
+      ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+      ctx.strokeStyle = PALETTE.ink;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(safe.left, safe.top + 42);
-      ctx.lineTo(safe.right, safe.top + 42);
+      ctx.ellipse(wx, fuseY + 52, 9, 14, 0, 0, TAU);
+      ctx.fill();
       ctx.stroke();
+        }
+
+        // Animated L-shaped airline seats compressing along cabin floor
+        const seatAreaW = cabinSpan;
+        const slot = seatAreaW / seatsShown;
+        for (let s = 0; s < seatsShown; s++) {
+          const sx = fuseX + 52 + s * slot;
+          const isExtra = s >= 6;
+          if (isExtra) {
+            ctx.fillStyle = withAlpha(PALETTE.yellow, 0.72);
+      ctx.fillRect(sx - 6, fuseY + 84, Math.min(slot - 6, 44), floorY - (fuseY + 84));
+          }
+          ctx.strokeStyle = isExtra ? PALETTE.crimson : PALETTE.ink;
+          ctx.lineWidth = isPortrait ? 5.5 : 6.5;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          // Backrest + cushion + leg
+          ctx.moveTo(sx + 4, fuseY + 96);
+          ctx.lineTo(sx + 10, floorY - 22);
+          ctx.lineTo(sx + Math.min(34, slot * 0.58), floorY - 22);
+          ctx.moveTo(sx + 16, floorY - 22);
+          ctx.lineTo(sx + 16, floorY);
+          ctx.stroke();
+        }
+
+        // Dimension caliper arrow below floor
+        const calY = by + boxH - (isPortrait ? 62 : 34);
+        drawMarkerStroke(
+          ctx,
+          [
+            [fuseX + 52, calY],
+            [fuseX + 52 + seatAreaW, calY],
+          ],
+          clamp(localT * 1.4, 0, 1),
+          { color: PALETTE.cobalt, width: 4, wobble: 0.8 }
+        );
+        ctx.restore();
+
+        // Callout metrics cleanly separated below blueprint box
+        const statY = by + boxH + (isPortrait ? 84 : 74);
+        const leftStatX = isPortrait ? W * 0.5 : bx + boxW * 0.28;
+        const rightStatX = isPortrait ? W * 0.5 : bx + boxW * 0.73;
+
+        drawHighlighter(
+          ctx,
+          leftStatX - 185,
+          statY - 46,
+          370,
+          58,
+          clamp((localT - 0.5) / 0.6, 0, 1),
+          PALETTE.yellow,
+          0.85
+        );
+        stage.drawText(`SEAT PITCH: 34" -> ${pitchIn}"`, leftStatX, statY, {
+          size: isPortrait ? 38 : 40, weight: 900, family: MONO,
+          color: PALETTE.ink, align: "center", maxWidth: isPortrait ? safe.w - 40 : boxW * 0.46
+        });
+
+        stage.drawChip(
+          `+${Math.round(lerp(0, 36, squeeze))} EXTRA REVENUE SEATS / PLANE`,
+          rightStatX,
+          isPortrait ? statY + 46 : statY - 38,
+          {
+            align: "center", bg: PALETTE.cobalt, border: PALETTE.ink, color: "#FFFFFF",
+            size: isPortrait ? 22 : 22, weight: 800, radius: 8
+          }
+        );
+      }
+    );
+  }
+
+  function drawAct2ReceiptTower(localT) {
+    const { ctx, W, isPortrait, safe } = stage;
+    const headY = drawTopHeader("STEP 02 · UNBUNDLED CHECKOUT", "Piling Up The Hidden Fee Tower", localT);
+
+    const fees = [
+      { label: "CARRY-ON OVERHEAD BAG", amt: 45, col: PALETTE.crimson },
+      { label: "WINDOW SEAT SELECTION", amt: 29, col: PALETTE.cobalt },
+      { label: "ZONE 1 BOARDING GROUP", amt: 18, col: PALETTE.ink },
+      { label: "ONLINE CARD SURCHARGE", amt: 14, col: PALETTE.crimson },
+    ];
+
+    const listW = isPortrait ? safe.w - 36 : Math.min(820, safe.w * 0.52);
+    const listX = isPortrait ? W * 0.5 - listW * 0.5 : safe.left + 36;
+    const startY = headY + (isPortrait ? 64 : 52);
+    const cardH = isPortrait ? 116 : 96;
+    const stepY = isPortrait ? 136 : 112;
+
+    let runningTotal = 0;
+    fees.forEach((f, idx) => {
+      const sp = springStagger(localT, idx, 0.25, 0.48, { stiffness: 195, damping: 17 });
+      if (sp <= 0.02) return;
+      const appear = clamp(sp, 0, 1);
+      runningTotal += f.amt * appear;
+
+      const ry = startY + idx * stepY + (1 - sp) * -36;
+      const rx = listX + (idx % 2 === 0 ? -4 : 6);
+
+      drawRippedPaperCard(ctx, rx, ry, listW, cardH, { fill: "#FFFDF8", stroke: "rgba(23, 23, 23, 0.25)", seed: 90 + idx * 7, jag: 6, alpha: appear });
+
+      // Left color tab
+      ctx.save();
+      ctx.globalAlpha = appear;
+      ctx.fillStyle = f.col;
+      ctx.fillRect(rx + 2, ry + 3, 12, cardH - 6);
       ctx.restore();
 
-      st.drawText("INVESTIGATIVE BRIEFING · AVIATION ECONOMICS", safe.left, safe.top + 28, {
-        size: isPortrait ? 19 : 18,
-        weight: 800,
-        color: "#57534E",
-        letterSpacing: 2,
-      });
-      st.drawText("FIG. 01—03", safe.right, safe.top + 28, {
-        size: isPortrait ? 19 : 18,
-        weight: 700,
-        color: "#78716C",
-        align: "right",
+      stage.drawText(f.label, rx + 34, ry + cardH * 0.56, {
+        size: isPortrait ? 25 : 26, weight: 800, family: MONO, color: PALETTE.ink,
+        align: "left", maxWidth: listW - 190, alpha: appear
       });
 
-      // Beat 1: 0s - 4s (The $29 Ticket Paradox)
-      const s1 = sceneWindow(t, 0, 4.15, 0.35, 0.35);
-      if (s1.alpha > 0.01) {
-        const camZoom = lerp(0.97, 1.03, s1.p);
-        st.useCamera({ zoom: camZoom, x: lerp(-12, 8, s1.p), t }, () => {
-          const cardW = isPortrait ? safe.w - 20 : Math.min(1180, safe.w * 0.72);
-          const cardH = isPortrait ? 680 : 480;
-          const cx = W / 2 - cardW / 2;
-          const cy = isPortrait ? safe.top + 190 : H / 2 - cardH / 2 - 15;
-          const drop = spring(s1.localT, { stiffness: 180, damping: 18 });
-
-          ctx.save();
-          ctx.globalAlpha = s1.alpha;
-          drawRippedPaperCard(ctx, cx, cy + lerp(40, 0, drop), cardW, cardH, {
-            fill: "#FFFDF9",
-            seed: 31,
-          });
-
-          // Boarding pass dashed divider
-          const divY = cy + cardH * 0.56 + lerp(40, 0, drop);
-          ctx.setLineDash([10, 8]);
-          ctx.strokeStyle = "rgba(23,21,19,0.2)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx + 36, divY);
-          ctx.lineTo(cx + cardW - 36, divY);
-          ctx.stroke();
-          ctx.restore();
-
-          st.drawChip("BOARDING PASS · ECONOMY BASIC", cx + 48, cy + 42 + lerp(40, 0, drop), {
-            size: 18,
-            bg: "#FEF3C7",
-            border: "#F59E0B",
-            color: "#92400E",
-            alpha: s1.alpha,
-          });
-
-          const hlProg = clamp((s1.localT - 1.05) / 0.65, 0, 1);
-          const priceY = cy + (isPortrait ? 195 : 165) + lerp(40, 0, drop);
-          drawHighlighter(ctx, cx + 44, priceY - (isPortrait ? 62 : 70), isPortrait ? 415 : 468, isPortrait ? 82 : 90, hlProg, "#FDE047", 0.85 * s1.alpha);
-
-          st.drawText("$29 FARE", cx + 52, priceY, {
-            size: isPortrait ? 76 : 86,
-            weight: 900,
-            family: SERIF,
-            color: "#171513",
-            alpha: s1.alpha,
-          });
-
-          st.drawText("SFO  ────✈────  LAS", cx + (isPortrait ? 52 : cardW - 48), isPortrait ? priceY + 74 : priceY - 12, {
-            size: isPortrait ? 30 : 34,
-            weight: 800,
-            color: "#2563EB",
-            align: isPortrait ? "left" : "right",
-            alpha: s1.alpha,
-          });
-
-          const subP = clamp((s1.localT - 1.55) / 0.5, 0, 1);
-          st.drawText("Operating cost per passenger seat: $92", cx + 52, divY + 66, {
-            size: isPortrait ? 30 : 34,
-            weight: 700,
-            color: "#44403C",
-            alpha: s1.alpha * subP,
-          });
-          st.drawText("Ticket Margin: -$19 LOSS BEFORE TAKEOFF", cx + 52, divY + 124, {
-            size: isPortrait ? 30 : 34,
-            weight: 900,
-            color: "#E11D48",
-            alpha: s1.alpha * clamp((s1.localT - 2.0) / 0.45, 0, 1),
-          });
-        });
-      }
-
-      // Beat 2: 4s - 8s (Profit Breakdown Per Seat)
-      const s2 = sceneWindow(t, 4.0, 8.15, 0.35, 0.35);
-      if (s2.alpha > 0.01) {
-        st.useCamera({ zoom: lerp(1.02, 1.0, s2.p), x: lerp(18, 0, s2.p), t }, () => {
-          const headY = safe.top + (isPortrait ? 115 : 105);
-          drawHighlighter(ctx, safe.left, headY - 38, isPortrait ? 520 : 620, 50, clamp(s2.localT / 0.6, 0, 1), "#FDE047", 0.8 * s2.alpha);
-          st.drawText("Where the $45 Net Profit Actually Comes From", safe.left, headY, {
-            size: isPortrait ? 40 : 46,
-            weight: 900,
-            family: SERIF,
-            color: "#171513",
-            maxWidth: safe.w - 20,
-            alpha: s2.alpha,
-          });
-
-          const cardX = safe.left;
-          const cardY = headY + (isPortrait ? 70 : 54);
-          const cardW = safe.w;
-          const cardH = isPortrait ? 880 : 560;
-
-          drawRippedPaperCard(ctx, cardX, cardY, cardW, cardH, {
-            fill: "#FFFDF9",
-            seed: 52,
-            alpha: s2.alpha,
-          });
-
-          const bars = [
-            { label: "Carry-On Bag", value: 28, color: "#2563EB", format: (v) => `+$${Math.round(v)}` },
-            { label: "Seat Pick", value: 19, color: "#0284C7", format: (v) => `+$${Math.round(v)}` },
-            { label: "Card Miles", value: 17, color: "#E11D48", format: (v) => `+$${Math.round(v)}` },
-            { label: "Priority", value: 9, color: "#64748B", format: (v) => `+$${Math.round(v)}` },
-          ];
-
-          drawBarChart(
-            ctx,
-            st,
-            {
-              x: cardX + (isPortrait ? 44 : 80),
-              y: cardY + (isPortrait ? 90 : 75),
-              w: cardW - (isPortrait ? 88 : 160),
-              h: cardH - (isPortrait ? 210 : 165),
-            },
-            bars,
-            clamp((s2.localT - 0.2) / 1.4, 0, 1),
-            {
-              horizontal: isPortrait,
-              maxVal: 34,
-              labelColor: "#292524",
-              valueColor: "#171513",
-              radius: 12,
-            }
-          );
-
-          drawStamp(
-            ctx,
-            st,
-            cardX + cardW - (isPortrait ? 220 : 250),
-            cardY + (isPortrait ? cardH - 95 : 120),
-            "+$64 ADD-ONS",
-            clamp((s2.localT - 1.8) / 0.5, 0, 1),
-            { color: "#E11D48", size: isPortrait ? 32 : 36, angle: -0.1 }
-          );
-        });
-      }
-
-      // Beat 3: 8s - 12s (10-Year Ancillary Revenue Curve)
-      const s3 = sceneWindow(t, 8.0, 12.0, 0.35, 0.25);
-      if (s3.alpha > 0.01) {
-        st.useCamera({ zoom: lerp(0.98, 1.03, s3.p), y: lerp(10, -6, s3.p), t }, () => {
-          const headY = safe.top + (isPortrait ? 115 : 105);
-          st.drawText("Global Airline Ancillary Revenue ($ Billions)", safe.left, headY, {
-            size: isPortrait ? 40 : 46,
-            weight: 900,
-            family: SERIF,
-            color: "#171513",
-            maxWidth: safe.w - 20,
-            alpha: s3.alpha,
-          });
-
-          const cardX = safe.left;
-          const cardY = headY + (isPortrait ? 68 : 50);
-          const cardW = safe.w;
-          const cardH = isPortrait ? 860 : 560;
-
-          drawRippedPaperCard(ctx, cardX, cardY, cardW, cardH, {
-            fill: "#FFFDF9",
-            seed: 88,
-            alpha: s3.alpha,
-          });
-
-          const series = [29, 38, 49, 65, 82, 93, 109, 128, 148];
-          const years = ["2014", "2016", "2018", "2019", "2021", "2022", "2024", "2025", "2026"];
-
-          drawLineChart(
-            ctx,
-            st,
-            {
-              x: cardX + 68,
-              y: cardY + 88,
-              w: cardW - 136,
-              h: cardH - 180,
-            },
-            series,
-            Easing.easeInOutCubic(clamp((s3.localT - 0.15) / 2.2, 0, 1)),
-            {
-              color: "#E11D48",
-              fillTopAlpha: 0.22,
-              lineWidth: 5.5,
-              gridColor: "rgba(23,21,19,0.1)",
-              labels: years,
-              labelColor: "#57534E",
-              minVal: 15,
-              maxVal: 165,
-              tipBg: "#171513",
-              formatTip: (v) => `$${Math.round(v)}B / yr`,
-            }
-          );
-
-          st.drawText("Source: IdeaWorks & DOT Filings · Unbundled fees now exceed ticket margins", cardX + 68, cardY + cardH - 28, {
-            size: isPortrait ? 19 : 20,
-            weight: 600,
-            color: "#78716C",
-            maxWidth: cardW - 136,
-            alpha: s3.alpha,
-          });
-        });
-      }
-
-      // Persistent Captions & Chapter Rail
-      st.drawCaptions(t, st.meta.captions, {
-        bg: "rgba(23, 21, 19, 0.9)",
-        color: "#FFFBEB",
-        accent: "#FDE047",
-      });
-      st.drawChapterRail(t, st.meta.chapters, {
-        accent: "#E11D48",
-        track: "rgba(23, 21, 19, 0.16)",
-        textColor: "rgba(23, 21, 19, 0.58)",
-        activeTextColor: "#171513",
-      });
+      drawHighlighter(ctx, rx + listW - 148, ry + cardH * 0.22, 126, cardH * 0.56, appear, PALETTE.yellow, 0.78);
+      stage.drawText(`+$${f.amt}`, rx + listW - 30, ry + cardH * 0.58, { size: isPortrait ? 34 : 36, weight: 900, family: SERIF, color: f.col, align: "right", maxWidth: 140, alpha: appear });
     });
-  </script>
+
+    // Right (or bottom in 9:16) total profit meter card
+    const meterW = isPortrait ? safe.w - 36 : safe.w - listW - 110;
+    const meterH = isPortrait ? 310 : 420;
+    const meterX = isPortrait ? W * 0.5 - meterW * 0.5 : listX + listW + 54;
+    const meterY = isPortrait ? startY + fees.length * stepY + 26 : startY + 10;
+
+    drawHalftoneDots(ctx, meterX + 14, meterY + 14, meterW, meterH, { spacing: 12, radius: 3.0, color: "rgba(225, 29, 72, 0.18)" });
+    drawRippedPaperCard(ctx, meterX, meterY, meterW, meterH, { fill: PALETTE.ink, stroke: PALETTE.ink, seed: 144, jag: 7 });
+
+    stage.drawText("ANCILLARY FEE STACK", meterX + meterW * 0.5, meterY + (isPortrait ? 64 : 78), { size: 22, weight: 800, family: MONO, color: PALETTE.yellow, align: "center", maxWidth: meterW - 36 });
+
+    const shownTotal = Math.round(runningTotal);
+    stage.drawText(`+$${shownTotal}`, meterX + meterW * 0.5, meterY + (isPortrait ? 178 : 225), { size: isPortrait ? 88 : 104, weight: 900, family: SERIF, color: "#FFFFFF", align: "center", maxWidth: meterW - 36 });
+
+    stage.drawChip("3.6× THE ORIGINAL TICKET", meterX + meterW * 0.5, meterY + meterH - (isPortrait ? 82 : 104), { align: "center", bg: PALETTE.yellow, border: PALETTE.yellow, color: PALETTE.ink, size: 20, weight: 900, radius: 6 });
+  }
+
+  function drawAct3Economics(localT) {
+    const { ctx, W, isPortrait, safe } = stage;
+    const headY = drawTopHeader("THE PAYOFF · PER-PASSENGER LEDGER", "Where Airline Profits Really Come From", localT);
+
+    const cards = [
+      {
+        tag: "BASE TICKET ECONOMICS", big: "-$19", sub: "Fuel, Crew, Gate & Taxes",
+        accent: PALETTE.crimson, highlight: false
+      },
+      {
+        tag: "HIDDEN ANCILLARY ENGINE", big: "+$64", sub: "Bags, Seats & Co-Brand Cards",
+        accent: PALETTE.cobalt, highlight: true
+      },
+    ];
+
+    const cw = isPortrait ? safe.w - 36 : (safe.w - 84) * 0.5;
+    const ch = isPortrait ? 350 : 380;
+
+    cards.forEach((cd, i) => {
+      const enter = springStagger(localT, i, 0.15, 0.35, { stiffness: 185, damping: 17 });
+      const bx = isPortrait ? W * 0.5 - cw * 0.5 : safe.left + 18 + i * (cw + 48);
+      const by = isPortrait ? headY + 62 + i * (ch + 36) : headY + 68;
+
+      drawHalftoneDots(ctx, bx + 14, by + 14, cw, ch, { spacing: 13, radius: 2.8, color: withAlpha(cd.accent, 0.16) });
+      drawRippedPaperCard(ctx, bx, by, cw, ch, { fill: "#FFFDF8", stroke: withAlpha(cd.accent, 0.55), seed: 201 + i * 13, jag: 7, alpha: clamp(enter, 0, 1) });
+
+      ctx.save();
+      ctx.fillStyle = cd.accent;
+      ctx.fillRect(bx + 2, by + 2, cw - 4, 14);
+      ctx.restore();
+
+      stage.drawText(cd.tag, bx + cw * 0.5, by + 68, { size: 22, weight: 800, family: MONO, color: cd.accent, align: "center", maxWidth: cw - 40 });
+
+      if (cd.highlight) {
+          drawHighlighter(ctx, bx + cw * 0.5 - 165, by + (isPortrait ? 118 : 132), 330,
+          isPortrait ? 104 : 114, clamp((localT - 0.7) / 0.6, 0, 1), PALETTE.yellow, 0.9);
+        }
+
+      stage.drawText(cd.big, bx + cw * 0.5, by + (isPortrait ? 202 : 224), {
+        size: isPortrait ? 92 : 108, weight: 900, family: SERIF,
+        color: cd.highlight ? PALETTE.ink : PALETTE.crimson, align: "center", maxWidth: cw - 40
+      });
+
+      stage.drawText(cd.sub, bx + cw * 0.5, by + ch - 54, { size: 24, weight: 700, family: SANS, color: "rgba(23, 23, 23, 0.78)", align: "center", maxWidth: cw - 48 });
+    });
+
+    // Bottom net profit summary banner above caption strip
+    const bannerY = isPortrait ? headY + 62 + 2 * (ch + 36) + 18 : headY + 68 + ch + 42;
+    stage.drawChip("NET OPERATING MARGIN: +$45 PURE PROFIT PER FLYER", W * 0.5, bannerY, {
+      align: "center", bg: PALETTE.ink, border: PALETTE.yellow, color: PALETTE.yellow, size: isPortrait ? 21 : 23,
+      weight: 900, family: MONO, radius: 8, alpha: clamp((localT - 0.9) * 2, 0, 1)
+    });
+
+    drawStamp(ctx, stage, W * 0.5, isPortrait ? bannerY - 195 : headY + 258, "UNBUNDLED!", clamp((localT - 1.25) / 0.5, 0, 1), { color: PALETTE.crimson, angle: -0.12, size: isPortrait ? 32 : 38 });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    drawEditorialDesk(ctx, W, H, t);
+
+    if (act === 0) drawAct0BoardingPass(localT, p);
+    else if (act === 1) drawAct1Fuselage(localT, p);
+    else if (act === 2) drawAct2ReceiptTower(localT, p);
+    else drawAct3Economics(localT, p);
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.18, grain: 0.25 });
+    drawStyledCaptions(stage, t, CAPTIONS, "vox_paper", { bg: "#FFFDF8", accent: PALETTE.crimson, highlight: PALETTE.yellow, color: PALETTE.ink });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "paper", { color: PALETTE.paper, window: 0.2 });
+  });
+</script>
 </body>
 </html>

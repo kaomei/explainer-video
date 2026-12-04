@@ -44,7 +44,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const styles = loadAllStyles();
   const stations = groupByStation(styles);
 
-  let indexMd = `# Style Index · 32 Pure-Code Explainer Styles (${stations.length} Stations)\n\n`;
+  let indexMd = `# Style Index · ${styles.length} Pure-Code Explainer & 3D Launch Styles (${stations.length} Visual Worlds)\n\n`;
   indexMd += `> Auto-generated from \`styles/*/style.json\`. Every style natively supports **16:9 YouTube** and **9:16 Shorts** at **$0 image API cost**.\n\n`;
 
   for (const st of stations) {

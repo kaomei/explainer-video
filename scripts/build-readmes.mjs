@@ -47,14 +47,14 @@ function buildEnglishReadme(styles, stations) {
 [**🇺🇸 English**](README.md) · [**🇨🇳 简体中文**](README.zh-CN.md) · [**🌐 Live 60fps Gallery**](https://kaomei.github.io/explainer-video/) · [**📖 Style Index**](styles/INDEX.md)
 
 <a href="https://kaomei.github.io/explainer-video/">
-  <img src="assets/readme/cover-en-dark.webp#gh-dark-mode-only" width="100%" alt="Explainer Video Studio — 32 Pure-Code Motion Graphics Styles for AI Coding Agents" />
-  <img src="assets/readme/cover-en-light.webp#gh-light-mode-only" width="100%" alt="Explainer Video Studio — 32 Pure-Code Motion Graphics Styles for AI Coding Agents" />
+  <img src="assets/readme/cover-en-dark.webp#gh-dark-mode-only" width="100%" alt="Explainer Video Studio — ${styles.length} Pure-Code 3D & Explainer Styles for AI Coding Agents" />
+  <img src="assets/readme/cover-en-light.webp#gh-light-mode-only" width="100%" alt="Explainer Video Studio — ${styles.length} Pure-Code 3D & Explainer Styles for AI Coding Agents" />
 </a>
 
 <br/>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT%20(100%25%20Commercial--Free)-10b981?style=flat-square)](LICENSE)
-[![Styles](https://img.shields.io/badge/Pure--Code%20Styles-${styles.length}-38bdf8?style=flat-square)](#the-32-styles-across-8-visual-stations)
+[![Styles](https://img.shields.io/badge/Pure--Code%20Styles-${styles.length}%20(${stations.length}%20Worlds)-38bdf8?style=flat-square)](#the-50-styles-across-10-visual-worlds)
 [![Aspect](https://img.shields.io/badge/Native-16%3A9%20%26%209%3A16-818cf8?style=flat-square)](ARCHITECTURE.md)
 [![Works With](https://img.shields.io/badge/Works%20With-Google%20Antigravity%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f43f5e?style=flat-square)](#30-second-quickstart)
 [![Telegram](https://img.shields.io/badge/Telegram-1%2C000%2B%20Creators-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://telegram.me/stickmanskill)
@@ -62,7 +62,7 @@ function buildEnglishReadme(styles, stations) {
 **One prompt in — broadcast-grade 1080p explainer video out.**<br/>
 **No After Effects. No $50/mo SaaS tax. Zero image-gen API gacha. 100% MIT Open Source.**
 
-[**▶ Play All 32 Styles Live at 60fps**](https://kaomei.github.io/explainer-video/) · [**Quickstart**](#30-second-quickstart) · [**Antigravity Studio**](#-built-first-class-for-google-antigravity) · [**Director Playbook**](DIRECTOR.md) · [**Architecture**](ARCHITECTURE.md)
+[**▶ Play All ${styles.length} Styles Live at 60fps**](https://kaomei.github.io/explainer-video/) · [**Quickstart**](#30-second-quickstart) · [**Antigravity Studio**](#-built-first-class-for-google-antigravity) · [**Director Playbook**](DIRECTOR.md) · [**Architecture**](ARCHITECTURE.md)
 
 </div>
 
@@ -70,7 +70,7 @@ function buildEnglishReadme(styles, stations) {
 
 ## What is \`explainer-video\`?
 
-**\`explainer-video\`** (\`github.com/kaomei/explainer-video\`) is a **100% MIT-licensed open-source AI Agent Skill & Plugin** that turns **Google Antigravity**, **Claude Code**, **OpenAI Codex**, and **Cursor** into a deterministic motion-graphics studio for **faceless YouTube explainer videos, SaaS product launches, financial breakdowns, and 9:16 Shorts**.
+**\`explainer-video\`** (\`github.com/kaomei/explainer-video\`) is a **100% MIT-licensed open-source AI Agent Skill & Plugin** that turns **Google Antigravity**, **Claude Code**, **OpenAI Codex**, and **Cursor** into a deterministic 3D & motion-graphics film studio — shipping **${styles.length} wildly distinct visual styles across ${stations.length} visual worlds** (Three.js 3D MacBook/iPhone product launches, 20,000-point LiDAR scans, raymarched GLSL black holes, Vox paper & highlighters, Polaroid crime corkboards, dusty green chalkboards, papercraft stop-motion, Bloomberg terminals, 3Blue1Brown math, retro CRT/VHS, and 9:16 kinetic Shorts).
 
 Instead of burning expensive generative-video credits or producing rigid PowerPoint slideshows, \`explainer-video\` draws every single frame in pure deterministic code (\`HTML5 + HiDPI Canvas + SVG + Three.js\`), pairs it with **free neural TTS word-level captions**, **14 procedural Foley SFX**, and **-14 LUFS sidechain-ducked audio**, and verifies every frame with an automated **dual-aspect visual QA gate (\`readcheck\`)** before exporting crisp H.264 MP4 video.
 
@@ -89,7 +89,7 @@ Instead of burning expensive generative-video credits or producing rigid PowerPo
 
 While \`explainer-video\` follows the open [Agent Skills standard](https://agentskills.io) and runs smoothly in Claude Code, Codex, and Cursor, it ships **exclusive native superpowers** inside **Google Antigravity**:
 
-1. **Interactive Explainer Studio Side-Pane (\`MCP App\`)**: Run \`open_explainer_studio\` (or open **Explainer Studio** from the \`+\` side-pane menu) to browse all 32 animated styles visually, toggle \`16:9\` vs \`9:16\`, type your topic, and dispatch a structured production prompt directly into chat with one click.
+1. **Interactive Explainer Studio Side-Pane (\`MCP App\`)**: Run \`open_explainer_studio\` (or open **Explainer Studio** from the \`+\` side-pane menu) to browse all ${styles.length} animated styles visually, toggle \`16:9\` vs \`9:16\`, type your topic, and dispatch a structured production prompt directly into chat with one click.
 2. **One-Command Native Plugin Bundle**: Ships with \`.antigravity-plugin/plugin.json\`, starter prompt chips, \`explainer-director\` custom subagent, and \`mcp_config.json\`.
 3. **Live 60fps Browser Scrubbing HUD**: Preview any generated scene locally (\`npm run serve\`) with an interactive timeline scrubber, \`Space\` play/pause, live \`16:9 ↔ 9:16\` aspect switching, and safe-zone overlays before committing to a full MP4 encode.
 
@@ -138,20 +138,20 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 Paste any prompt into your agent:
 
 \`\`\`text
-Use explainer-video in the "vox-halftone" style to make a 30-second 16:9 YouTube explainer about why $29 budget flights make more profit than luxury airlines. Include voiceover, captions, and -14 LUFS sound design.
+Use explainer-video in the "macbook-3d-showcase" style to make a 20-second 16:9 Three.js 3D laptop launch video for my open-source AI tool, including live code on the 3D display and -14 LUFS sound design.
 \`\`\`
 
 \`\`\`text
-Make a 9:16 Shorts explainer in the "koe-monochrome" style about why 1 hour of deep leverage beats 10 hours of busywork.
+Make a 16:9 documentary investigation in the "magnates-corkboard" style (Polaroids + red yarn + flashlight) or "vox-halftone" style about how $29 budget flights make hidden millions.
 \`\`\`
 
 \`\`\`text
-Build a 16:9 explainer in "geopolitics-map" showing why 3 maritime chokepoints control 40% of global energy trade.
+Create a 9:16 Shorts explainer in "chalkboard-lecture" or "kinetic-stomp-drums" explaining why 1 hour of code leverage beats 10 hours of manual work.
 \`\`\`
 
 ---
 
-## 🎨 The 32 Styles Across 8 Visual Stations
+## 🎨 The ${styles.length} Styles Across ${stations.length} Visual Worlds
 
 > Every card below is a **real deterministic code render** — zero stock footage, zero image-generation models. Click any style title to read its \`STYLE.md\` director spec, or [**open the Live 60fps Gallery**](https://kaomei.github.io/explainer-video/) to scrub and switch \`16:9 / 9:16\` in real time!
 
@@ -230,14 +230,14 @@ function buildChineseReadme(styles, stations) {
 [**🇺🇸 English**](README.md) · [**🇨🇳 简体中文**](README.zh-CN.md) · [**🌐 在线 60fps 实时画廊**](https://kaomei.github.io/explainer-video/) · [**📖 全部风格索引**](styles/INDEX.md)
 
 <a href="https://kaomei.github.io/explainer-video/">
-  <img src="assets/readme/cover-zh-dark.webp#gh-dark-mode-only" width="100%" alt="Explainer Video Studio — 32 套纯代码高定动画讲解视频风格" />
-  <img src="assets/readme/cover-zh-light.webp#gh-light-mode-only" width="100%" alt="Explainer Video Studio — 32 套纯代码高定动画讲解视频风格" />
+  <img src="assets/readme/cover-zh-dark.webp#gh-dark-mode-only" width="100%" alt="Explainer Video Studio — ${styles.length} 套纯代码 3D 与高定动画视频风格" />
+  <img src="assets/readme/cover-zh-light.webp#gh-light-mode-only" width="100%" alt="Explainer Video Studio — ${styles.length} 套纯代码 3D 与高定动画视频风格" />
 </a>
 
 <br/>
 
 [![License: MIT](https://img.shields.io/badge/协议-MIT%20(100%25%20免费可商用)-10b981?style=flat-square)](LICENSE)
-[![Styles](https://img.shields.io/badge/纯代码高定风格-${styles.length}-38bdf8?style=flat-square)](#8-大视觉站台--32-套纯代码动效全览)
+[![Styles](https://img.shields.io/badge/纯代码高定风格-${styles.length}%20(${stations.length}%20大视觉世界)-38bdf8?style=flat-square)](#10-大视觉世界--50-套纯代码大片全览)
 [![Aspect](https://img.shields.io/badge/原生双画幅-16%3A9%20横屏%20%26%209%3A16%20竖屏-818cf8?style=flat-square)](ARCHITECTURE.md)
 [![Works With](https://img.shields.io/badge/完美支持-Google%20Antigravity%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f43f5e?style=flat-square)](#30-秒极速上手)
 
@@ -261,7 +261,7 @@ function buildChineseReadme(styles, stations) {
 | **开源商用授权** | 按月付费订阅，或文档采用 \`CC BY-NC\` 禁止商用 | **100% 纯正 MIT 协议** —— YouTube 流量变现、B 站/视频号、接甲方商单完全免费合规 |
 | **单条制作成本** | 烧生图/生视频 API 抽卡费，单支几美元起 | **$0 视觉 API 成本** —— 100% 本地纯代码确定性矢量渲染，4K 级锐利不乱码 |
 | **智能体生态** | 锁死单一终端工具 | **Google Antigravity 一等公民（含侧边栏可视化导演台）** + 无缝兼容 Claude Code / Codex / Cursor |
-| **画幅适配** | 仅支持横屏或仅支持竖屏 Reels | **32 套风格全部原生自适应 \`16:9\` 横屏长视频 + \`9:16\` 竖屏短视频** |
+| **画幅适配** | 仅支持横屏或仅支持竖屏 Reels | **${styles.length} 套风格全部原生自适应 \`16:9\` 横屏长视频 + \`9:16\` 竖屏短视频** |
 | **画面质检闭环** | 盲渲交付，经常出现文字挤出屏幕或重叠 | **内置 \`readcheck.mjs\` 自动质检** —— 逐帧检测真实矩阵投影包围盒、重叠率与动态帧差 |
 
 ---
@@ -270,7 +270,7 @@ function buildChineseReadme(styles, stations) {
 
 本项目遵循开放 Agent Skills 标准，同时专门针对 **Google Antigravity** 打造了纯命令行工具无法实现的交互体验：
 
-1. **侧边栏交互式导演台（\`Explainer Studio MCP App\`）**：安装插件后，在 Antigravity 侧边栏 \`+\` 菜单打开 **Explainer Studio**（或让 Agent 调用 \`open_explainer_studio\`），即可实时预览 32 套风格动态色板、切换 \`16:9 / 9:16\`、输入选题并一键把定制导演指令发回当前对话。
+1. **侧边栏交互式导演台（\`Explainer Studio MCP App\`）**：安装插件后，在 Antigravity 侧边栏 \`+\` 菜单打开 **Explainer Studio**（或让 Agent 调用 \`open_explainer_studio\`），即可实时预览 ${styles.length} 套风格动态色板、切换 \`16:9 / 9:16\`、输入选题并一键把定制导演指令发回当前对话。
 2. **本地 60fps 审片播放器（\`player.js\`）**：运行 \`npm run serve\` 在浏览器实时拖拽时间轴审片，按 \`Space\` 启停、一键实时切换横竖屏、按 \`S\` 开启安全区辅助线，满意后再一键合成高清 MP4。
 
 ---
@@ -320,7 +320,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## 🎨 8 大视觉站台 × 32 套纯代码动效全览
+## 🎨 ${stations.length} 大视觉世界 × ${styles.length} 套纯代码大片全览
 
 > 下方所有动图均由本仓库代码 **100% 实机确定性渲染**（零素材拼凑、零生图模型）。点击任意风格名称查看导演规范 \`STYLE.md\`，或前往 [**在线 60fps 交互画廊**](https://kaomei.github.io/explainer-video/) 实时拖拽预览！
 

@@ -1,29 +1,55 @@
-# Style 30 · Dynamic Leaderboard Race (`bar-chart-race`)
+# 49 · Multi-Decade Overtake Leaderboard Race (`bar-chart-race`)
 
-## 1. Visual DNA & Audience Fit
-Captures the hypnotic momentum of multi-year data races (Flourish / Financial Times / tech adoption leaderboards). Watching an underdog contender climb from `#5` at the bottom to `#1` at the top builds effortless narrative suspense.
+## Visual DNA & Editorial Authority
+`bar-chart-race` rejects dark-mode dashboard clichés in favor of a **crisp, sunlit Financial Times / Economist
+broadsheet aesthetic (`#F7F4EC`)**.
+Built on warm cotton newsprint with fine ink rules (`#111827`), Georgia serif mastheads, tabular monospace
+index readouts, and a giant subtle year watermark, six competing categories physically glide and swap
+vertical lanes in real time as an underdog challenger climbs from `#6` in `2018` to the `#1 CROWN` in `2026`.
 
-## 2. Palette & Typography Tokens
-- **Arena Ground**: `#0A0F1C` deep midnight navy with dynamic scale gridlines.
-- **Contender Bars**:
-  - `#10B981` emerald (`AI-Native Workflows` — hero climber)
-  - `#38BDF8` sky (`Cloud Collaboration`)
-  - `#A855F7` orchid (`Agency Retainers`)
-  - `#F59E0B` amber (`Desktop Timeline NLE`)
-  - `#F43F5E` rose (`Static Slide Decks`)
-- **Watermark Year**: Giant `2020`–`2026` tabular numeral in bottom-right (`decorative: true`, `12%` alpha).
+## Assigned Palette & Editorial Ink System
+- **Warm Financial Broadsheet (`#F7F4EC`)**:
+  Tactile salmon-cream paper backdrop (`drawPaperBackground`) with subtle cotton fibers—strictly light!
+- **Broadsheet Charcoal Ink (`#111827`)**:
+  Masthead rules, serif headlines, `Legacy NLE` incumbent bar, rank squares, and axis ticks.
+- ** Sovereign Cobalt (`#2563EB`)**:
+  Mid-decade leader `Template SaaS` bar and timeline progress indicator.
+- **Editorial Crimson (`#EF4444`)**:
+  `AI Gacha Clips` surge bar, `⚡ OVERTAKE` mid-race alert badge, and masthead top accent bar.
+- **Challenger Emerald (`#10B981`)**:
+  Hero `Code Motion Engine` bar climbing from `#6` to `#1 CROWN` across the 2026 finish rule.
 
-## 3. Motion Choreography & Camera Rules
-1. **Beat 1 (0–4s · 2020–2022 Early Order)**: Legacy slide decks and desktop tools lead while `AI-Native Workflows` starts at `#5` (`14K`) and begins accelerating.
-2. **Beat 2 (4–8s · 2023–2024 Mid-Pack Overtakes)**: `AI-Native Workflows` overtakes `#4`, `#3`, and `#2` with smooth vertical `y` rank swaps and dynamic axis rescaling.
-3. **Beat 3 (8–12s · 2025–2026 #1 Breakout)**: `AI-Native Workflows` surges past `#1` to `248K` with a `#1 LEADER` crown highlight.
+## Choreography, Typography & Audio Design
+- **Caption Preset**: `"vox_paper"` torn editorial paper strip with warm marker highlight sweep.
+- **Cut Transition**: `"paper"` crisp vertical broadsheet page wipe at `[5.0, 10.0, 15.0]`.
+- **Audio Bed & Foley**: `"editorial_pulse"` BGM accented by `"paper"`, `"type_tick"`, `"whoosh"`,
+  `"ping"`, `"highlighter"`, `"impact"`, and `"stamp"`.
+- **Continuous Rank Interpolation**: Yearly index snapshots (`2018..2026`) interpolate both bar length and
+  vertical rank slot via `Easing.easeInOutCubic`, producing physical lane-change overtakes.
 
-## 4. Dual-Aspect Layout Contract (`16:9` & `9:16`)
-- **`16:9` (1920×1080)**: Wide racing track with rank badges on left, contender labels inside/above bars, and live values at bar tips.
-- **`9:16` (1080×1920)**: Generous 5-slot vertical race card inside `safe` zone with stacked bar header labels so bar tips never clip right bounds.
+## 4-Act Short Film Choreography (20 Seconds)
+1. **Act 0 · `2018` Starting Grid (`0.0s–5.0s`)**
+   - Six video production stacks roll onto the broadsheet grid led by `Legacy NLE` (`#1 · 54.0`) and
+     `Agency Retainers` (`#2 · 43.5`), while `Code Motion Engine` debuts at `#6` (`4.2`) over a giant `2018` watermark.
+2. **Act 1 · `2019 → 2022` Mid-Pack Climb (`5.0s–10.0s`)**
+   - As the year counter advances smoothly to `2022`, `Code Motion Engine` accelerates and swaps vertical
+     ranks past `#6`, `#5`, and `#4` into `#3` (`▲ +3 RANKS`).
+3. **Act 2 · `2023 → 2025` Dramatic `#2` Overtake (`10.0s–15.0s`)**
+   - `Code Motion Engine` surges past `Legacy NLE` into `#2`, triggering an orange-crimson `⚡ OVERTAKE`
+     callout badge while closing rapidly on first place.
+4. **Act 3 · `2026 #1 CROWN` Finish Line Surge (`15.0s–20.0s`)**
+   - Emerald challenger blasts across the checkered `2026` finish line past `Template SaaS` (`72.4` vs `59.4`)
+     with a `#1 CROWN` seal and editorial thesis underline.
 
-## 5. Sound Cues
-- `t=0.25s`: `whoosh` (race start)
-- `t=4.4s`: `pop` (mid-pack overtake)
-- `t=6.4s`: `pop` (#2 overtake)
-- `t=8.6s`: `stamp` (#1 lead capture)
+## Dual-Aspect Layout Rules (`16:9` & `9:16`)
+- **Landscape (`1920×1080`)**:
+  Wide `1640px` editorial chart frame with `280px` right-aligned stack labels and `72px` lane pitch.
+- **Portrait (`1080×1920`)**:
+  Tall broadsheet folio with `245px` label column and `148px` lane pitch keeping all six lanes above `y = H - 355`.
+- Mark the giant background year watermark `decorative: true`, and mark falling rows `decorative: true`
+  during the brief `0.3s` vertical lane-crossing window to avoid transient overlap warnings.
+
+## Anti-Patterns (Strict Prohibitions)
+- **NEVER** render this style on a dark background—the `#F7F4EC` FT/Economist broadsheet is mandatory.
+- **NEVER** call `stage.drawCaptions` or `stage.drawChapterRail`.
+- **NEVER** use `Math.random()` or `Date.now()`.

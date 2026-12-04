@@ -1,0 +1,20 @@
+{
+  "id": "wealth-compounding",
+  "station": "06-finance",
+  "stationTitleEn": "Wall Street Quant, Geopolitics & Empires",
+  "stationTitleZh": "华尔街多屏量化、地缘海峡与商业帝国",
+  "order": 29,
+  "titleEn": "Emerald & Gold Cashflow Flywheel",
+  "titleZh": "暗翠流金资产管道与复利飞轮",
+  "taglineEn": "Deep emerald velvet backdrop, liquid-gold Bezier Sankey cashflow pipes, accelerating compounding flywheel, crossover escape velocity, and 4-pillar vault.",
+  "taglineZh": "暗翠丝绒质感、流金桑基现金流管道、加速旋转复利飞轮、被动收益超越支出的财务逃逸速度交汇点与四支柱资产金库。",
+  "palette": ["#051B14", "#FBBF24", "#34D399", "#065F46", "#F8FAFC"],
+  "bgm": "bento_warm",
+  "bestForEn": ["Personal finance & wealth-building explainers", "Dividend reinvestment, FIRE & asset allocation", "Fintech, private wealth & family office storytelling"],
+  "bestForZh": ["个人财富管理与复利思维深度科普", "资产配置、现金流管道与财务自由拆解", "财富管理机构、ETF 与长线投资方法论"],
+  "demoTitleEn": "Engineering the Financial Escape Velocity Flywheel",
+  "demoTitleZh": "搭建暗翠流金现金流管道与复利逃逸飞轮",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Bezier Sankey Pipes", "Accelerating Flywheel", "Particle Recirculation", "Crossover Curve"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "chalkboard-lecture",
+  "station": "05-handdrawn",
+  "stationTitleEn": "Hand-Drawn Chalk, Marker, Watercolor & Papercraft",
+  "stationTitleZh": "手绘黑板粉笔、白板马克笔、水彩与多层剪纸",
+  "order": 21,
+  "titleEn": "Dusty Green Blackboard Professor",
+  "titleZh": "学院绿黑板粉笔手绘推演",
+  "taglineEn": "Authentic classroom green slate with smudged eraser clouds, floating chalk dust motes, multi-bristle progressive trajectories, and a live chalk professor.",
+  "taglineZh": "真实学院绿黑板肌理、板擦粉尘云雾、空气微尘漂浮、粉笔多笔触轨道渐进推演与手绘教授讲解。",
+  "palette": ["#173125", "#F8FAFC", "#FDE047", "#FDA4AF", "#7DD3FC"],
+  "bgm": "editorial_pulse",
+  "bestForEn": ["Physics, math & STEM intuition explainers", "University lecture & Feynman-style breakdowns", "First-principles engineering thought experiments"],
+  "bestForZh": ["物理数学与硬核科普直觉推演", "名校公开课与费曼学习法拆解", "第一性原理与工程思想实验短片"],
+  "demoTitleEn": "Why Satellites Fall Forever Without Hitting Earth",
+  "demoTitleZh": "牛顿大炮思想实验：为什么卫星一直在坠落却掉不回地面",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Chalk Bristle FX", "Slate Dust Motes", "Orbital Trajectories", "Chalk Professor"]
+}

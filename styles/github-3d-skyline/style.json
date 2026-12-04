@@ -1,0 +1,28 @@
+{
+  "id": "github-3d-skyline",
+  "station": "01-launch",
+  "stationTitleEn": "3D Product & SaaS Launch Reels",
+  "stationTitleZh": "3D 硬件实机与 SaaS 产品发布大片",
+  "order": 4,
+  "titleEn": "Three.js Commit City & Repo Launch",
+  "titleZh": "GitHub 3D 贡献摩天楼与开源官宣片",
+  "taglineEn": "16×7 Three.js emerald commit skyscraper matrix with drone canyon fly-through, 4x golden viral monolith, and 30,000-star launch lockup.",
+  "taglineZh": "16×7 翡翠绿 3D 代码贡献摩天楼矩阵、低空无人机穿梭运镜、4 倍金色爆款发布丰碑与 30,000 Star 开源官宣终章。",
+  "palette": ["#060D14", "#10B981", "#34D399", "#FACC15", "#E2E8F0"],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Open-source GitHub repository announcements",
+    "Developer year-in-review & milestone reels",
+    "CLI, SDK & framework v2.0 release trailers"
+  ],
+  "bestForZh": [
+    "GitHub 开源项目首发与冲榜宣传片",
+    "开发者年度贡献回顾与里程碑短片",
+    "CLI 工具、SDK 与开源框架大版本发布片"
+  ],
+  "demoTitleEn": "Turn Every Commit Into a 3D Open-Source Launch",
+  "demoTitleZh": "从第一行代码到 30,000 Star：GitHub 3D 摩天楼官宣片",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Three.js Skyline", "16x7 Commit Grid", "3D Drone Flythrough", "PRNG Spring Towers"]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "bento-keynote",
+  "station": "01-launch",
+  "stationTitleEn": "3D Product & SaaS Launch Reels",
+  "stationTitleZh": "3D 硬件实机与 SaaS 产品发布大片",
+  "order": 5,
+  "titleEn": "Daylight Titanium Keynote Bento",
+  "titleZh": "苹果发布会级昼光流光 Bento 矩阵",
+  "taglineEn": "Bright architectural silver Apple-keynote Bento grid with 2.3x neural chip macro dive, whip-pan telemetry, and full spec wall reveal.",
+  "taglineZh": "苹果发布会级明亮钛银昼光 Bento 规格矩阵、2.3 倍神经网络芯片微距俯冲、横移甩镜与旗舰参数墙终章。",
+  "palette": ["#ECEFF4", "#0F172A", "#2563EB", "#7C3AED", "#F97316"],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Apple-style hardware & flagship v2.0 keynotes",
+    "AI model benchmark & capability summary walls",
+    "SaaS changelog & multi-feature launch reels"
+  ],
+  "bestForZh": [
+    "苹果风硬件与旗舰产品大版本发布会",
+    "AI 大模型跑分与核心能力全景卡墙",
+    "SaaS 多功能重磅更新与卖点汇总短片"
+  ],
+  "demoTitleEn": "Present Six Flagship Specs in One Keynote Grid",
+  "demoTitleZh": "昼光钛银 Bento 矩阵：六大核心卖点一镜到底",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["2.3x Virtual Camera", "Daylight Bento Grid", "Neural Die Vector", "Whip-Pan Choreography"]
+}

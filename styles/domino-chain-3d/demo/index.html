@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>15 · Three.js Exponential Domino Cascade — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, spring, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawCard } from "/core/runtime/primitives.js";
+  import { createThreeStage, THREE } from "/core/runtime/three-helpers.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "starter-spark", start: 0, end: 5.0 },
+    { id: "cascade-glide", start: 5.0, end: 10.2 },
+    { id: "colossal-slam", start: 10.2, end: 15.2 },
+    { id: "arc-overview", start: 15.2, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "A single domino can topple another slab one point five times its size." },
+    { start: 5.2, end: 9.9, text: "Each collision compounds stored gravitational energy along the curve." },
+    { start: 10.4, end: 14.9, text: "By step nine, a tiny crimson spark brings down a 4.8-meter gold monolith." },
+    { start: 15.4, end: 19.6, text: "Small daily habits, compounded sequentially, create colossal leverage." },
+  ];
+
+  const EVENTS = [
+    { t: 2.3, sfx: "click" },
+    { t: 4.4, sfx: "pop" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 6.4, sfx: "click" },
+    { t: 8.7, sfx: "click" },
+    { t: 10.2, sfx: "shutter" },
+    { t: 11.2, sfx: "riser" },
+    { t: 13.85, sfx: "impact" },
+    { t: 15.2, sfx: "shutter" },
+    { t: 16.5, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "domino-chain-3d",
+    title: "The 1.5x Domino Physics: How Tiny Habits Topple Giants",
+    duration: DURATION,
+    fps: 30,
+    bg: "#EDE7DD",
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  const three = createThreeStage(stage, {
+    alpha: true, fov: 40, shadows: true, exposure: 1.14,
+    skyLight: 0xfffaf0, groundLight: 0xd6cfc2, hemiIntensity: 1.35,
+    keyColor: 0xfffbeb, keyIntensity: 2.35, keyPos: [9, 15, 10],
+    rimColor: 0xf59e0b, rimIntensity: 1.8, rimPos: [-9, 7, -6],
+    fillColor: 0x93c5fd, fillIntensity: 0.9, fillPos: [7, 3, 9],
+  });
+  three.lights.key.shadow.camera.left = -14;
+  three.lights.key.shadow.camera.right = 14;
+  three.lights.key.shadow.camera.top = 14;
+  three.lights.key.shadow.camera.bottom = -14;
+  three.lights.key.shadow.camera.far = 45;
+
+  // 1. Travertine Architectural Gallery Floor & Curved Brass Guide Inlay
+  const floor = new THREE.Mesh(
+    new THREE.CylinderGeometry(16.5, 16.5, 0.24, 72),
+    new THREE.MeshStandardMaterial({ color: 0xe5ded0, roughness: 0.78, metalness: 0.04 })
+  );
+  floor.position.y = -0.12;
+  floor.receiveShadow = true;
+  three.scene.add(floor);
+
+  const floorGrid = new THREE.GridHelper(28, 28, 0xc8bfb0, 0xd8d0c1);
+  floorGrid.position.y = 0.003;
+  three.scene.add(floorGrid);
+
+  // 2. Build 9 Exponentially Scaling 3D Dominoes Along a Sweeping Gallery Arc
+  // Domino #1 = 0.25m (#EF4444 Crimson) -> Domino #9 = 4.80m (#F59E0B Solid Gold PBR)
+  const COUNT = 9;
+  const H_MIN = 0.25;
+  const H_MAX = 4.8;
+  const R_ARC = 6.35;
+  const ARC_CENTER_Z = -2.8;
+
+  function makeSlabFaceTexture(num, heightMeters, bgHex, accentHex, textHex) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 512;
+    const g = c.getContext("2d");
+    g.fillStyle = bgHex;
+    g.fillRect(0, 0, 256, 512);
+    g.strokeStyle = accentHex;
+    g.lineWidth = 12;
+    g.strokeRect(16, 16, 224, 480);
+    g.fillStyle = accentHex;
+    g.fillRect(36, 245, 184, 8);
+    g.fillStyle = textHex;
+    g.font = "900 92px Inter, sans-serif";
+    g.textAlign = "center";
+    g.fillText(`0${num}`, 128, 162);
+    g.font = "800 38px ui-monospace, Menlo, monospace";
+    g.fillStyle = accentHex;
+    g.fillText(`${heightMeters.toFixed(2)}m`, 128, 345);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  const HIT_TIMES = [2.3, 4.35, 5.35, 6.4, 7.5, 8.65, 9.85, 11.05, 12.25];
+  const GOLD_IMPACT_T = 13.85;
+
+  const dominoes = [];
+  let arcDist = 0;
+
+  for (let i = 0; i < COUNT; i++) {
+    const h = H_MIN * Math.pow(H_MAX / H_MIN, i / (COUNT - 1));
+    const w = h * 0.48;
+    const d = h * 0.16;
+
+    if (i > 0) {
+      const prev = dominoes[i - 1];
+      arcDist += prev.h * 0.61 + prev.d * 0.5 + d * 0.5;
+    }
+
+    const theta = -1.08 + arcDist / R_ARC;
+    const posX = Math.sin(theta) * R_ARC;
+    const posZ = Math.cos(theta) * R_ARC + ARC_CENTER_Z;
+    const tx = Math.cos(theta);
+    const tz = -Math.sin(theta);
+    const yaw = Math.atan2(tx, tz);
+
+    let sideColor = 0x18181b;
+    let bgHex = "#18181B";
+    let accentHex = "#F59E0B";
+    let textHex = "#F8FAFC";
+    let metalness = 0.25;
+    let roughness = 0.42;
+
+    if (i === 0) {
+      sideColor = 0xef4444;
+      bgHex = "#EF4444";
+      accentHex = "#FEF2F2";
+      textHex = "#FFFFFF";
+    } else if (i === 3 || i === 7) {
+      sideColor = 0x2563eb;
+      bgHex = "#2563EB";
+      accentHex = "#DBEAFE";
+      textHex = "#FFFFFF";
+    } else if (i === 8) {
+      sideColor = 0xf59e0b;
+      bgHex = "#D97706";
+      accentHex = "#FEF3C7";
+      textHex = "#FFFBEB";
+      metalness = 0.92;
+      roughness = 0.16;
+    }
+
+    const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, metalness, roughness });
+    const faceTex = makeSlabFaceTexture(i + 1, h, bgHex, accentHex, textHex);
+    const faceMat = new THREE.MeshStandardMaterial({
+      map: faceTex, metalness: i === 8 ? 0.78 : 0.2, roughness: i === 8 ? 0.2 : 0.42,
+    });
+
+    const anchorGroup = new THREE.Group();
+    anchorGroup.position.set(posX, 0, posZ);
+    anchorGroup.rotation.y = yaw;
+    three.scene.add(anchorGroup);
+
+    // Exact bottom-front-edge rigid-body pivot (+Z = forward tangent)
+    const pivotGroup = new THREE.Group();
+    pivotGroup.position.set(0, 0, d * 0.5);
+    anchorGroup.add(pivotGroup);
+
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
+    );
+    mesh.position.set(0, h * 0.5, -d * 0.5);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    pivotGroup.add(mesh);
+
+    dominoes.push({
+      index: i, h, w, d, posX, posZ, tx, tz, yaw,
+      anchorGroup, pivotGroup, mesh,
+      hitT: HIT_TIMES[i],
+    });
+  }
+
+  // Brass Pendulum Striker behind Domino #1 (taps at t = 2.3s)
+  const strikerPivot = new THREE.Group();
+  {
+    const d0 = dominoes[0];
+    strikerPivot.position.set(d0.posX - d0.tx * 0.24, 0.52, d0.posZ - d0.tz * 0.24);
+    strikerPivot.rotation.y = d0.yaw;
+    const arm = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 0.36, 10),
+      new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.3 })
+    );
+    arm.position.y = -0.18;
+    const bob = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 18, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.92, roughness: 0.18 })
+    );
+    bob.position.y = -0.36;
+    bob.castShadow = true;
+    strikerPivot.add(arm, bob);
+    three.scene.add(strikerPivot);
+  }
+
+  // Golden Floor Impact Shockwave Ring where Monolith #9 Lands
+  const shockRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.85, 1.0, 64),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+  );
+  shockRing.rotation.x = -Math.PI * 0.5;
+  {
+    const d8 = dominoes[8];
+    shockRing.position.set(d8.posX + d8.tx * 2.5, 0.015, d8.posZ + d8.tz * 2.5);
+  }
+  three.scene.add(shockRing);
+
+  function drawSwissLeader(ctx, pt, bx, by, accent) {
+    ctx.save();
+    ctx.strokeStyle = "#18181B";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(pt.x, pt.y);
+    ctx.lineTo(lerp(pt.x, bx, 0.5), by);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 6.5, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    // Warm Architectural Travertine Stone Gallery Backdrop
+    stage.wrapper.style.background =
+      "radial-gradient(circle at 50% 28%, #FAF7F2 0%, #EDE7DD 62%, #DDD3C3 100%)";
+
+    // Animate Brass Striker tapping Crimson Domino #1 at t = 2.3s
+    if (t < 2.3) {
+      const swing = Easing.easeInCubic(clamp((t - 1.35) / 0.95, 0, 1));
+      strikerPivot.rotation.x = lerp(-0.95, 0.08, swing);
+    } else {
+      const rebound = Easing.easeOutCubic(clamp((t - 2.3) / 0.7, 0, 1));
+      strikerPivot.rotation.x = lerp(0.08, -0.35, rebound);
+    }
+    strikerPivot.visible = act === 0 || act === 3;
+
+    // Update Sequential Bottom-Edge Domino Physics
+    dominoes.forEach((dom, i) => {
+      let tilt = 0;
+      if (t >= dom.hitT) {
+        if (i < COUNT - 1) {
+          const nextHit = dominoes[i + 1].hitT;
+          const contactAngle = 0.52;
+          const restAngle = 1.18;
+          if (t < nextHit) {
+            const k = Easing.easeInCubic(clamp((t - dom.hitT) / (nextHit - dom.hitT), 0, 1));
+            tilt = contactAngle * k;
+          } else {
+            const settle = Easing.easeOutCubic(clamp((t - nextHit) / 1.15, 0, 1));
+            tilt = lerp(contactAngle, restAngle, settle);
+          }
+        } else {
+          // Colossal 4.8m Gold Monolith #9 falls flat (PI / 2) onto travertine floor at GOLD_IMPACT_T
+          const fallP = clamp((t - dom.hitT) / (GOLD_IMPACT_T - dom.hitT), 0, 1);
+          const slam = fallP < 1 ? Math.pow(fallP, 2.35) : 1;
+          tilt = (Math.PI * 0.5) * slam;
+        }
+      }
+      dom.pivotGroup.rotation.x = tilt;
+    });
+
+    // Update Monolith #9 Floor Shockwave Ring
+    if (t >= GOLD_IMPACT_T && t < GOLD_IMPACT_T + 1.4) {
+      const sp = (t - GOLD_IMPACT_T) / 1.4;
+      shockRing.scale.setScalar(lerp(0.5, 5.2, Easing.easeOutCubic(sp)));
+      shockRing.material.opacity = (1 - sp) * 0.82;
+    } else {
+      shockRing.material.opacity = 0;
+    }
+
+    // 4-Act Camera Choreography (always positioned cleanly outside the convex arc so zero slabs occlude the lens!)
+    const zPortrait = isPortrait ? 4.2 : 0;
+    if (act === 0) {
+      // Crisp three-quarter view of Crimson Domino #1 + Brass Pendulum with rising curve of #2-#6 in background!
+      const d0 = dominoes[0];
+      const pull = Easing.easeInOutCubic(clamp((localT - 1.8) / 3.0, 0, 1));
+      three.camera.position.set(
+        d0.posX - lerp(2.1, 2.8, pull) - zPortrait * 0.35,
+        lerp(1.15, 2.1, pull),
+        d0.posZ + lerp(2.2, 3.8, pull) + zPortrait * 0.55
+      );
+      three.camera.lookAt(d0.posX + lerp(0.4, 1.8, pull), lerp(0.35, 0.85, pull), d0.posZ + 0.35);
+    } else if (act === 1) {
+      // Elevated sweeping crane shot outside the arc watching #2 -> #7 topple in sequence!
+      const ang = lerp(-0.68, 0.22, p);
+      const rad = 11.4 + zPortrait * 0.9;
+      three.camera.position.set(
+        Math.sin(ang) * rad,
+        lerp(3.6, 4.8, p),
+        Math.cos(ang) * rad - 1.2
+      );
+      three.camera.lookAt(lerp(-2.2, 1.8, p), lerp(0.9, 1.7, p), 1.2);
+    } else if (act === 2) {
+      // Dramatic gallery wide-low shot as Cobalt #8 topples towering 4.8m Gold Monolith #9!
+      const d8 = dominoes[8];
+      three.camera.position.set(
+        d8.posX + 7.4 + zPortrait * 0.8,
+        lerp(2.6, 3.6, p),
+        d8.posZ + 7.8 + zPortrait * 0.95
+      );
+      three.camera.lookAt(d8.posX + 0.4, lerp(2.2, 1.3, smoothstep(12.2, 14.0, t)), d8.posZ + 0.6);
+    } else {
+      // High gallery masterplan overview of all 9 fallen slabs along the curve
+      const pull = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
+      const ang = lerp(0.12, 0.38, p);
+      const rad = lerp(13.2, 14.6, pull) + zPortrait * 1.25;
+      three.camera.position.set(Math.sin(ang) * rad, lerp(7.8, 9.2, pull), Math.cos(ang) * rad + 1.6);
+      three.camera.lookAt(0.2, isPortrait ? 1.2 : 0.85, 0.9);
+    }
+
+    three.scene.updateMatrixWorld(true);
+    three.render();
+
+    // Heavy Camera Shake on 4.8m Gold Monolith Floor Impact (t = 13.85s)
+    const impactDt = t - GOLD_IMPACT_T;
+    const slamShake = impactDt >= 0 && impactDt < 0.65 ? (1 - impactDt / 0.65) * 22 : 0;
+
+    stage.useCamera({ shake: slamShake, t }, () => {
+      if (act === 0) {
+        const chipY = safe.top + 8;
+        stage.drawChip("GEOMETRIC AMPLIFICATION · 1.5x HEIGHT LEVERAGE", W * 0.5, chipY, {
+          align: "center", bg: "#18181B", border: "#18181B",
+          color: "#FAF7F2", dotColor: "#EF4444", size: isPortrait ? 19 : 18,
+        });
+        stage.drawText("One Tiny Spark Starts the Chain", W * 0.5, chipY + (isPortrait ? 106 : 110), {
+          size: isPortrait ? 52 : 64, weight: 900, letterSpacing: -1.8, color: "#18181B",
+          align: "center", maxWidth: safe.w - 28, role: "headline",
+        });
+
+        const d0Top = new THREE.Vector3(0, dominoes[0].h, 0).applyMatrix4(dominoes[0].mesh.matrixWorld);
+        const pt0 = three.project(d0Top);
+        const tagX = isPortrait ? W * 0.5 : safe.left + 230;
+        const tagY = isPortrait ? H * 0.7 : H * 0.72;
+        drawSwissLeader(ctx, pt0, tagX, tagY + 18, "#EF4444");
+        stage.drawChip("DOMINO #01 · 0.25m STARTER TRIGGER", tagX, tagY, {
+          align: "center", bg: "#FFFFFF", border: "#18181B", color: "#18181B", dotColor: "#EF4444", size: 19,
+        });
+      } else if (act === 1) {
+        const activeIdx = Math.min(6, Math.max(2, Math.floor(lerp(2, 6.4, p))));
+        const activeDom = dominoes[activeIdx];
+        const topWorld = new THREE.Vector3(0, activeDom.h * 0.45, 0).applyMatrix4(activeDom.mesh.matrixWorld);
+        const pt = three.project(topWorld);
+
+        const cardW = isPortrait ? safe.w - 24 : 480;
+        const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
+        const cardY = safe.top + 14;
+
+        drawSwissLeader(ctx, pt, isPortrait ? W * 0.5 : cardX, cardY + 58, "#2563EB");
+        drawCard(ctx, cardX, cardY, cardW, 118, {
+          radius: 12, fill: "rgba(255,255,255,0.94)", stroke: "#18181B", strokeWidth: 2.5, accentTop: "#2563EB",
+        });
+        const forceMult = Math.pow(1.5, activeIdx).toFixed(1);
+        stage.drawText(`SLAB #0${activeIdx + 1} · ${activeDom.h.toFixed(2)}m (${forceMult}x SCALE)`, cardX + 22, cardY + 50, {
+          size: isPortrait ? 25 : 27, weight: 900, color: "#18181B", maxWidth: cardW - 44,
+        });
+        stage.drawText("EACH COLLISION UNLOCKS 1.5x TALLER MASS", cardX + 22, cardY + 90, {
+          size: 17, weight: 800, family: "ui-monospace, Menlo, monospace", color: "#2563EB", maxWidth: cardW - 44,
+        });
+      } else if (act === 2) {
+        const goldWorld = new THREE.Vector3(0, dominoes[8].h * 0.35, 0).applyMatrix4(dominoes[8].mesh.matrixWorld);
+        const goldPt = three.project(goldWorld);
+
+        const cardW = isPortrait ? safe.w - 24 : 510;
+        const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.left;
+        const cardY = safe.top + 14;
+
+        drawSwissLeader(ctx, goldPt, cardX + cardW * 0.5, cardY + 118, "#F59E0B");
+        drawCard(ctx, cardX, cardY, cardW, 122, {
+          radius: 12, fill: "#18181B", stroke: "#F59E0B", strokeWidth: 2.5, accentTop: "#F59E0B",
+        });
+        stage.drawText("MONOLITH #09 · 4.80m SOLID GOLD", cardX + 22, cardY + 52, {
+          size: isPortrait ? 26 : 28, weight: 900, color: "#FAF7F2", maxWidth: cardW - 44,
+        });
+        const status = t >= GOLD_IMPACT_T ? "IMPACT DELIVERED · 19.2x HEIGHT RATIO" : "CRITICAL TIPPING POINT REACHED";
+        stage.drawText(status, cardX + 22, cardY + 94, {
+          size: 17, weight: 800, family: "ui-monospace, Menlo, monospace", color: "#FBBF24", maxWidth: cardW - 44,
+        });
+      } else {
+        const topY = safe.top + 10;
+        stage.drawText("Small Daily Habits -> Colossal Leverage", W * 0.5, topY + 46, {
+          size: isPortrait ? 46 : 60, weight: 900, letterSpacing: -1.6, color: "#18181B",
+          align: "center", maxWidth: safe.w - 24, role: "headline",
+        });
+        const pills = [
+          { label: "#01 · 0.25m DAILY SPARK", dot: "#EF4444" },
+          { label: "1.5x STEP AMPLIFICATION", dot: "#2563EB" },
+          { label: "#09 · 4.80m GOLD OUTCOME", dot: "#F59E0B" },
+        ];
+        pills.forEach((pl, i) => {
+          const cx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 410;
+          const cy = isPortrait ? topY + 92 + i * 56 : topY + 90;
+          stage.drawChip(pl.label, cx, cy, {
+            align: "center", bg: "rgba(255,255,255,0.92)", border: "#18181B",
+            color: "#18181B", dotColor: pl.dot, size: isPortrait ? 19 : 18,
+          });
+        });
+      }
+    });
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.14 });
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", {
+      bg: "#18181B", accent: "#EF4444", color: "#FAF7F2",
+    });
+    drawCutTransition(stage, t, [5.0, 10.2, 15.2], "shutter", {
+      color: "#EF4444", secondary: "#18181B", window: 0.2,
+    });
+  });
+</script>
+</body>
+</html>

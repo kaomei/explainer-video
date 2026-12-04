@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>21 · Dusty Green Blackboard Professor — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, Easing, createRng, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawRadialGlow } from "/core/runtime/primitives.js";
+  import { drawChalkStroke, drawSketchCircle, drawSketchCharacter, drawWatercolorWash } from "/core/runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "hook", start: 0.0, end: 5.0 },
+    { id: "orbits", start: 5.0, end: 10.0 },
+    { id: "professor", start: 10.0, end: 15.0 },
+    { id: "takeaway", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Imagine firing a cannon horizontally from the tallest mountain on Earth." },
+    { start: 5.20, end: 9.75, text: "At four kilometers per second it crashes—at seven point eight, Earth curves away beneath it." },
+    { start: 10.20, end: 14.75, text: "Gravity still pulls straight down, yet forward speed matches the planet's exact curvature." },
+    { start: 15.20, end: 19.65, text: "An orbit isn't zero gravity—it is falling forever and perpetually missing the ground." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "paper" }, { t: 2.3, sfx: "pop" }, { t: 5.0, sfx: "whoosh" },
+    { t: 6.1, sfx: "click" }, { t: 7.4, sfx: "riser" }, { t: 8.8, sfx: "ping" },
+    { t: 10.0, sfx: "whoosh" }, { t: 11.4, sfx: "highlighter" }, { t: 15.0, sfx: "stamp" }, { t: 16.4, sfx: "chime" },
+  ];
+
+  const PALETTE = { slate: "#173125", white: "#F8FAFC", yellow: "#FDE047", pink: "#FDA4AF", blue: "#7DD3FC" };
+  const CHALK_FONT = 'Georgia, "Times New Roman", serif';
+  const NOTE_FONT = '"Marker Felt", "Comic Sans MS", Georgia, serif';
+
+  const stage = new ExplainerStage({
+    id: "chalkboard-lecture",
+    title: "Why Satellites Fall Forever Without Hitting Earth",
+    duration: DURATION,
+    fps: 30,
+    bg: PALETTE.slate,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  const dustRng = createRng(2109);
+  const DUST_MOTES = Array.from({ length: 48 }, () => ({
+    u: dustRng(), v: dustRng(), r: 1.1 + dustRng() * 2.4,
+    speedY: 0.012 + dustRng() * 0.022, phase: dustRng() * TAU,
+    alpha: 0.14 + dustRng() * 0.28, tint: dustRng() > 0.78 ? PALETTE.yellow : PALETTE.white,
+  }));
+
+  const SMUDGES = [
+    { u: 0.24, v: 0.28, rx: 240, ry: 115, seed: 41 },
+    { u: 0.74, v: 0.34, rx: 270, ry: 130, seed: 53 },
+    { u: 0.48, v: 0.62, rx: 310, ry: 145, seed: 67 },
+    { u: 0.22, v: 0.74, rx: 210, ry: 95, seed: 79 },
+    { u: 0.81, v: 0.72, rx: 225, ry: 105, seed: 83 },
+  ];
+
+  function buildArcPoints(cx, cy, r0, r1, a0, a1, steps = 36) {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const a = lerp(a0, a1, u);
+      const r = lerp(r0, r1, Math.pow(u, 1.55));
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return pts;
+  }
+
+  function drawChalkArrow(ctx, x1, y1, x2, y2, progress, color, width = 4, seed = 31) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0.02) return;
+    drawChalkStroke(ctx, [[x1, y1], [x2, y2]], p, { color, width, seed });
+    if (p > 0.75) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const head = 15;
+      drawChalkStroke(
+        ctx,
+        [[x2 - Math.cos(ang - 0.48) * head, y2 - Math.sin(ang - 0.48) * head], [x2, y2], [x2 - Math.cos(ang + 0.48) * head, y2 - Math.sin(ang + 0.48) * head]],
+        (p - 0.75) / 0.25,
+        { color, width: width * 0.9, seed: seed + 5 }
+      );
+    }
+  }
+
+  function drawChalkBox(ctx, x, y, w, h, progress, color, width = 4.2, seed = 91) {
+    const pts = [[x, y], [x + w, y - 2], [x + w + 2, y + h], [x - 2, y + h + 1], [x, y - 3]];
+    drawChalkStroke(ctx, pts, progress, { color, width, seed, roughness: 2.1 });
+  }
+
+  function drawBlackboardBackdrop(ctx, W, H, t) {
+    ctx.fillStyle = PALETTE.slate;
+    ctx.fillRect(0, 0, W, H);
+    drawRadialGlow(ctx, W * 0.48, H * 0.45, Math.max(W, H) * 0.62, "#28523E", 0.34);
+
+    for (const s of SMUDGES) {
+      drawWatercolorWash(ctx, s.u * W, s.v * H, s.rx, s.ry, PALETTE.white, { layers: 3, alpha: 0.024, seed: s.seed });
+    }
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.025)";
+    ctx.lineWidth = 46;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      const sx = W * (0.12 + i * 0.16);
+      const sy = H * (0.18 + (i % 2) * 0.34);
+      ctx.beginPath();
+      ctx.moveTo(sx - 90, sy + 42);
+      ctx.lineTo(sx + 110, sy - 38);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    stage.drawText("∫ F·dr = ΔK", W * 0.11, H * 0.15, { size: 24, style: "italic", family: CHALK_FONT, color: "rgba(248,250,252,0.08)", decorative: true });
+    stage.drawText("T² ∝ a³", W * 0.84, H * 0.17, { size: 24, style: "italic", family: CHALK_FONT, color: "rgba(248,250,252,0.08)", decorative: true });
+
+    ctx.save();
+    for (const m of DUST_MOTES) {
+      const mx = ((m.u + Math.sin(t * 0.45 + m.phase) * 0.018 + 1) % 1) * W;
+      const my = ((m.v - t * m.speedY + 10) % 1) * (H - 36);
+      const twinkle = 0.65 + 0.35 * Math.sin(t * 2.1 + m.phase);
+      ctx.fillStyle = withAlpha(m.tint, m.alpha * twinkle);
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const railH = 22, ry = H - railH;
+    ctx.save();
+    ctx.fillStyle = "#4A2E1B";
+    ctx.fillRect(0, ry, W, railH);
+    ctx.fillStyle = "#6E472B";
+    ctx.fillRect(0, ry, W, 5);
+    const sticks = [
+      { x: W * 0.18, c: PALETTE.white, w: 46 }, { x: W * 0.23, c: PALETTE.yellow, w: 38 },
+      { x: W * 0.68, c: PALETTE.pink, w: 42 }, { x: W * 0.73, c: PALETTE.blue, w: 36 },
+    ];
+    for (const st of sticks) {
+      ctx.fillStyle = st.c;
+      ctx.beginPath();
+      ctx.roundRect(st.x, ry - 6, st.w, 7, 3);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#292524";
+    ctx.fillRect(W * 0.81, ry - 14, 68, 14);
+    ctx.fillStyle = "#A16207";
+    ctx.fillRect(W * 0.81, ry - 18, 68, 5);
+    ctx.restore();
+  }
+
+  function drawChalkEarthAndCannon(ctx, cx, cy, r, progress, fireP = 0) {
+    if (progress > 0.35) {
+      const hp = clamp((progress - 0.35) / 0.5, 0, 1);
+      for (let i = -4; i <= 4; i++) {
+        const yOff = i * (r * 0.18);
+        const halfChord = Math.sqrt(Math.max(0, r * r - yOff * yOff));
+        drawChalkStroke(ctx, [[cx + halfChord * 0.15, cy + yOff], [cx + halfChord * 0.88, cy + yOff + 8]], hp, { color: PALETTE.blue, width: 2.2, alpha: 0.24, seed: 120 + i });
+      }
+    }
+    if (progress > 0.45) {
+      const cp = clamp((progress - 0.45) / 0.45, 0, 1);
+      drawChalkStroke(ctx, [[cx - r * 0.48, cy - r * 0.25], [cx - r * 0.18, cy - r * 0.38], [cx - r * 0.08, cy - r * 0.05], [cx - r * 0.32, cy + r * 0.22], [cx - r * 0.52, cy + r * 0.04]], cp, { color: PALETTE.blue, width: 3.2, alpha: 0.52, seed: 141 });
+      drawChalkStroke(ctx, [[cx + r * 0.12, cy - r * 0.18], [cx + r * 0.42, cy - r * 0.08], [cx + r * 0.28, cy + r * 0.34]], cp, { color: PALETTE.blue, width: 3.0, alpha: 0.45, seed: 149 });
+    }
+
+    drawSketchCircle(ctx, cx, cy, r, r, progress, { chalk: true, color: PALETTE.white, width: 5.2, wobble: 2.8, seed: 101 });
+
+    const mH = r * 0.34, mp = clamp((progress - 0.3) / 0.5, 0, 1), peakY = cy - r - mH;
+    drawChalkStroke(ctx, [[cx - r * 0.22, cy - r * 0.97], [cx - 4, peakY], [cx + r * 0.22, cy - r * 0.97]], mp, { color: PALETTE.white, width: 4.5, seed: 162 });
+
+    if (mp > 0.55) {
+      const kp = (mp - 0.55) / 0.45;
+      drawChalkStroke(ctx, [[cx - 14, peakY - 12], [cx + 28, peakY - 15], [cx + 28, peakY - 4], [cx - 14, peakY - 2], [cx - 14, peakY - 12]], kp, { color: PALETTE.yellow, width: 3.6, seed: 173 });
+      drawSketchCircle(ctx, cx - 4, peakY - 1, 9, 9, kp, { chalk: true, color: PALETTE.pink, width: 3.2, seed: 177 });
+    }
+    if (fireP > 0.01) {
+      drawSketchCircle(ctx, cx + 36 + fireP * 26, peakY - 11, 8 + fireP * 11, 7 + fireP * 9, clamp(1.2 - fireP, 0.2, 1), {
+        chalk: true, color: PALETTE.white, width: 2.5, alpha: clamp(1 - fireP * 0.75, 0, 0.75), seed: 188,
+      });
+    }
+    return { muzzleX: cx + 30, muzzleY: peakY - 10, orbitR: r + mH + 10 };
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    drawBlackboardBackdrop(ctx, W, H, t);
+
+    if (act === 0) {
+      // ACT 0: Cold Open — "WHY ORBITS NEVER FALL" + Newton's Cannonball Mountain
+      stage.useCamera({ zoom: lerp(1.04, 1.0, Easing.easeOutCubic(p)), y: lerp(-8, 0, p), t }, () => {
+        const kickerY = isPortrait ? safe.top + 6 : safe.top - 6;
+        stage.drawChip("LECTURE 01 · NEWTON'S CANNONBALL (1687)", W * 0.5, kickerY, {
+          align: "center", bg: "rgba(248, 250, 252, 0.08)", border: "rgba(253, 224, 71, 0.5)",
+          color: PALETTE.yellow, family: CHALK_FONT, size: isPortrait ? 19 : 18, alpha: clamp(localT * 2.4, 0, 1),
+        });
+
+        const titleY = kickerY + (isPortrait ? 98 : 94);
+        stage.drawText("WHY ORBITS NEVER FALL", W * 0.5, titleY, {
+          size: isPortrait ? 58 : 70, weight: 800, family: CHALK_FONT, color: PALETTE.white,
+          align: "center", maxWidth: safe.w - 30, alpha: clamp((localT - 0.15) * 2.2, 0, 1), role: "headline",
+        });
+
+        const ulW = isPortrait ? 680 : 820;
+        drawChalkStroke(ctx, [[W * 0.5 - ulW * 0.5, titleY + 18], [W * 0.5 + ulW * 0.5, titleY + 15]], clamp((localT - 0.45) / 0.9, 0, 1), { color: PALETTE.yellow, width: 5, seed: 201 });
+        drawChalkStroke(ctx, [[W * 0.5 - ulW * 0.42, titleY + 29], [W * 0.5 + ulW * 0.44, titleY + 27]], clamp((localT - 0.65) / 0.85, 0, 1), { color: PALETTE.yellow, width: 3.2, seed: 207 });
+
+        const earthX = isPortrait ? W * 0.5 : W * 0.52, earthY = isPortrait ? H * 0.56 : H * 0.65, earthR = isPortrait ? 185 : 182;
+        const drawP = clamp((localT - 0.35) / 1.4, 0, 1), fireP = clamp((localT - 2.25) / 1.5, 0, 1);
+        const cannon = drawChalkEarthAndCannon(ctx, earthX, earthY, earthR, drawP, fireP);
+
+        if (fireP > 0) {
+          const arcPts = buildArcPoints(earthX, earthY, cannon.orbitR, earthR, -Math.PI * 0.47, 0.08, 28);
+          drawChalkStroke(ctx, arcPts, fireP, { color: PALETTE.yellow, width: 4.8, seed: 219 });
+          const tip = arcPts[Math.min(arcPts.length - 1, Math.floor(fireP * (arcPts.length - 1)))];
+          ctx.fillStyle = PALETTE.yellow;
+          ctx.beginPath();
+          ctx.arc(tip[0], tip[1], 8, 0, TAU);
+          ctx.fill();
+        }
+
+        const noteAlpha = clamp((localT - 1.3) * 1.8, 0, 1);
+        if (isPortrait) {
+          const ny = earthY + earthR + 92;
+          stage.drawText("Mt. Newton Thought Experiment", W * 0.5, ny, { size: 32, weight: 700, style: "italic", family: NOTE_FONT, color: PALETTE.blue, align: "center", maxWidth: safe.w - 40, alpha: noteAlpha });
+          stage.drawText("What if horizontal speed outruns the fall?", W * 0.5, ny + 54, { size: 27, weight: 600, family: CHALK_FONT, color: PALETTE.pink, align: "center", maxWidth: safe.w - 40, alpha: noteAlpha });
+        } else {
+          const nx = safe.left + 44, ny = H * 0.47;
+          stage.drawText("Mt. Newton (1687)", nx, ny, { size: 34, weight: 700, style: "italic", family: NOTE_FONT, color: PALETTE.blue, maxWidth: 460, alpha: noteAlpha });
+          stage.drawText("Fire faster sideways", nx, ny + 54, { size: 28, weight: 600, family: CHALK_FONT, color: PALETTE.pink, maxWidth: 460, alpha: noteAlpha });
+          drawChalkArrow(ctx, nx + 310, ny - 14, earthX - 38, cannon.muzzleY, clamp((localT - 1.5) / 0.8, 0, 1), PALETTE.blue, 3.6, 233);
+        }
+      });
+    } else if (act === 1) {
+      // ACT 1: Progressive Chalk Trajectories (4.0 km/s, 6.2 km/s, 7.8 km/s full orbit)
+      stage.drawText("VELOCITY DECIDES CRASH VS. ORBIT", W * 0.5, isPortrait ? safe.top + 42 : safe.top + 38, {
+        size: isPortrait ? 44 : 52, weight: 800, family: CHALK_FONT, color: PALETTE.white, align: "center", maxWidth: safe.w - 30, role: "headline",
+      });
+
+      const earthX = isPortrait ? W * 0.5 : W * 0.37, earthY = isPortrait ? H * 0.43 : H * 0.56, earthR = isPortrait ? 142 : 154;
+      const cannon = drawChalkEarthAndCannon(ctx, earthX, earthY, earthR, 1, clamp(localT / 1.2, 0, 1));
+      const orbitR = cannon.orbitR;
+
+      const p1 = clamp((localT - 0.25) / 0.95, 0, 1);
+      const pts1 = buildArcPoints(earthX, earthY, orbitR, earthR + 3, -Math.PI * 0.46, -0.22, 26);
+      drawChalkStroke(ctx, pts1, p1, { color: PALETTE.pink, width: 4.4, seed: 301 });
+      if (p1 > 0.92) {
+        const end1 = pts1[pts1.length - 1];
+        drawChalkStroke(ctx, [[end1[0] - 9, end1[1] - 9], [end1[0] + 9, end1[1] + 9]], 1, { color: PALETTE.pink, width: 4 });
+        drawChalkStroke(ctx, [[end1[0] + 9, end1[1] - 9], [end1[0] - 9, end1[1] + 9]], 1, { color: PALETTE.pink, width: 4 });
+      }
+
+      const p2 = clamp((localT - 1.15) / 1.15, 0, 1);
+      const pts2 = buildArcPoints(earthX, earthY, orbitR, earthR + 3, -Math.PI * 0.46, Math.PI * 0.62, 38);
+      drawChalkStroke(ctx, pts2, p2, { color: PALETTE.blue, width: 4.4, seed: 317 });
+      if (p2 > 0.92) {
+        const end2 = pts2[pts2.length - 1];
+        drawChalkStroke(ctx, [[end2[0] - 9, end2[1] - 9], [end2[0] + 9, end2[1] + 9]], 1, { color: PALETTE.blue, width: 4 });
+        drawChalkStroke(ctx, [[end2[0] + 9, end2[1] - 9], [end2[0] - 9, end2[1] + 9]], 1, { color: PALETTE.blue, width: 4 });
+      }
+
+      const p3 = clamp((localT - 2.15) / 1.65, 0, 1);
+      const orbitPts = Array.from({ length: 57 }, (_, i) => {
+        const a = -Math.PI * 0.48 + (i / 56) * TAU;
+        return [earthX + Math.cos(a) * orbitR, earthY + Math.sin(a) * orbitR];
+      });
+      drawChalkStroke(ctx, orbitPts, p3, { color: PALETTE.yellow, width: 5.6, seed: 331 });
+
+      if (p3 > 0.05) {
+        const satAng = -Math.PI * 0.48 + (p3 < 1 ? p3 * TAU : TAU + (localT - 3.8) * 1.9);
+        const sx = earthX + Math.cos(satAng) * orbitR, sy = earthY + Math.sin(satAng) * orbitR;
+        drawRadialGlow(ctx, sx, sy, 34, PALETTE.yellow, 0.42);
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 9.5, 0, TAU);
+        ctx.fill();
+        if (p3 > 0.65) {
+          drawChalkArrow(ctx, sx, sy, sx - Math.sin(satAng) * 64, sy + Math.cos(satAng) * 64, 1, PALETTE.blue, 3.4, 341);
+          drawChalkArrow(ctx, sx, sy, lerp(sx, earthX, 0.34), lerp(sy, earthY, 0.34), 1, PALETTE.pink, 3.4, 349);
+        }
+      }
+
+      const trials = [
+        { speed: "v = 4.0 km/s", desc: "Too slow — hits crust nearby", color: PALETTE.pink, delay: 0.3 },
+        { speed: "v = 6.2 km/s", desc: "Halfway around — still crashes", color: PALETTE.blue, delay: 1.2 },
+        { speed: "v = 7.8 km/s", desc: "CLOSED ORBIT — never lands!", color: PALETTE.yellow, delay: 2.2 },
+      ];
+      trials.forEach((tr, idx) => {
+        const reveal = clamp((localT - tr.delay) * 2.2, 0, 1);
+        if (reveal <= 0.05) return;
+        const lx = isPortrait ? safe.left + 36 : W * 0.62;
+        const ly = isPortrait ? earthY + orbitR + 82 + idx * 124 : H * 0.31 + idx * 165;
+        const boxW = isPortrait ? safe.w - 72 : 580;
+        drawChalkBox(ctx, lx, ly - 44, boxW, 96, reveal, tr.color, idx === 2 ? 4.8 : 3.2, 360 + idx * 13);
+        stage.drawText(tr.speed, lx + 26, ly - 4, { size: isPortrait ? 31 : 34, weight: 800, family: CHALK_FONT, color: tr.color, maxWidth: boxW - 52, alpha: reveal });
+        stage.drawText(tr.desc, lx + 26, ly + 36, { size: isPortrait ? 24 : 25, weight: 600, family: NOTE_FONT, color: PALETTE.white, maxWidth: boxW - 52, alpha: reveal });
+      });
+    } else if (act === 2) {
+      // ACT 2: Chalk Professor ("idea" pose) + Gravitational Balance Diagram (F = GMm/r^2)
+      stage.drawText("THE EXACT BALANCE OF FREE FALL", W * 0.5, isPortrait ? safe.top + 42 : safe.top + 38, {
+        size: isPortrait ? 44 : 54, weight: 800, family: CHALK_FONT, color: PALETTE.white, align: "center", maxWidth: safe.w - 30, role: "headline",
+      });
+
+      drawSketchCharacter(ctx, isPortrait ? W * 0.25 : W * 0.19, isPortrait ? H * 0.34 : H * 0.62, isPortrait ? 1.28 : 1.48, "idea", t, {
+        chalk: true, color: PALETTE.white, accent: PALETTE.yellow, progress: clamp(localT * 1.6, 0, 1),
+      });
+
+      const gx = isPortrait ? W * 0.64 : W * 0.44, gy = isPortrait ? H * 0.34 : H * 0.42;
+      drawChalkStroke(ctx, [[gx - 125, gy + 52], [gx - 40, gy + 18], [gx + 55, gy + 16], [gx + 135, gy + 56]], clamp((localT - 0.3) / 1.0, 0, 1), { color: PALETTE.white, width: 4.2, seed: 411 });
+      drawChalkArrow(ctx, gx - 95, gy + 26, gx + 95, gy + 26, clamp((localT - 0.6) / 0.8, 0, 1), PALETTE.blue, 3.8, 419);
+      drawChalkArrow(ctx, gx + 95, gy + 26, gx + 95, gy + 64, clamp((localT - 0.9) / 0.7, 0, 1), PALETTE.pink, 3.8, 423);
+      stage.drawText("8 km forward  →  5 m curve drop", gx, gy - 22, {
+        size: isPortrait ? 25 : 27, weight: 700, style: "italic", family: NOTE_FONT, color: PALETTE.blue, align: "center", maxWidth: isPortrait ? 520 : 480, alpha: clamp((localT - 0.7) * 2, 0, 1),
+      });
+
+      const bx = isPortrait ? safe.left + 28 : W * 0.56, by = isPortrait ? H * 0.51 : H * 0.31;
+      const bw = isPortrait ? safe.w - 56 : 690, bh = isPortrait ? 430 : 455, eqX = bx + bw * 0.5;
+      drawChalkBox(ctx, bx, by, bw, bh, clamp((localT - 0.5) / 1.1, 0, 1), PALETTE.yellow, 4.6, 441);
+
+      stage.drawText("F  =  G · M · m / r²", eqX, by + 98, { size: isPortrait ? 48 : 54, weight: 800, style: "italic", family: CHALK_FONT, color: PALETTE.yellow, align: "center", maxWidth: bw - 48, alpha: clamp((localT - 0.9) * 2.2, 0, 1) });
+      drawChalkStroke(ctx, [[bx + 48, by + 136], [bx + bw - 48, by + 136]], clamp((localT - 1.3) / 0.8, 0, 1), { color: PALETTE.white, width: 2.6, alpha: 0.5, seed: 452 });
+      stage.drawText("Gravity Pull  =  Centripetal Curve", eqX, by + 198, { size: isPortrait ? 28 : 30, weight: 700, family: NOTE_FONT, color: PALETTE.white, align: "center", maxWidth: bw - 52, alpha: clamp((localT - 1.5) * 2.2, 0, 1) });
+      stage.drawText("m · v² / r  =  G · M · m / r²", eqX, by + 278, { size: isPortrait ? 34 : 38, weight: 700, style: "italic", family: CHALK_FONT, color: PALETTE.blue, align: "center", maxWidth: bw - 52, alpha: clamp((localT - 2.0) * 2.2, 0, 1) });
+      stage.drawText("v  =  √( G · M / r )  ≈  7.8 km/s", eqX, by + 368, { size: isPortrait ? 34 : 38, weight: 800, family: CHALK_FONT, color: PALETTE.pink, align: "center", maxWidth: bw - 52, alpha: clamp((localT - 2.6) * 2.2, 0, 1) });
+    } else {
+      // ACT 3: Double-Circled Golden Chalk Takeaway Box
+      const pop = spring(localT * 1.35, { stiffness: 150, damping: 16 });
+      const emblemY = isPortrait ? safe.top + 135 : safe.top + 108, emblemR = isPortrait ? 52 : 46;
+
+      drawSketchCircle(ctx, W * 0.5, emblemY, emblemR, emblemR, clamp(localT * 2, 0, 1), { chalk: true, color: PALETTE.blue, width: 3.8, seed: 501 });
+      drawSketchCircle(ctx, W * 0.5, emblemY, emblemR + 28, emblemR + 28, clamp((localT - 0.2) * 1.8, 0, 1), { chalk: true, color: PALETTE.yellow, width: 4.0, seed: 509 });
+      ctx.fillStyle = PALETTE.yellow;
+      ctx.beginPath();
+      ctx.arc(W * 0.5 + Math.cos(t * 1.8) * (emblemR + 28), emblemY + Math.sin(t * 1.8) * (emblemR + 28), 7.5, 0, TAU);
+      ctx.fill();
+
+      const boxW = isPortrait ? safe.w - 40 : 1260, boxH = isPortrait ? 390 : 320;
+      const boxX = W * 0.5 - boxW * 0.5, boxY = isPortrait ? H * 0.36 : H * 0.33;
+      drawChalkBox(ctx, boxX, boxY, boxW, boxH, clamp(localT / 1.1, 0, 1), PALETTE.yellow, 5.4, 521);
+      drawChalkBox(ctx, boxX + 14, boxY + 14, boxW - 28, boxH - 28, clamp((localT - 0.25) / 1.0, 0, 1), PALETTE.yellow, 3.2, 533);
+      drawSketchCircle(ctx, W * 0.5, boxY + boxH * 0.5, boxW * 0.47, boxH * 0.48, clamp((localT - 0.5) / 1.2, 0, 1), { chalk: true, color: PALETTE.pink, width: 2.6, alpha: 0.45, seed: 547 });
+
+      stage.drawText("FIRST-PRINCIPLES TAKEAWAY", W * 0.5, boxY + 78, { size: isPortrait ? 24 : 25, weight: 800, letterSpacing: 3, family: CHALK_FONT, color: PALETTE.blue, align: "center", maxWidth: boxW - 60, alpha: clamp(pop, 0, 1) });
+      stage.drawText("Orbit Is Falling — And Missing Earth.", W * 0.5, boxY + (isPortrait ? 185 : 172), { size: isPortrait ? 52 : 62, weight: 800, family: CHALK_FONT, color: PALETTE.white, align: "center", maxWidth: boxW - 72, alpha: clamp(pop, 0, 1), role: "headline" });
+      stage.drawText("7.8 km/s horizontal velocity matches Earth's 5 m curvature drop every second.", W * 0.5, boxY + (isPortrait ? 286 : 252), { size: isPortrait ? 26 : 30, weight: 700, style: "italic", family: NOTE_FONT, color: PALETTE.yellow, align: "center", maxWidth: boxW - 80, alpha: clamp((localT - 0.55) * 2.0, 0, 1) });
+
+      const pills = ["90 MIN PER ORBIT", "ZERO ENGINE THRUST", "PERPETUAL FREE FALL"];
+      const pillBaseY = boxY + boxH + (isPortrait ? 64 : 58);
+      pills.forEach((label, idx) => {
+        stage.drawChip(label, isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 380, isPortrait ? pillBaseY + idx * 62 : pillBaseY, {
+          align: "center", bg: "rgba(248, 250, 252, 0.09)", border: idx === 1 ? PALETTE.yellow : PALETTE.blue,
+          color: idx === 1 ? PALETTE.yellow : PALETTE.white, family: CHALK_FONT, size: isPortrait ? 21 : 20,
+          alpha: clamp((localT - 0.8 - idx * 0.15) * 2.2, 0, 1),
+        });
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.36, grain: 0.18 });
+    drawStyledCaptions(stage, t, CAPTIONS, "chalk_dust", { color: PALETTE.white, accent: PALETTE.yellow });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "iris", { color: "#0B1912", window: 0.24 });
+  });
+</script>
+</body>
+</html>

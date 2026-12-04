@@ -3,7 +3,8 @@
  * explainer-video · scripts/build-gallery.mjs
  * Builds the standalone, subpath-safe 60fps Interactive GitHub Pages Showcase into `docs/`.
  * Rewrites `/core/runtime/` and `/node_modules/three/` imports into relative paths under `docs/`
- * so every single style plays live at 60fps on `https://<user>.github.io/explainer-video/`!
+ * so all 50 styles (2D, Three.js PBR 3D, GLSL Shaders, Hand-Drawn & Craft) play live at 60fps
+ * on `https://<user>.github.io/explainer-video/` and locally!
  */
 
 import fs from "node:fs";
@@ -34,7 +35,7 @@ export function buildGallerySite() {
   const logoSrc = path.join(REPO_ROOT, "assets/logo.svg");
   if (fs.existsSync(logoSrc)) fs.copyFileSync(logoSrc, path.join(DOCS_DIR, "logo.svg"));
 
-  // 1. Copy runtime & Three.js into docs/runtime and docs/vendor
+  // 1. Copy runtime & Three.js into docs/runtime and docs/vendor (rewriting three-helpers.js relative path!)
   copyDirRecursive(path.join(REPO_ROOT, "core/runtime"), path.join(DOCS_DIR, "runtime"));
   fs.mkdirSync(path.join(DOCS_DIR, "vendor"), { recursive: true });
   const threeSrc = path.join(REPO_ROOT, "node_modules/three/build/three.module.js");
@@ -42,14 +43,24 @@ export function buildGallerySite() {
   if (fs.existsSync(threeSrc)) fs.copyFileSync(threeSrc, path.join(DOCS_DIR, "vendor/three.module.js"));
   if (fs.existsSync(threeCore)) fs.copyFileSync(threeCore, path.join(DOCS_DIR, "vendor/three.core.js"));
 
+  const threeHelpersInDocs = path.join(DOCS_DIR, "runtime/three-helpers.js");
+  if (fs.existsSync(threeHelpersInDocs)) {
+    const patched = fs
+      .readFileSync(threeHelpersInDocs, "utf-8")
+      .replace(/from\s+["']\/node_modules\/three\/build\/three\.module\.js["']/g, 'from "../vendor/three.module.js"');
+    fs.writeFileSync(threeHelpersInDocs, patched, "utf-8");
+  }
+
   // 2. Copy animated WebP cards if built
   const cardsSrc = path.join(REPO_ROOT, "assets/readme/cards");
   if (fs.existsSync(cardsSrc)) {
+    fs.rmSync(path.join(DOCS_DIR, "cards"), { recursive: true, force: true });
     copyDirRecursive(cardsSrc, path.join(DOCS_DIR, "cards"));
   }
 
   // 3. Copy and rewrite each style's demo HTML so relative imports work on any subpath
   const demosOut = path.join(DOCS_DIR, "demos");
+  fs.rmSync(demosOut, { recursive: true, force: true });
   fs.mkdirSync(demosOut, { recursive: true });
 
   const enrichedStyles = styles.map((s) => {
@@ -76,26 +87,26 @@ export function buildGallerySite() {
   fs.writeFileSync(path.join(DOCS_DIR, "styles-data.js"), dataJs, "utf-8");
 
   // 5. Write interactive Gallery index.html
-  const indexHtml = buildGalleryHtml();
+  const indexHtml = buildGalleryHtml(enrichedStyles.length, stations.length);
   fs.writeFileSync(path.join(DOCS_DIR, "index.html"), indexHtml, "utf-8");
 
-  console.log(`Built GitHub Pages live gallery in docs/ (${enrichedStyles.length} live demos).`);
+  console.log(`Built GitHub Pages live gallery in docs/ (${enrichedStyles.length} live demos across ${stations.length} visual worlds).`);
 }
 
-function buildGalleryHtml() {
+function buildGalleryHtml(styleCount, worldCount) {
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explainer Video Studio — 32 Pure-Code Motion Graphics Styles (MIT)</title>
+  <title>Explainer Video Studio — ${styleCount} Pure-Code 3D & Motion Styles (MIT)</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-  <meta name="description" content="Open-source AI Agent Skill & Plugin for Google Antigravity, Claude Code & Codex. 32 pure-code motion graphics & YouTube explainer video styles (16:9 & 9:16, $0 image API cost, MIT)." />
+  <meta name="description" content="Open-source AI Agent Skill & Plugin for Google Antigravity, Claude Code & Codex. ${styleCount} pure-code 3D product launches, GLSL shaders, hand-drawn & YouTube explainer video styles (16:9 & 9:16, $0 image API cost, MIT)." />
   <style>
     :root[data-theme="dark"] {
-      --bg: #070a11;
-      --surface: #0f1522;
-      --surface-hover: #161f33;
+      --bg: #060911;
+      --surface: #0e1422;
+      --surface-hover: #151e33;
       --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -129,7 +140,7 @@ function buildGalleryHtml() {
       z-index: 40;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
       border-bottom: 1px solid var(--border);
       padding: 12px 24px;
       display: flex;
@@ -161,7 +172,7 @@ function buildGalleryHtml() {
       gap: 8px;
     }
     .ghost-btn {
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -170,42 +181,48 @@ function buildGalleryHtml() {
       font-weight: 600;
       cursor: pointer;
     }
+    .ghost-btn.active {
+      background: var(--accent);
+      color: #040812;
+      border-color: var(--accent);
+    }
     .hero {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 48px 24px 28px;
+      padding: 44px 24px 24px;
       text-align: center;
     }
     .hero h1 {
-      font-size: clamp(32px, 5vw, 56px);
+      font-size: clamp(32px, 4.8vw, 56px);
       font-weight: 900;
       letter-spacing: -0.035em;
       line-height: 1.08;
       margin: 14px 0 14px;
     }
     .hero p {
-      max-width: 760px;
-      margin: 0 auto 24px;
-      font-size: 17px;
+      max-width: 820px;
+      margin: 0 auto 22px;
+      font-size: 16.5px;
       line-height: 1.6;
       color: var(--muted);
     }
     .controls {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 0 24px 20px;
+      padding: 0 24px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .search-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
+      align-items: center;
     }
     .search-input {
-      width: min(540px, 100%);
+      width: min(560px, 100%);
       padding: 12px 18px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -215,6 +232,27 @@ function buildGalleryHtml() {
       outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
+    .medium-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .medium-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .medium-pill.active {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
     .station-tabs {
       display: flex;
       gap: 8px;
@@ -229,7 +267,7 @@ function buildGalleryHtml() {
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -239,20 +277,20 @@ function buildGalleryHtml() {
       border-color: var(--text);
     }
     .container {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 8px 24px 72px;
     }
     .station-section {
-      margin-bottom: 44px;
+      margin-bottom: 48px;
     }
     .station-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
       padding-bottom: 10px;
-      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
     .station-head h2 {
       margin: 0;
@@ -262,7 +300,7 @@ function buildGalleryHtml() {
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
       gap: 18px;
     }
     .card {
@@ -270,20 +308,20 @@ function buildGalleryHtml() {
       border: 1px solid var(--border);
       border-radius: 16px;
       overflow: hidden;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       border-color: var(--accent);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
     }
     .thumb-wrap {
       position: relative;
       aspect-ratio: 16 / 9;
-      background: #090d16;
+      background: #0a0e17;
       overflow: hidden;
     }
     .thumb-wrap img {
@@ -292,17 +330,31 @@ function buildGalleryHtml() {
       object-fit: cover;
       display: block;
     }
+    .tech-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.78);
+      backdrop-filter: blur(8px);
+      color: #7dd3fc;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      letter-spacing: 0.02em;
+    }
     .play-pill {
       position: absolute;
-      bottom: 10px;
       right: 10px;
+      bottom: 10px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(8, 12, 20, 0.82);
-      color: #ffffff;
+      background: rgba(8, 12, 22, 0.84);
+      color: #f8fafc;
       font-size: 11px;
       font-weight: 700;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .card-body {
       padding: 14px 16px 16px;
@@ -313,54 +365,60 @@ function buildGalleryHtml() {
     }
     .card-top {
       display: flex;
-      justify-content: space-between;
       align-items: baseline;
+      justify-content: space-between;
       gap: 8px;
     }
-    .card-title { font-weight: 800; font-size: 16px; }
+    .card-title {
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.01em;
+    }
     .card-slug {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
     }
     .card-desc {
-      font-size: 13px;
+      font-size: 12.8px;
+      line-height: 1.48;
       color: var(--muted);
-      line-height: 1.5;
       flex: 1;
     }
     .card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
     }
-    .swatches { display: flex; gap: 5px; }
+    .swatches {
+      display: flex;
+      gap: 5px;
+    }
     .swatch-dot {
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      border: 1px solid rgba(128,128,128,0.35);
+      border: 1px solid rgba(128, 128, 128, 0.35);
     }
     .copy-mini {
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .copy-mini:hover { background: var(--accent-bg); border-color: var(--accent); }
-
-    /* Live 60fps Cinema Modal */
+    .copy-mini:hover { border-color: var(--accent); color: var(--accent); }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(3, 6, 12, 0.82);
-      backdrop-filter: blur(10px);
+      z-index: 90;
+      background: rgba(3, 6, 12, 0.84);
+      backdrop-filter: blur(12px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -368,39 +426,38 @@ function buildGalleryHtml() {
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: min(1140px, 100%);
-      max-height: 92vh;
+      width: min(1140px, 96vw);
+      height: min(840px, 92vh);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 32px 90px rgba(0,0,0,0.65);
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
     }
     .modal-header {
       padding: 14px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
     .modal-stage {
+      flex: 1;
       width: 100%;
-      height: min(62vh, 600px);
-      background: #06080d;
       border: none;
+      background: #04070d;
     }
     .modal-bottom {
-      padding: 16px 20px;
+      padding: 14px 20px;
       border-top: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
-      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .prompt-box {
       flex: 1;
@@ -429,7 +486,7 @@ function buildGalleryHtml() {
   <header class="topbar">
     <div class="brand">
       <span>🎬 explainer-video</span>
-      <span class="pill-badge" id="top-badge">32 Styles · 100% MIT · $0 API</span>
+      <span class="pill-badge" id="top-badge">${styleCount} Styles · ${worldCount} Worlds · 100% MIT</span>
     </div>
     <div class="top-actions">
       <button class="ghost-btn" id="lang-btn" type="button">中文 / EN</button>
@@ -440,14 +497,15 @@ function buildGalleryHtml() {
 
   <section class="hero">
     <span class="pill-badge" id="hero-kicker">BUILT FOR GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX · CURSOR</span>
-    <h1 id="hero-title">32 Pure-Code Explainer Styles.<br/>Zero Image API Tax.</h1>
-    <p id="hero-sub">Click any card to play its live 60fps deterministic animation right in your browser, switch between 16:9 YouTube and 9:16 Shorts in real time, and copy the one-line agent prompt.</p>
+    <h1 id="hero-title">${styleCount} Pure-Code 3D & Explainer Films.<br/>Zero Image API Tax.</h1>
+    <p id="hero-sub">From Three.js titanium laptop launches and raymarched GLSL black holes to dusty green chalkboards, Polaroid crime desks, and 9:16 kinetic Shorts — click any card to run live at 60fps.</p>
   </section>
 
   <section class="controls">
     <div class="search-row">
-      <input class="search-input" id="search" type="text" placeholder="Search 32 styles: vox, dan koe, 3d globe, finance, bento, map, tier list..." />
+      <input class="search-input" id="search" type="text" placeholder="Search ${styleCount} styles: macbook 3d, blackhole, chalkboard, vox, lidar, vhs, tier list..." />
     </div>
+    <div class="medium-pills" id="mediums"></div>
     <div class="station-tabs" id="tabs"></div>
   </section>
 
@@ -477,30 +535,52 @@ function buildGalleryHtml() {
   <script src="./styles-data.js"></script>
   <script>
     const DATA = window.EXPLAINER_GALLERY_DATA || { stations: [], styles: [] };
-    const state = { lang: "en", station: "all", query: "", activeStyle: null, modalAspect: "16:9" };
+    const defaultLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+    const state = { lang: defaultLang, station: "all", medium: "all", query: "", activeStyle: null, modalAspect: "16:9" };
+
+    const MEDIUM_FILTERS = [
+      { id: "all", en: "✨ All Styles", zh: "✨ 全部画风", match: () => true },
+      { id: "3d", en: "🧊 Three.js 3D", zh: "🧊 Three.js 3D 空间", match: (s) => /three|3d|lidar|domino|macbook|iphone/i.test(s.id + " " + (s.tech || []).join(" ")) },
+      { id: "shader", en: "🌈 GLSL Shaders", zh: "🌈 GLSL 着色器特效", match: (s) => /glsl|shader|aurora/i.test(s.id + " " + (s.tech || []).join(" ") + " " + s.taglineEn) },
+      { id: "launch", en: "🚀 Product & SaaS Launch", zh: "🚀 产品与开源发布片", match: (s) => s.station === "01-launch" || /code-diff|arch-iso|social-thread/i.test(s.id) },
+      { id: "craft", en: "✏️ Hand-Drawn & Tactile", zh: "✏️ 手绘粉笔/水彩/剪纸", match: (s) => s.station === "05-handdrawn" || /risograph|vox|corkboard/i.test(s.id) },
+      { id: "retro", en: "🕹️ Retro, VHS & Pixel", zh: "🕹️ 复古 CRT/磁带/像素", match: (s) => s.station === "08-retro" },
+      { id: "viral", en: "🔥 High-Retention Shorts", zh: "🔥 爆款竖屏与字卡", match: (s) => s.station === "09-minimal" || s.station === "10-viral" },
+    ];
 
     function promptFor(s, aspect = "16:9") {
       if (state.lang === "zh") {
-        return \`使用 explainer-video 技能的 "\${s.id}"（\${s.titleZh}）风格，生成一支 \${aspect} 画幅的纯代码动画讲解视频，主题：\${s.demoTitleZh}（含配音对齐字幕与 -14 LUFS 音效）。\`;
+        return \`使用 explainer-video 技能的 "\${s.id}"（\${s.titleZh}）风格，生成一支 \${aspect} 画幅的多镜头纯代码大片，主题：\${s.demoTitleZh}（含神经配音、词级字幕与 -14 LUFS 音效）。\`;
       }
-      return \`Make a \${aspect} explainer video in the "\${s.id}" (\${s.titleEn}) style about: \${s.demoTitleEn}.\`;
+      return \`Make a \${aspect} multi-scene video in the "\${s.id}" (\${s.titleEn}) style about: \${s.demoTitleEn}.\`;
     }
 
     function render() {
       const zh = state.lang === "zh";
       document.getElementById("hero-title").innerHTML = zh
-        ? "32 套纯代码高定讲解动效<br/>0 抽卡费 · MIT 商用免费"
-        : "32 Pure-Code Explainer Styles.<br/>Zero Image API Tax.";
+        ? \`\${DATA.styles.length} 套纯代码 3D 与高定大片<br/>0 抽卡费 · 10 大视觉世界 · MIT 商用免费\`
+        : \`\${DATA.styles.length} Pure-Code 3D & Explainer Films.<br/>Zero Image API Tax.\`;
       document.getElementById("hero-sub").textContent = zh
-        ? "点击任意卡片直接在浏览器 60fps 实时运行纯代码动画，一键切换 16:9 横屏与 9:16 竖屏，复制口令交给 Google Antigravity / Claude Code / Codex 直接出片。"
-        : "Click any card to play its live 60fps deterministic animation right in your browser, switch between 16:9 YouTube and 9:16 Shorts in real time, and copy the one-line agent prompt.";
+        ? "涵盖 Three.js 钛金属笔记本/手机实机发布片、GLSL 黑洞着色器、激光雷达两万点云、软木板宝丽来探案、黑板粉笔手绘、多层剪纸定格与鼓点暴击字卡——点击任意卡片直接 60fps 实时运行，一键切换 16:9 / 9:16。"
+        : "From Three.js titanium laptop launches and raymarched GLSL black holes to dusty green chalkboards, Polaroid crime desks, and 9:16 kinetic Shorts — click any card to run live at 60fps.";
 
-      // Tabs
+      // Medium Quick Filters
+      const medWrap = document.getElementById("mediums");
+      medWrap.innerHTML = "";
+      MEDIUM_FILTERS.forEach((mf) => {
+        const b = document.createElement("button");
+        b.className = "medium-pill" + (state.medium === mf.id ? " active" : "");
+        b.textContent = zh ? mf.zh : mf.en;
+        b.onclick = () => { state.medium = mf.id; state.station = "all"; render(); };
+        medWrap.appendChild(b);
+      });
+
+      // Station Tabs
       const tabs = document.getElementById("tabs");
       tabs.innerHTML = "";
       const allTab = document.createElement("button");
       allTab.className = "tab" + (state.station === "all" ? " active" : "");
-      allTab.textContent = zh ? \`全部站台 (\${DATA.styles.length})\` : \`All Stations (\${DATA.styles.length})\`;
+      allTab.textContent = zh ? \`全部世界 (\${DATA.styles.length})\` : \`All Worlds (\${DATA.styles.length})\`;
       allTab.onclick = () => { state.station = "all"; render(); };
       tabs.appendChild(allTab);
 
@@ -508,10 +588,11 @@ function buildGalleryHtml() {
         const b = document.createElement("button");
         b.className = "tab" + (state.station === st.id ? " active" : "");
         b.textContent = \`\${st.id.slice(0, 2)} · \${zh ? st.titleZh : st.titleEn}\`;
-        b.onclick = () => { state.station = st.id; render(); };
+        b.onclick = () => { state.station = st.id; state.medium = "all"; render(); };
         tabs.appendChild(b);
       });
 
+      const activeMedium = MEDIUM_FILTERS.find((m) => m.id === state.medium) || MEDIUM_FILTERS[0];
       const q = state.query.trim().toLowerCase();
       const root = document.getElementById("catalog");
       root.innerHTML = "";
@@ -520,8 +601,9 @@ function buildGalleryHtml() {
         if (state.station !== "all" && state.station !== st.id) return;
         const matched = DATA.styles.filter((s) => {
           if (s.station !== st.id) return false;
+          if (!activeMedium.match(s)) return false;
           if (!q) return true;
-          return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, ...(s.bestForEn || []), ...(s.bestForZh || [])]
+          return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, ...(s.tech || []), ...(s.bestForEn || []), ...(s.bestForZh || [])]
             .join(" ")
             .toLowerCase()
             .includes(q);
@@ -545,14 +627,16 @@ function buildGalleryHtml() {
           const imgHtml = s.hasCard
             ? \`<img src="./cards/\${s.id}.webp" alt="\${s.titleEn}" loading="lazy" />\`
             : \`<div style="width:100%;height:100%;background:\${(s.palette && s.palette[0]) || '#0f172a'}"></div>\`;
+          const techTag = (s.tech && s.tech[0]) || "Pure Code";
           card.innerHTML = \`
             <div class="thumb-wrap">
               \${imgHtml}
-              <span class="play-pill">▶ Live 60fps</span>
+              <span class="tech-badge">\${techTag}</span>
+              <span class="play-pill">▶ \${s.duration || 20}s · 60fps</span>
             </div>
             <div class="card-body">
               <div class="card-top">
-                <span class="card-title">\${zh ? s.titleZh : s.titleEn}</span>
+                <span class="card-title">\${String(s.order).padStart(2, "0")} · \${zh ? s.titleZh : s.titleEn}</span>
                 <span class="card-slug">\${s.id}</span>
               </div>
               <div class="card-desc">\${zh ? s.taglineZh : s.taglineEn}</div>
@@ -590,8 +674,10 @@ function buildGalleryHtml() {
       const s = state.activeStyle;
       if (!s) return;
       const zh = state.lang === "zh";
-      document.getElementById("m-title").textContent = zh ? s.titleZh : s.titleEn;
+      document.getElementById("m-title").textContent = \`\${String(s.order).padStart(2, "0")} · \${zh ? s.titleZh : s.titleEn}\`;
       document.getElementById("m-slug").textContent = s.id;
+      document.getElementById("m-16").classList.toggle("active", state.modalAspect === "16:9");
+      document.getElementById("m-9").classList.toggle("active", state.modalAspect === "9:16");
       document.getElementById("m-frame").src = \`./demos/\${s.id}/index.html?aspect=\${encodeURIComponent(state.modalAspect)}\`;
       document.getElementById("m-prompt").textContent = promptFor(s, state.modalAspect);
     }

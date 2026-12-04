@@ -1,0 +1,20 @@
+{
+  "id": "llm-transformer-3d",
+  "station": "07-ai-code",
+  "stationTitleEn": "AI Agent Swarms, Code Diffs & 3B1B Math",
+  "stationTitleZh": "多智能体编排、代码重构与 3B1B 数学直觉",
+  "order": 34,
+  "titleEn": "Three.js 3D Attention Matrix & Tokens",
+  "titleZh": "Three.js 3D 大模型注意力矩阵透视",
+  "taglineEn": "3D token embedding cubes, 24 curved self-attention laser arcs, 4 translucent Transformer tensor slabs, and 3D Softmax probability tower.",
+  "taglineZh": "Three.js 3D 词元立方体、24 道弯曲自注意力光束、4 层半透明张量激活板与 Softmax 概率高塔。",
+  "palette": ["#060916", "#60A5FA", "#C084FC", "#34D399", "#FBBF24"],
+  "bgm": "cyber_grid",
+  "bestForEn": ["LLM & foundation model architecture films", "AI research paper visual summaries", "Deep-learning keynote & launch reels"],
+  "bestForZh": ["大语言模型与基座模型架构大片", "AI 顶会论文可视化深度解读", "深度学习技术发布会开场短片"],
+  "demoTitleEn": "Inside a 3D Transformer: From Token Cubes to 94.2% Next-Token Prediction",
+  "demoTitleZh": "透视 3D Transformer：从词元嵌入到 94.2% 概率塔输出",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Three.js WebGL", "24 Attention Tubes", "3D Tensor Slabs", "Projected 2D HUD"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "vhs-analog-archive",
+  "station": "08-retro",
+  "stationTitleEn": "Retro CRT, VHS Tape, 1-Bit Mac & Pixel Arcade",
+  "stationTitleZh": "复古荧光示波器、VHS 磁带、1-Bit 桌面与像素闯关",
+  "order": 37,
+  "titleEn": "1994 VHS Camcorder Found-Footage",
+  "titleZh": "90 年代 VHS 磁带雪花噪点纪实",
+  "taglineEn": "Authentic 1994 Hi8/VHS magnetic tape aesthetic with PLAY SP OSD, tracking noise bars, 3D wireframe VR prototype, cassette audio log, and declassified memo.",
+  "taglineZh": "1994 年 VHS 录像带实拍质感、PLAY SP 时间码、磁头追踪雪花条、90 年代 3D 线框原型机、磁带声纹与解密档案。",
+  "palette": ["#14121D", "#F43F5E", "#38BDF8", "#FDE047", "#F8FAFC"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Tech history & lost-prototype documentaries", " investigative journalism & archival mysteries", "90s nostalgia brand & culture stories"],
+  "bestForZh": ["科技史考古与尘封原型机纪录片", "商业调查、解密档案与悬疑叙事", "90 年代复古文化与品牌故事短片"],
+  "demoTitleEn": "Case #94-B: Inside the Lost 1994 VR Prototype Tape",
+  "demoTitleZh": "档案 #94-B：一盘 1994 年神秘 VR 原型机录像带",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["VHS Tracking Noise", "RGB Chroma Bleed", "3D Wireframe HMD", "Camcorder OSD"]
+}

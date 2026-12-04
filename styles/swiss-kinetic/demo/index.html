@@ -2,509 +2,533 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swiss International Grid — Explainer Demo</title>
+  <title>42 · Müller-Brockmann Brutalist Type Poster — explainer-video</title>
 </head>
 <body>
-  <script type="module">
-    import { ExplainerStage } from "/core/runtime/stage.js";
-    import { clamp, lerp, spring, sceneWindow, Easing, TAU } from "/core/runtime/motion.js";
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, spring, springStagger, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawPaperBackground } from "/core/runtime/primitives.js";
 
-    const stage = new ExplainerStage({
-      id: "swiss-kinetic",
-      title: "Three Rules of Asymmetric Design",
-      duration: 12,
-      fps: 30,
-      bg: "#F2F0EB",
-      chapters: [
-        { title: "01 · Modular Order", start: 0, end: 4 },
-        { title: "02 · Scale Contrast", start: 4, end: 8 },
-        { title: "03 · Radical Subtraction", start: 8, end: 12 },
-      ],
-      captions: [
-        { start: 0.2, end: 3.8, text: "Rule 01: An invisible mathematical grid turns visual chaos into clarity." },
-        { start: 4.1, end: 7.8, text: "Rule 02: Extreme scale contrast tells the eye exactly where to land first." },
-        { start: 8.1, end: 11.8, text: "Rule 03: Remove every decorative element until only pure signal remains." },
-      ],
-      events: [
-        { t: 0.15, sfx: "tick", gain: 0.75 },
-        { t: 0.55, sfx: "pop", gain: 0.78 },
-        { t: 4.05, sfx: "whoosh", gain: 0.7 },
-        { t: 4.6, sfx: "tick", gain: 0.75 },
-        { t: 8.1, sfx: "stamp", gain: 0.82 },
-      ],
+  const DURATION = 20;
+  const SCENES = [
+    { id: "grid_snap", start: 0.0, end: 5.0 },
+    { id: "bands", start: 5.0, end: 10.0 },
+    { id: "matrix", start: 10.0, end: 15.0 },
+    { id: "diagonal", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "The grid is not a prison—it is a mathematical instrument for visual clarity." },
+    { start: 5.3, end: 9.7, text: "Strip away ornament until stark typographic hierarchy carries the entire message." },
+    { start: 10.3, end: 14.7, text: "Eighty percent disciplined space empowers twenty percent ink to command the eye." },
+    { start: 15.3, end: 19.6, text: "Asymmetric balance and objective rhythm—timeless Swiss poster architecture." },
+  ];
+
+  const EVENTS = [
+    { t: 0.25, sfx: "stamp" },
+    { t: 0.95, sfx: "click" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 5.6, sfx: "whoosh" },
+    { t: 6.2, sfx: "impact" },
+    { t: 10.0, sfx: "shutter" },
+    { t: 11.2, sfx: "type_tick" },
+    { t: 15.0, sfx: "shutter" },
+    { t: 16.0, sfx: "stamp" },
+  ];
+
+  const C = {
+    paper: "#F4F1EA",
+    black: "#0D0D0D",
+    orange: "#FF3B00",
+    cobalt: "#2563EB",
+    stone: "#78716C",
+  };
+
+  const GROTESK = 'Inter, "Helvetica Neue", -apple-system, Arial, sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "swiss-kinetic",
+    title: "The Grid Is Not a Cage. It Is Clarity.",
+    duration: DURATION,
+    fps: 30,
+    bg: C.paper,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  function drawSwissGrid(ctx, stage, W, H, safe, isPortrait, act, t) {
+    drawPaperBackground(ctx, W, H, C.paper, C.black, 4201);
+
+    const cols = isPortrait ? 6 : 12;
+    const gutter = isPortrait ? 14 : 18;
+    const colW = (safe.w - gutter * (cols - 1)) / cols;
+    const contentBottom = isPortrait ? H - 335 : H - 150;
+
+    ctx.save();
+    // Modular vertical column hairlines
+    ctx.strokeStyle = withAlpha(C.stone, 0.23);
+    ctx.lineWidth = 1;
+    for (let i = 0; i < cols; i++) {
+      const xL = safe.left + i * (colW + gutter);
+      const xR = xL + colW;
+      ctx.beginPath();
+      ctx.moveTo(xL, safe.top);
+      ctx.lineTo(xL, contentBottom);
+      ctx.moveTo(xR, safe.top);
+      ctx.lineTo(xR, contentBottom);
+      ctx.stroke();
+    }
+
+    // Horizontal baseline rules
+    const rows = isPortrait ? 6 : 4;
+    for (let r = 0; r <= rows; r++) {
+      const ry = lerp(safe.top + 56, contentBottom, r / rows);
+      ctx.strokeStyle = r === 0 || r === rows ? C.black : withAlpha(C.stone, 0.25);
+      ctx.lineWidth = r === 0 || r === rows ? 3 : 1;
+      ctx.beginPath();
+      ctx.moveTo(safe.left, ry);
+      ctx.lineTo(safe.right, ry);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Museum archival header strip (decorative folio chrome above top rule)
+    stage.drawText("NEUE GRAFIK · ZÜRICH MODULAR SYSTEM", safe.left, safe.top + 34, {
+      size: isPortrait ? 17 : 16, weight: 800, family: MONO, letterSpacing: 1.6,
+      color: C.black, maxWidth: safe.w * 0.65, decorative: true,
+    });
+    stage.drawText(`TAFEL 0${act + 1} / 04 · ${t.toFixed(1)}S`, safe.right, safe.top + 34, {
+      size: isPortrait ? 17 : 16,
+      weight: 700,
+      family: MONO,
+      letterSpacing: 1.4,
+      color: C.stone,
+      align: "right",
+      maxWidth: safe.w * 0.32,
+      decorative: true,
     });
 
-    const SANS = 'Inter, "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif';
-    const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+    return { cols, gutter, colW, topY: safe.top + 56, bottomY: contentBottom, areaH: contentBottom - (safe.top + 56) };
+  }
 
-    stage.start((t, st) => {
-      const { ctx, W, H, safe, isPortrait } = st;
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
 
-      // Crisp Swiss gallery off-white ground
-      ctx.fillStyle = "#F2F0EB";
-      ctx.fillRect(0, 0, W, H);
+    const grid = drawSwissGrid(ctx, stage, W, H, safe, isPortrait, act, t);
+    const { topY, bottomY, areaH } = grid;
 
-      // Visible architectural Swiss grid inside safe area (above caption zone)
-      const gridX = safe.left;
-      const gridY = safe.top + 52;
-      const gridW = safe.w;
-      const gridH = isPortrait ? 1320 : 750;
-      const cols = isPortrait ? 2 : 4;
-      const rows = isPortrait ? 3 : 2;
+    const camZoom = 1 + 0.018 * Math.sin(p * Math.PI);
 
-      ctx.save();
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 2.2;
-      ctx.strokeRect(gridX, gridY, gridW, gridH);
-
-      ctx.strokeStyle = "rgba(17, 17, 17, 0.22)";
-      ctx.lineWidth = 1.4;
-      for (let c = 1; c < cols; c++) {
-        const vx = Math.round(gridX + (c / cols) * gridW) + 0.5;
-        ctx.beginPath();
-        ctx.moveTo(vx, gridY);
-        ctx.lineTo(vx, gridY + gridH);
-        ctx.stroke();
-      }
-      for (let r = 1; r < rows; r++) {
-        const hy = Math.round(gridY + (r / rows) * gridH) + 0.5;
-        ctx.beginPath();
-        ctx.moveTo(gridX, hy);
-        ctx.lineTo(gridX + gridW, hy);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Persistent Swiss poster metadata bar
-      st.drawText("ZÜRICH MODULAR SYSTEM  ·  1957 / 2026", gridX, safe.top + 28, {
-        size: isPortrait ? 17 : 18,
-        weight: 800,
-        family: SANS,
-        color: "#111111",
-        letterSpacing: 1.6,
-      });
-      st.drawText("INTERNATIONAL STYLE", safe.right, safe.top + 28, {
-        size: isPortrait ? 17 : 18,
-        weight: 800,
-        family: MONO,
-        color: "#FF3B00",
-        align: "right",
-        letterSpacing: 1.5,
-      });
-
-      const cellW = gridW / cols;
-      const cellH = gridH / rows;
-
+    stage.useCamera({ zoom: camZoom, t }, () => {
       // =========================================================================
-      // BEAT 1 (0 - 4s): Module 01 — Structure Precedes Expression
+      // ACT 0 (0-5s): Giant "01" & Bold Black/Orange Asymmetric Poster Grid Snap
       // =========================================================================
-      const s1 = sceneWindow(t, 0, 4.1, 0.28, 0.28);
-      if (s1.alpha > 0.01) {
-        const rail = spring(s1.localT, { stiffness: 190, damping: 19 });
-        st.useCamera({ zoom: lerp(0.99, 1.015, s1.p), x: lerp(-8, 6, s1.p), t }, () => {
+      if (act === 0) {
+        const snap1 = clamp(spring(localT * 1.6, { stiffness: 190, damping: 19 }), 0, 1.05);
+        const snap2 = clamp(spring((localT - 0.25) * 1.6, { stiffness: 185, damping: 18 }), 0, 1.05);
+        const snap3 = clamp(spring((localT - 0.5) * 1.6, { stiffness: 180, damping: 18 }), 0, 1.05);
+
+        if (!isPortrait) {
+          // Right-side asymmetric geometric poster composition + giant decorative "01"
+          const blockX = safe.left + safe.w * 0.52;
+          const blockW = safe.w * 0.48;
+
           ctx.save();
-          ctx.globalAlpha = s1.alpha;
+          ctx.fillStyle = C.orange;
+          ctx.fillRect(blockX, topY, blockW * snap1, areaH * 0.68);
 
-          // Giant numeral 01 in Cell (0,0)
-          st.drawText("01", gridX + 34, gridY + (isPortrait ? 195 : 210), {
-            size: isPortrait ? 168 : 190,
+          ctx.fillStyle = C.black;
+          ctx.fillRect(blockX, topY + areaH * 0.68, blockW * 0.64 * snap2, areaH * 0.32);
+
+          ctx.fillStyle = C.cobalt;
+          ctx.fillRect(blockX + blockW * 0.64, topY + areaH * 0.68, blockW * 0.36 * snap3, areaH * 0.32);
+          ctx.restore();
+
+          // Giant brutalist background numeral (decorative: true)
+          stage.drawText("01", blockX + blockW * 0.5, topY + areaH * 0.57, {
+            size: 370, weight: 900, family: GROTESK, letterSpacing: -16,
+            color: C.black, align: "center", alpha: clamp(localT * 2.5, 0, 0.92), decorative: true,
+          });
+
+          // Left-side asymmetric grotesk headline stack
+          const lx = safe.left + 8;
+          const maxLeftW = safe.w * 0.48;
+          stage.drawChip("INTERNATIONAL TYPOGRAPHIC STYLE", lx, topY + 34, {
+            bg: C.black, border: C.black, color: C.paper,
+            radius: 0, size: 18,
+          });
+
+          stage.drawText("OBJECTIVE", lx, topY + 195, {
+            size: 102, weight: 900, family: GROTESK, letterSpacing: -4,
+            color: C.black, maxWidth: maxLeftW, role: "headline",
+          });
+          stage.drawText("VISUAL", lx, topY + 338, {
+            size: 102, weight: 900, family: GROTESK, letterSpacing: -4,
+            color: C.orange, maxWidth: maxLeftW, role: "headline",
+          });
+          stage.drawText("ORDER.", lx, topY + 481, {
+            size: 102, weight: 900, family: GROTESK, letterSpacing: -4,
+            color: C.black, maxWidth: maxLeftW, role: "headline",
+          });
+
+          stage.drawText("12 MODULAR COLUMNS · ZERO ORNAMENT", lx, topY + 595, {
+            size: 22, weight: 800, family: MONO,
+            letterSpacing: 1.5, color: C.stone, maxWidth: maxLeftW,
+          });
+        } else {
+          // Portrait street-poster layout
+          const heroH = areaH * 0.46;
+          ctx.save();
+          ctx.fillStyle = C.orange;
+          ctx.fillRect(safe.left, topY, safe.w * snap1, heroH * 0.74);
+          ctx.fillStyle = C.black;
+          ctx.fillRect(safe.left, topY + heroH * 0.74, safe.w * 0.66 * snap2, heroH * 0.26);
+          ctx.fillStyle = C.cobalt;
+          ctx.fillRect(safe.left + safe.w * 0.66, topY + heroH * 0.74, safe.w * 0.34 * snap3, heroH * 0.26);
+          ctx.restore();
+
+          stage.drawText("01", safe.left + safe.w * 0.52, topY + heroH * 0.62, {
+            size: 310, weight: 900, family: GROTESK, letterSpacing: -14,
+            color: C.black, align: "center", decorative: true,
+          });
+
+          const ty0 = topY + heroH + 64;
+          stage.drawChip("INTERNATIONAL TYPOGRAPHIC STYLE", safe.left, ty0, {
+            bg: C.black, border: C.black, color: C.paper,
+            radius: 0, size: 20,
+          });
+          stage.drawText("OBJECTIVE", safe.left, ty0 + 148, {
+            size: 88, weight: 900, family: GROTESK, letterSpacing: -3.5,
+            color: C.black, maxWidth: safe.w - 16, role: "headline",
+          });
+          stage.drawText("VISUAL ORDER.", safe.left, ty0 + 286, {
+            size: 88, weight: 900, family: GROTESK, letterSpacing: -3.5,
+            color: C.orange, maxWidth: safe.w - 16, role: "headline",
+          });
+          stage.drawText("6 MODULAR COLUMNS · MATHEMATICAL CLARITY", safe.left, ty0 + 392, {
+            size: 22, weight: 800, family: MONO,
+            letterSpacing: 1.2, color: C.stone, maxWidth: safe.w - 16,
+          });
+        }
+      }
+
+      // =========================================================================
+      // ACT 1 (5-10s): Kinetic Counter-Sliding Typographic Bands
+      // =========================================================================
+      if (act === 1) {
+        const bands = [
+          { word: "CLARITY", idx: "01", bg: C.black, fg: C.paper, tagBg: C.orange, dir: 1 },
+          { word: "OVER", idx: "02", bg: C.orange, fg: C.black, tagBg: C.paper, dir: -1 },
+          { word: "DECORATION", idx: "03", bg: C.cobalt, fg: C.paper, tagBg: C.black, dir: 1 },
+        ];
+
+        const gap = isPortrait ? 26 : 18;
+        const headerAllowance = isPortrait ? 130 : 88;
+        const bandAreaTop = topY + headerAllowance;
+        const bandH = (areaH - headerAllowance - gap * 2 - 24) / 3;
+
+        stage.drawText("PRINCIPLE II · COUNTER-SLIDING HIERARCHY", safe.left, topY + (isPortrait ? 66 : 52), {
+          size: isPortrait ? 26 : 24, weight: 900, family: MONO,
+          letterSpacing: 1.8, color: C.black, maxWidth: safe.w - 20,
+        });
+
+        bands.forEach((b, i) => {
+          const enter = Easing.easeOutExpo(clamp((localT - i * 0.14) / 0.65, 0, 1));
+          const by = bandAreaTop + i * (bandH + gap);
+          const drift = Math.sin(localT * 1.9 + i * 1.4) * (isPortrait ? 22 : 48) * b.dir;
+          const slideIn = (1 - enter) * 120 * b.dir;
+
+          ctx.save();
+          ctx.fillStyle = b.bg;
+          ctx.fillRect(safe.left, by, safe.w * enter, bandH);
+          ctx.strokeStyle = C.black;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(safe.left, by, safe.w, bandH);
+
+          // Sliding architectural square accent on opposite side
+          const sqSize = bandH * 0.42;
+          const sqX = b.dir > 0 ? safe.right - sqSize - 28 + drift * 0.4 : safe.left + 28 + drift * 0.4;
+          ctx.fillStyle = b.tagBg;
+          ctx.fillRect(sqX, by + (bandH - sqSize) * 0.5, sqSize, sqSize);
+
+          // Decorative index number inside square
+          stage.drawText(b.idx, sqX + sqSize * 0.5, by + bandH * 0.5 + 8, {
+            size: Math.round(sqSize * 0.44), weight: 900, family: MONO,
+            color: b.tagBg === C.paper ? C.black : C.paper, align: "center", decorative: true,
+          });
+          ctx.restore();
+
+          const fontSize = isPortrait ? 76 : 92;
+          const tx = W * 0.5 + clamp(slideIn + drift, -90, 90);
+          stage.drawText(b.word, tx, by + bandH * 0.5 + fontSize * 0.34, {
+            size: fontSize, weight: 900, family: GROTESK, letterSpacing: -3, color: b.fg,
+            align: "center", maxWidth: safe.w - sqSize * 2.5, alpha: clamp(enter * 1.5, 0, 1), role: "headline",
+          });
+        });
+      }
+
+      // =========================================================================
+      // ACT 2 (10-15s): Swiss Proportional Bar & Circle Ratio Matrix (80% / 20%)
+      // =========================================================================
+      if (act === 2) {
+        const reveal = Easing.easeOutCubic(clamp(localT / 1.1, 0, 1));
+        const sigPct = Math.round(lerp(50, 80, Easing.easeOutQuart(clamp(localT / 1.8, 0, 1))));
+        const inkPct = 100 - sigPct;
+
+        stage.drawText("MATHEMATICAL DENSITY · SIGNAL VS INK", safe.left, topY + (isPortrait ? 64 : 50), {
+          size: isPortrait ? 26 : 24, weight: 900, family: MONO,
+          letterSpacing: 1.6, color: C.black, maxWidth: safe.w - 20,
+        });
+
+        const boxTop = topY + (isPortrait ? 108 : 82);
+        const boxH = areaH - (isPortrait ? 130 : 104);
+        const splitRatio = sigPct / 100;
+
+        if (!isPortrait) {
+          const sigW = safe.w * splitRatio;
+          const inkW = safe.w - sigW;
+
+          ctx.save();
+          // 80% Signal structured paper + proportional geometric circles
+          ctx.fillStyle = "#FAF8F3";
+          ctx.fillRect(safe.left, boxTop, sigW, boxH);
+          ctx.strokeStyle = C.black;
+          ctx.lineWidth = 3.5;
+          ctx.strokeRect(safe.left, boxTop, sigW, boxH);
+
+          // Concentric Fibonacci / Swiss proportional circles
+          const cx = safe.left + sigW * 0.62;
+          const cy = boxTop + boxH * 0.52;
+          const maxR = Math.min(sigW * 0.31, boxH * 0.39) * reveal;
+
+          ctx.fillStyle = withAlpha(C.orange, 0.16);
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR, 0, TAU);
+          ctx.fill();
+          ctx.strokeStyle = C.orange;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = C.cobalt;
+          ctx.beginPath();
+          ctx.arc(cx + maxR * 0.38 * Math.cos(localT * 1.1), cy, maxR * 0.618, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = C.orange;
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * 0.236, 0, TAU);
+          ctx.fill();
+
+          // Crosshair calipers
+          ctx.strokeStyle = C.black;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - maxR * 1.2, cy);
+          ctx.lineTo(cx + maxR * 1.2, cy);
+          ctx.moveTo(cx, cy - maxR * 1.2);
+          ctx.lineTo(cx, cy + maxR * 1.2);
+          ctx.stroke();
+
+          // 20% Solid Ink Block
+          ctx.fillStyle = C.black;
+          ctx.fillRect(safe.left + sigW, boxTop, inkW, boxH);
+          ctx.fillStyle = C.orange;
+          ctx.fillRect(safe.left + sigW, boxTop, inkW, 18);
+          ctx.restore();
+
+          // Crisp non-overlapping readouts
+          stage.drawText(`${sigPct}%`, safe.left + 38, boxTop + 148, {
+            size: 112,
             weight: 900,
-            family: SANS,
-            color: "#111111",
-            letterSpacing: -6,
-            alpha: s1.alpha,
+            family: GROTESK,
+            letterSpacing: -5,
+            color: C.black,
+            maxWidth: sigW * 0.45,
+            role: "headline",
           });
-          st.drawText("GRID MODULE A", gridX + 38, gridY + (isPortrait ? 255 : 272), {
-            size: 18,
-            weight: 800,
-            family: MONO,
-            color: "#FF3B00",
-            letterSpacing: 1.8,
-            alpha: s1.alpha,
+          stage.drawText("SIGNAL · BREATHING SPACE", safe.left + 42, boxTop + 216, {
+            size: 24, weight: 800, family: MONO,
+            color: C.orange, maxWidth: sigW * 0.48,
+          });
+          stage.drawText("GOLDEN RATIO 1 : 1.618", safe.left + 42, boxTop + boxH - 42, {
+            size: 21, weight: 700, family: MONO,
+            color: C.stone, maxWidth: sigW * 0.48,
           });
 
-          // International Orange disc & stark black bar sliding on spring rails
-          if (isPortrait) {
-            // Cell (1, 0): Orange disc
-            const discX = gridX + cellW * 1.5;
-            const discY = gridY + cellH * 0.5;
-            const discR = Math.min(cellW, cellH) * 0.34 * clamp(rail, 0, 1.1);
-            ctx.fillStyle = "#FF3B00";
-            ctx.beginPath();
-            ctx.arc(discX, discY, Math.max(2, discR), 0, TAU);
-            ctx.fill();
-
-            // Row 1 (middle): Kinetic Grotesk statement
-            const stY = gridY + cellH + 115;
-            st.drawText("STRUCTURE", gridX + 36, stY, {
-              size: 82,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -2,
-              alpha: s1.alpha,
-            });
-            st.drawText("PRECEDES", gridX + 36, stY + 92, {
-              size: 82,
-              weight: 900,
-              family: SANS,
-              color: "#FF3B00",
-              letterSpacing: -2,
-              alpha: s1.alpha,
-            });
-            st.drawText("EXPRESSION.", gridX + 36, stY + 184, {
-              size: 82,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -2,
-              alpha: s1.alpha,
-            });
-
-            // Row 2 (bottom): Sliding black architectural bar
-            const barW = (gridW - 72) * clamp(rail, 0, 1);
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(gridX + 36, gridY + cellH * 2 + 76, barW, 56);
-            st.drawText("MATHEMATICAL ALIGNMENT ELIMINATES GUESSWORK", gridX + 36, gridY + cellH * 2 + 195, {
-              size: 22,
-              weight: 700,
-              family: SANS,
-              color: "#525252",
-              maxWidth: gridW - 72,
-              alpha: s1.alpha,
-            });
-          } else {
-            // 16:9: Cell (3,0) houses International Orange disc; Cell (1..2, 0) & Row 1 house manifesto
-            const discX = lerp(gridX + cellW * 2.5, gridX + cellW * 3.5, clamp(rail, 0, 1));
-            const discY = gridY + cellH * 0.5;
-            ctx.fillStyle = "#FF3B00";
-            ctx.beginPath();
-            ctx.arc(discX, discY, 128, 0, TAU);
-            ctx.fill();
-
-            // Black architectural rail bar in Cell (0, 1)
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(gridX + 34, gridY + cellH + 64, (cellW - 68) * clamp(rail, 0, 1), 44);
-            st.drawText("AXIS LOCK · 12 PT", gridX + 34, gridY + cellH + 158, {
-              size: 19,
-              weight: 800,
-              family: MONO,
-              color: "#525252",
-              letterSpacing: 1.5,
-              alpha: s1.alpha,
-            });
-
-            // Main kinetic grotesk manifesto across Columns 1..3
-            const tx = gridX + cellW + 42;
-            st.drawText("STRUCTURE", tx, gridY + 148, {
-              size: 86,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -2.5,
-              alpha: s1.alpha,
-            });
-            st.drawText("PRECEDES", tx, gridY + 245, {
-              size: 86,
-              weight: 900,
-              family: SANS,
-              color: "#FF3B00",
-              letterSpacing: -2.5,
-              alpha: s1.alpha,
-            });
-            st.drawText("EXPRESSION.", tx, gridY + cellH + 158, {
-              size: 98,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -3,
-              alpha: s1.alpha,
-            });
-            st.drawText("Every margin and column obeys a clear harmonic ratio.", tx, gridY + cellH + 236, {
-              size: 26,
-              weight: 600,
-              family: SANS,
-              color: "#525252",
-              alpha: s1.alpha,
-            });
-          }
-          ctx.restore();
-        });
-      }
-
-      // =========================================================================
-      // BEAT 2 (4 - 8s): Module 02 — Scale Creates Hierarchy (1 : 2 : 4 Blocks)
-      // =========================================================================
-      const s2 = sceneWindow(t, 3.95, 8.1, 0.28, 0.28);
-      if (s2.alpha > 0.01) {
-        st.useCamera({ zoom: lerp(1.015, 0.99, s2.p), x: lerp(10, -6, s2.p), t }, () => {
-          ctx.save();
-          ctx.globalAlpha = s2.alpha;
-
-          // Asymmetric numeral 02 placed in top-right cell!
-          const numX = gridX + gridW - 36;
-          st.drawText("02", numX, gridY + (isPortrait ? 195 : 210), {
-            size: isPortrait ? 168 : 190,
+          const inkCenter = safe.left + sigW + inkW * 0.5;
+          stage.drawText(`${inkPct}%`, inkCenter, boxTop + 148, {
+            size: 88,
             weight: 900,
-            family: SANS,
-            color: "#FF3B00",
-            align: "right",
-            letterSpacing: -6,
-            alpha: s2.alpha,
+            family: GROTESK,
+            letterSpacing: -3,
+            color: C.paper,
+            align: "center",
+            maxWidth: inkW - 24,
           });
-          st.drawText("RATIO 1 : 2 : 4", numX, gridY + (isPortrait ? 255 : 272), {
-            size: 18,
-            weight: 800,
-            family: MONO,
-            color: "#111111",
-            align: "right",
-            letterSpacing: 1.8,
-            alpha: s2.alpha,
+          stage.drawText("PURE INK", inkCenter, boxTop + 216, {
+            size: 24, weight: 800, family: MONO,
+            color: C.orange, align: "center", maxWidth: inkW - 24,
           });
+        } else {
+          // Portrait vertical 80% / 20% split
+          const sigH = boxH * 0.74;
+          const inkH = boxH - sigH;
 
-          // Three proportional Bauhaus ratio blocks snapping up
-          const ratios = [0.25, 0.5, 1.0];
-          if (isPortrait) {
-            // Left top cell: headline
-            st.drawText("SCALE", gridX + 34, gridY + 125, {
-              size: 68,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -2,
-              alpha: s2.alpha,
-            });
-            st.drawText("DRIVES", gridX + 34, gridY + 205, {
-              size: 68,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -2,
-              alpha: s2.alpha,
-            });
-            st.drawText("FOCUS.", gridX + 34, gridY + 285, {
-              size: 68,
-              weight: 900,
-              family: SANS,
-              color: "#FF3B00",
-              letterSpacing: -2,
-              alpha: s2.alpha,
-            });
-
-            // Middle + Bottom cells: 1 : 2 : 4 geometric bars
-            const baseY = gridY + cellH * 2.55;
-            const maxBarH = cellH * 1.15;
-            const slotW = (gridW - 120) / 3;
-            ratios.forEach((r, i) => {
-              const sp = spring(Math.max(0, s2.localT - i * 0.22), { stiffness: 200, damping: 18 });
-              const bh = maxBarH * r * clamp(sp, 0, 1.08);
-              const bx = gridX + 36 + i * (slotW + 24);
-              ctx.fillStyle = i === 2 ? "#FF3B00" : "#111111";
-              ctx.fillRect(bx, baseY - bh, slotW, bh);
-
-              st.drawText(`${1 << i}X`, bx + slotW / 2, baseY + 52, {
-                size: 28,
-                weight: 900,
-                family: MONO,
-                color: "#111111",
-                align: "center",
-                alpha: s2.alpha,
-              });
-            });
-          } else {
-            // 16:9: Left 3 columns Row 0 = bold headline; Row 1 = 1:2:4 Bauhaus blocks
-            st.drawText("CONTRAST DIRECTS", gridX + 38, gridY + 145, {
-              size: 86,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -2.5,
-              alpha: s2.alpha,
-            });
-            st.drawText("THE HUMAN EYE.", gridX + 38, gridY + 245, {
-              size: 86,
-              weight: 900,
-              family: SANS,
-              color: "#FF3B00",
-              letterSpacing: -2.5,
-              alpha: s2.alpha,
-            });
-
-            ratios.forEach((r, i) => {
-              const sp = spring(Math.max(0, s2.localT - 0.15 - i * 0.2), { stiffness: 200, damping: 18 });
-              const bx = gridX + i * cellW + 34;
-              const bw = cellW - 68;
-              const maxH = cellH - 110;
-              const bh = maxH * r * clamp(sp, 0, 1.08);
-              const by = gridY + gridH - 44 - bh;
-
-              ctx.fillStyle = i === 2 ? "#FF3B00" : "#111111";
-              ctx.fillRect(bx, by, bw, bh);
-
-              st.drawText(`SCALE 0${1 << i}`, bx, by - 16, {
-                size: 20,
-                weight: 800,
-                family: MONO,
-                color: i === 2 ? "#FF3B00" : "#111111",
-                alpha: s2.alpha,
-              });
-            });
-
-            st.drawText("ASYMMETRIC WEIGHT", gridX + cellW * 3 + 34, gridY + cellH + 130, {
-              size: 26,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              maxWidth: cellW - 68,
-              alpha: s2.alpha,
-            });
-            st.drawText("Never make two elements compete at equal size.", gridX + cellW * 3 + 34, gridY + cellH + 185, {
-              size: 22,
-              weight: 600,
-              family: SANS,
-              color: "#525252",
-              maxWidth: cellW - 68,
-              alpha: s2.alpha,
-            });
-          }
-          ctx.restore();
-        });
-      }
-
-      // =========================================================================
-      // BEAT 3 (8 - 12s): Module 03 — Less Noise, More Signal Poster Lockup
-      // =========================================================================
-      const s3 = sceneWindow(t, 7.95, 12.0, 0.28, 0.25);
-      if (s3.alpha > 0.01) {
-        const slam = spring(s3.localT, { stiffness: 185, damping: 19 });
-        st.useCamera({ zoom: lerp(0.985, 1.02, s3.p), t }, () => {
           ctx.save();
-          ctx.globalAlpha = s3.alpha;
+          ctx.fillStyle = "#FAF8F3";
+          ctx.fillRect(safe.left, boxTop, safe.w, sigH);
+          ctx.strokeStyle = C.black;
+          ctx.lineWidth = 3.5;
+          ctx.strokeRect(safe.left, boxTop, safe.w, sigH);
 
-          if (isPortrait) {
-            // Row 0: Stark black cell left + Orange square right
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(gridX, gridY, cellW, cellH);
-            st.drawText("03", gridX + 34, gridY + 205, {
-              size: 168,
-              weight: 900,
-              family: SANS,
-              color: "#F2F0EB",
-              letterSpacing: -6,
-              alpha: s3.alpha,
-            });
+          const cx = W * 0.5;
+          const cy = boxTop + sigH * 0.62;
+          const maxR = Math.min(safe.w * 0.32, sigH * 0.31) * reveal;
 
-            ctx.fillStyle = "#FF3B00";
-            const sqW = cellW * clamp(slam, 0, 1);
-            ctx.fillRect(gridX + cellW, gridY, sqW, cellH);
-            st.drawText("PURE", gridX + cellW + 34, gridY + 175, {
-              size: 56,
-              weight: 900,
-              family: SANS,
-              color: "#FFFFFF",
-              alpha: s3.alpha,
-            });
-            st.drawText("FORM", gridX + cellW + 34, gridY + 245, {
-              size: 56,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              alpha: s3.alpha,
-            });
+          ctx.fillStyle = withAlpha(C.orange, 0.16);
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR, 0, TAU);
+          ctx.fill();
+          ctx.strokeStyle = C.orange;
+          ctx.lineWidth = 3;
+          ctx.stroke();
 
-            // Row 1 & 2: Giant manifesto
-            const my = gridY + cellH + 145;
-            st.drawText("LESS NOISE.", gridX + 36, my, {
-              size: 98,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -3,
-              alpha: s3.alpha,
-            });
-            st.drawText("MORE SIGNAL.", gridX + 36, my + 120, {
-              size: 98,
-              weight: 900,
-              family: SANS,
-              color: "#FF3B00",
-              letterSpacing: -3,
-              alpha: s3.alpha,
-            });
-            st.drawText("PERFECTION IS ACHIEVED WHEN NOTHING CAN BE REMOVED.", gridX + 36, gridY + cellH * 2 + 165, {
-              size: 26,
-              weight: 800,
-              family: SANS,
-              color: "#111111",
-              maxWidth: gridW - 72,
-              alpha: s3.alpha,
-            });
-          } else {
-            // 16:9: Full International Orange block in Cell (0,0), Stark Black banner across Row 1
-            ctx.fillStyle = "#FF3B00";
-            ctx.fillRect(gridX, gridY, cellW, cellH);
-            st.drawText("03", gridX + 34, gridY + 215, {
-              size: 190,
-              weight: 900,
-              family: SANS,
-              color: "#FFFFFF",
-              letterSpacing: -6,
-              alpha: s3.alpha,
-            });
+          ctx.fillStyle = C.cobalt;
+          ctx.beginPath();
+          ctx.arc(cx + maxR * 0.35 * Math.cos(localT * 1.1), cy, maxR * 0.618, 0, TAU);
+          ctx.fill();
 
-            // Row 0 Columns 1..3: LESS NOISE.
-            st.drawText("LESS NOISE.", gridX + cellW + 46, gridY + 225, {
-              size: 132,
-              weight: 900,
-              family: SANS,
-              color: "#111111",
-              letterSpacing: -4,
-              alpha: s3.alpha,
-            });
+          ctx.fillStyle = C.orange;
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * 0.24, 0, TAU);
+          ctx.fill();
 
-            // Row 1 Stark Black sliding manifesto block
-            const blkW = gridW * clamp(slam, 0, 1);
-            ctx.fillStyle = "#111111";
-            ctx.fillRect(gridX, gridY + cellH, blkW, cellH);
-
-            if (slam > 0.45) {
-              const tA = s3.alpha * clamp((slam - 0.4) * 2, 0, 1);
-              st.drawText("MORE SIGNAL.", gridX + 46, gridY + cellH + 215, {
-                size: 132,
-                weight: 900,
-                family: SANS,
-                color: "#FF3B00",
-                letterSpacing: -4,
-                alpha: tA,
-              });
-              st.drawText("OBJECTIVE CLARITY  //  SWISS TYPOGRAPHIC CANON", gridX + gridW - 44, gridY + gridH - 36, {
-                size: 19,
-                weight: 800,
-                family: MONO,
-                color: "#F2F0EB",
-                align: "right",
-                letterSpacing: 1.8,
-                alpha: tA,
-              });
-            }
-          }
+          ctx.fillStyle = C.black;
+          ctx.fillRect(safe.left, boxTop + sigH, safe.w, inkH);
+          ctx.fillStyle = C.orange;
+          ctx.fillRect(safe.left, boxTop + sigH, 20, inkH);
           ctx.restore();
-        });
+
+          stage.drawText(`${sigPct}% SIGNAL`, safe.left + 36, boxTop + 115, {
+            size: 78,
+            weight: 900,
+            family: GROTESK,
+            letterSpacing: -3,
+            color: C.black,
+            maxWidth: safe.w - 72,
+            role: "headline",
+          });
+          stage.drawText("DISCIPLINED NEGATIVE SPACE · 1:1.618", safe.left + 38, boxTop + 174, {
+            size: 22, weight: 800, family: MONO,
+            color: C.orange, maxWidth: safe.w - 72,
+          });
+
+          stage.drawText(`${inkPct}% PURE INK · MAXIMUM CONTRAST`, safe.left + 44, boxTop + sigH + inkH * 0.5 + 14, {
+            size: 38,
+            weight: 900,
+            family: GROTESK,
+            letterSpacing: -1,
+            color: C.paper,
+            maxWidth: safe.w - 72,
+          });
+        }
       }
 
-      // Captions & Chapter Rail
-      st.drawCaptions(t, st.meta.captions, {
-        bg: "rgba(17, 17, 17, 0.94)",
-        color: "#F2F0EB",
-        accent: "#FF3B00",
-      });
-      st.drawChapterRail(t, st.meta.chapters, {
-        accent: "#FF3B00",
-        track: "rgba(17, 17, 17, 0.16)",
-        textColor: "rgba(17, 17, 17, 0.55)",
-        activeTextColor: "#111111",
-      });
+      // =========================================================================
+      // ACT 3 (15-20s): Iconic Josef Müller-Brockmann Diagonal Rhythm Lockup
+      // =========================================================================
+      if (act === 3) {
+        // Diagonal constructivist poster field + clean asymmetric typography
+        const bars = [
+          { w: 18, len: 420, col: C.black, offset: -210 },
+          { w: 34, len: 520, col: C.orange, offset: -145 },
+          { w: 54, len: 620, col: C.black, offset: -55 },
+          { w: 86, len: 560, col: C.cobalt, offset: 65 },
+          { w: 132, len: 480, col: C.orange, offset: 215 },
+        ];
+
+        const artCx = isPortrait ? W * 0.5 : safe.left + safe.w * 0.69;
+        const artCy = isPortrait ? topY + areaH * 0.36 : topY + areaH * 0.50;
+        const artScale = isPortrait ? 0.85 : 0.96;
+
+        ctx.save();
+        ctx.beginPath();
+        if (isPortrait) {
+          ctx.rect(safe.left, topY, safe.w, areaH * 0.62);
+        } else {
+          ctx.rect(safe.left + safe.w * 0.44, topY, safe.w * 0.56, areaH);
+        }
+        ctx.clip();
+
+        ctx.translate(artCx, artCy);
+        ctx.rotate(-Math.PI / 4);
+        ctx.scale(artScale, artScale);
+
+        bars.forEach((b, idx) => {
+          const sp = springStagger(localT, idx, 0.05, 0.11, { stiffness: 170, damping: 17 });
+          const pulse = Math.sin(localT * 2.2 + idx * 0.7) * 18;
+          const curLen = b.len * clamp(sp, 0, 1.08);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(b.offset, -curLen * 0.5 + pulse, b.w, curLen);
+        });
+        ctx.restore();
+
+        // Asymmetric Swiss Poster Lockup
+        if (!isPortrait) {
+          const lx = safe.left + 8;
+          const lw = safe.w * 0.42;
+          stage.drawChip("JOSEF MÜLLER-BROCKMANN HOMAGE", lx, topY + 38, {
+            bg: C.orange, border: C.black, color: C.black,
+            radius: 0, size: 18,
+          });
+          stage.drawText("FORM", lx, topY + 190, {
+            size: 98, weight: 900, family: GROTESK, letterSpacing: -4,
+            color: C.black, maxWidth: lw, role: "headline",
+          });
+          stage.drawText("OBEYS", lx, topY + 326, {
+            size: 98, weight: 900, family: GROTESK, letterSpacing: -4,
+            color: C.cobalt, maxWidth: lw, role: "headline",
+          });
+          stage.drawText("RHYTHM.", lx, topY + 462, {
+            size: 98, weight: 900, family: GROTESK, letterSpacing: -4,
+            color: C.orange, maxWidth: lw, role: "headline",
+          });
+          stage.drawText("ZÜRICH · 1958 — 2026 · 1:2:3:5:8", lx, topY + 575, {
+            size: 22, weight: 800, family: MONO,
+            letterSpacing: 1.4, color: C.black, maxWidth: lw,
+          });
+        } else {
+          const ty = topY + areaH * 0.64;
+          stage.drawChip("MÜLLER-BROCKMANN DIAGONAL RHYTHM", safe.left, ty, {
+            bg: C.orange, border: C.black, color: C.black,
+            radius: 0, size: 19,
+          });
+          stage.drawText("FORM OBEYS", safe.left, ty + 132, {
+            size: 82, weight: 900, family: GROTESK, letterSpacing: -3.2,
+            color: C.black, maxWidth: safe.w - 16, role: "headline",
+          });
+          stage.drawText("MATHEMATICS.", safe.left, ty + 254, {
+            size: 82, weight: 900, family: GROTESK, letterSpacing: -3.2,
+            color: C.orange, maxWidth: safe.w - 16, role: "headline",
+          });
+          stage.drawText("ZÜRICH · 1958 — 2026 · 1:2:3:5:8 RATIO", safe.left, ty + 344, {
+            size: 22, weight: 800, family: MONO,
+            letterSpacing: 1.3, color: C.cobalt, maxWidth: safe.w - 16,
+          });
+        }
+      }
     });
-  </script>
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.14, grain: 0.16 });
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", { bg: C.black, accent: C.orange, color: C.paper });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: C.orange, secondary: C.black, window: 0.2 });
+  });
+</script>
 </body>
 </html>

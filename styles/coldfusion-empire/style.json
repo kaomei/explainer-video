@@ -1,0 +1,20 @@
+{
+  "id": "coldfusion-empire",
+  "station": "06-finance",
+  "stationTitleEn": "Wall Street Quant, Geopolitics & Empires",
+  "stationTitleZh": "华尔街多屏量化、地缘海峡与商业帝国",
+  "order": 28,
+  "titleEn": "Archival Corporate Rise & Collapse",
+  "titleZh": "商业帝国盛衰胶片纪实",
+  "taglineEn": "35mm sprockets, warm tungsten light leaks, rotary archival timeline wheel, $340B golden euphoria mountain, toppling debt blocks, and forensic post-mortem.",
+  "taglineZh": "35mm 胶片齿孔与钨丝灯漏光质感、黄金年代转盘、3400 亿市值巅峰金字塔、高杠杆积木崩塌与商业帝国尸检档案。",
+  "palette": ["#14100E", "#F59E0B", "#EF4444", "#E7E5E4", "#78716C"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Corporate rise-and-fall investigative documentaries", "Financial crisis, fraud & bubble retrospectives", "Founder history & business empire case studies"],
+  "bestForZh": ["商业帝国兴衰与巨头复盘纪录片", "金融危机、泡沫破灭与财务暴雷深度调查", "商业史人物传记与经典败局拆解"],
+  "demoTitleEn": "Anatomy of a $340B Corporate Empire Collapse",
+  "demoTitleZh": "3400 亿美元商业帝国从狂热巅峰到瞬间崩塌全纪实",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["35mm Film Sprockets", "Rotary Era Dial", "Toppling Debt Physics", "Tungsten Light Leak"]
+}

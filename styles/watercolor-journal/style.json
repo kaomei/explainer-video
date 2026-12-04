@@ -1,0 +1,20 @@
+{
+  "id": "watercolor-journal",
+  "station": "05-handdrawn",
+  "stationTitleEn": "Hand-Drawn Chalk, Marker, Watercolor & Papercraft",
+  "stationTitleZh": "手绘黑板粉笔、白板马克笔、水彩与多层剪纸",
+  "order": 24,
+  "titleEn": "Botanical & Architectural Watercolor",
+  "titleZh": "水彩手账晕染与钢笔速写",
+  "taglineEn": "Cold-press cotton paper grain, organic wet-edge pigment blooms, sepia fountain-pen linework, and living botanical ecosystem diagrams.",
+  "taglineZh": "冷压棉浆水彩纸纹、湿画法边缘水痕晕染、深褐钢笔速写线稿与森林菌根生态博物手账。",
+  "palette": ["#FAF5EB", "#264653", "#E76F51", "#2A9D8F", "#E9C46A"],
+  "bgm": "minimal_zen",
+  "bestForEn": ["Ecology, biology & climate science stories", "Architecture, urbanism & slow-living essays", "Artisanal brand & bookish cultural explainers"],
+  "bestForZh": ["生态自然、生命科学与气候科普短片", "建筑美学、人文地理与慢生活随笔", "设计师品牌与博物手账风知识解读"],
+  "demoTitleEn": "The Hidden Wood-Wide Web Beneath Every Forest",
+  "demoTitleZh": "森林地下的菌根互联网：树木如何共享养分与预警信号",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Wet-Edge Wash", "Cold-Press Cotton", "Fountain-Pen Ink", "Nutrient Pulses"]
+}

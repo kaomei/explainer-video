@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>24 · Botanical & Architectural Watercolor — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawPaperBackground, drawRadialGlow } from "../../runtime/primitives.js";
+  import { drawMarkerStroke, drawSketchCircle, drawWatercolorWash } from "../../runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "bloom", start: 0.0, end: 5.0 },
+    { id: "roots", start: 5.0, end: 10.0 },
+    { id: "macro", start: 10.0, end: 15.0 },
+    { id: "spread", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Walk through any quiet forest and trees appear to stand as solitary rivals." },
+    { start: 5.20, end: 9.75, text: "Beneath the soil, fungal threads weave roots into one living nutrient network." },
+    { start: 10.20, end: 14.75, text: "Every leaf breathes water skyward while stressed branches broadcast chemical warnings." },
+    { start: 15.20, end: 19.65, text: "Ecosystems endure for centuries because cooperation runs deeper than competition." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "paper" },
+    { t: 1.3, sfx: "highlighter" },
+    { t: 5.0, sfx: "paper" },
+    { t: 6.4, sfx: "ping" },
+    { t: 8.1, sfx: "chime" },
+    { t: 10.0, sfx: "paper" },
+    { t: 11.3, sfx: "pop" },
+    { t: 15.0, sfx: "paper" },
+    { t: 16.5, sfx: "chime" },
+  ];
+
+  const PIGMENT = {
+    paper: "#FAF5EB",
+    pine: "#264653",
+    terracotta: "#E76F51",
+    teal: "#2A9D8F",
+    ochre: "#E9C46A",
+    ink: "#1E293B",
+  };
+  const SERIF_FONT = 'Georgia, "Palatino Linotype", "Book Antiqua", serif';
+
+  const stage = new ExplainerStage({
+    id: "watercolor-journal",
+    title: "The Hidden Wood-Wide Web Beneath Every Forest",
+    duration: DURATION,
+    fps: 30,
+    bg: PIGMENT.paper,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "minimal_zen";
+
+  function drawNibStroke(ctx, pts, progress = 1, opts = {}) {
+    drawMarkerStroke(ctx, pts, progress, {
+      color: opts.color || PIGMENT.pine,
+      width: opts.width || 2.3,
+      wobble: opts.wobble ?? 0.85,
+      alpha: opts.alpha ?? 0.9,
+      seed: opts.seed || 37,
+    });
+  }
+
+  function drawNibArrow(ctx, x1, y1, x2, y2, progress, color = PIGMENT.pine, seed = 55) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0.02) return;
+    drawNibStroke(ctx, [[x1, y1], [x2, y2]], p, { color, width: 2.1, seed });
+    if (p > 0.75) {
+      const ang = Math.atan2(y2 - y1, x2 - x1), head = 11;
+      drawNibStroke(
+        ctx,
+        [[x2 - Math.cos(ang - 0.5) * head, y2 - Math.sin(ang - 0.5) * head], [x2, y2], [x2 - Math.cos(ang + 0.5) * head, y2 - Math.sin(ang + 0.5) * head]],
+        (p - 0.75) / 0.25,
+        { color, width: 2.0, seed: seed + 3 }
+      );
+    }
+  }
+
+  function drawSketchbookBackdrop(ctx, W, H) {
+    drawPaperBackground(ctx, W, H, PIGMENT.paper, PIGMENT.pine, 2409);
+    const m = W < 1200 ? 34 : 42;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 253, 248, 0.82)";
+    ctx.lineWidth = 22;
+    ctx.strokeRect(11, 11, W - 22, H - 22);
+    ctx.strokeStyle = withAlpha(PIGMENT.pine, 0.22);
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(m, m, W - m * 2, H - m * 2);
+    ctx.restore();
+  }
+
+  function drawBotanicalSprig(ctx, x, y, angle, scale, progress, washCol, seed = 61) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0.02) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    for (let i = 1; i <= 4; i++) {
+      const ly = -i * 28 * scale, side = i % 2 === 0 ? 1 : -1;
+      drawWatercolorWash(ctx, side * 18 * scale, ly, 18 * scale * p, 10 * scale * p, washCol, {
+        layers: 3,
+        alpha: 0.16,
+        seed: seed + i * 5,
+      });
+      drawNibStroke(ctx, [[0, ly + 8 * scale], [side * 24 * scale, ly - 4 * scale], [0, ly - 10 * scale]], p, { width: 1.9, seed: seed + i * 11 });
+    }
+    drawNibStroke(ctx, [[0, 12 * scale], [2 * scale, -132 * scale]], p, { width: 2.4, seed });
+    ctx.restore();
+  }
+
+  function sampleQuadratic(p0, p1, p2, u) {
+    const inv = 1 - u;
+    return [
+      inv * inv * p0[0] + 2 * inv * u * p1[0] + u * u * p2[0],
+      inv * inv * p0[1] + 2 * inv * u * p1[1] + u * u * p2[1],
+    ];
+  }
+
+  function drawWatercolorTree(ctx, x, soilY, scale, crownColorA, crownColorB, progress, seed = 101) {
+    const p = clamp(progress, 0, 1), crownY = soilY - 148 * scale;
+    drawWatercolorWash(ctx, x, crownY - 18 * scale, 82 * scale * p, 68 * scale * p, crownColorA, { layers: 4, alpha: 0.19, seed });
+    drawWatercolorWash(ctx, x - 34 * scale, crownY + 8 * scale, 54 * scale * p, 44 * scale * p, crownColorB, { layers: 3, alpha: 0.17, seed: seed + 7 });
+    drawWatercolorWash(ctx, x + 36 * scale, crownY + 6 * scale, 52 * scale * p, 42 * scale * p, crownColorA, { layers: 3, alpha: 0.16, seed: seed + 13 });
+
+    drawNibStroke(ctx, [[x - 6 * scale, soilY], [x - 2 * scale, crownY - 12 * scale]], p, { width: 3.4, seed: seed + 19 });
+    drawNibStroke(ctx, [[x + 6 * scale, soilY], [x + 2 * scale, crownY - 8 * scale]], p, { width: 2.8, seed: seed + 23 });
+    drawNibStroke(ctx, [[x, crownY + 26 * scale], [x - 36 * scale, crownY - 8 * scale]], p, { width: 2.2, seed: seed + 29 });
+    drawNibStroke(ctx, [[x, crownY + 18 * scale], [x + 38 * scale, crownY - 14 * scale]], p, { width: 2.2, seed: seed + 31 });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    drawSketchbookBackdrop(ctx, W, H);
+
+    if (act === 0) {
+      // ACT 0: Blooming Terracotta, Teal & Ochre Washes + Fountain-Pen Title Script
+      const bloom1 = Easing.easeOutQuart(clamp(localT / 1.9, 0, 1));
+      const bloom2 = Easing.easeOutQuart(clamp((localT - 0.25) / 2.0, 0, 1));
+      const bloom3 = Easing.easeOutQuart(clamp((localT - 0.5) / 2.0, 0, 1));
+      const cx = W * 0.5, cy = isPortrait ? H * 0.46 : H * 0.48, span = isPortrait ? 240 : 320;
+
+      drawWatercolorWash(ctx, cx - span * 0.45, cy - 48, 220 * bloom1, 155 * bloom1, PIGMENT.teal, { layers: 4, alpha: 0.14, seed: 11 });
+      drawWatercolorWash(ctx, cx + span * 0.42, cy + 32, 235 * bloom2, 160 * bloom2, PIGMENT.terracotta, { layers: 4, alpha: 0.14, seed: 23 });
+      drawWatercolorWash(ctx, cx, cy - 10, 260 * bloom3, 145 * bloom3, PIGMENT.ochre, { layers: 4, alpha: 0.16, seed: 37 });
+
+      const sprigOffset = isPortrait ? 310 : 470;
+      drawBotanicalSprig(ctx, cx - sprigOffset, cy + 75, 0.22, isPortrait ? 1.05 : 1.25, clamp((localT - 0.4) / 1.4, 0, 1), PIGMENT.teal, 71);
+      drawBotanicalSprig(ctx, cx + sprigOffset, cy + 75, -0.22, isPortrait ? 1.05 : 1.25, clamp((localT - 0.55) / 1.4, 0, 1), PIGMENT.terracotta, 89);
+
+      const pw = isPortrait ? safe.w - 84 : 860, ph = isPortrait ? 310 : 280, px = cx - pw * 0.5, py = cy - ph * 0.5;
+      drawNibStroke(ctx, [[px, py], [px + pw, py], [px + pw, py + ph], [px, py + ph], [px, py]], clamp((localT - 0.3) / 1.2, 0, 1), { width: 2.4, seed: 105 });
+
+      stage.drawText("BOTANICAL FIELD JOURNAL · PLATE IV", cx, py + 66, { size: isPortrait ? 21 : 22, weight: 700, letterSpacing: 3, family: SERIF_FONT, color: PIGMENT.teal, align: "center", maxWidth: pw - 48, alpha: clamp((localT - 0.45) * 2, 0, 1) });
+      stage.drawText("The Hidden Wood-Wide Web", cx, py + (isPortrait ? 156 : 148), { size: isPortrait ? 50 : 62, weight: 700, style: "italic", family: SERIF_FONT, color: PIGMENT.pine, align: "center", maxWidth: pw - 56, alpha: clamp((localT - 0.65) * 2, 0, 1), role: "headline" });
+      drawNibStroke(ctx, [[cx - 190, py + 184], [cx + 190, py + 184]], clamp((localT - 0.95) / 0.9, 0, 1), { color: PIGMENT.terracotta, width: 2.2, seed: 119 });
+      stage.drawText("Subterranean Mycorrhizal Symbiosis & Nutrient Flow", cx, py + (isPortrait ? 242 : 232), { size: isPortrait ? 25 : 27, weight: 500, family: SERIF_FONT, color: PIGMENT.ink, align: "center", maxWidth: pw - 60, alpha: clamp((localT - 1.1) * 2, 0, 1) });
+    } else if (act === 1) {
+      // ACT 1: Forest Ecosystem Cross-Section + Underground Mycorrhizal Root Network & Golden Pulses
+      stage.useCamera({ zoom: lerp(1.0, 1.03, Easing.easeInOutCubic(p)), t }, () => {
+        stage.drawText("BENEATH THE SOIL: ONE SHARED NETWORK", W * 0.5, isPortrait ? safe.top + 46 : safe.top + 40, {
+          size: isPortrait ? 40 : 48, weight: 700, family: SERIF_FONT, color: PIGMENT.pine, align: "center", maxWidth: safe.w - 40, role: "headline",
+        });
+
+        const soilY = isPortrait ? H * 0.44 : H * 0.50;
+        const leftX = isPortrait ? W * 0.22 : W * 0.23, midX = W * 0.50, rightX = isPortrait ? W * 0.78 : W * 0.77;
+
+        drawWatercolorWash(ctx, W * 0.5, soilY + 135, W * 0.44, 130, PIGMENT.terracotta, { layers: 4, alpha: 0.13, seed: 201 });
+        drawWatercolorWash(ctx, W * 0.35, soilY + 185, W * 0.32, 110, PIGMENT.ochre, { layers: 3, alpha: 0.14, seed: 211 });
+        drawWatercolorWash(ctx, W * 0.68, soilY + 180, W * 0.30, 110, PIGMENT.pine, { layers: 3, alpha: 0.08, seed: 223 });
+        drawNibStroke(ctx, [[safe.left + 10, soilY], [safe.right - 10, soilY]], clamp(localT / 0.8, 0, 1), { color: PIGMENT.pine, width: 3.0, seed: 231 });
+
+        const treeP = clamp(localT / 1.1, 0, 1);
+        drawWatercolorTree(ctx, leftX, soilY, isPortrait ? 0.86 : 0.95, PIGMENT.teal, PIGMENT.ochre, treeP, 241);
+        drawWatercolorTree(ctx, midX, soilY, isPortrait ? 1.18 : 1.28, PIGMENT.pine, PIGMENT.teal, treeP, 257);
+        drawWatercolorTree(ctx, rightX, soilY, isPortrait ? 0.92 : 1.02, PIGMENT.terracotta, PIGMENT.ochre, treeP, 271);
+
+        const bridges = [
+          { p0: [midX - 8, soilY + 22], p1: [(midX + leftX) * 0.5, soilY + 155], p2: [leftX + 6, soilY + 28], col: PIGMENT.teal },
+          { p0: [midX - 4, soilY + 52], p1: [(midX + leftX) * 0.5 - 20, soilY + 225], p2: [leftX + 12, soilY + 66], col: PIGMENT.pine },
+          { p0: [midX + 8, soilY + 22], p1: [(midX + rightX) * 0.5, soilY + 155], p2: [rightX - 6, soilY + 28], col: PIGMENT.teal },
+          { p0: [midX + 4, soilY + 52], p1: [(midX + rightX) * 0.5 + 20, soilY + 225], p2: [rightX - 12, soilY + 66], col: PIGMENT.pine },
+        ];
+
+        const rootP = clamp((localT - 0.45) / 1.2, 0, 1);
+        bridges.forEach((br, idx) => {
+          const pts = Array.from({ length: 25 }, (_, s) => sampleQuadratic(br.p0, br.p1, br.p2, s / 24));
+          drawNibStroke(ctx, pts, rootP, { color: br.col, width: 2.5, seed: 280 + idx * 9 });
+          if (localT > 1.1) {
+            for (let k = 0; k < 2; k++) {
+              const u = (localT * 0.44 + k * 0.5 + idx * 0.17) % 1;
+              const [px, py] = sampleQuadratic(br.p0, br.p1, br.p2, u);
+              drawRadialGlow(ctx, px, py, 24, PIGMENT.ochre, 0.55);
+              ctx.fillStyle = "#F59E0B";
+              ctx.beginPath();
+              ctx.arc(px, py, 5.5, 0, TAU);
+              ctx.fill();
+            }
+          }
+        });
+
+        const notes = [
+          { title: "YOUNG SAPLING", sub: "Receives shaded carbon", x: leftX },
+          { title: "MOTHER HUB TREE", sub: "Feeds 40+ kin via fungi", x: midX },
+          { title: "STRESSED NEIGHBOR", sub: "Sends pest defense cues", x: rightX },
+        ];
+        notes.forEach((n, idx) => {
+          const na = clamp((localT - 1.1 - idx * 0.2) * 2.0, 0, 1);
+          if (isPortrait) {
+            stage.drawText(`${n.title} — ${n.sub}`, W * 0.5, soilY + 295 + idx * 108, {
+              size: 26, weight: 700, family: SERIF_FONT, color: idx === 1 ? PIGMENT.pine : PIGMENT.ink, align: "center", maxWidth: safe.w - 60, alpha: na,
+            });
+          } else {
+            stage.drawText(n.title, n.x, soilY + 265, { size: 25, weight: 800, family: SERIF_FONT, color: PIGMENT.pine, align: "center", maxWidth: 420, alpha: na });
+            stage.drawText(n.sub, n.x, soilY + 305, { size: 23, weight: 500, style: "italic", family: SERIF_FONT, color: PIGMENT.ink, align: "center", maxWidth: 420, alpha: na });
+          }
+        });
+      });
+    } else if (act === 2) {
+      // ACT 2: Macro Botanical Leaf + Water-Cycle Droplet Loupe Diagram & Handwritten Field Notes
+      stage.drawText("MACRO LEAF & WATER-CYCLE STUDY", W * 0.5, isPortrait ? safe.top + 46 : safe.top + 40, {
+        size: isPortrait ? 40 : 48, weight: 700, family: SERIF_FONT, color: PIGMENT.pine, align: "center", maxWidth: safe.w - 40, role: "headline",
+      });
+
+      const leafX = isPortrait ? W * 0.34 : W * 0.29, leafY = isPortrait ? H * 0.35 : H * 0.51;
+      const leafS = isPortrait ? 1.05 : 1.25, leafP = clamp(localT / 1.15, 0, 1);
+
+      drawWatercolorWash(ctx, leafX, leafY, 125 * leafS * leafP, 185 * leafS * leafP, PIGMENT.teal, { layers: 4, alpha: 0.21, seed: 311 });
+      drawWatercolorWash(ctx, leafX + 28 * leafS, leafY - 34 * leafS, 75 * leafS * leafP, 95 * leafS * leafP, PIGMENT.ochre, { layers: 3, alpha: 0.19, seed: 319 });
+
+      const leafOutline = Array.from({ length: 33 }, (_, i) => {
+        const a = (i / 32) * TAU;
+        return [leafX + Math.sin(a) * (96 * leafS) * (1 - 0.28 * Math.cos(a)), leafY - Math.cos(a) * (175 * leafS)];
+      });
+      drawNibStroke(ctx, leafOutline, leafP, { color: PIGMENT.pine, width: 2.8, seed: 331 });
+      drawNibStroke(ctx, [[leafX, leafY + 195 * leafS], [leafX, leafY - 172 * leafS]], leafP, { width: 2.8, seed: 337 });
+
+      for (let v = -3; v <= 3; v++) {
+        const vy = leafY + v * 38 * leafS, vw = (1 - Math.abs(v) * 0.18) * 74 * leafS;
+        drawNibStroke(ctx, [[leafX, vy + 14], [leafX - vw, vy - 18]], clamp((localT - 0.4) / 0.9, 0, 1), { width: 1.9, seed: 340 + v });
+        drawNibStroke(ctx, [[leafX, vy + 14], [leafX + vw, vy - 18]], clamp((localT - 0.4) / 0.9, 0, 1), { width: 1.9, seed: 350 + v });
+      }
+      drawNibArrow(ctx, leafX - 140 * leafS, leafY - 52 * leafS, leafX - 78 * leafS, leafY - 26 * leafS, clamp((localT - 0.7) / 0.7, 0, 1), PIGMENT.terracotta, 361);
+      drawNibArrow(ctx, leafX + 68 * leafS, leafY - 82 * leafS, leafX + 132 * leafS, leafY - 122 * leafS, clamp((localT - 0.9) / 0.7, 0, 1), PIGMENT.teal, 367);
+
+      const loupeX = isPortrait ? W * 0.72 : W * 0.67, loupeY = isPortrait ? H * 0.35 : H * 0.38;
+      const loupeR = isPortrait ? 118 : 126, loupeP = clamp((localT - 0.35) / 1.0, 0, 1);
+      drawWatercolorWash(ctx, loupeX, loupeY, loupeR * 0.92, loupeR * 0.92, "#7DD3FC", { layers: 3, alpha: 0.14, seed: 371 });
+      drawSketchCircle(ctx, loupeX, loupeY, loupeR, loupeR, loupeP, { color: PIGMENT.pine, width: 3.2, wobble: 1.4, seed: 377 });
+
+      for (let d = 0; d < 3; d++) {
+        const dx = loupeX + (d - 1) * 44, dy = loupeY + 38 - ((t * 28 + d * 32) % 84);
+        ctx.save();
+        ctx.fillStyle = withAlpha(PIGMENT.teal, 0.55 * loupeP);
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - 18);
+        ctx.quadraticCurveTo(dx + 15, dy + 6, dx, dy + 16);
+        ctx.quadraticCurveTo(dx - 15, dy + 6, dx, dy - 18);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const fieldNotes = [
+        { k: "FIG. A · STOMATAL BREATH", v: "1 mature oak lifts 400L of groundwater daily." },
+        { k: "FIG. B · CANOPY RAINMAKER", v: "Transpiration seeds clouds for inland valleys." },
+        { k: "FIG. C · BIO-CHEMICAL ALERT", v: "Wounded leaves warn neighbors within 6 hours." },
+      ];
+      const noteX = isPortrait ? safe.left + 36 : W * 0.50, noteStartY = isPortrait ? H * 0.56 : H * 0.59, noteW = isPortrait ? safe.w - 72 : 760;
+      fieldNotes.forEach((fn, idx) => {
+        const fa = clamp((localT - 0.85 - idx * 0.28) * 2.0, 0, 1), ny = noteStartY + idx * (isPortrait ? 116 : 98);
+        stage.drawText(fn.k, noteX, ny, { size: isPortrait ? 23 : 24, weight: 800, letterSpacing: 1.4, family: SERIF_FONT, color: idx === 2 ? PIGMENT.terracotta : PIGMENT.teal, maxWidth: noteW, alpha: fa });
+        stage.drawText(fn.v, noteX, ny + 38, { size: isPortrait ? 26 : 28, weight: 500, style: "italic", family: SERIF_FONT, color: PIGMENT.ink, maxWidth: noteW, alpha: fa });
+      });
+    } else {
+      // ACT 3: Framed Naturalist Sketchbook Spread + 4 Pigment Swatches
+      const fw = isPortrait ? safe.w - 44 : 1320, fh = isPortrait ? 760 : 590;
+      const fx = W * 0.5 - fw * 0.5, fy = isPortrait ? H * 0.24 : H * 0.19, fp = clamp(localT / 1.1, 0, 1);
+
+      drawWatercolorWash(ctx, W * 0.5, fy + fh * 0.5, fw * 0.36, fh * 0.36, PIGMENT.ochre, { layers: 4, alpha: 0.13, seed: 401 });
+      drawNibStroke(ctx, [[fx, fy], [fx + fw, fy], [fx + fw, fy + fh], [fx, fy + fh], [fx, fy]], fp, { width: 2.8, seed: 409 });
+      drawNibStroke(ctx, [[fx + 14, fy + 14], [fx + fw - 14, fy + 14], [fx + fw - 14, fy + fh - 14], [fx + 14, fy + fh - 14], [fx + 14, fy + 14]], clamp((localT - 0.2) / 1.0, 0, 1), { width: 1.5, seed: 419 });
+
+      [PIGMENT.pine, PIGMENT.teal, PIGMENT.ochre, PIGMENT.terracotta].forEach((col, i) => {
+        const sx = W * 0.5 + (i - 1.5) * 86, sy = fy + 76;
+        drawWatercolorWash(ctx, sx, sy, 26, 22, col, { layers: 3, alpha: 0.30, seed: 430 + i * 7 });
+        drawNibStroke(ctx, [[sx - 24, sy - 20], [sx + 24, sy - 20], [sx + 24, sy + 20], [sx - 24, sy + 20], [sx - 24, sy - 20]], fp, { width: 1.4, seed: 450 + i });
+      });
+
+      drawBotanicalSprig(ctx, fx + 72, fy + fh - 48, 0.28, 0.95, clamp((localT - 0.4) / 1.2, 0, 1), PIGMENT.teal, 461);
+      drawBotanicalSprig(ctx, fx + fw - 72, fy + fh - 48, -0.28, 0.95, clamp((localT - 0.4) / 1.2, 0, 1), PIGMENT.terracotta, 479);
+
+      stage.drawText("NATURALIST ARCHIVE · SPECIMEN SUMMARY", W * 0.5, fy + 168, { size: isPortrait ? 22 : 23, weight: 700, letterSpacing: 3, family: SERIF_FONT, color: PIGMENT.teal, align: "center", maxWidth: fw - 80, alpha: clamp((localT - 0.35) * 2, 0, 1) });
+      stage.drawText("Forests Thrive As One Network,", W * 0.5, fy + (isPortrait ? 264 : 254), { size: isPortrait ? 48 : 58, weight: 700, style: "italic", family: SERIF_FONT, color: PIGMENT.pine, align: "center", maxWidth: fw - 90, alpha: clamp((localT - 0.5) * 2, 0, 1), role: "headline" });
+      stage.drawText("Never As Isolated Trees.", W * 0.5, fy + (isPortrait ? 336 : 326), { size: isPortrait ? 48 : 58, weight: 700, style: "italic", family: SERIF_FONT, color: PIGMENT.terracotta, align: "center", maxWidth: fw - 90, alpha: clamp((localT - 0.65) * 2, 0, 1) });
+
+      const pillY = fy + (isPortrait ? 430 : 420);
+      ["SHARED NUTRIENTS", "EARLY WARNINGS", "CENTURY RESILIENCE"].forEach((lbl, idx) => {
+        stage.drawChip(lbl, isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 340, isPortrait ? pillY + idx * 62 : pillY, {
+          align: "center", bg: "rgba(38, 70, 83, 0.08)", border: PIGMENT.pine, color: PIGMENT.pine, family: SERIF_FONT, size: isPortrait ? 20 : 19, alpha: clamp((localT - 0.85 - idx * 0.15) * 2.2, 0, 1),
+        });
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.16 });
+    drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", { color: "#1E293B" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "paper", { color: PIGMENT.paper, window: 0.24 });
+  });
+</script>
+</body>
+</html>

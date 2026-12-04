@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>36 · Curved Green Phosphor Vector Scope — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, spring, noise2D, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  const DURATION = 20;
+  const SCENES = [
+    { id: "warmup", start: 0.0, end: 5.0 },
+    { id: "lissajous", start: 5.0, end: 10.0 },
+    { id: "fm_synth", start: 10.0, end: 15.0 },
+    { id: "lockup", start: 15.0, end: 20.0 },
+  ];
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Before pixels existed, an electron beam painted pure 440 Hz sound onto glowing phosphor." },
+    { start: 5.3, end: 9.7, text: "Feed two harmonics into X and Y, and musical intervals lock into spinning Lissajous geometry." },
+    { start: 10.3, end: 14.7, text: "Modulate a 440 Hz carrier with a 110 Hz wave, and FM synthesis sculpts rich metallic timbre." },
+    { start: 15.3, end: 19.6, text: "Pure wave math. Zero harmonic guesswork. Calibrated to 0.004% total distortion." },
+  ];
+  const EVENTS = [
+    { t: 0.2, sfx: "ping" }, { t: 0.9, sfx: "riser" }, { t: 5.0, sfx: "glitch" },
+    { t: 6.1, sfx: "click" }, { t: 10.0, sfx: "glitch" }, { t: 11.4, sfx: "whoosh" },
+    { t: 15.0, sfx: "glitch" }, { t: 16.2, sfx: "chime" },
+  ];
+  const PAL = {
+    bg: "#031208", phosphor: "#22C55E", core: "#86EFAC",
+    moss: "#14532D", amber: "#FACC15",
+  };
+  const stage = new ExplainerStage({
+    id: "crt-oscilloscope", title: "440 Hz to FM Synthesis: Inside an Analog Vector Scope", duration: DURATION, fps: 30,
+    bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "cyber_grid";
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+  function curvedCRTPath(ctx, x, y, w, h, bulge = 18) {
+    const r = Math.min(w, h) * 0.075;
+    ctx.beginPath(); ctx.moveTo(x + r, y + 4);
+    ctx.quadraticCurveTo(x + w * 0.5, y - bulge, x + w - r, y + 4);
+    ctx.quadraticCurveTo(x + w - 2, y + 6, x + w - 4, y + r);
+    ctx.quadraticCurveTo(x + w + bulge * 0.85, y + h * 0.5, x + w - 4, y + h - r);
+    ctx.quadraticCurveTo(x + w - 2, y + h - 6, x + w - r, y + h - 4);
+    ctx.quadraticCurveTo(x + w * 0.5, y + h + bulge, x + r, y + h - 4);
+    ctx.quadraticCurveTo(x + 2, y + h - 6, x + 4, y + h - r);
+    ctx.quadraticCurveTo(x - bulge * 0.85, y + h * 0.5, x + 4, y + r);
+    ctx.quadraticCurveTo(x + 2, y + 6, x + r, y + 4);
+    ctx.closePath();
+  }
+  function drawPhosphorPolyline(ctx, pts, color = PAL.phosphor, core = PAL.core, width = 3.2, closed = false) {
+    if (pts.length < 2) return;
+    const strokePass = (col, lw, blur = 0, alpha = 1) => {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.strokeStyle = col; ctx.lineWidth = lw;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      if (blur > 0) {
+        ctx.shadowColor = col;
+        ctx.shadowBlur = blur;
+      }
+      ctx.beginPath();
+      pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      if (closed) ctx.closePath();
+      ctx.stroke(); ctx.restore();
+    };
+    strokePass(color, width * 3.5, 0, 0.18);
+    strokePass(color, width * 1.4, 15, 0.92);
+    strokePass(core, width * 0.52, 0, 0.95);
+  }
+  function drawRotaryKnob(ctx, stage, cx, cy, r, angle, label, valStr, active = false) {
+    ctx.save();
+    // Outer dial ticks
+    for (let i = 0; i <= 10; i++) {
+      const a = lerp(-Math.PI * 1.25, Math.PI * 0.25, i / 10);
+      const r0 = r + 5;
+      const r1 = r + (i % 5 === 0 ? 12 : 8);
+      ctx.strokeStyle = active && i <= 7 ? PAL.phosphor : "rgba(134, 239, 172, 0.32)";
+      ctx.lineWidth = i % 5 === 0 ? 2 : 1.2; ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+    }
+    // Machined knob body
+    ctx.fillStyle = "#061D0E"; ctx.strokeStyle = active ? PAL.phosphor : "#14532D";
+    ctx.lineWidth = 2.5; ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#0B2B16"; ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.72, 0, TAU); ctx.fill();
+    // Pointer needle
+    ctx.strokeStyle = active ? PAL.amber : PAL.core; ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * (r * 0.68), cy + Math.sin(angle) * (r * 0.68)); ctx.stroke();
+    ctx.restore();
+    stage.drawText(label, cx, cy + r + 24, { size: 13, weight: 700, family: MONO, color: PAL.core, align: "center", decorative: true });
+    stage.drawText(valStr, cx, cy + r + 42, { size: 13, weight: 800, family: MONO, color: active ? PAL.amber : PAL.phosphor, align: "center", decorative: true });
+  }
+  function drawScopeChassis(ctx, stage, W, H, safe, isPortrait, floorY, t, act, p) {
+    // Ambient darkroom lab glow
+    ctx.fillStyle = PAL.bg; ctx.fillRect(0, 0, W, H);
+    const bgGlow = ctx.createRadialGradient(W * 0.46, H * 0.45, 40, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.6);
+    bgGlow.addColorStop(0, "rgba(20, 83, 45, 0.42)");
+    bgGlow.addColorStop(1, "rgba(3, 18, 8, 0)");
+    ctx.fillStyle = bgGlow; ctx.fillRect(0, 0, W, H);
+    const topHeadH = isPortrait ? 132 : 108;
+    const chX = safe.left;
+    const chY = safe.top + topHeadH;
+    const chW = safe.w;
+    const chH = floorY - chY;
+    // Outer instrument metal housing
+    ctx.save(); ctx.fillStyle = "#061A0D";
+    ctx.strokeStyle = "#14532D"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(chX, chY, chW, chH, 24);
+    ctx.fill(); ctx.stroke();
+    // Corner hex bolts
+    const bolts = [
+      [chX + 20, chY + 20], [chX + chW - 20, chY + 20],
+      [chX + 20, chY + chH - 20], [chX + chW - 20, chY + chH - 20],
+    ];
+    bolts.forEach(([bx, by]) => {
+      ctx.fillStyle = "#0E361C"; ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(134, 239, 172, 0.35)"; ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+    ctx.restore();
+    // Split into CRT tube area + Rotary control bay
+    let crtBox, ctrlBox;
+    if (isPortrait) {
+      const ctrlH = 175;
+      crtBox = { x: chX + 32, y: chY + 34, w: chW - 64, h: chH - ctrlH - 58 };
+      ctrlBox = { x: chX + 24, y: chY + chH - ctrlH - 12, w: chW - 48, h: ctrlH };
+    } else {
+      const ctrlW = 290;
+      crtBox = { x: chX + 38, y: chY + 34, w: chW - ctrlW - 76, h: chH - 68 };
+      ctrlBox = { x: chX + chW - ctrlW - 18, y: chY + 24, w: ctrlW, h: chH - 48 };
+    }
+    // Control Bay Divider & Model Plate
+    ctx.save(); ctx.fillStyle = "#04140A";
+    ctx.strokeStyle = "rgba(34, 197, 94, 0.28)"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(ctrlBox.x, ctrlBox.y, ctrlBox.w, ctrlBox.h, 16);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+    stage.drawText("TEK-P31 VECTOR LAB", ctrlBox.x + ctrlBox.w * 0.5, ctrlBox.y + 26, { size: 14, weight: 800, family: MONO, color: PAL.core, align: "center", decorative: true });
+    const knobData = [
+      {
+        label: "TIME / DIV",
+        val: act === 1 ? "X-Y MODE" : "0.5 ms",
+        ang: act === 1 ? 0.35 : -1.1 + Math.sin(t * 0.6) * 0.08,
+        actv: act === 0,
+      },
+      {
+        label: "XY HARMONIC",
+        val: act === 1 ? "3:2 · 5:4" : "1:1 LOCK",
+        ang: act === 1 ? -2.2 + p * 2.4 : -1.5,
+        actv: act === 1,
+      },
+      {
+        label: "FM INDEX β",
+        val: act === 2 ? `β = ${(0.5 + p * 4.1).toFixed(1)}` : "β = 0.0",
+        ang: act === 2 ? lerp(-2.6, 0.2, p) : -2.6,
+        actv: act === 2,
+      },
+    ];
+    knobData.forEach((kd, idx) => {
+      const kx = isPortrait
+        ? ctrlBox.x + ((idx + 0.5) / 3) * ctrlBox.w
+        : ctrlBox.x + ctrlBox.w * 0.5;
+      const ky = isPortrait
+        ? ctrlBox.y + 78
+        : ctrlBox.y + 98 + idx * ((ctrlBox.h - 120) / 2.45);
+      const kr = isPortrait ? 30 : 34;
+      drawRotaryKnob(ctx, stage, kx, ky, kr, kd.ang, kd.label, kd.val, kd.actv);
+    });
+    // Recessed CRT Bezel & Calibrated Graticule
+    ctx.save();
+    curvedCRTPath(ctx, crtBox.x - 10, crtBox.y - 10, crtBox.w + 20, crtBox.h + 20, 18);
+    ctx.fillStyle = "#020B05"; ctx.fill();
+    ctx.strokeStyle = "#14532D"; ctx.lineWidth = 4;
+    ctx.stroke();
+    curvedCRTPath(ctx, crtBox.x, crtBox.y, crtBox.w, crtBox.h, 15);
+    ctx.clip();
+    const tubeGrad = ctx.createRadialGradient(
+      crtBox.x + crtBox.w * 0.5, crtBox.y + crtBox.h * 0.5, 24,
+      crtBox.x + crtBox.w * 0.5, crtBox.y + crtBox.h * 0.5, Math.hypot(crtBox.w, crtBox.h) * 0.58
+    );
+    tubeGrad.addColorStop(0, "#082914");
+    tubeGrad.addColorStop(0.7, "#04180B");
+    tubeGrad.addColorStop(1, "#020B05");
+    ctx.fillStyle = tubeGrad;
+    ctx.fillRect(crtBox.x - 30, crtBox.y - 30, crtBox.w + 60, crtBox.h + 60);
+    // 10x8 Major Graticule Grid + Center Crosshair Sub-Ticks
+    const cols = 10, rows = 8;
+    ctx.strokeStyle = "rgba(34, 197, 94, 0.16)"; ctx.lineWidth = 1;
+    for (let c = 1; c < cols; c++) {
+      const gx = crtBox.x + (c / cols) * crtBox.w;
+      ctx.beginPath(); ctx.moveTo(gx, crtBox.y - 20);
+      ctx.lineTo(gx, crtBox.y + crtBox.h + 20); ctx.stroke();
+    }
+    for (let r = 1; r < rows; r++) {
+      const gy = crtBox.y + (r / rows) * crtBox.h;
+      ctx.beginPath(); ctx.moveTo(crtBox.x - 20, gy);
+      ctx.lineTo(crtBox.x + crtBox.w + 20, gy); ctx.stroke();
+    }
+    const midX = crtBox.x + crtBox.w * 0.5;
+    const midY = crtBox.y + crtBox.h * 0.5;
+    ctx.strokeStyle = "rgba(134, 239, 172, 0.36)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(crtBox.x - 20, midY);
+    ctx.lineTo(crtBox.x + crtBox.w + 20, midY); ctx.moveTo(midX, crtBox.y - 20);
+    ctx.lineTo(midX, crtBox.y + crtBox.h + 20); ctx.stroke();
+    // Minor crosshair ticks (5 per division)
+    for (let i = 0; i <= 50; i++) {
+      const tx = crtBox.x + (i / 50) * crtBox.w;
+      ctx.beginPath(); ctx.moveTo(tx, midY - 5);
+      ctx.lineTo(tx, midY + 5); ctx.stroke();
+    }
+    for (let j = 0; j <= 40; j++) {
+      const ty = crtBox.y + (j / 40) * crtBox.h;
+      ctx.beginPath(); ctx.moveTo(midX - 5, ty);
+      ctx.lineTo(midX + 5, ty); ctx.stroke();
+    }
+    return { crtBox, ctrlBox, midX, midY, chY };
+  }
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+    const floorY = isPortrait ? H - 320 : H - 155;
+    const { crtBox, midX, midY } = drawScopeChassis(ctx, stage, W, H, safe, isPortrait, floorY, t, act, p);
+    // Render live phosphor waveforms inside clipped curved CRT glass
+    if (act === 0) {
+      // CRT Tube Warm-Up Flash -> Horizontal Sweep -> 440 Hz A4 Sine Wave
+      const beamSpan = smoothstep(0.08, 0.65, localT);
+      const sineAmp = clamp(spring(Math.max(0, localT - 0.52), { stiffness: 135, damping: 14 }), 0, 1.15);
+      const ampPx = crtBox.h * 0.31 * sineAmp;
+      const samples = 220;
+      // Phosphor decay trails
+      for (let g = 2; g >= 0; g--) {
+        const lag = g * 0.055;
+        const pts = [];
+        const halfW = (crtBox.w * 0.46) * beamSpan;
+        for (let i = 0; i <= samples; i++) {
+          const u = i / samples;
+          const x = lerp(midX - halfW, midX + halfW, u);
+          const phase = u * TAU * 3.5 - (t - lag) * 7.5;
+          const jitter = noise2D(u * 8, t * 12, 31) * 1.4;
+          const y = midY - Math.sin(phase) * ampPx + jitter;
+          pts.push({ x, y });
+        }
+        if (g > 0) {
+          drawPhosphorPolyline(ctx, pts, PAL.moss, PAL.phosphor, 2.2, false);
+        } else {
+          drawPhosphorPolyline(ctx, pts, PAL.phosphor, PAL.core, 3.6, false);
+        }
+      }
+      // Warm-up ignition center flash
+      if (localT < 0.9) {
+        const flashA = 1 - localT / 0.9;
+        const rg = ctx.createRadialGradient(midX, midY, 2, midX, midY, 140 * flashA + 18);
+        rg.addColorStop(0, `rgba(250, 204, 21, ${0.95 * flashA})`);
+        rg.addColorStop(0.35, `rgba(134, 239, 172, ${0.7 * flashA})`);
+        rg.addColorStop(1, "rgba(34, 197, 94, 0)");
+        ctx.fillStyle = rg; ctx.beginPath();
+        ctx.arc(midX, midY, 160, 0, TAU); ctx.fill();
+      }
+
+      // Trigger Threshold Amber Marker
+      if (localT > 0.8) {
+        const trigY = midY - ampPx * 0.5;
+        ctx.save(); ctx.strokeStyle = withAlpha(PAL.amber, 0.72);
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 1.6; ctx.beginPath();
+        ctx.moveTo(crtBox.x + 16, trigY);
+        ctx.lineTo(crtBox.x + crtBox.w - 16, trigY);
+        ctx.stroke();
+        ctx.restore();
+
+        stage.drawText("TRIG +1.0V · LOCKED", crtBox.x + crtBox.w - 24, trigY - 12, { size: 15, weight: 800, family: MONO, color: PAL.amber, align: "right", maxWidth: crtBox.w * 0.45, decorative: true });
+      }
+
+      stage.drawText("CH1: 440.0 Hz (A4)  ·  4.0 Vpp  ·  0.5 ms/DIV", crtBox.x + 24, crtBox.y + 34, { size: isPortrait ? 18 : 20, weight: 800, family: MONO, color: PAL.core, maxWidth: crtBox.w - 48 });
+    } else if (act === 1) {
+      // Act 1: Dual-Axis Lissajous 3:2 and 5:4 Harmonic Figures
+      const figs = [
+        { a: 3, b: 2, title: "3 : 2  PERFECT FIFTH", sub: "660 Hz × 440 Hz", col: PAL.phosphor },
+        { a: 5, b: 4, title: "5 : 4  MAJOR THIRD", sub: "550 Hz × 440 Hz", col: PAL.amber },
+      ];
+
+      figs.forEach((fg, idx) => {
+        const cx = isPortrait
+          ? midX
+          : crtBox.x + crtBox.w * (idx === 0 ? 0.27 : 0.73);
+        const cy = isPortrait
+          ? crtBox.y + crtBox.h * (idx === 0 ? 0.28 : 0.73)
+          : midY + 12;
+        const rad = isPortrait
+          ? Math.min(crtBox.w * 0.29, crtBox.h * 0.175)
+          : Math.min(crtBox.w * 0.185, crtBox.h * 0.32);
+
+        // Reference unit circle
+        ctx.save();
+        ctx.strokeStyle = "rgba(134, 239, 172, 0.16)";
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad * 1.05, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+
+        // Spinning Lissajous curve + phase trail
+        const delta = t * 1.35 + idx * 0.8;
+        const steps = 260;
+        const pts = [];
+        for (let s = 0; s <= steps; s++) {
+          const u = (s / steps) * TAU;
+          pts.push({
+            x: cx + Math.sin(fg.a * u + delta) * rad,
+            y: cy - Math.sin(fg.b * u) * rad,
+          });
+        }
+        drawPhosphorPolyline(ctx, pts, fg.col, PAL.core, 3.2, true);
+
+        // Bright orbiting electron beam head
+        const headU = (t * 2.4) % TAU;
+        const hx = cx + Math.sin(fg.a * headU + delta) * rad;
+        const hy = cy - Math.sin(fg.b * headU) * rad;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5.5, 0, TAU);
+        ctx.fill();
+
+        const labelY = cy - rad - (isPortrait ? 20 : 28);
+        stage.drawText(`${fg.title}  (${fg.sub})`, cx, labelY, {
+          size: isPortrait ? 19 : 20, weight: 800, family: MONO,
+          color: idx === 0 ? PAL.core : PAL.amber, align: "center", maxWidth: isPortrait ? crtBox.w - 48 : crtBox.w * 0.44,
+        });
+      });
+    } else if (act === 2) {
+      // Act 2: Frequency-Modulation (Carrier + Modulator -> FM Output)
+      const beta = lerp(0.5, 4.6, Easing.easeInOutCubic(p));
+      const lanes = [
+        { label: "CARRIER fc = 440 Hz", col: PAL.phosphor, yFrac: 0.20, ampFrac: 0.095, mode: "carrier" },
+        { label: "MODULATOR fm = 110 Hz", col: PAL.amber, yFrac: 0.47, ampFrac: 0.095, mode: "mod" },
+        { label: `FM SYNTHESIS  (β = ${beta.toFixed(2)})`, col: PAL.core, yFrac: 0.77, ampFrac: 0.135, mode: "fm" },
+      ];
+
+      lanes.forEach((ln) => {
+        const ly = crtBox.y + crtBox.h * ln.yFrac;
+        const amp = crtBox.h * ln.ampFrac;
+        const pts = [];
+        const N = 260;
+        for (let i = 0; i <= N; i++) {
+          const u = i / N;
+          const x = lerp(crtBox.x + 26, crtBox.x + crtBox.w - 26, u);
+          let val = 0;
+          if (ln.mode === "carrier") {
+            val = Math.sin(u * TAU * 8 - t * 9);
+          } else if (ln.mode === "mod") {
+            val = Math.sin(u * TAU * 2 - t * 3.2);
+          } else {
+            const modWave = Math.sin(u * TAU * 2 - t * 3.2);
+            val = Math.sin(u * TAU * 8 - t * 9 + beta * modWave);
+          }
+          pts.push({ x, y: ly - val * amp });
+        }
+        drawPhosphorPolyline(ctx, pts, ln.col, "#FFFFFF", ln.mode === "fm" ? 3.4 : 2.5, false);
+
+        stage.drawText(ln.label, crtBox.x + 28, ly - amp - 12, {
+          size: isPortrait ? 17 : 18, weight: 800,
+          family: MONO, color: ln.col, maxWidth: crtBox.w - 56,
+        });
+      });
+    } else {
+      // Act 3: Calibrated Lab Instrument Readout Lockup
+      const rad = Math.min(crtBox.w, crtBox.h) * 0.34;
+      const pts = [];
+      for (let i = 0; i <= 320; i++) {
+        const u = (i / 320) * TAU;
+        const rMod = rad * (0.62 + 0.36 * Math.cos(5 * u + t * 1.8));
+        pts.push({
+          x: midX + Math.cos(u - t * 0.45) * rMod,
+          y: midY + Math.sin(u - t * 0.45) * rMod,
+        });
+      }
+      drawPhosphorPolyline(ctx, pts, PAL.moss, PAL.phosphor, 2.8, true);
+      const cards = [
+        { k: "PHASE LOCK", v: "440.00 Hz", c: PAL.core },
+        { k: "DISTORTION", v: "0.004% THD", c: PAL.phosphor },
+        { k: "DYNAMIC SNR", v: "114.2 dB", c: PAL.amber },
+      ];
+      cards.forEach((cd, idx) => {
+        const cw = isPortrait ? crtBox.w - 72 : (crtBox.w - 96) / 3;
+        const ch = isPortrait ? 104 : 132;
+        const cx = isPortrait
+          ? crtBox.x + 36
+          : crtBox.x + 24 + idx * (cw + 24);
+        const cy = isPortrait
+          ? crtBox.y + 44 + idx * (ch + 24)
+          : midY - ch * 0.5;
+        const pop = spring(Math.max(0, localT - idx * 0.12), { stiffness: 170, damping: 16 });
+        ctx.save();
+        ctx.globalAlpha = clamp(pop, 0, 1);
+        ctx.fillStyle = "rgba(3, 18, 8, 0.88)";
+        ctx.strokeStyle = cd.c;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, cw, ch, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        stage.drawText(cd.k, cx + 22, cy + (isPortrait ? 34 : 42), { size: 16, weight: 700, family: MONO, color: PAL.core, maxWidth: cw - 44, alpha: clamp(pop, 0, 1) });
+        stage.drawText(cd.v, cx + 22, cy + (isPortrait ? 78 : 96), { size: isPortrait ? 30 : 32, weight: 900, family: MONO, color: cd.c, maxWidth: cw - 44, alpha: clamp(pop, 0, 1) });
+      });
+    }
+
+    // Specular curved glass reflection & unclip CRT
+    const gloss = ctx.createLinearGradient(crtBox.x, crtBox.y, crtBox.x + crtBox.w * 0.4, crtBox.y + crtBox.h * 0.5);
+    gloss.addColorStop(0, "rgba(255, 255, 255, 0.07)");
+    gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = gloss;
+    ctx.fillRect(crtBox.x, crtBox.y, crtBox.w, crtBox.h * 0.45);
+    ctx.restore();
+
+    // Top Instrument Header & Act Title
+    const headlines = [
+      ["P31 CATHODE VECTOR LAB · 1978", "440 Hz Pure Sine Calibration"],
+      ["X-Y HARMONIC PHASE SCOPE", "Lissajous Musical Intervals"],
+      ["CARRIER × MODULATOR SYNTHESIS", "Frequency Modulation Wave Math"],
+      ["ANALOG PRECISION · ZERO LATENCY", "See Sound as Living Geometry."],
+    ];
+    const [tagStr, titleStr] = headlines[act];
+    stage.drawChip(tagStr, safe.left, safe.top + 2, {
+      size: isPortrait ? 17 : 16, family: MONO, bg: "rgba(20, 83, 45, 0.55)",
+      border: PAL.phosphor, color: PAL.core, dotColor: act === 2 ? PAL.amber : PAL.phosphor,
+    });
+    stage.drawText(titleStr, safe.left, safe.top + (isPortrait ? 92 : 84), {
+      size: isPortrait ? 44 : 48, weight: 900, letterSpacing: -1.2,
+      color: "#ECFDF5", maxWidth: safe.w - 16, role: "headline",
+    });
+    drawCinemaAtmosphere(stage, t, { vignette: 0.46, scanlines: 0.16, grain: 0.24 });
+    drawStyledCaptions(stage, t, CAPTIONS, "terminal_cli", {
+      bg: "rgba(3, 18, 8, 0.94)", accent: PAL.phosphor,
+      color: PAL.core,
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "glitch");
+  });
+</script>
+</body>
+</html>

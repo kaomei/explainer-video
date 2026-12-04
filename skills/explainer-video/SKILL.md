@@ -1,7 +1,7 @@
 ---
 name: explainer-video
 description: >-
-  Directs and renders pure-code animated explainer videos and motion graphics (16:9 YouTube & 9:16 Shorts/Reels/TikTok) from any topic, script, document, or voiceover across 32 styles in 8 visual stations (Vox paper collage, Dan Koe monochrome geometry, Bento tech grids, Bloomberg finance charts, 3D maps, Kurzgesagt science, CAD blueprints, SaaS UI tours, bar-chart races) with neural TTS, procedural Foley SFX, -14 LUFS audio mastering, and automated dual-aspect readcheck QA. Use whenever the user asks to create an explainer video, motion graphics animation, faceless YouTube video, animated chart/map breakdown, or code-rendered video.
+  Directs and renders pure-code 3D product launch reels, GLSL shader films, hand-drawn animations, and high-retention YouTube explainer videos (16:9 & 9:16 Shorts) across 50 styles in 10 visual worlds (Three.js MacBook/iPhone showcases, LiDAR point clouds, GLSL black holes, Vox paper collage, Polaroid crime desks, green chalkboards, papercraft dioramas, Bloomberg terminals, 3B1B math, VHS/CRT retro, kinetic stomp type) with neural TTS, procedural Foley SFX, -14 LUFS audio mastering, and automated dual-aspect readcheck QA. Use whenever the user asks to create an explainer video, SaaS/repo launch video, 3D code animation, motion graphics video, or faceless YouTube short.
 ---
 
 # Explainer Video Studio (`explainer-video`)
@@ -13,7 +13,7 @@ Turn any topic, article, codebase, or voiceover into a broadcast-grade **1080p H
 ### Step 1 · Pick Style & Aspect Ratio
 1. Resolve the repository root (`$EXPLAINER_ROOT`, containing `core/runtime/stage.js` and `styles/`).
 2. Read [`styles/INDEX.md`](../../styles/INDEX.md) (or call `open_explainer_studio` / `list_explainer_styles` in Google Antigravity to open the interactive **Explainer Studio** side pane).
-3. Match the user's topic to one of the **32 styles across 8 stations** (or use the style named by the user), then read `styles/<style-id>/STYLE.md` and inspect `styles/<style-id>/demo/index.html` as your visual quality bar.
+3. Match the user's topic to one of the **50 styles across 10 visual worlds** (or use the style named by the user), then read `styles/<style-id>/STYLE.md` and inspect `styles/<style-id>/demo/index.html` as your visual quality bar.
 4. Confirm target aspect ratio:
    - **`16:9`** (`1920×1080`, default for YouTube explainers, product launches, lectures).
    - **`9:16`** (`1080×1920`, for YouTube Shorts, Reels, TikTok).
@@ -35,7 +35,8 @@ python3 "$EXPLAINER_ROOT/core/audio/tts_align.py" \
 ```
 
 ### Step 3 · Author Deterministic Scene HTML
-Create `<project>/index.html` importing from `/core/runtime/stage.js`, `/core/runtime/motion.js`, and `/core/runtime/primitives.js` (plus `/node_modules/three/build/three.module.js` for 3D styles):
+Create `<project>/index.html` importing from `/core/runtime/stage.js`, `/core/runtime/motion.js`, `/core/runtime/cinema.js` (`resolveScene`, `drawCutTransition`, `drawStyledCaptions`, `drawCinemaAtmosphere`), `/core/runtime/primitives.js`, `/core/runtime/sketch-fx.js` (chalk, marker, watercolor, papercraft, Polaroids), `/core/runtime/shaders.js` (GLSL fragment shaders), and `/core/runtime/three-helpers.js` (Three.js PBR laptops, phones, isometric worlds):
+- **Multi-Act Cinema Structure**: Structure every film into 4–6 distinct camera acts with `resolveScene(t, SCENES)`, bespoke medium-matched captions (`drawStyledCaptions` — never a generic template box!), and filmic cuts (`drawCutTransition`).
 - **Pure Function of `t`**: Never call `Math.random()` or `Date.now()`. Use `createRng(seed)` and `noise2D(x, y, seed)` from `motion.js`.
 - **Anti-Slideshow Camera**: Wrap beats in `st.useCamera({ zoom, x, y, shake, t }, () => { ... })` so the frame breathes continuously.
 - **Registered Typography**: Draw all primary headlines, numbers, labels, and chips via `st.drawText(...)`, `st.drawParagraph(...)`, and `st.drawChip(...)` so they are automatically projected and checked by `readcheck`.

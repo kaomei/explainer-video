@@ -2,549 +2,398 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Three.js Exploded Teardown — Explainer Demo</title>
+  <title>14 · Three.js AI Superchip CAD Teardown — explainer-video</title>
 </head>
 <body>
-  <script type="module">
-    import * as THREE from "/node_modules/three/build/three.module.js";
-    import { ExplainerStage } from "/core/runtime/stage.js";
-    import { clamp, lerp, spring, sceneWindow, withAlpha, Easing, TAU } from "/core/runtime/motion.js";
-    import { drawTechGrid, drawRadialGlow, drawVignette, drawCard, drawIsoPrism } from "/core/runtime/primitives.js";
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, Easing, spring, springStagger, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawCard } from "/core/runtime/primitives.js";
+  import { createThreeStage, THREE } from "/core/runtime/three-helpers.js";
 
-    const stage = new ExplainerStage({
-      id: "exploded-3d",
-      title: "Inside a 1,200W CoWoS AI Superchip",
-      duration: 12,
-      fps: 30,
-      bg: "#0B0F17",
-      bgm: "bento_warm",
-      chapters: [
-        { title: "01 · Sealed Superchip", start: 0, end: 4 },
-        { title: "02 · 4-Layer Explosion", start: 4, end: 8 },
-        { title: "03 · CoWoS Spec Stack", start: 8, end: 12 },
-      ],
-      captions: [
-        { start: 0.2, end: 3.8, text: "Modern AI chips are no longer one piece of silicon — they are 3D skyscrapers." },
-        { start: 4.15, end: 7.8, text: "Unstacking the module reveals four precision-bonded engineering layers." },
-        { start: 8.15, end: 11.8, text: "A hair-thin silicon interposer links GPU dies to HBM3e at 8 terabytes per second." },
-      ],
-      events: [
-        { t: 0.2, sfx: "whoosh", gain: 0.7 },
-        { t: 4.08, sfx: "whoosh", gain: 0.85 },
-        { t: 5.05, sfx: "click", gain: 0.7 },
-        { t: 8.1, sfx: "pop", gain: 0.75 },
-      ],
+  const DURATION = 20;
+  const SCENES = [
+    { id: "sealed-reveal", start: 0, end: 5.0 },
+    { id: "cad-explosion", start: 5.0, end: 10.2 },
+    { id: "macro-bandwidth", start: 10.2, end: 15.2 },
+    { id: "reassembly-lock", start: 15.2, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Beneath this machined copper shield sits twenty petaflops of AI compute." },
+    { start: 5.2, end: 9.9, text: "Unstacking five precision layers reveals dies, memory, wafer, and gold pins." },
+    { start: 10.4, end: 14.9, text: "Eight HBM3e stacks stream 3.2 terabytes per second under 1,200-watt cooling." },
+    { start: 15.4, end: 19.6, text: "Five micron-aligned layers, snapped into one monolithic superchip." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "sub_hit" },
+    { t: 1.15, sfx: "whoosh" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 5.35, sfx: "whoosh" },
+    { t: 6.2, sfx: "click" },
+    { t: 10.2, sfx: "ping" },
+    { t: 12.0, sfx: "riser" },
+    { t: 15.2, sfx: "impact" },
+    { t: 16.4, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "exploded-3d", title: "Inside a 1,200W AI Superchip: 5-Layer CoWoS Architecture Teardown", duration: DURATION, fps: 30,
+    bg: "#090D16", captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  const three = createThreeStage(stage, {
+    alpha: true, fov: 36, exposure: 1.3, skyLight: 0xe2e8f0, groundLight: 0x090d16, hemiIntensity: 0.95, keyColor: 0xffffff, keyIntensity: 2.4, keyPos: [7, 10, 8],
+    rimColor: 0x38bdf8, rimIntensity: 3.4, rimPos: [-8, 5, -6], fillColor: 0xf59e0b, fillIntensity: 2.2, fillPos: [7, -4, 5]
+  });
+
+  const chipRoot = new THREE.Group();
+  three.scene.add(chipRoot);
+
+  // Studio CAD Turntable Floor Grid
+  const cadGrid = new THREE.GridHelper(20, 24, 0x1e293b, 0x0f172a);
+  cadGrid.position.y = -2.75;
+  three.scene.add(cadGrid);
+
+  // Procedural Lithography Texture for Dual Tensor Dies & CoWoS Interposer
+  function makeLithoTexture(primaryHex, secondaryHex, cells = 8) {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const g = c.getContext("2d");
+    g.fillStyle = "#0B1120";
+    g.fillRect(0, 0, 512, 512);
+    const pad = 24;
+    const step = (512 - pad * 2) / cells;
+    for (let ix = 0; ix < cells; ix++) {
+      for (let iy = 0; iy < cells; iy++) {
+        g.fillStyle = (ix + iy) % 2 === 0 ? primaryHex : secondaryHex;
+      g.globalAlpha = 0.42;
+      g.fillRect(pad + ix * step + 4, pad + iy * step + 4, step - 8, step - 8);
+      g.globalAlpha = 0.85;
+      g.strokeStyle = primaryHex;
+      g.lineWidth = 1.5;
+      g.strokeRect(pad + ix * step + 4, pad + iy * step + 4, step - 8, step - 8);
+      }
+    }
+    g.globalAlpha = 1;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  const matCopper = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b, metalness: 0.9, roughness: 0.2, emissive: 0x78350f, emissiveIntensity: 0.12,
+  });
+  const matTitanium = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 });
+  const matDie = new THREE.MeshStandardMaterial({
+    map: makeLithoTexture("#38BDF8", "#0EA5E9", 8), metalness: 0.82, roughness: 0.14,
+  });
+  const matHbm = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.22 });
+  const matInterposer = new THREE.MeshStandardMaterial({
+    map: makeLithoTexture("#F59E0B", "#38BDF8", 14), metalness: 0.85, roughness: 0.18,
+  });
+  const matPcb = new THREE.MeshStandardMaterial({ color: 0x059669, metalness: 0.28, roughness: 0.38 });
+  const matGold = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.96, roughness: 0.14 });
+
+  // 5 Hardware Layers: [0]=Gold BGA, [1]=Emerald PCB, [2]=Interposer, [3]=Dies+HBM3e, [4]=Copper Fins
+  const LAYER_SPECS = [
+    { name: "144-PIN GOLD BGA MATRIX", sealedY: -0.24, explodedY: -2.05, color: "#F59E0B", anchorX: 1.85 },
+    { name: "EMERALD ORGANIC PCB", sealedY: -0.11, explodedY: -1.05, color: "#10B981", anchorX: -2.0 },
+    { name: "CoWoS SILICON INTERPOSER", sealedY: 0.01, explodedY: -0.02, color: "#38BDF8", anchorX: 1.65 },
+    { name: "2x TENSOR DIES + 8x HBM3e", sealedY: 0.11, explodedY: 1.02, color: "#38BDF8", anchorX: -1.75 },
+    { name: "14-FIN CNC COPPER CHAMBER", sealedY: 0.29, explodedY: 2.08, color: "#F59E0B", anchorX: 1.85 },
+  ];
+
+  const layers = LAYER_SPECS.map((spec) => {
+    const grp = new THREE.Group();
+    grp.position.y = spec.sealedY;
+    chipRoot.add(grp);
+    return { ...spec, group: grp };
+  });
+
+  // Layer 0: Gold BGA Pin Matrix (12x12 = 144 InstancedMesh Gold Spheres)
+  {
+    const g = layers[0].group;
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.04, 3.7), matHbm));
+    const pinGeo = new THREE.SphereGeometry(0.068, 12, 10);
+    const pins = new THREE.InstancedMesh(pinGeo, matGold, 144);
+    const dummy = new THREE.Object3D();
+    let idx = 0;
+    for (let ix = 0; ix < 12; ix++) {
+      for (let iz = 0; iz < 12; iz++) {
+        dummy.position.set(-1.62 + ix * 0.295, -0.065, -1.62 + iz * 0.295);
+      dummy.updateMatrix();
+      pins.setMatrixAt(idx++, dummy.matrix);
+      }
+    }
+    g.add(pins);
+  }
+
+  // Layer 1: Emerald Multi-Layer PCB Substrate + 24 Perimeter SMD Capacitors
+  {
+    const g = layers[1].group;
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(4.05, 0.14, 4.05), matPcb));
+    for (let i = 0; i < 6; i++) {
+      const c = -1.45 + i * 0.58;
+      [
+        [c, -1.84, 0.16, 0.08], [c, 1.84, 0.16, 0.08],
+        [-1.84, c, 0.08, 0.16], [1.84, c, 0.08, 0.16],
+      ].forEach(([cx, cz, cw, cd]) => {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.06, cd), matGold);
+      cap.position.set(cx, 0.09, cz);
+      g.add(cap);
+      });
+    }
+  }
+
+  // Layer 2: CoWoS Silicon Interposer Wafer + Glowing Bandwidth Bus Plane
+  const busGlowMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  });
+  {
+    const g = layers[2].group;
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(3.32, 0.055, 3.32), matInterposer));
+      const busPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.48, 3.48), busGlowMat);
+      busPlane.rotation.x = -Math.PI * 0.5;
+      busPlane.position.y = 0.04;
+      g.add(busPlane);
+  }
+
+  // Layer 3: Dual Tensor Silicon Reticle Dies + 8 HBM3e Memory Cube Stacks
+  {
+    const g = layers[3].group;
+    [-0.62, 0.62].forEach((dx) => {
+      const die = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.11, 2.28), matDie);
+      die.position.set(dx, 0.02, 0);
+      g.add(die);
+    });
+    [-1.44, 1.44].forEach((hx) => {
+      [-0.96, -0.32, 0.32, 0.96].forEach((hz) => {
+        const hbm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.15, 0.48), matHbm);
+      hbm.position.set(hx, 0.03, hz);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.37, 0.02, 0.49), matTitanium);
+      cap.position.set(hx, 0.11, hz);
+      g.add(hbm, cap);
+      });
+    });
+  }
+
+  // Layer 4: CNC Copper Vapor Chamber + Titanium Bolster Frame + 14 Cooling Fins
+  {
+    const g = layers[4].group;
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.12, 3.85), matTitanium));
+    const copperPlate = new THREE.Mesh(new THREE.BoxGeometry(3.36, 0.15, 3.36), matCopper);
+    copperPlate.position.y = 0.03;
+    g.add(copperPlate);
+    for (let f = 0; f < 14; f++) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.34, 0.068), matCopper);
+      fin.position.set(0, 0.25, -1.42 + (f / 13) * 2.84);
+      g.add(fin);
+    }
+    [[-1.72, -1.72], [1.72, -1.72], [-1.72, 1.72], [1.72, 1.72]].forEach(([sx, sz]) => {
+      const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.16, 12), matGold);
+      screw.position.set(sx, 0.03, sz);
+      g.add(screw);
+    });
+  }
+
+  // Vertical CAD Exploded Alignment Guide Rails
+  const guideGeo = new THREE.BufferGeometry();
+  const guideVerts = new Float32Array(24);
+  guideGeo.setAttribute("position", new THREE.BufferAttribute(guideVerts, 3));
+  const guideRails = new THREE.LineSegments(
+    guideGeo,
+    new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+  );
+  chipRoot.add(guideRails);
+
+  function drawCadLeader(ctx, pt, bx, by, color) {
+    ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.lineTo(lerp(pt.x, bx, 0.52), by);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    stage.wrapper.style.background = act === 2
+      ? "radial-gradient(circle at 50% 38%, #1c1917 0%, #090D16 58%, #04060b 100%)"
+      : "radial-gradient(circle at 50% 34%, #111c33 0%, #090D16 60%, #04060b 100%)";
+
+    // Compute per-layer explosion progress across the 4 acts
+    layers.forEach((L, idx) => {
+      let ex = 0;
+      if (act === 1) {
+        ex = clamp(springStagger(localT, idx, 0.05, 0.07, { stiffness: 155, damping: 16 }), 0, 1.08);
+      } else if (act === 2) {
+        ex = 0.72 + 0.04 * Math.sin(t * 2.2 + idx);
+      } else if (act === 3) {
+        const snap = clamp(spring(localT * 1.8, { stiffness: 220, damping: 19 }), 0, 1);
+        ex = lerp(0.72, 0, snap);
+      }
+      L.group.position.y = lerp(L.sealedY, L.explodedY, ex);
     });
 
-    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    // Update CAD corner alignment guide rails
+    const yBot = layers[0].group.position.y;
+    const yTop = layers[4].group.position.y;
+    const spanY = Math.abs(yTop - yBot);
+    const corners = [[-1.72, -1.72], [1.72, -1.72], [-1.72, 1.72], [1.72, 1.72]];
+    corners.forEach(([cx, cz], i) => {
+      guideVerts.set([cx, yBot, cz, cx, yTop, cz], i * 6);
+    });
+    guideGeo.attributes.position.needsUpdate = true;
+    guideRails.visible = spanY > 0.8;
 
-    const LAYER_META = [
-      {
-        tag: "L1 · THERMAL LID",
-        name: "CNC Copper Vapor Chamber",
-        spec: "1,200W TDP · Direct Liquid Coldplate Ready",
-        color: "#F59E0B",
-        closedY: 0.34,
-        openY: 1.95,
-      },
-      {
-        tag: "L2 · COMPUTE + MEMORY",
-        name: "Dual GPU Dies + 8× HBM3e",
-        spec: "208B Transistors · 192 GB @ 8.0 TB/s",
-        color: "#38BDF8",
-        closedY: 0.1,
-        openY: 0.65,
-      },
-      {
-        tag: "L3 · 2.5D BRIDGE",
-        name: "CoWoS-L Silicon Interposer",
-        spec: "10,000+ Sub-Micron Cu Micro-Bumps",
-        color: "#10B981",
-        closedY: -0.08,
-        openY: -0.65,
-      },
-      {
-        tag: "L4 · CARRIER SUBSTRATE",
-        name: "18-Layer ABF BGA Package",
-        spec: "4,400 Power & PCIe Gen6 High-Speed Pins",
-        color: "#94A3B8",
-        closedY: -0.3,
-        openY: -1.95,
-      },
-    ];
+    // Thermal & HBM3e glow modulation in Act 2
+    const macroHeat = act === 2 ? 0.55 + 0.35 * Math.sin(t * 5.0) : 0.12;
+    matCopper.emissiveIntensity = macroHeat;
+    busGlowMat.opacity = act === 2 ? 0.28 + 0.18 * Math.sin(t * 6.5) : 0;
 
-    // Build Three.js 4-layer hardware assembly with graceful 2D isometric fallback
-    let glState = null;
-    try {
-      const renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        preserveDrawingBuffer: true,
-      });
-      renderer.setPixelRatio(1);
-      renderer.setSize(stage.W, stage.H, false);
-      renderer.setClearColor(0x000000, 0);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(34, stage.W / stage.H, 0.1, 100);
-      camera.position.set(0, 1.35, 9.6);
-      camera.lookAt(0, 0, 0);
-
-      scene.add(new THREE.AmbientLight(0xe2e8f0, 1.1));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-      keyLight.position.set(6, 9, 7);
-      scene.add(keyLight);
-      const warmRim = new THREE.DirectionalLight(0xf59e0b, 1.5);
-      warmRim.position.set(-7, 5, -4);
-      scene.add(warmRim);
-      const coolRim = new THREE.DirectionalLight(0x38bdf8, 1.6);
-      coolRim.position.set(5, -6, 4);
-      scene.add(coolRim);
-
-      const assembly = new THREE.Group();
-      scene.add(assembly);
-
-      const addEdgeOutline = (mesh, hex = 0xffffff, op = 0.25) => {
-        const edges = new THREE.EdgesGeometry(mesh.geometry);
-        const line = new THREE.LineSegments(
-          edges,
-          new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: op })
-        );
-        mesh.add(line);
-      };
-
-      // Layer 0 (Top): Copper Vapor Chamber + 13 Fin Array
-      const layer0 = new THREE.Group();
-      const copperBase = new THREE.Mesh(
-        new THREE.BoxGeometry(2.75, 0.14, 2.75),
-        new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.75, roughness: 0.25 })
-      );
-      addEdgeOutline(copperBase, 0xfde68a, 0.45);
-      layer0.add(copperBase);
-
-      for (let i = -6; i <= 6; i++) {
-        const fin = new THREE.Mesh(
-          new THREE.BoxGeometry(2.55, 0.24, 0.08),
-          new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.68, roughness: 0.28 })
-        );
-        fin.position.set(0, 0.19, i * 0.19);
-        layer0.add(fin);
-      }
-      assembly.add(layer0);
-
-      // Layer 1: Dual Compute Silicon Dies + 8x HBM3e Memory Cubes
-      const layer1 = new THREE.Group();
-      [-0.52, 0.52].forEach((dx) => {
-        const die = new THREE.Mesh(
-          new THREE.BoxGeometry(0.94, 0.12, 1.55),
-          new THREE.MeshStandardMaterial({
-            color: 0x0284c7,
-            emissive: 0x075985,
-            metalness: 0.85,
-            roughness: 0.15,
-          })
-        );
-        die.position.set(dx, 0.04, 0);
-        addEdgeOutline(die, 0x7dd3fc, 0.7);
-        layer1.add(die);
-      });
-
-      // 8x HBM3e stacks (4 on front/back Z flanks)
-      [-1.18, 1.18].forEach((dz) => {
-        [-0.96, -0.32, 0.32, 0.96].forEach((dx) => {
-          const hbm = new THREE.Mesh(
-            new THREE.BoxGeometry(0.46, 0.16, 0.42),
-            new THREE.MeshStandardMaterial({
-              color: 0x38bdf8,
-              emissive: 0x0369a1,
-              metalness: 0.7,
-              roughness: 0.22,
-            })
-          );
-          hbm.position.set(dx, 0.05, dz);
-          addEdgeOutline(hbm, 0xe0f2fe, 0.65);
-          layer1.add(hbm);
-        });
-      });
-      assembly.add(layer1);
-
-      // Layer 2: CoWoS Silicon Interposer Wafer Carrier
-      const layer2 = new THREE.Group();
-      const interposer = new THREE.Mesh(
-        new THREE.BoxGeometry(2.68, 0.07, 2.68),
-        new THREE.MeshStandardMaterial({
-          color: 0x059669,
-          emissive: 0x064e3b,
-          metalness: 0.62,
-          roughness: 0.28,
-        })
-      );
-      addEdgeOutline(interposer, 0x6ee7b7, 0.65);
-      layer2.add(interposer);
-
-      // Gold micro-trace bus accents on top of interposer
-      for (let k = -4; k <= 4; k++) {
-        const trace = new THREE.Mesh(
-          new THREE.BoxGeometry(2.3, 0.015, 0.03),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
-        trace.position.set(0, 0.045, k * 0.26);
-        layer2.add(trace);
-      }
-      assembly.add(layer2);
-
-      // Layer 3 (Bottom): Multilayer BGA Substrate PCB + Gold Pin Sphere Array
-      const layer3 = new THREE.Group();
-      const pcb = new THREE.Mesh(
-        new THREE.BoxGeometry(3.15, 0.18, 3.15),
-        new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          metalness: 0.45,
-          roughness: 0.48,
-        })
-      );
-      addEdgeOutline(pcb, 0x94a3b8, 0.55);
-      layer3.add(pcb);
-
-      // 7x7 BGA solder spheres underneath + corner gold fiducials
-      const pinGeo = new THREE.SphereGeometry(0.055, 8, 8);
-      const pinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 });
-      for (let ix = -3; ix <= 3; ix++) {
-        for (let iz = -3; iz <= 3; iz++) {
-          const pin = new THREE.Mesh(pinGeo, pinMat);
-          pin.position.set(ix * 0.42, -0.12, iz * 0.42);
-          layer3.add(pin);
-        }
-      }
-      assembly.add(layer3);
-
-      // 4 Vertical exploded alignment guide rails
-      const railGroup = new THREE.Group();
-      const railMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.0 });
-      [
-        [-1.35, -1.35],
-        [1.35, -1.35],
-        [-1.35, 1.35],
-        [1.35, 1.35],
-      ].forEach(([rx, rz]) => {
-        const g = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(rx, -2.0, rz),
-          new THREE.Vector3(rx, 2.0, rz),
-        ]);
-        railGroup.add(new THREE.Line(g, railMat));
-      });
-      assembly.add(railGroup);
-
-      glState = {
-        renderer,
-        scene,
-        camera,
-        assembly,
-        layers: [layer0, layer1, layer2, layer3],
-        railMat,
-      };
-    } catch (e) {
-      glState = null;
+    // 4-Act 3D Camera & Chip Rotation Choreography
+    const zPortrait = isPortrait ? 3.8 : 0;
+    if (act === 0) {
+      chipRoot.rotation.set(lerp(0.52, 0.34, p), lerp(-0.65, 0.45, p), 0);
+      three.camera.position.set(0, lerp(2.2, 1.65, p), lerp(8.4, 7.2, p) + zPortrait * 0.7);
+      three.camera.lookAt(0, isPortrait ? 0.25 : 0.1, 0);
+    } else if (act === 1) {
+      chipRoot.rotation.set(0.2, lerp(0.35, 0.85, p), 0);
+      three.camera.position.set(0, 0.55, 8.9 + zPortrait);
+      three.camera.lookAt(0, isPortrait ? 0.15 : 0.0, 0);
+    } else if (act === 2) {
+      // Macro orbit into HBM3e + 14 Copper Cooling Fins
+      chipRoot.rotation.set(0.24, 0.85 + localT * 0.24, 0);
+      three.camera.position.set(lerp(2.1, -1.8, Easing.easeInOutCubic(p)), 1.95, 5.85 + zPortrait * 0.72);
+      three.camera.lookAt(0, 1.15, 0);
+    } else {
+      chipRoot.rotation.set(0.36, -0.35 + localT * 0.25, 0);
+      const pull = Easing.easeOutCubic(clamp(localT / 1.3, 0, 1));
+      three.camera.position.set(0, lerp(1.5, 2.1, pull), lerp(6.6, 7.8, pull) + zPortrait * 0.75);
+      three.camera.lookAt(0, isPortrait ? 0.35 : 0.12, 0);
     }
 
-    stage.onResize((W, H) => {
-      if (glState) {
-        glState.renderer.setSize(W, H, false);
-        glState.camera.aspect = W / H;
-        glState.camera.updateProjectionMatrix();
-      }
-    });
+    chipRoot.updateMatrixWorld(true);
+    three.render();
 
-    stage.start((t, st) => {
-      const { ctx, W, H, safe, isPortrait } = st;
+    // 2D CAD Callouts & Keynote Typography (with micro-impact shake on Act 3 snap!)
+    const snapShake = act === 3 && localT < 0.38 ? (1 - localT / 0.38) * 10 : 0;
+    stage.useCamera({ shake: snapShake, t }, () => {
+      if (act === 0) {
+        const enter = spring(localT * 1.5, { stiffness: 170, damping: 17 });
+        const chipY = safe.top + 8;
+        stage.drawChip("5-LAYER CoWoS ARCHITECTURE · PBR CAD", W * 0.5, chipY, {
+          align: "center", bg: "rgba(245, 158, 11, 0.15)", border: "rgba(245, 158, 11, 0.55)",
+          color: "#FDE68A", dotColor: "#38BDF8", size: isPortrait ? 19 : 18
+        });
+        stage.drawText("Inside a 1,200W AI Superchip", W * 0.5, chipY + (isPortrait ? 108 : 112) + 18 * (1 - enter), {
+          size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
+          align: "center", maxWidth: safe.w - 28, role: "headline"
+        });
+      } else if (act === 1) {
+        const fade = clamp((localT - 0.25) / 0.45, 0, 1);
+        // Render 5 collision-free CAD layer callout slots ordered top (Layer 4) -> bottom (Layer 0)
+        const orderTopDown = [4, 3, 2, 1, 0];
+        orderTopDown.forEach((layerIdx, rank) => {
+          const L = layers[layerIdx];
+          const worldAnchor = new THREE.Vector3(L.anchorX * 0.65, L.group.position.y, 0).applyMatrix4(chipRoot.matrixWorld);
+          const pt = three.project(worldAnchor);
 
-      ctx.fillStyle = "#0B0F17";
-      ctx.fillRect(0, 0, W, H);
+          let bx;
+          let by;
+          let alignMode = "center";
+          if (isPortrait) {
+            const isRight = rank % 2 === 0;
+      bx = isRight ? safe.right - 12 : safe.left + 12;
+      alignMode = isRight ? "right" : "left";
+      by = safe.top + 48 + rank * 265;
+          } else {
+            const isRight = rank % 2 === 0;
+      bx = isRight ? safe.right - 220 : safe.left + 220;
+      by = safe.top + 78 + rank * 165;
+          }
+          const lineTargetX = isPortrait ? (alignMode === "right" ? bx - 140 : bx + 140) : bx;
+          drawCadLeader(ctx, pt, lineTargetX, by + 18, L.color);
+          stage.drawChip(`L${layerIdx + 1} · ${L.name}`, bx, by, {
+            align: alignMode, bg: "rgba(9, 13, 22, 0.9)", border: L.color,
+            color: "#F8FAFC", size: isPortrait ? 18 : 18, alpha: fade
+          });
+        });
+      } else if (act === 2) {
+        const hbmPt = three.project(new THREE.Vector3(-1.4, layers[3].group.position.y, 0).applyMatrix4(chipRoot.matrixWorld));
+        const finPt = three.project(new THREE.Vector3(1.2, layers[4].group.position.y + 0.2, 0).applyMatrix4(chipRoot.matrixWorld));
 
-      const stackScreenX = isPortrait ? W * 0.5 : W * 0.29;
-      const stackScreenY = isPortrait ? safe.top + 435 : H * 0.53;
-      drawRadialGlow(ctx, stackScreenX, stackScreenY - 60, 460, "#F59E0B", 0.16);
-      drawRadialGlow(ctx, stackScreenX, stackScreenY + 80, 480, "#38BDF8", 0.2);
-      drawTechGrid(ctx, W, H, {
-        spacing: 64,
-        minor: "rgba(148, 163, 184, 0.035)",
-        major: "rgba(148, 163, 184, 0.075)",
-      });
+        const cardW = isPortrait ? safe.w - 24 : 450;
+        const c1X = isPortrait ? W * 0.5 - cardW * 0.5 : safe.left;
+        const c1Y = safe.top + 14;
+        const c2X = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
+        const c2Y = isPortrait ? H * 0.68 : safe.top + 14;
 
-      // Compute deterministic explosion factor: assembled in Beat 1, separates smoothly in Beat 2, holds in Beat 3
-      const explodeP = t < 3.9
-        ? 0.04 * Math.sin(t * 1.4) + 0.04
-        : Easing.easeInOutQuart(clamp((t - 4.0) / 1.65, 0, 1));
+        drawCadLeader(ctx, hbmPt, c1X + cardW * 0.5, c1Y + 56, "#38BDF8");
+        drawCadLeader(ctx, finPt, c2X + cardW * 0.5, c2Y + 56, "#F59E0B");
 
-      const screenAnchors = [];
-
-      if (glState) {
-        const { renderer, scene, camera, assembly, layers, railMat } = glState;
-        camera.aspect = W / H;
-        camera.fov = isPortrait ? 38 : 33;
-        camera.updateProjectionMatrix();
-
-        // Position assembly on left half for 16:9, upper-center for 9:16
-        assembly.position.x = isPortrait ? 0 : -1.85;
-        assembly.position.y = isPortrait ? 1.15 : -0.1;
-        const sc = isPortrait ? 0.72 : 0.88;
-        assembly.scale.setScalar(sc);
-
-        assembly.rotation.y = 0.68 + t * 0.36;
-        assembly.rotation.x = 0.22 + Math.sin(t * 0.5) * 0.04;
-        railMat.opacity = explodeP * 0.42;
-
-        layers.forEach((grp, idx) => {
-          const m = LAYER_META[idx];
-          grp.position.y = lerp(m.closedY, m.openY, explodeP);
+        drawCard(ctx, c1X, c1Y, cardW, 112, {
+          radius: 16, fill: "rgba(9, 13, 22, 0.9)", stroke: "#38BDF8", accentTop: "#38BDF8",
+        });
+        stage.drawText("3.2 TB/s HBM3e BANDWIDTH", c1X + 22, c1Y + 48, {
+          size: isPortrait ? 26 : 27, weight: 900, color: "#FFFFFF", maxWidth: cardW - 44,
+        });
+        stage.drawText("8x 12-HI MEMORY CUBES · ULTRA-SHORT TRACE", c1X + 22, c1Y + 86, {
+          size: 16, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#7DD3FC", maxWidth: cardW - 44,
         });
 
-        assembly.updateMatrixWorld(true);
-        renderer.render(scene, camera);
-        ctx.drawImage(renderer.domElement, 0, 0, W, H);
-
-        // Project right edge of each 3D layer into 2D canvas coordinates for crisp leader lines
-        layers.forEach((grp) => {
-          const wp = new THREE.Vector3(1.1, 0, 0);
-          grp.localToWorld(wp);
-          wp.project(camera);
-          screenAnchors.push({
-            x: (wp.x * 0.5 + 0.5) * W,
-            y: (-wp.y * 0.5 + 0.5) * H,
-          });
+        drawCard(ctx, c2X, c2Y, cardW, 112, {
+          radius: 16, fill: "rgba(9, 13, 22, 0.9)", stroke: "#F59E0B", accentTop: "#F59E0B",
+        });
+        stage.drawText("1200W THERMAL DISSIPATION", c2X + 22, c2Y + 48, {
+          size: isPortrait ? 26 : 27, weight: 900, color: "#FFFFFF", maxWidth: cardW - 44,
+        });
+        stage.drawText("14 CNC COPPER FINS · VAPOR CHAMBER LID", c2X + 22, c2Y + 86, {
+          size: 16, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#FDE68A", maxWidth: cardW - 44,
         });
       } else {
-        // Graceful 2D isometric prism fallback
-        const cols = [
-          ["#FBBF24", "#D97706", "#B45309"],
-          ["#7DD3FC", "#0284C7", "#0369A1"],
-          ["#6EE7B7", "#059669", "#047857"],
-          ["#94A3B8", "#475569", "#334155"],
+        const topY = safe.top + 12;
+        stage.drawText("Monolithic Silicon Engineering.", W * 0.5, topY + 46, {
+          size: isPortrait ? 52 : 64, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
+          align: "center", maxWidth: safe.w - 28, role: "headline"
+        });
+        const specs = [
+          { label: "3.2 TB/s HBM3e BUS", border: "#38BDF8", dot: "#38BDF8" },
+          { label: "1200W CNC COPPER TDP", border: "#F59E0B", dot: "#F59E0B" },
+          { label: "5-LAYER CoWoS STACK", border: "#10B981", dot: "#10B981" },
         ];
-        for (let i = 3; i >= 0; i--) {
-          const ly = stackScreenY + (i - 1.5) * lerp(24, 105, explodeP);
-          drawIsoPrism(ctx, stackScreenX, ly, 150, 72, 22, {
-            topColor: cols[i][0],
-            leftColor: cols[i][1],
-            rightColor: cols[i][2],
-          });
-          screenAnchors[i] = { x: stackScreenX + 125, y: ly - 10 };
-        }
-      }
-
-      // Top studio bar
-      st.drawText("HARDWARE ARCHITECTURE TEARDOWN · 3D EXPLODED VIEW", safe.left, safe.top + 26, {
-        size: 18,
-        weight: 800,
-        family: MONO,
-        color: "#F59E0B",
-        letterSpacing: 1.4,
-      });
-      ctx.save();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(safe.left, safe.top + 42);
-      ctx.lineTo(safe.right, safe.top + 42);
-      ctx.stroke();
-      ctx.restore();
-
-      const rightX = isPortrait ? safe.left : W * 0.52;
-      const rightW = isPortrait ? safe.w : safe.right - rightX;
-
-      // Beat 1: Sealed Monolithic AI Accelerator Overview (0 - 4.05s)
-      const s1 = sceneWindow(t, 0, 4.05, 0.3, 0.28);
-      if (s1.alpha > 0.01) {
-        const drop = spring(s1.localT, { stiffness: 180, damping: 19 });
-        const baseY = isPortrait ? safe.top + 820 + lerp(28, 0, drop) : safe.top + 165 + lerp(28, 0, drop);
-
-        st.drawChip("NEXT-GEN AI ACCELERATOR PACKAGE", rightX, baseY - 52, {
-          size: 17,
-          bg: "rgba(245, 158, 11, 0.16)",
-          border: "#F59E0B",
-          color: "#FDE68A",
-          alpha: s1.alpha,
-        });
-
-        st.drawText("208 Billion Transistors", rightX, baseY + 24, {
-          size: isPortrait ? 52 : 58,
-          weight: 900,
-          color: "#FFFFFF",
-          alpha: s1.alpha,
-        });
-        st.drawText("In One 85mm Module", rightX, baseY + (isPortrait ? 86 : 94), {
-          size: isPortrait ? 48 : 54,
-          weight: 900,
-          color: "#38BDF8",
-          alpha: s1.alpha,
-        });
-
-        const cardY = baseY + (isPortrait ? 136 : 148);
-        const cardH = isPortrait ? 310 : 320;
-        drawCard(ctx, rightX, cardY, rightW, cardH, {
-          fill: "rgba(15, 23, 42, 0.9)",
-          stroke: "rgba(148, 163, 184, 0.3)",
-          radius: 20,
-          alpha: s1.alpha,
-          accentTop: "#F59E0B",
-        });
-
-        const metrics = [
-          ["FP4 TENSOR COMPUTE", "20 PETAFLOPS", "#F59E0B"],
-          ["UNIFIED HBM3e MEMORY", "192 GB @ 8.0 TB/s", "#38BDF8"],
-          ["THERMAL DESIGN POWER", "1,200 WATTS", "#10B981"],
-        ];
-        metrics.forEach(([k, v, col], idx) => {
-          const ry = cardY + 68 + idx * 88;
-          st.drawText(k, rightX + 30, ry, {
-            size: 18,
-            weight: 700,
-            family: MONO,
-            color: "#94A3B8",
-            alpha: s1.alpha,
-          });
-          st.drawText(v, rightX + rightW - 30, ry, {
-            size: isPortrait ? 25 : 27,
-            weight: 900,
-            family: MONO,
-            color: col,
-            align: "right",
-            alpha: s1.alpha,
+        specs.forEach((sp, i) => {
+          const cx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 400;
+          const cy = isPortrait ? topY + 94 + i * 56 : topY + 92;
+          stage.drawChip(sp.label, cx, cy, {
+            align: "center", bg: "rgba(9, 13, 22, 0.88)", border: sp.border,
+            color: "#F8FAFC", dotColor: sp.dot, size: isPortrait ? 19 : 18
           });
         });
       }
-
-      // Beat 2: Vertical Exploded Separation + 2D Leader Lines (4.0 - 8.05s)
-      const s2 = sceneWindow(t, 4.0, 8.05, 0.28, 0.28);
-      if (s2.alpha > 0.01) {
-        const headY = isPortrait ? safe.top + 810 : safe.top + 115;
-        st.drawText("Y-Axis Exploded Stack Architecture", rightX, headY, {
-          size: isPortrait ? 38 : 42,
-          weight: 900,
-          color: "#F8FAFC",
-          maxWidth: rightW,
-          alpha: s2.alpha,
-        });
-
-        LAYER_META.forEach((m, idx) => {
-          const lp = Easing.easeOutCubic(clamp((s2.localT - 0.35 - idx * 0.16) / 0.55, 0, 1));
-          const slotY = isPortrait ? headY + 56 + idx * 145 : safe.top + 195 + idx * 168;
-          const slotH = isPortrait ? 124 : 138;
-
-          // Crisp 2D leader line from projected 3D layer to spec pill on 16:9
-          if (!isPortrait && screenAnchors[idx] && lp > 0.1) {
-            const ax = screenAnchors[idx].x;
-            const ay = screenAnchors[idx].y;
-            const tx = rightX;
-            const ty = slotY + slotH * 0.5;
-            ctx.save();
-            ctx.globalAlpha = s2.alpha * lp * 0.85;
-            ctx.strokeStyle = m.color;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(tx - 38, ty);
-            ctx.lineTo(tx, ty);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(ax, ay, 4.5, 0, TAU);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fill();
-            ctx.restore();
-          }
-
-          drawCard(ctx, rightX, slotY, rightW, slotH, {
-            fill: "rgba(15, 23, 42, 0.9)",
-            stroke: withAlpha(m.color, 0.55),
-            radius: 16,
-            alpha: s2.alpha * lp,
-          });
-          st.drawText(m.tag, rightX + 24, slotY + 42, {
-            size: 17,
-            weight: 800,
-            family: MONO,
-            color: m.color,
-            alpha: s2.alpha * lp,
-          });
-          st.drawText(m.name, rightX + 24, slotY + 90, {
-            size: isPortrait ? 27 : 29,
-            weight: 800,
-            color: "#FFFFFF",
-            alpha: s2.alpha * lp,
-          });
-        });
-      }
-
-      // Beat 3: Detailed Component Engineering Callouts (8.0 - 12.0s)
-      const s3 = sceneWindow(t, 8.0, 12.0, 0.28, 0.25);
-      if (s3.alpha > 0.01) {
-        const headY = isPortrait ? safe.top + 805 : safe.top + 115;
-        st.drawText("Layer-by-Layer Interconnect Specs", rightX, headY, {
-          size: isPortrait ? 38 : 42,
-          weight: 900,
-          color: "#FFFFFF",
-          maxWidth: rightW,
-          alpha: s3.alpha,
-        });
-
-        LAYER_META.forEach((m, idx) => {
-          const lp = Easing.easeOutCubic(clamp((s3.localT - idx * 0.14) / 0.55, 0, 1));
-          const slotY = isPortrait ? headY + 52 + idx * 148 : safe.top + 185 + idx * 172;
-          const slotH = isPortrait ? 132 : 150;
-
-          if (!isPortrait && screenAnchors[idx]) {
-            const ax = screenAnchors[idx].x;
-            const ay = screenAnchors[idx].y;
-            const ty = slotY + slotH * 0.5;
-            ctx.save();
-            ctx.globalAlpha = s3.alpha * lp * 0.7;
-            ctx.strokeStyle = m.color;
-            ctx.setLineDash([6, 5]);
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(rightX, ty);
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          drawCard(ctx, rightX, slotY, rightW, slotH, {
-            fill: "rgba(15, 23, 42, 0.92)",
-            stroke: withAlpha(m.color, 0.52),
-            radius: 18,
-            alpha: s3.alpha * lp,
-            accentTop: m.color,
-          });
-
-          st.drawText(m.name, rightX + 26, slotY + (isPortrait ? 52 : 58), {
-            size: isPortrait ? 26 : 28,
-            weight: 900,
-            color: "#FFFFFF",
-            alpha: s3.alpha * lp,
-          });
-          st.drawText(m.spec, rightX + 26, slotY + (isPortrait ? 98 : 108), {
-            size: isPortrait ? 20 : 21,
-            weight: 700,
-            family: MONO,
-            color: m.color,
-            maxWidth: rightW - 52,
-            alpha: s3.alpha * lp,
-          });
-        });
-      }
-
-      drawVignette(ctx, W, H, 0.34, "#04060B");
-      st.drawCaptions(t, st.meta.captions, {
-        bg: "rgba(11, 15, 23, 0.92)",
-        color: "#F8FAFC",
-        accent: "#F59E0B",
-      });
-      st.drawChapterRail(t, st.meta.chapters, {
-        accent: "#38BDF8",
-        track: "rgba(148, 163, 184, 0.2)",
-      });
     });
-  </script>
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.4, lightLeak: act === 3 ? 0.32 : 0.1 });
+    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
+      bgTop: "rgba(245, 158, 11, 0.16)", bgBottom: "rgba(9, 13, 22, 0.86)", border: "rgba(226, 232, 240, 0.3)",
+    });
+    drawCutTransition(stage, t, [5.0, 10.2, 15.2], "flash", { color: "#FEF3C7", window: 0.18 });
+  });
+</script>
 </body>
 </html>

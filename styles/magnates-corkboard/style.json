@@ -1,0 +1,20 @@
+{
+  "id": "magnates-corkboard",
+  "station": "02-editorial",
+  "stationTitleEn": "Investigative Print & Crime Desk",
+  "stationTitleZh": "深度调查报刊、探案软木板与丝网画报",
+  "order": 7,
+  "titleEn": "Crime & Money Corkboard Thriller",
+  "titleZh": "商业罪案软木板宝丽来红线推演",
+  "taglineEn": "Dark mahogany detective corkboard, moving tungsten flashlight cone, pinned Polaroid silhouettes, taut crimson yarn, and federal indictment stamps.",
+  "taglineZh": "深色红木探案软木板、动态手电筒聚光灯锥、图钉宝丽来剪影、紧绷红线追踪与联邦起诉红章。",
+  "palette": ["#231710", "#D97706", "#DC2626", "#FAF7F0", "#FDE047"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Financial fraud & corporate collapse docs", "True-crime & investigative deep dives", "Startup scandal & forensic money trails"],
+  "bestForZh": ["商业欺诈与巨头崩盘纪录片", "悬疑探案与深度幕后调查", "独角兽暴雷与离岸资金追踪"],
+  "demoTitleEn": "Anatomy of a $3.4B Offshore Vanishing Act",
+  "demoTitleZh": "34 亿美元离岸蒸发案：探案红线全推演",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Flashlight Cone", "Polaroid Evidence", "Red Yarn Rig", "Detective Camera"]
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>35 · 2.5D Cloud Microservices Architecture — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, formatNumber, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawCard, drawIsoPrism, drawFlowEdge } from "/core/runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "blueprint", start: 0.0, end: 5.0 },
+    { id: "surge", start: 5.0, end: 10.0 },
+    { id: "queue", start: 10.0, end: 15.0 },
+    { id: "sla", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Six decoupled cloud tiers isolate edge traffic from core storage." },
+    { start: 5.2, end: 9.7, text: "At 100,000 RPS, Edge CDN absorbs 88% of hits before touching compute." },
+    { start: 10.3, end: 14.7, text: "Redis serves hot reads in 0.4ms while async queues smooth write bursts." },
+    { start: 15.3, end: 19.6, text: "Result: 99.999% uptime and 11ms P99 latency at planetary scale." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "pop" },
+    { t: 1.1, sfx: "click" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 6.0, sfx: "whoosh" },
+    { t: 10.0, sfx: "shutter" },
+    { t: 11.3, sfx: "ping" },
+    { t: 15.0, sfx: "impact" },
+    { t: 16.4, sfx: "chime" },
+  ];
+
+  const C = {
+    bg: "#F1F5F9",
+    ink: "#0F172A",
+    blue: "#0284C7",
+    emerald: "#10B981",
+    amber: "#F59E0B",
+    slate: "#64748B",
+  };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "system-arch-iso",
+    title: "How a Cloud Architecture Absorbs 100,000 Requests Per Second",
+    duration: DURATION,
+    fps: 30,
+    bg: C.bg,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "bento_warm";
+
+  function drawIsoDraftingGrid(ctx, W, H, step = 68) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.065)";
+    ctx.lineWidth = 1;
+    const slope = 0.577; // tan(30 deg)
+    const span = W + H * 2;
+    for (let x = -span; x < span; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + H / slope, H);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x - H / slope, H);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Bespoke 2.5D Isometric Stacked Database Cylinder
+  function drawIsoCylinder(ctx, cx, cy, rx, ry, height, { body = "#1E293B", cap = "#0284C7", ring = "#38BDF8", alpha = 1 } = {}) {
+    if (height <= 1) return;
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+    const topY = cy - height;
+
+    // Drop shadow
+    ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
+    ctx.beginPath();
+    ctx.ellipse(cx + 6, cy + 8, rx * 1.04, ry * 1.04, 0, 0, TAU);
+    ctx.fill();
+
+    // Cylinder Side Wall
+    const grad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+    grad.addColorStop(0, body);
+    grad.addColorStop(0.45, "#334155");
+    grad.addColorStop(1, "#0F172A");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
+    ctx.lineTo(cx - rx, topY);
+    ctx.ellipse(cx, topY, rx, ry, 0, Math.PI, 0, true);
+    ctx.closePath();
+    ctx.fill();
+
+    // Storage Tier Rings
+    ctx.strokeStyle = withAlpha(ring, 0.55);
+    ctx.lineWidth = 1.8;
+    [0.33, 0.66].forEach((f) => {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - height * f, rx, ry, 0, 0, Math.PI);
+      ctx.stroke();
+    });
+
+    // Top Cap
+    ctx.fillStyle = cap;
+    ctx.beginPath();
+    ctx.ellipse(cx, topY, rx, ry, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBlueprintHeader(stage, badge, accent, title, enter = 1) {
+    const { W, isPortrait, safe } = stage;
+    const cy = safe.top + 4;
+    stage.drawChip(badge, W * 0.5, cy, {
+      align: "center", bg: "#FFFFFF", border: accent, color: C.ink, dotColor: accent, size: isPortrait ? 19 : 18, family: MONO, alpha: enter,
+    });
+    stage.drawText(title, W * 0.5, cy + (isPortrait ? 84 : 78), {
+      size: isPortrait ? 43 : 50, weight: 900, letterSpacing: -1.6, color: C.ink, align: "center", maxWidth: safe.w - 24, alpha: enter, role: "headline",
+    });
+  }
+
+  function getTopologyNodes(W, H, isPortrait) {
+    if (isPortrait) {
+      return {
+        cdn: { x: W * 0.5, y: 445 },
+        gw: { x: W * 0.5, y: 690 },
+        workers: [{ x: 260, y: 925 }, { x: 540, y: 925 }, { x: 820, y: 925 }],
+        redis: { x: 320, y: 1185 },
+        queue: { x: 760, y: 1185 },
+        dbPri: { x: 355, y: 1455 },
+        dbRep: { x: 725, y: 1455 },
+      };
+    }
+    return {
+      cdn: { x: 280, y: 580 },
+      gw: { x: 625, y: 580 },
+      workers: [{ x: 980, y: 390 }, { x: 980, y: 580 }, { x: 980, y: 770 }],
+      redis: { x: 1355, y: 430 },
+      queue: { x: 1355, y: 720 },
+      dbPri: { x: 1685, y: 475 },
+      dbRep: { x: 1685, y: 735 },
+    };
+  }
+
+  function drawFullSandTable(ctx, stage, nodes, t, opts = {}) {
+    const { isPortrait } = stage;
+    const {
+      riseFn = () => 1,
+      cdnPulse = 0,
+      packetSpeed = 1.1,
+      highlightQueue = false,
+      verifiedAll = false,
+    } = opts;
+
+    // 1. Flow Edges (drawn underneath prisms for crisp 2.5D depth!)
+    const edgeProgress = clamp(riseFn(1) * 1.2, 0, 1);
+    drawFlowEdge(ctx, nodes.cdn, nodes.gw, edgeProgress, {
+      color: C.emerald, packetT: t * packetSpeed, packetColor: C.emerald, lineWidth: 3.6, vertical: isPortrait,
+    });
+
+    nodes.workers.forEach((wk, i) => {
+      drawFlowEdge(ctx, nodes.gw, wk, edgeProgress, {
+        color: C.blue, packetT: t * (packetSpeed * 1.15) + i * 0.28, packetColor: C.blue, lineWidth: 3, vertical: isPortrait,
+      });
+      drawFlowEdge(ctx, wk, i === 0 ? nodes.redis : nodes.queue, edgeProgress, {
+        color: i === 0 ? C.amber : C.blue, packetT: t * packetSpeed + i * 0.21, packetColor: C.amber, lineWidth: 2.6, vertical: isPortrait,
+      });
+    });
+
+    drawFlowEdge(ctx, nodes.redis, nodes.dbPri, edgeProgress, {
+      color: C.amber, packetT: t * 0.9, packetColor: C.amber, lineWidth: 2.8, vertical: isPortrait,
+    });
+    drawFlowEdge(ctx, nodes.queue, nodes.dbPri, edgeProgress, {
+      color: C.amber, packetT: t * 0.75, packetColor: C.emerald, lineWidth: 3.2, vertical: isPortrait,
+    });
+    drawFlowEdge(ctx, nodes.dbPri, nodes.dbRep, edgeProgress, {
+      color: C.ink, packetT: t * 0.85, packetColor: C.blue, lineWidth: 2.8, vertical: !isPortrait,
+    });
+
+    // 2. Edge CDN Shield Prism
+    const r0 = riseFn(0);
+    if (cdnPulse > 0) {
+      ctx.save();
+      const ringR = 54 + ((t * 1.4) % 1) * 65;
+      ctx.strokeStyle = withAlpha(C.emerald, (1 - ((t * 1.4) % 1)) * 0.65 * cdnPulse);
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(nodes.cdn.x, nodes.cdn.y - 24, ringR * 1.25, ringR * 0.7, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y + 12, 74, 40, 18 * r0, {
+      topColor: "#CBD5E1", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.18)",
+    });
+    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y, 58, 32, 68 * r0, {
+      topColor: "#34D399", leftColor: C.emerald, rightColor: "#047857", stroke: "#FFFFFF",
+    });
+
+    // 3. API Gateway Router Tower
+    const r1 = riseFn(1);
+    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y + 10, 66, 36, 16 * r1, {
+      topColor: "#CBD5E1", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.18)",
+    });
+    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y, 50, 28, 82 * r1, {
+      topColor: "#38BDF8", leftColor: C.blue, rightColor: "#0369A1", stroke: "#FFFFFF",
+    });
+
+    // 4. 3 Autoscaling Worker Cubes
+    nodes.workers.forEach((wk, idx) => {
+      const rw = riseFn(2 + idx * 0.3);
+      const bob = Math.sin(t * 2.6 + idx * 1.1) * 3;
+      drawIsoPrism(ctx, wk.x, wk.y + 8, 54, 30, 14 * rw, {
+        topColor: "#E2E8F0", leftColor: "#CBD5E1", rightColor: "#94A3B8", stroke: "rgba(15,23,42,0.16)",
+      });
+      drawIsoPrism(ctx, wk.x, wk.y + bob, 42, 24, 52 * rw, {
+        topColor: "#7DD3FC", leftColor: C.blue, rightColor: "#075985", stroke: "#FFFFFF",
+      });
+    });
+
+    // 5. Redis In-Memory Cache Cube
+    const r3 = riseFn(3);
+    drawIsoPrism(ctx, nodes.redis.x, nodes.redis.y, 48, 27, 58 * r3, {
+      topColor: "#FDE68A", leftColor: C.amber, rightColor: "#B45309", stroke: "#FFFFFF",
+    });
+
+    // 6. Async Message Queue Trough + 4 Buffered Amber Micro-Prisms
+    const r4 = riseFn(3.4);
+    drawIsoPrism(ctx, nodes.queue.x, nodes.queue.y + 8, 68, 36, 20 * r4, {
+      topColor: "#1E293B", leftColor: C.ink, rightColor: "#020617", stroke: "rgba(255,255,255,0.3)",
+    });
+    for (let q = 0; q < 3; q++) {
+      const slide = ((t * 1.3 + q / 3) % 1);
+      const qx = nodes.queue.x + lerp(-28, 28, slide);
+      const qy = nodes.queue.y - 6 + (highlightQueue ? Math.sin(t * 6 + q) * 3 : 0);
+      drawIsoPrism(ctx, qx, qy, 14, 9, 22 * r4, {
+        topColor: "#FDE047", leftColor: C.amber, rightColor: "#D97706", stroke: "#FFFFFF",
+      });
+    }
+
+    // 7. Primary & Replica DB Cylinders
+    const r5 = riseFn(4);
+    drawIsoCylinder(ctx, nodes.dbPri.x, nodes.dbPri.y, 48, 22, 74 * r5, { body: "#1E293B", cap: C.blue, ring: "#38BDF8" });
+    drawIsoCylinder(ctx, nodes.dbRep.x, nodes.dbRep.y, 44, 20, 62 * r5, { body: "#334155", cap: C.emerald, ring: "#34D399" });
+
+    // Crisp Non-Overlapping Architectural Node Labels
+    const prefix = verifiedAll ? "✓ " : "";
+    const tagOpts = (borderCol) => ({
+      align: "center", bg: "rgba(255,255,255,0.94)", border: borderCol, color: C.ink, size: isPortrait ? 17 : 16, family: MONO, padX: 12, padY: 6,
+    });
+
+    stage.drawChip(`${prefix}EDGE CDN`, nodes.cdn.x, nodes.cdn.y + 26, tagOpts(C.emerald));
+    stage.drawChip(`${prefix}API GW`, nodes.gw.x, nodes.gw.y + 24, tagOpts(C.blue));
+    stage.drawChip(`${prefix}POD POOL ×3`, nodes.workers[1].x, nodes.workers[isPortrait ? 1 : 2].y + 24, tagOpts(C.blue));
+    stage.drawChip(`${prefix}REDIS`, nodes.redis.x, nodes.redis.y + 22, tagOpts(C.amber));
+    stage.drawChip(`${prefix}ASYNC QUEUE`, nodes.queue.x, nodes.queue.y + 24, tagOpts(C.amber));
+    stage.drawChip(`${prefix}PRIMARY DB`, nodes.dbPri.x, nodes.dbPri.y + 24, tagOpts(C.ink));
+    stage.drawChip(`${prefix}REPLICA DB`, nodes.dbRep.x, nodes.dbRep.y + 24, tagOpts(C.emerald));
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    // Clean Architectural Light Slate #F1F5F9 Canvas
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+    drawIsoDraftingGrid(ctx, W, H, isPortrait ? 62 : 70);
+
+    const nodes = getTopologyNodes(W, H, isPortrait);
+    const camZoom = 1 + 0.016 * Math.sin(t * 0.45);
+
+    stage.useCamera({ x: 0, y: 0, zoom: camZoom, t }, () => {
+      if (act === 0) {
+        const enter = clamp(localT * 2.4, 0, 1);
+        drawBlueprintHeader(stage, "ACT I · CLOUD-NATIVE TOPOLOGY BLUEPRINT", C.blue, "Decoupled 2.5D Microservices Architecture", enter);
+        drawFullSandTable(ctx, stage, nodes, t, {
+          riseFn: (tier) => clamp(springStagger(localT, tier, 0.2, 0.22, { stiffness: 175, damping: 17 }), 0, 1.05),
+          packetSpeed: 0.9,
+        });
+      } else if (act === 1) {
+        drawBlueprintHeader(stage, "ACT II · 100,000 RPS TRAFFIC SURGE", C.emerald, "Edge CDN Shield Absorbs 88% Cache Hits");
+        drawFullSandTable(ctx, stage, nodes, t, {
+          cdnPulse: 1,
+          packetSpeed: 2.2,
+        });
+
+        // Live Surge Telemetry Callout Card (Tucked in clean open space!)
+        const rps = Math.round(lerp(8000, 100000, Easing.easeOutQuart(clamp(localT / 1.8, 0, 1))));
+        const boxW = isPortrait ? 860 : 540;
+        const boxH = isPortrait ? 116 : 132;
+        const bx = isPortrait ? W * 0.5 - boxW * 0.5 : safe.left + 12;
+        const by = isPortrait ? 275 : 225;
+
+        drawCard(ctx, bx, by, boxW, boxH, {
+          radius: 18, fill: "#FFFFFF", stroke: C.emerald, strokeWidth: 2.4, shadowColor: "rgba(15,23,42,0.1)", accentTop: C.emerald,
+        });
+        stage.drawText(`${formatNumber(rps)} RPS INBOUND`, bx + boxW * 0.5, by + (isPortrait ? 50 : 56), {
+          size: isPortrait ? 32 : 34, weight: 900, family: MONO, color: C.ink, align: "center", maxWidth: boxW - 40,
+        });
+        stage.drawText("88% EDGE HIT (4ms)  ·  ONLY 12K RPS HITS ORIGIN", bx + boxW * 0.5, by + (isPortrait ? 92 : 102), {
+          size: 18, weight: 800, family: MONO, color: "#047857", align: "center", maxWidth: boxW - 40,
+        });
+      } else if (act === 2) {
+        drawBlueprintHeader(stage, "ACT III · CACHE FALLBACK & QUEUE SMOOTHING", C.amber, "Redis 0.4ms Reads + Async Write Buffering");
+        drawFullSandTable(ctx, stage, nodes, t, {
+          packetSpeed: 1.5,
+          highlightQueue: true,
+        });
+
+        const boxW = isPortrait ? 860 : 620;
+        const boxH = isPortrait ? 116 : 132;
+        const bx = isPortrait ? W * 0.5 - boxW * 0.5 : safe.left + 12;
+        const by = isPortrait ? 275 : 225;
+
+        drawCard(ctx, bx, by, boxW, boxH, {
+          radius: 18, fill: "#FFFFFF", stroke: C.amber, strokeWidth: 2.4, shadowColor: "rgba(15,23,42,0.1)", accentTop: C.amber,
+        });
+        stage.drawText("REDIS HOT CACHE: 0.4ms  ·  KAFKA BUFFER", bx + boxW * 0.5, by + (isPortrait ? 50 : 56), {
+          size: isPortrait ? 26 : 28, weight: 900, family: MONO, color: C.ink, align: "center", maxWidth: boxW - 40,
+        });
+        stage.drawText("Zero Database Lock Contention Under Write Spikes", bx + boxW * 0.5, by + (isPortrait ? 92 : 102), {
+          size: 19, weight: 700, color: "#B45309", align: "center", maxWidth: boxW - 40,
+        });
+      } else {
+        drawBlueprintHeader(stage, "ACT IV · PRODUCTION SLA ARCHITECTURE LOCKUP", C.ink, "99.999% Uptime · 11ms P99 at 100K RPS");
+        drawFullSandTable(ctx, stage, nodes, t, {
+          cdnPulse: 0.5,
+          packetSpeed: 1.25,
+          verifiedAll: true,
+        });
+
+        const bannerW = isPortrait ? 880 : 1180;
+        const bannerH = isPortrait ? 108 : 96;
+        const bx = W * 0.5 - bannerW * 0.5;
+        const by = isPortrait ? 278 : 222;
+
+        drawCard(ctx, bx, by, bannerW, bannerH, {
+          radius: 18, fill: C.ink, stroke: C.emerald, strokeWidth: 2.4, shadowColor: "rgba(15,23,42,0.18)",
+        });
+        stage.drawText("✓ FIVE-NINES SLA   ·   11ms P99   ·   ZERO SINGLE POINTS OF FAILURE", W * 0.5, by + bannerH * 0.58, {
+          size: isPortrait ? 22 : 25, weight: 800, family: MONO, color: "#ECFDF5", align: "center", maxWidth: bannerW - 48,
+        });
+      }
+    });
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.07 });
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", {
+      bg: C.ink, accent: C.blue, color: "#F8FAFC",
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: C.blue, secondary: C.ink, window: 0.2 });
+  });
+</script>
+</body>
+</html>

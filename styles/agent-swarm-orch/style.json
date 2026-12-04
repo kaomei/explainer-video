@@ -1,0 +1,20 @@
+{
+  "id": "agent-swarm-orch",
+  "station": "07-ai-code",
+  "stationTitleEn": "AI Agent Swarms, Code Diffs & 3B1B Math",
+  "stationTitleZh": "多智能体编排、代码重构与 3B1B 数学直觉",
+  "order": 31,
+  "titleEn": "Multi-Agent Swarm Topology Live",
+  "titleZh": "多智能体并发编排全景数据流",
+  "taglineEn": "Coordinator brain DAG decomposition, 5-worker parallel token streams, 0.4s QA self-healing loop, and 1080p MP4 convergence.",
+  "taglineZh": "中枢大脑 DAG 拆解、5 路专职 Agent 并发流式传输、0.4 秒 QA 自动修复闭环与 1080p 成片汇聚。",
+  "palette": ["#070B19", "#38BDF8", "#A855F7", "#10B981", "#F59E0B"],
+  "bgm": "cyber_grid",
+  "bestForEn": ["Multi-agent framework & SDK launches", "Autonomous coding & QA pipeline demos", "AI orchestration architecture explainers"],
+  "bestForZh": ["多智能体框架与 Agent SDK 官宣", "全自动编程与视觉质检流水线演示", "AI 并发编排与自愈架构深度科普"],
+  "demoTitleEn": "One Prompt, Five Specialized Agents, Zero Manual QA",
+  "demoTitleZh": "一条指令唤醒五路专职智能体，毫秒级自愈直出成片",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Live DAG Graph", "Token Packet Flow", "QA Self-Heal Loop", "Dual-Aspect Layout"]
+}

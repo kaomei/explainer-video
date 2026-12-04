@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>46 · Viral X Thread & Chat Receipts — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, createRng, noise2D, withAlpha, formatCompact } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawTechGrid, drawRadialGlow, drawCard, drawStamp } from "/core/runtime/primitives.js";
+  import { drawSketchCircle, drawMarkerStroke } from "/core/runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "viral-post", start: 0.0, end: 5.0 },
+    { id: "insider-dm", start: 5.0, end: 10.0 },
+    { id: "receipt-zoom", start: 10.0, end: 15.0 },
+    { id: "ratio-payoff", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "One founder post hit four point eight million views overnight." },
+    { start: 5.25, end: 9.75, text: "Inside private chats everyone asked how two hundred lines replaced an agency." },
+    { start: 10.25, end: 14.75, text: "Zoom into the receipt—zero agency bill and sixty frames from code." },
+    { start: 15.25, end: 19.65, text: "Real receipts beat polished ads—forty-four percent bookmarked the proof." },
+  ];
+
+  const EVENTS = [
+    { t: 0.25, sfx: "pop" },
+    { t: 1.15, sfx: "riser" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 5.65, sfx: "pop" },
+    { t: 6.85, sfx: "pop" },
+    { t: 8.05, sfx: "ping" },
+    { t: 10.0, sfx: "whoosh" },
+    { t: 11.35, sfx: "highlighter" },
+    { t: 12.85, sfx: "stamp" },
+    { t: 15.0, sfx: "impact" },
+  ];
+
+  const C = { bg: "#0B0F17", blue: "#1D9BF0", crimson: "#F43F5E", emerald: "#10B981", white: "#F8FAFC" };
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "social-thread-viral", title: "How 200 Lines of Code Sparked a 4.8M-View Thread",
+    duration: DURATION, fps: 30, bg: C.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  const sparkRng = createRng(4609);
+  const SPARKS = Array.from({ length: 22 }, (_, i) => ({
+    lane: sparkRng(), speed: 0.24 + sparkRng() * 0.28, phase: sparkRng(),
+    kind: i % 3 === 0 ? "save" : "like", drift: (sparkRng() - 0.5) * 34,
+  }));
+
+  function drawBackdrop(t, act) {
+    const { ctx, W, H } = stage;
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+    drawTechGrid(ctx, W, H, {
+      spacing: 64, minor: "rgba(29, 155, 240, 0.035)", major: "rgba(29, 155, 240, 0.075)", offsetY: -t * 18,
+    });
+    drawRadialGlow(ctx, W * 0.24, H * 0.26, W * 0.45, C.blue, act === 2 ? 0.12 : 0.2);
+    drawRadialGlow(ctx, W * 0.78, H * 0.68, W * 0.42, act === 2 ? C.crimson : C.emerald, 0.16);
+  }
+
+  function drawTopHeader(chipLabel, headline, chipAccent = C.blue) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = safe.top + 4;
+    stage.drawChip(chipLabel, W * 0.5, chipY, {
+      align: "center", bg: withAlpha(chipAccent, 0.16), border: withAlpha(chipAccent, 0.55),
+      color: C.white, dotColor: chipAccent, size: isPortrait ? 18 : 17, weight: 800, family: MONO,
+    });
+    const headY = chipY + (isPortrait ? 92 : 88);
+    stage.drawText(headline, W * 0.5, headY, {
+      size: isPortrait ? 44 : 52, weight: 900, letterSpacing: -1.4, color: C.white,
+      align: "center", maxWidth: safe.w - 32, role: "headline",
+    });
+    return headY;
+  }
+
+  function drawVerifiedBadge(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.fillStyle = C.blue;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = C.white;
+    ctx.lineWidth = Math.max(2, r * 0.22);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.42, cy + r * 0.02);
+    ctx.lineTo(cx - r * 0.1, cy + r * 0.34);
+    ctx.lineTo(cx + r * 0.46, cy - r * 0.32);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAct0ViralPost(localT, p) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawTopHeader("LIVE VIRAL FEED · X THREAD BREAKOUT", "12K to 4.8M Views in One Thread", C.blue);
+
+    const areaTop = headY + (isPortrait ? 52 : 36);
+    const areaBot = isPortrait ? H - 350 : H - 155;
+    const cw = isPortrait ? safe.w - 36 : 1060;
+    const ch = isPortrait ? 860 : 585;
+    const cx = W * 0.5;
+    const cy = (areaTop + areaBot) * 0.5;
+
+    const enter = spring(localT * 1.45, { stiffness: 175, damping: 16 });
+    const tilt = lerp(-0.042, -0.012, Easing.easeOutCubic(p));
+
+    SPARKS.forEach((sp) => {
+      const u = (sp.phase + localT * sp.speed) % 1;
+      const sx = cx + cw * 0.44 + sp.drift + Math.sin(u * TAU + sp.lane * 5) * 14;
+      const sy = lerp(cy + ch * 0.38, cy - ch * 0.42, u);
+      ctx.save();
+      ctx.globalAlpha = Math.sin(u * Math.PI) * clamp(localT * 1.2, 0, 0.85);
+      ctx.fillStyle = sp.kind === "save" ? C.blue : C.crimson;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sp.kind === "save" ? 5.5 : 4.5, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.save();
+    ctx.translate(cx, cy + (1 - enter) * 48);
+    ctx.rotate(tilt);
+
+    drawCard(ctx, -cw * 0.5, -ch * 0.5, cw, ch, {
+      radius: 26, fill: "rgba(15, 22, 36, 0.94)", stroke: "rgba(29, 155, 240, 0.38)",
+      strokeWidth: 2, shadowBlur: 44, shadowY: 20, shadowColor: "rgba(0, 0, 0, 0.62)",
+    });
+
+    const ax = -cw * 0.5 + 58;
+    const ay = -ch * 0.5 + 62;
+    ctx.fillStyle = C.blue;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 28, 0, TAU);
+    ctx.fill();
+    stage.drawText("FL", ax, ay + 8, { size: 22, weight: 900, color: C.white, align: "center", decorative: true });
+
+    stage.drawText("FounderLeak", ax + 46, ay - 6, { size: 25, weight: 800, color: C.white, maxWidth: 240 });
+    drawVerifiedBadge(ctx, ax + 216, ay - 15, 11);
+    stage.drawText("@FounderLeak · Launch Thread 1/6", ax + 46, ay + 28, {
+      size: 18, weight: 600, family: MONO, color: "rgba(248,250,252,0.62)", maxWidth: 380,
+    });
+
+    stage.drawChip("TRENDING #1 TECH", cw * 0.5 - 38, -ch * 0.5 + 38, {
+      align: "right", bg: "rgba(244, 63, 94, 0.16)", border: C.crimson, color: "#FDA4AF", size: 16, weight: 800, family: MONO,
+    });
+
+    const copyX = -cw * 0.5 + 42;
+    const copyY1 = -ch * 0.5 + (isPortrait ? 152 : 140);
+    const copySize = isPortrait ? 28 : 30;
+    stage.drawText("We canceled our $45K agency quote and built", copyX, copyY1, {
+      size: copySize, weight: 700, color: C.white, maxWidth: cw - 84,
+    });
+    stage.drawText("our entire launch film in 200 lines of pure JS.", copyX, copyY1 + 48, {
+      size: copySize, weight: 800, color: "#7DD3FC", maxWidth: cw - 84,
+    });
+
+    const mx = -cw * 0.5 + 42;
+    const my = copyY1 + 82;
+    const mw = cw - 84;
+    const mh = isPortrait ? 390 : 218;
+    drawCard(ctx, mx, my, mw, mh, {
+      radius: 18, fill: "#070B12", stroke: "rgba(248, 250, 252, 0.14)", strokeWidth: 1.5, shadowBlur: 0,
+    });
+
+    const barCount = isPortrait ? 24 : 34;
+    const barGap = (mw - 72) / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const wave = 0.25 + 0.72 * (0.5 + 0.5 * Math.sin(localT * 6.2 + i * 0.42 + noise2D(i * 0.3, localT, 7)));
+      const bh = mh * 0.52 * wave;
+      ctx.fillStyle = i % 4 === 0 ? C.emerald : C.blue;
+      ctx.beginPath();
+      ctx.roundRect(mx + 36 + i * barGap, my + mh * 0.78 - bh, Math.max(6, barGap * 0.62), bh, 4);
+      ctx.fill();
+    }
+    stage.drawText("0:20 · 60FPS CODE RENDER", mx + 26, my + 38, {
+      size: 17, weight: 800, family: MONO, color: C.emerald, decorative: true,
+    });
+
+    const surge = Math.pow(clamp(localT / 4.2, 0, 1), 2.35);
+    const views = lerp(12000, 4800000, surge);
+    const saves = lerp(340, 94200, surge);
+    const likes = lerp(1900, 218000, surge);
+
+    const metricY = ch * 0.5 - (isPortrait ? 105 : 74);
+    const stats = [
+      { val: `${formatCompact(views, 1)} Views`, sub: "IMPRESSIONS SURGE", col: C.blue, x: -cw * 0.31 },
+      { val: `${formatCompact(saves, 1)} Saves`, sub: "BOOKMARK VELOCITY", col: C.emerald, x: 0 },
+      { val: `${formatCompact(likes, 0)} Likes`, sub: "ORGANIC REACH", col: C.crimson, x: cw * 0.31 },
+    ];
+    stats.forEach((st) => {
+      stage.drawText(st.val, st.x, metricY, {
+        size: isPortrait ? 31 : 34, weight: 900, family: SANS, color: st.col, align: "center", maxWidth: cw * 0.29,
+      });
+      stage.drawText(st.sub, st.x, metricY + 36, {
+        size: 15, weight: 800, family: MONO, color: "rgba(248,250,252,0.58)", align: "center", maxWidth: cw * 0.29,
+      });
+    });
+
+    ctx.restore();
+  }
+
+  function drawAct1InsiderDM(localT, p) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawTopHeader("THREAD SCROLL · LEAKED INSIDER CHAT", "Meanwhile Inside Founder DMs...", C.emerald);
+
+    const scrollLift = lerp(36, -14, Easing.easeOutCubic(p));
+    const boxW = isPortrait ? safe.w - 28 : 1120;
+    const boxX = W * 0.5 - boxW * 0.5;
+    const boxY = headY + (isPortrait ? 56 : 38) + scrollLift * 0.35;
+    const boxH = (isPortrait ? H - 355 : H - 160) - boxY;
+
+    ctx.save();
+    ctx.strokeStyle = C.blue;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(boxX + 48, headY + 14);
+    ctx.lineTo(boxX + 48, boxY + 24);
+    ctx.stroke();
+    ctx.restore();
+
+    drawCard(ctx, boxX, boxY, boxW, boxH, {
+      radius: 24, fill: "rgba(13, 19, 31, 0.95)", stroke: "rgba(248, 250, 252, 0.14)", strokeWidth: 1.8, shadowBlur: 36,
+    });
+
+    ctx.save();
+    ctx.fillStyle = "rgba(29, 155, 240, 0.1)";
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, 52, [24, 24, 0, 0]);
+    ctx.fill();
+    ctx.restore();
+    stage.drawText("#design-founders · 3 members active", boxX + 28, boxY + 33, {
+      size: 18, weight: 700, family: MONO, color: "#93C5FD", decorative: true,
+    });
+
+    const bubbles = [
+      {
+        side: "left", author: "@maya_vp · Design VP",
+        msg: "Wait—their entire launch video was 200 lines of code?!",
+        bg: "rgba(30, 41, 59, 0.95)", border: "rgba(148, 163, 184, 0.32)", textCol: C.white,
+      },
+      {
+        side: "right", author: "@kyle_eng · Staff Eng",
+        msg: "Zero After Effects. Pure deterministic 60fps straight from Git.",
+        bg: "rgba(29, 155, 240, 0.24)", border: C.blue, textCol: C.white,
+      },
+      {
+        side: "left", author: "@sam_ceo · Series A Founder",
+        msg: "Pulled the receipt: $0 Agency Bill -> 4.8M organic views.",
+        bg: "rgba(16, 185, 129, 0.16)", border: C.emerald, textCol: "#A7F3D0",
+      },
+    ];
+
+    const startY = boxY + (isPortrait ? 96 : 74);
+    const stepY = isPortrait ? 310 : 158;
+    const bubW = isPortrait ? boxW - 76 : boxW * 0.76;
+    const bubH = isPortrait ? 210 : 122;
+
+    bubbles.forEach((b, idx) => {
+      const sp = springStagger(localT, idx, 0.2, 1.05, { stiffness: 190, damping: 16 });
+      if (sp <= 0.03) return;
+      const appear = clamp(sp, 0, 1);
+      const bx = b.side === "left" ? boxX + 34 : boxX + boxW - bubW - 34;
+      const by = startY + idx * stepY + (1 - sp) * 26;
+
+      drawCard(ctx, bx, by, bubW, bubH, {
+        radius: 20, fill: b.bg, stroke: b.border, strokeWidth: 2, shadowBlur: 18, alpha: appear,
+      });
+
+      stage.drawText(b.author, bx + 26, by + (isPortrait ? 46 : 38), {
+        size: 17, weight: 800, family: MONO,
+        color: b.side === "right" ? "#7DD3FC" : "rgba(248,250,252,0.68)",
+        maxWidth: bubW - 52, alpha: appear,
+      });
+
+      stage.drawText(b.msg, bx + 26, by + (isPortrait ? 122 : 86), {
+        size: 26, weight: 800, color: b.textCol, maxWidth: bubW - 52, alpha: appear,
+      });
+    });
+  }
+
+  function drawAct2ReceiptZoom(localT) {
+    const { ctx, W, H, isPortrait } = stage;
+    drawTopHeader("RECEIPT MAGNIFIER · 1.5× PROOF", "Zero Agency Retainer. Verified Receipt.", C.crimson);
+
+    const zoomP = Easing.easeInOutCubic(clamp((localT - 0.35) / 1.55, 0, 1));
+    const zoom = lerp(1.0, 1.48, zoomP);
+    const shake = localT > 2.85 && localT < 3.15 ? 7 : 0;
+
+    const cw = isPortrait ? 580 : 760;
+    const ch = isPortrait ? 520 : 352;
+    const cx = W * 0.5;
+    const cy = isPortrait ? H * 0.51 : H * 0.525;
+
+    stage.useCamera({ zoom, x: 0, y: (cy - H * 0.5) * 0.35 * zoomP, shake, t: localT }, () => {
+      const rx = cx - cw * 0.5;
+      const ry = cy - ch * 0.5;
+
+      drawCard(ctx, rx, ry, cw, ch, {
+        radius: 22, fill: "rgba(15, 23, 38, 0.97)", stroke: "rgba(248, 250, 252, 0.24)",
+        strokeWidth: 2, shadowBlur: 40, accentTop: C.emerald,
+      });
+
+      stage.drawText("PRODUCTION COST AUDIT · LAUNCH FILM #046", cx, ry + (isPortrait ? 58 : 48), {
+        size: 18, weight: 800, family: MONO, color: "rgba(248,250,252,0.65)", align: "center", maxWidth: cw - 48,
+      });
+
+      const oldY = ry + (isPortrait ? 148 : 112);
+      stage.drawText("Traditional Motion Agency: $45,000", cx, oldY, {
+        size: isPortrait ? 26 : 27, weight: 700, color: "rgba(248,250,252,0.48)", align: "center", maxWidth: cw - 60,
+      });
+      drawMarkerStroke(ctx, [[cx - 215, oldY - 8], [cx + 215, oldY - 11]], clamp((localT - 0.3) / 0.55, 0, 1), {
+        color: C.crimson, width: 4.5, wobble: 1.1, seed: 46,
+      });
+
+      const heroY = ry + (isPortrait ? 276 : 206);
+      stage.drawText("$0 Agency Bill", cx, heroY, {
+        size: isPortrait ? 56 : 62, weight: 900, letterSpacing: -1.5, color: C.emerald, align: "center", maxWidth: cw - 64,
+      });
+
+      drawSketchCircle(ctx, cx, heroY - 18, isPortrait ? 225 : 250, isPortrait ? 58 : 54, clamp((localT - 1.25) / 0.85, 0, 1), {
+        color: C.crimson, width: 5.5, wobble: 2.4, seed: 91,
+      });
+
+      stage.drawText("200 Lines MIT Code  ·  14 Min Build  ·  4.8M Views", cx, ry + ch - (isPortrait ? 124 : 76), {
+        size: isPortrait ? 19 : 20, weight: 700, family: MONO, color: C.white, align: "center", maxWidth: cw - 54,
+      });
+
+      drawStamp(ctx, stage, cx, ry + ch - (isPortrait ? 52 : 32), "RECEIPT VERIFIED", clamp((localT - 2.75) / 0.45, 0, 1), {
+        color: C.crimson, angle: -0.05, size: 24,
+      });
+    });
+  }
+
+  function drawAct3RatioPayoff(localT) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawTopHeader("VIRAL RATIO BREAKDOWN · TAKEAWAY", "Proof Beats Polish Every Single Time.", C.emerald);
+
+    const enter = spring(localT * 1.4, { stiffness: 175, damping: 16 });
+    const cardW = isPortrait ? safe.w - 28 : 1160;
+    const cardX = W * 0.5 - cardW * 0.5;
+    const cardY = headY + (isPortrait ? 56 : 38);
+    const cardH = (isPortrait ? H - 355 : H - 160) - cardY;
+
+    drawCard(ctx, cardX, cardY, cardW, cardH, {
+      radius: 26, fill: "rgba(15, 22, 36, 0.95)", stroke: "rgba(16, 185, 129, 0.42)",
+      strokeWidth: 2, shadowBlur: 38, alpha: clamp(enter, 0, 1),
+    });
+
+    const kpis = [
+      { k: "TOTAL THREAD REACH", v: "4.8M", col: C.blue },
+      { k: "BOOKMARK SAVE RATE", v: "43.8%", col: C.emerald },
+      { k: "PRODUCTION SPEND", v: "$0", col: C.crimson },
+    ];
+
+    if (isPortrait) {
+      kpis.forEach((item, i) => {
+        const py = cardY + 58 + i * 185;
+        drawCard(ctx, cardX + 32, py, cardW - 64, 154, {
+          radius: 18, fill: "rgba(11, 15, 23, 0.85)", stroke: withAlpha(item.col, 0.45), shadowBlur: 0,
+        });
+        stage.drawText(item.k, W * 0.5, py + 52, {
+          size: 19, weight: 800, family: MONO, color: "rgba(248,250,252,0.68)", align: "center", maxWidth: cardW - 96,
+        });
+        stage.drawText(item.v, W * 0.5, py + 118, {
+          size: 56, weight: 900, color: item.col, align: "center", maxWidth: cardW - 96,
+        });
+      });
+    } else {
+      const colW = (cardW - 96) / 3;
+      kpis.forEach((item, i) => {
+        const px = cardX + 32 + i * (colW + 16);
+        const py = cardY + 38;
+        drawCard(ctx, px, py, colW, 195, {
+          radius: 18, fill: "rgba(11, 15, 23, 0.85)", stroke: withAlpha(item.col, 0.45), shadowBlur: 0,
+        });
+        stage.drawText(item.k, px + colW * 0.5, py + 58, {
+          size: 17, weight: 800, family: MONO, color: "rgba(248,250,252,0.68)", align: "center", maxWidth: colW - 28,
+        });
+        stage.drawText(item.v, px + colW * 0.5, py + 142, {
+          size: 62, weight: 900, color: item.col, align: "center", maxWidth: colW - 28,
+        });
+      });
+    }
+
+    const barTop = isPortrait ? cardY + 645 : cardY + 278;
+    const barW = cardW - 84;
+    const barX = cardX + 42;
+    const fillP = Easing.easeOutQuart(clamp((localT - 0.35) / 1.4, 0, 1));
+
+    stage.drawText("BOOKMARK-TO-LIKE VIRAL RATIO  ·  9.7× INDUSTRY BENCHMARK", barX, barTop, {
+      size: isPortrait ? 19 : 20, weight: 800, family: MONO, color: C.white, maxWidth: barW,
+    });
+
+    ctx.save();
+    ctx.fillStyle = "rgba(248, 250, 252, 0.09)";
+    ctx.beginPath();
+    ctx.roundRect(barX, barTop + 22, barW, 38, 19);
+    ctx.fill();
+    const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    grad.addColorStop(0, C.blue);
+    grad.addColorStop(1, C.emerald);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(barX, barTop + 22, Math.max(28, barW * 0.86 * fillP), 38, 19);
+    ctx.fill();
+    ctx.restore();
+
+    stage.drawText("Ship Deterministic Video Receipts Straight From Your Repo.", W * 0.5, cardY + cardH - (isPortrait ? 92 : 66), {
+      size: isPortrait ? 30 : 34, weight: 900, color: C.white, align: "center", maxWidth: cardW - 64,
+    });
+  }
+
+  stage.start((t) => {
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+    drawBackdrop(t, act);
+    if (act === 0) drawAct0ViralPost(localT, p);
+    else if (act === 1) drawAct1InsiderDM(localT, p);
+    else if (act === 2) drawAct2ReceiptZoom(localT);
+    else drawAct3RatioPayoff(localT);
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.36, lightLeak: act === 3 ? 0.25 : 0.08 });
+    drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", { accent: C.blue, activeText: C.white });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#E0F2FE", window: 0.16 });
+  });
+</script>
+</body>
+</html>

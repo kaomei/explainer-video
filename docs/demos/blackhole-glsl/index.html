@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>16 · Raymarched Gravitational Lensing Shader — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, spring, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawCard } from "../../runtime/primitives.js";
+  import { createShaderBackdrop } from "../../runtime/shaders.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "approach", start: 0.0, end: 5.0 },
+    { id: "lensing", start: 5.0, end: 10.0 },
+    { id: "telemetry", start: 10.0, end: 15.0 },
+    { id: "horizon", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Near a supermassive black hole, gravity bends light itself into glowing arcs." },
+    { start: 5.3, end: 9.7, text: "At 1.5 Schwarzschild radii, trapped photons orbit inside a razor-sharp ring." },
+    { start: 10.3, end: 14.7, text: "Relativistic Doppler beaming turns approaching plasma blue while time slows 64x." },
+    { start: 15.3, end: 19.6, text: "General relativity rendered live at 60fps from pure WebGL shader math." },
+  ];
+
+  const EVENTS = [
+    { t: 0.2, sfx: "sub_hit" },
+    { t: 1.4, sfx: "riser" },
+    { t: 5.0, sfx: "impact" },
+    { t: 6.4, sfx: "ping" },
+    { t: 10.0, sfx: "shutter" },
+    { t: 11.2, sfx: "type_tick" },
+    { t: 13.0, sfx: "ping" },
+    { t: 15.0, sfx: "sub_hit" },
+    { t: 16.6, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "blackhole-glsl", title: "Warping Spacetime at 60fps in Pure GLSL", duration: DURATION, fps: 30,
+    bg: "#030308", captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+  stage.wrapper.style.background = "#030308";
+
+  const BLACKHOLE_FRAG = `
+    vec3 starField(vec3 dir) {
+      vec2 sp = vec2(atan(dir.z, dir.x), asin(clamp(dir.y, -0.999, 0.999)));
+      vec3 col = vec3(0.008, 0.010, 0.024);
+      float band = exp(-pow(dir.y * 3.4 + 0.25 * sin(sp.x * 2.0), 2.0));
+      float dust = fbm(sp * vec2(3.2, 5.0) + vec2(1.7, -0.8));
+      col += mix(vec3(0.03, 0.07, 0.16), vec3(0.14, 0.06, 0.02), dust) * band * 0.55;
+      for (int layer = 0; layer < 2; layer++) {
+        float sc = layer == 0 ? 34.0 : 62.0;
+        vec2 grid = sp * sc + float(layer) * 19.3;
+        vec2 id = floor(grid);
+        vec2 gv = fract(grid) - 0.5;
+        float rnd = hash21(id);
+        if (rnd > 0.72) {
+          vec2 jitter = vec2(hash21(id + 3.1), hash21(id + 7.7)) - 0.5;
+      float d = length(gv - jitter * 0.55);
+      float spark = exp(-d * d * (layer == 0 ? 95.0 : 160.0));
+      float tw = 0.78 + 0.22 * sin(u_time * 2.6 + rnd * 40.0);
+      vec3 sCol = mix(u_c3, vec3(1.0, 0.95, 0.86), fract(rnd * 13.7));
+      col += sCol * spark * tw * (layer == 0 ? 1.15 : 0.75);
+        }
+      }
+      return col;
+    }
+
+    void main() {
+      float minDim = min(u_resolution.x, u_resolution.y);
+      vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / minDim;
+      float camDist = u_params.x;
+      float camPitch = u_params.y;
+      float camRoll = u_params.z;
+      float lensStrength = u_params.w;
+      if (u_aspect < 0.8) uv.y += 0.04;
+
+      vec2 ruv = rot2(camRoll) * uv;
+      float yaw = u_time * 0.14;
+      vec3 ro = vec3(sin(yaw) * cos(camPitch), sin(camPitch), cos(yaw) * cos(camPitch)) * camDist;
+      vec3 fwd = normalize(-ro);
+      vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
+      vec3 up = cross(fwd, right);
+      vec3 rd = normalize(fwd * 1.28 + right * ruv.x + up * ruv.y);
+
+      vec3 pos = ro;
+      vec3 accCol = vec3(0.0);
+      float trans = 1.0;
+      float swallowed = 0.0;
+      float minR = 100.0;
+
+      for (int i = 0; i < 58; i++) {
+        float r = length(pos);
+        minR = min(minR, r);
+        if (r < 1.0) { swallowed = 1.0; break; }
+        if (r > 18.5 && dot(pos, rd) > 0.0) break;
+
+        float dt = clamp(r * 0.105, 0.042, 0.44);
+        float bend = (1.52 * lensStrength) / max(0.16, r * r * r);
+        vec3 nextRd = normalize(rd - pos * bend * dt);
+        vec3 nextPos = pos + nextRd * dt;
+
+        // Equatorial disk crossing captures front slab + over/under lensed arches
+        if (pos.y * nextPos.y <= 0.0) {
+          float frac = abs(pos.y) / (abs(pos.y) + abs(nextPos.y) + 0.0001);
+          vec3 hit = mix(pos, nextPos, frac);
+          float hr = length(hit.xz);
+          if (hr > 1.65 && hr < 6.75) {
+            float radial = smoothstep(1.65, 2.08, hr) * (1.0 - smoothstep(4.5, 6.75, hr));
+            float phi = atan(hit.z, hit.x);
+            float kepler = 3.1 / pow(hr, 1.08);
+            float swirl = fbm(vec2(hr * 2.6, phi * 2.5 + u_time * kepler + hr * 1.5));
+            float fineRings = 0.58 + 0.42 * sin(hr * 12.5 - u_time * 3.8 + swirl * 4.2);
+            float density = radial * (0.42 + 0.88 * swirl) * fineRings;
+
+            vec3 orbVel = normalize(vec3(-hit.z, 0.0, hit.x));
+            float doppler = dot(orbVel, -nextRd);
+            float beam = pow(clamp(1.0 + 0.54 * doppler, 0.30, 1.68), 2.7);
+
+            vec3 dCol = mix(u_c1, u_c2, smoothstep(5.3, 1.85, hr));
+            dCol = mix(dCol, u_c3, smoothstep(0.02, 0.76, doppler) * 0.78);
+            dCol = mix(dCol, vec3(1.0), smoothstep(2.55, 1.70, hr) * 0.68);
+
+            accCol += trans * dCol * density * beam * 1.62;
+            trans *= clamp(1.0 - density * 0.72, 0.08, 1.0);
+          }
+        }
+        float corona = exp(-abs(pos.y) * 3.6) * exp(-abs(r - 2.2) * 0.95);
+        accCol += trans * mix(u_c1, u_c3, 0.38) * corona * 0.022 * dt;
+        pos = nextPos;
+        rd = nextRd;
+      }
+
+      float photonRing = exp(-pow((minR - 1.50) * 12.0, 2.0)) * (1.0 - swallowed * 0.3);
+      accCol += mix(u_c2, vec3(1.0), 0.62) * photonRing * 1.25;
+      if (swallowed < 0.5) {
+        float einsteinAmp = 1.0 + 2.35 * exp(-max(0.0, minR - 1.48) * 1.9);
+      accCol += trans * starField(rd) * einsteinAmp;
+      }
+
+      vec3 col = accCol / (1.0 + accCol * 0.48);
+      col = pow(max(col, vec3(0.0)), vec3(0.88));
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  const shader = createShaderBackdrop(stage, BLACKHOLE_FRAG, { c1: "#FF6B00", c2: "#FDE047", c3: "#38BDF8", renderScale: 0.78 });
+
+  function drawObservatoryFrame(ctx, W, H, safe) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.34)";
+    ctx.lineWidth = 1.5;
+    const len = 26;
+    const x0 = safe.left - 18, x1 = safe.right + 18;
+    const y0 = safe.top - 12, y1 = stage.isPortrait ? H - 315 : H - 150;
+    for (const [cx, cy, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * len, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCalloutPin(ctx, ax, ay, bx, by, color, alpha) {
+    ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ax, ay, 5, 0, TAU);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ax, ay, 12, 0, TAU);
+      ctx.strokeStyle = withAlpha(color, 0.35);
+      ctx.stroke();
+      ctx.strokeStyle = withAlpha(color, 0.85);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.restore();
+  }
+
+  function drawPotentialCurve(ctx, x, y, w, h, t) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) { const gy = y + (i / 3) * h;
+      ctx.beginPath();
+      ctx.moveTo(x, gy);
+      ctx.lineTo(x + w, gy);
+      ctx.stroke(); }
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const r = lerp(1.08, 5.2, u);
+      const norm = clamp(((1 - 1 / r) / (r * r)) / 0.165, 0, 1);
+      const px = x + u * w, py = y + h - norm * (h - 14);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "#FDE047";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const peakU = (1.5 - 1.08) / (5.2 - 1.08) + Math.sin(t * 3.8) * 0.025;
+    const peakR = lerp(1.08, 5.2, peakU);
+    const peakV = clamp(((1 - 1 / peakR) / (peakR * peakR)) / 0.165, 0, 1);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(x + peakU * w, y + h - peakV * (h - 14), 5.5, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRelativityClock(ctx, cx, cy, r, angle, color) {
+    ctx.save();
+    ctx.strokeStyle = withAlpha(color, 0.78);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, TAU);
+    ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * (r - 5), cy + Math.sin(a) * (r - 5));
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.strokeStyle = withAlpha(color, 0.4);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(angle) * (r - 7), cy + Math.sin(angle) * (r - 7));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    let camDist = 9.0, camPitch = 0.2, camRoll = -0.16, lensStrength = 1.0;
+    if (act === 0) {
+      const e = Easing.easeOutCubic(p);
+      camDist = lerp(11.6, 7.5, e);
+      camPitch = lerp(0.11, 0.20, e);
+      camRoll = lerp(-0.22, -0.14, e);
+      lensStrength = lerp(0.92, 1.05, e);
+    } else if (act === 1) {
+      const e = Easing.easeInOutCubic(p);
+      camDist = lerp(6.8, 5.75, e);
+      camPitch = lerp(0.24, 0.42, e);
+      camRoll = lerp(-0.12, 0.18, e);
+      lensStrength = lerp(1.08, 1.24, e);
+    } else if (act === 2) {
+      const e = Easing.easeInOutCubic(p);
+      camDist = lerp(7.4, 8.2, e);
+      camPitch = lerp(0.32, 0.22, e);
+      camRoll = lerp(0.10, -0.08, e);
+      lensStrength = 1.14;
+    } else {
+      const e = Easing.easeOutCubic(p);
+      camDist = lerp(7.2, 11.8, e);
+      camPitch = lerp(0.22, 0.16, e);
+      camRoll = lerp(-0.08, -0.18, e);
+      lensStrength = lerp(1.12, 1.0, e);
+    }
+    if (isPortrait) camDist += 1.35;
+
+    shader.render(t, { params: [camDist, camPitch, camRoll, lensStrength] });
+    drawObservatoryFrame(ctx, W, H, safe);
+    const floorY = isPortrait ? H - 335 : H - 165;
+
+    if (act === 0) {
+      const enter = spring(localT * 1.4, { stiffness: 150, damping: 17 });
+      const fade = clamp(localT * 2.2, 0, 1);
+      const chipY = safe.top + 8;
+      stage.drawChip("SCHWARZSCHILD GEODESICS · REAL-TIME GLSL", W * 0.5, chipY, {
+        align: "center", bg: "rgba(3, 7, 18, 0.76)", border: "rgba(56, 189, 248, 0.55)",
+        color: "#38BDF8", dotColor: "#FDE047", size: isPortrait ? 20 : 19, alpha: fade
+      });
+      stage.drawText("Bending Spacetime in Real Time", W * 0.5, chipY + (isPortrait ? 106 : 102) + (1 - enter) * 20, {
+        size: isPortrait ? 56 : 68, weight: 900, letterSpacing: -1.8, color: "#FFFFFF",
+        shadowBlur: 24, shadowColor: "rgba(0,0,0,0.85)", align: "center", maxWidth: safe.w - 36, alpha: fade, role: "headline"
+      });
+      stage.drawChip(`OBSERVER RANGE: ${camDist.toFixed(2)} Rs  ·  INCLINATION ${(camPitch * 57.3).toFixed(1)}°`, W * 0.5, floorY - 46, {
+        align: "center", bg: "rgba(3, 3, 8, 0.74)", border: "rgba(253, 224, 71, 0.42)",
+        color: "#FDE047", size: isPortrait ? 19 : 18, alpha: smoothstep(0.6, 1.4, localT)
+      });
+    } else if (act === 1) {
+      const a1 = smoothstep(0.2, 0.9, localT), a2 = smoothstep(0.9, 1.6, localT), a3 = smoothstep(1.6, 2.3, localT);
+      stage.drawChip("GRAVITATIONAL LENSING · PHOTON SPHERE GRAZE", W * 0.5, safe.top + 8, {
+        align: "center", bg: "rgba(3, 7, 18, 0.78)", border: "rgba(253, 224, 71, 0.55)", color: "#FDE047", size: isPortrait ? 20 : 19, alpha: a1,
+      });
+      const cx = W * 0.5, cy = isPortrait ? H * 0.46 : H * 0.50;
+      const ringR = Math.min(W, H) * (isPortrait ? 0.16 : 0.14);
+
+      if (isPortrait) {
+        const topBadgeY = safe.top + 84;
+        drawCalloutPin(ctx, cx, cy - ringR * 0.95, cx, topBadgeY + 42, "#FDE047", a1);
+        stage.drawChip("EINSTEIN PHOTON RING · 1.5 Rs", cx, topBadgeY, {
+          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FDE047", color: "#FFFFFF", dotColor: "#FDE047", size: 20, alpha: a1,
+        });
+        const lowBadge1 = floorY - 122;
+        drawCalloutPin(ctx, cx - ringR * 1.45, cy + 16, cx - 120, lowBadge1, "#38BDF8", a2);
+        stage.drawChip("DOPPLER BLUESHIFT (+0.58c)", cx, lowBadge1, {
+          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#38BDF8", color: "#38BDF8", size: 20, alpha: a2,
+        });
+        const lowBadge2 = floorY - 54;
+        drawCalloutPin(ctx, cx + ringR * 1.45, cy - 12, cx + 120, lowBadge2, "#FF6B00", a3);
+        stage.drawChip("GRAVITATIONAL REDSHIFT LIMB", cx, lowBadge2, {
+          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FF6B00", color: "#FF6B00", size: 20, alpha: a3,
+        });
+      } else {
+        drawCalloutPin(ctx, cx, cy - ringR * 0.98, cx + 290, safe.top + 118, "#FDE047", a1);
+        stage.drawChip("EINSTEIN PHOTON RING · 1.5 Rs", cx + 290, safe.top + 80, {
+          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FDE047", color: "#FFFFFF", dotColor: "#FDE047", size: 19, alpha: a1,
+        });
+        drawCalloutPin(ctx, cx - ringR * 1.7, cy + 24, safe.left + 250, floorY - 82, "#38BDF8", a2);
+        stage.drawChip("DOPPLER BLUESHIFT (+0.58c)", safe.left + 250, floorY - 82, {
+          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#38BDF8", color: "#38BDF8", size: 19, alpha: a2,
+        });
+        drawCalloutPin(ctx, cx + ringR * 1.7, cy - 10, safe.right - 250, floorY - 82, "#FF6B00", a3);
+        stage.drawChip("RELATIVISTIC REDSHIFT LIMB", safe.right - 250, floorY - 82, {
+          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FF6B00", color: "#FF6B00", size: 19, alpha: a3,
+        });
+      }
+    } else if (act === 2) {
+      const cardIn = Easing.easeOutCubic(clamp(localT / 0.65, 0, 1));
+      stage.drawChip("ASTROPHYSICS METRIC HUD · KERR-SCHWARZSCHILD", W * 0.5, safe.top + 8, {
+        align: "center", bg: "rgba(3, 7, 18, 0.80)", border: "rgba(56, 189, 248, 0.5)", color: "#38BDF8", size: isPortrait ? 20 : 19, alpha: cardIn,
+      });
+
+      const leftX = safe.left, leftW = isPortrait ? safe.w : 440;
+      const leftY = isPortrait ? safe.top + 74 : safe.top + 96, leftH = isPortrait ? 275 : 390;
+      drawCard(ctx, leftX, leftY, leftW, leftH, {
+        radius: 18, fill: "rgba(3, 6, 15, 0.78)", stroke: "rgba(253, 224, 71, 0.42)", accentTop: "#FDE047", alpha: cardIn,
+      });
+      stage.drawText("EVENT HORIZON INVARIANTS", leftX + 24, leftY + 42, {
+        size: 18, weight: 800, letterSpacing: 1.2, color: "#FDE047", maxWidth: leftW - 48, alpha: cardIn,
+      });
+      stage.drawText("Rs = 2GM / c²", leftX + 24, leftY + 94, {
+        size: isPortrait ? 38 : 42, weight: 900, family: 'Georgia, "Times New Roman", serif', color: "#FFFFFF", maxWidth: leftW - 48, alpha: cardIn,
+      });
+      stage.drawText("Photon Sphere: 1.5 Rs  ·  ISCO: 3.0 Rs", leftX + 24, leftY + 138, {
+        size: 19, weight: 600, color: "#38BDF8", maxWidth: leftW - 48, alpha: cardIn,
+      });
+      drawPotentialCurve(ctx, leftX + 24, leftY + 162, leftW - 48, isPortrait ? 86 : 184, t);
+
+      const rightW = isPortrait ? safe.w : 440, rightX = isPortrait ? safe.left : safe.right - rightW;
+      const rightH = isPortrait ? 235 : 390, rightY = isPortrait ? floorY - rightH - 8 : safe.top + 96;
+      drawCard(ctx, rightX, rightY, rightW, rightH, {
+        radius: 18, fill: "rgba(3, 6, 15, 0.78)", stroke: "rgba(56, 189, 248, 0.45)", accentTop: "#38BDF8", alpha: cardIn,
+      });
+      stage.drawText("GRAVITATIONAL TIME DILATION", rightX + 24, rightY + 42, {
+        size: 18, weight: 800, letterSpacing: 1.2, color: "#38BDF8", maxWidth: rightW - 48, alpha: cardIn,
+      });
+      stage.drawText("Time Dilation 64x", rightX + 24, rightY + 94, {
+        size: isPortrait ? 36 : 40, weight: 900, color: "#FFFFFF", maxWidth: rightW - 48, alpha: cardIn,
+      });
+
+      const clkY = isPortrait ? rightY + 166 : rightY + 225, clkR = isPortrait ? 32 : 48;
+      drawRelativityClock(ctx, rightX + rightW * 0.26, clkY, clkR, -Math.PI / 2 + t * 5.2, "#38BDF8");
+      drawRelativityClock(ctx, rightX + rightW * 0.74, clkY, clkR, -Math.PI / 2 + (t * 5.2) / 64, "#FF6B00");
+      const lblY = clkY + clkR + (isPortrait ? 26 : 36);
+      stage.drawText("DISTANT 1.0x", rightX + rightW * 0.26, lblY, {
+        size: 17, weight: 700, color: "#38BDF8", align: "center", maxWidth: rightW * 0.44, alpha: cardIn,
+      });
+      stage.drawText("HORIZON 0.015x", rightX + rightW * 0.74, lblY, {
+        size: 17, weight: 700, color: "#FF6B00", align: "center", maxWidth: rightW * 0.44, alpha: cardIn,
+      });
+    } else {
+      const fade = Easing.easeOutCubic(clamp(localT / 0.8, 0, 1));
+      const headY = isPortrait ? safe.top + 68 : safe.top + 56;
+      stage.drawText("Where Gravity Outruns Light.", W * 0.5, headY, {
+        size: isPortrait ? 54 : 66, weight: 900, letterSpacing: -1.6, color: "#FFFFFF",
+        shadowBlur: 24, shadowColor: "rgba(0,0,0,0.88)", align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
+      });
+      stage.drawText("Pure GLSL Geodesic Integration · Zero Pre-Rendered Video", W * 0.5, headY + (isPortrait ? 68 : 66), {
+        size: isPortrait ? 23 : 25, weight: 600, color: "#FDE047", align: "center", maxWidth: safe.w - 40, alpha: fade,
+      });
+      const badges = ["Rs = 2GM / c²", "Photon Sphere 1.5 Rs", "Doppler Beaming 60fps"];
+      badges.forEach((b, i) => {
+        const bx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 320;
+        const by = isPortrait ? floorY - 178 + i * 56 : floorY - 56;
+        stage.drawChip(b, bx, by, {
+          align: "center", bg: "rgba(3, 6, 15, 0.82)", border: i === 1 ? "#FDE047" : "#38BDF8",
+          color: "#FFFFFF", size: isPortrait ? 20 : 19, alpha: fade
+        });
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.42, lightLeak: act === 3 ? 0.22 : 0.08 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow");
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#FEF08A", window: 0.18 });
+  });
+</script>
+</body>
+</html>

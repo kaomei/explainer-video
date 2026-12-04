@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>33 · 3Blue1Brown Linear Algebra & Epicycles — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, Easing, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawRadialGlow, drawCard } from "/core/runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "basis", start: 0.0, end: 5.0 },
+    { id: "shear", start: 5.0, end: 10.0 },
+    { id: "fourier", start: 10.0, end: 15.0 },
+    { id: "synthesis", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Every 2D coordinate lives as a weighted sum of two basis vectors: î and ĵ." },
+    { start: 5.2, end: 9.7, text: "When matrix M shears all of space, golden eigenvectors stay locked on their span." },
+    { start: 10.3, end: 14.7, text: "Add seven rotating Fourier circles tip-to-tail, and pure sine waves draw any shape." },
+    { start: 15.3, end: 19.6, text: "Equations aren't static symbols—they are living geometric transformations." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "ping" }, { t: 1.6, sfx: "pop" }, { t: 5.0, sfx: "whoosh" }, { t: 6.4, sfx: "riser" },
+    { t: 10.0, sfx: "shutter" }, { t: 11.2, sfx: "ping" }, { t: 15.0, sfx: "impact" }, { t: 16.5, sfx: "chime" },
+  ];
+
+  const C = { bg: "#06070B", cyan: "#38BDF8", gold: "#FACC15", pink: "#F472B6", green: "#4ADE80", faint: "rgba(148, 163, 184, 0.14)" };
+  const SERIF = 'Georgia, "Times New Roman", Times, serif';
+
+  const EPICYCLES = [
+    { freq: -1, amp: 12.5, phase: Math.PI * 0.5, color: C.cyan },
+    { freq: -3, amp: 3.0, phase: -Math.PI * 0.5, color: C.pink },
+    { freq: 2, amp: 2.5, phase: -Math.PI * 0.5, color: C.green },
+    { freq: -2, amp: 2.5, phase: -Math.PI * 0.5, color: C.cyan },
+    { freq: 3, amp: 1.0, phase: Math.PI * 0.5, color: C.pink },
+    { freq: -4, amp: 0.85, phase: -Math.PI * 0.5, color: C.green },
+    { freq: 1, amp: 0.5, phase: Math.PI * 0.5, color: C.gold },
+  ];
+
+  function evalEpicycles(theta) {
+    let x = 0, y = 0;
+    const chain = [{ x: 0, y: 0 }];
+    for (const ep of EPICYCLES) {
+      const ang = ep.freq * theta + ep.phase;
+      x += ep.amp * Math.cos(ang);
+      y += ep.amp * Math.sin(ang);
+      chain.push({ x, y, r: ep.amp, color: ep.color });
+    }
+    return { x, y, chain };
+  }
+
+  const stage = new ExplainerStage({
+    id: "math-3b1b-cosmos", title: "See Linear Algebra & Fourier Series Come Alive",
+    duration: DURATION, fps: 30, bg: C.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "minimal_zen";
+
+  const toScreen = (ox, oy, unit, mx, my) => ({ x: ox + mx * unit, y: oy - my * unit });
+
+  function drawArrow(ctx, p0, p1, color, width = 4.2, alpha = 1) {
+    const dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ang = Math.atan2(dy, dx), head = Math.min(18, len * 0.35);
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x - Math.cos(ang) * head * 0.55, p1.y - Math.sin(ang) * head * 0.55);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p1.x - head * Math.cos(ang - 0.42), p1.y - head * Math.sin(ang - 0.42));
+    ctx.lineTo(p1.x - head * Math.cos(ang + 0.42), p1.y - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLinearPlane(ctx, ox, oy, unit, m, gridRangeX, gridRangeY, gridAlpha = 1) {
+    const [a, b, c, d] = m;
+    ctx.save();
+    ctx.strokeStyle = C.faint;
+    ctx.lineWidth = 1;
+    for (let gx = -gridRangeX; gx <= gridRangeX; gx++) {
+      const s0 = toScreen(ox, oy, unit, gx, -gridRangeY), s1 = toScreen(ox, oy, unit, gx, gridRangeY);
+      ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+    }
+    for (let gy = -gridRangeY; gy <= gridRangeY; gy++) {
+      const s0 = toScreen(ox, oy, unit, -gridRangeX, gy), s1 = toScreen(ox, oy, unit, gridRangeX, gy);
+      ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+    }
+    ctx.globalAlpha = gridAlpha;
+    const tx = (x, y) => toScreen(ox, oy, unit, a * x + b * y, c * x + d * y);
+    for (let gx = -gridRangeX; gx <= gridRangeX; gx++) {
+      const p0 = tx(gx, -gridRangeY), p1 = tx(gx, gridRangeY);
+      ctx.strokeStyle = gx === 0 ? "rgba(248, 250, 252, 0.72)" : withAlpha(C.cyan, gx % 2 === 0 ? 0.52 : 0.28);
+      ctx.lineWidth = gx === 0 ? 2.4 : 1.5;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    }
+    for (let gy = -gridRangeY; gy <= gridRangeY; gy++) {
+      const p0 = tx(-gridRangeX, gy), p1 = tx(gridRangeX, gy);
+      ctx.strokeStyle = gy === 0 ? "rgba(248, 250, 252, 0.72)" : withAlpha(C.cyan, gy % 2 === 0 ? 0.52 : 0.28);
+      ctx.lineWidth = gy === 0 ? 2.4 : 1.5;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMatrixCard(stage, x, y, m, detVal, title) {
+    const { ctx } = stage, w = 320, h = 158;
+    drawCard(ctx, x, y, w, h, { radius: 16, fill: "rgba(9, 13, 24, 0.88)", stroke: "rgba(56, 189, 248, 0.4)", strokeWidth: 1.5 });
+    stage.drawText(title, x + w * 0.5, y + 32, { size: 17, weight: 700, family: SERIF, style: "italic", color: "#BAE6FD", align: "center", maxWidth: w - 24 });
+    ctx.save();
+    ctx.strokeStyle = "#F8FAFC";
+    ctx.lineWidth = 2.6;
+    const bx0 = x + 64, bx1 = x + w - 64, by0 = y + 50, by1 = y + 118;
+    ctx.beginPath();
+    ctx.moveTo(bx0 + 12, by0); ctx.lineTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.lineTo(bx0 + 12, by1);
+    ctx.moveTo(bx1 - 12, by0); ctx.lineTo(bx1, by0); ctx.lineTo(bx1, by1); ctx.lineTo(bx1 - 12, by1);
+    ctx.stroke();
+    ctx.restore();
+    stage.drawText(`${m[0].toFixed(2)}     ${m[1].toFixed(2)}`, x + w * 0.5, y + 78, { size: 22, weight: 700, family: 'ui-monospace, Menlo, monospace', color: C.green, align: "center", maxWidth: 180 });
+    stage.drawText(`${m[2].toFixed(2)}     ${m[3].toFixed(2)}`, x + w * 0.5, y + 110, { size: 22, weight: 700, family: 'ui-monospace, Menlo, monospace', color: C.pink, align: "center", maxWidth: 180 });
+    stage.drawText(`det(M) = ${detVal.toFixed(2)}x Area`, x + w * 0.5, y + 144, { size: 16, weight: 700, family: SERIF, style: "italic", color: C.gold, align: "center", maxWidth: w - 32 });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    ctx.fillStyle = C.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (act === 0 || act === 1) {
+      const ox = isPortrait ? W * 0.5 : W * 0.54;
+      const oy = isPortrait ? H * 0.53 : H * 0.54;
+      const unit = isPortrait ? 86 : 96;
+
+      // Act 0: identity I; Act 1: smooth shear M = [[2, 1], [0.5, 1.5]]
+      const u = act === 0 ? 0 : Easing.easeInOutCubic(clamp((localT - 0.75) / 2.9, 0, 1));
+      const m = [lerp(1, 2, u), lerp(0, 1, u), lerp(0, 0.5, u), lerp(1, 1.5, u)];
+      const det = m[0] * m[3] - m[1] * m[2];
+      const gridEnter = act === 0 ? Easing.easeOutCubic(clamp(localT / 1.4, 0, 1)) : 1;
+
+      drawRadialGlow(ctx, ox, oy, 420, C.cyan, 0.12);
+      drawLinearPlane(ctx, ox, oy, unit, m, isPortrait ? 5 : 9, isPortrait ? 6 : 5, gridEnter);
+
+      // Shaded Determinant Parallelogram (0 -> i + j)
+      const p00 = toScreen(ox, oy, unit, 0, 0);
+      const p10 = toScreen(ox, oy, unit, m[0], m[2]);
+      const p01 = toScreen(ox, oy, unit, m[1], m[3]);
+      const p11 = toScreen(ox, oy, unit, m[0] + m[1], m[2] + m[3]);
+
+      const basisPop = act === 0 ? clamp(spring((localT - 0.9) * 1.4, { stiffness: 170, damping: 18 }), 0, 1) : 1;
+      if (basisPop > 0.02) {
+        ctx.save();
+        ctx.fillStyle = withAlpha(C.gold, 0.16 * basisPop);
+        ctx.strokeStyle = withAlpha(C.gold, 0.55 * basisPop);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(p00.x, p00.y);
+        ctx.lineTo(p10.x, p10.y);
+        ctx.lineTo(p11.x, p11.y);
+        ctx.lineTo(p01.x, p01.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Transformed Unit Circle -> Ellipse
+      const sweepArc = act === 0 ? TAU * Easing.easeOutQuart(clamp((localT - 0.35) / 1.5, 0, 1)) : TAU;
+      ctx.save();
+      ctx.strokeStyle = withAlpha(C.gold, 0.78);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const steps = 72;
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * sweepArc;
+        const cx0 = Math.cos(ang);
+        const cy0 = Math.sin(ang);
+        const pt = toScreen(ox, oy, unit, m[0] * cx0 + m[1] * cy0, m[2] * cx0 + m[3] * cy0);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Act 1: Invariant Golden Eigenvector Span Lines! v1 = [2, 1] (lambda=2.5), v2 = [1, -1] (lambda=1.0)
+      if (act === 1) {
+        const eigenAlpha = clamp(localT * 2.2, 0, 1);
+        ctx.save();
+        ctx.strokeStyle = withAlpha(C.gold, 0.72 * eigenAlpha);
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([10, 8]);
+        // Span 1: y = 0.5x
+        const e1a = toScreen(ox, oy, unit, -8, -4);
+        const e1b = toScreen(ox, oy, unit, 8, 4);
+        // Span 2: y = -x
+        const e2a = toScreen(ox, oy, unit, -6, 6);
+        const e2b = toScreen(ox, oy, unit, 6, -6);
+        ctx.beginPath();
+        ctx.moveTo(e1a.x, e1a.y); ctx.lineTo(e1b.x, e1b.y);
+        ctx.moveTo(e2a.x, e2a.y); ctx.lineTo(e2b.x, e2b.y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Golden Eigenvector Arrows staying strictly on their span!
+        const scale1 = lerp(1.0, 2.5, u);
+        const ev1 = toScreen(ox, oy, unit, 1.0 * scale1, 0.5 * scale1);
+        const ev2 = toScreen(ox, oy, unit, -1.2, 1.2);
+        drawArrow(ctx, p00, ev1, C.gold, 4.6, eigenAlpha);
+        drawArrow(ctx, p00, ev2, C.gold, 4.2, eigenAlpha);
+
+        stage.drawText(`v₁ (λ₁ = ${ scale1.toFixed(2) })`, ev1.x + 18, ev1.y - 12, {
+          size: 22, weight: 700, family: SERIF, style: "italic", color: C.gold, maxWidth: 220, alpha: eigenAlpha,
+        });
+        stage.drawText("v₂ (λ₂ = 1.00)", ev2.x - 16, ev2.y - 14, {
+          size: 21, weight: 700, family: SERIF, style: "italic", color: C.gold, align: "right", maxWidth: 210, alpha: eigenAlpha,
+        });
+      }
+
+      // Basis Vectors i-hat (green) & j-hat (coral)
+      if (basisPop > 0.05) {
+        const iTip = toScreen(ox, oy, unit, m[0] * basisPop, m[2] * basisPop);
+        const jTip = toScreen(ox, oy, unit, m[1] * basisPop, m[3] * basisPop);
+        drawArrow(ctx, p00, iTip, C.green, 5, basisPop);
+        drawArrow(ctx, p00, jTip, C.pink, 5, basisPop);
+
+        stage.drawText("î", iTip.x + 14, iTip.y + 26, {
+          size: 28, weight: 700, family: SERIF, style: "italic", color: C.green, alpha: basisPop,
+        });
+        stage.drawText("ĵ", jTip.x - 28, jTip.y - 10, {
+          size: 28, weight: 700, family: SERIF, style: "italic", color: C.pink, alpha: basisPop,
+        });
+      }
+
+      // Top Headline + Matrix Bracket HUD
+      stage.drawText(
+        act === 0 ? "Basis Vectors & The Unit Plane" : "Linear Shear & Invariant Eigenvectors",
+        W * 0.5, safe.top + 48,
+        { size: isPortrait ? 42 : 48, weight: 700, family: SERIF, color: "#F8FAFC", align: "center", maxWidth: safe.w - 24, role: "headline" }
+      );
+      drawMatrixCard(
+        stage,
+        isPortrait ? W * 0.5 - 160 : safe.left + 12,
+        isPortrait ? safe.top + 96 : safe.top + 96,
+        m, det,
+        act === 0 ? "Identity Basis  I" : "Transformation  M(t)"
+      );
+    } else if (act === 2) {
+      // ACT 2: 7 Interconnected Rotating Fourier Epicycle Circles Tracing Glowing Yellow Heart + Waveform
+      stage.drawText("7-Harmonic Complex Fourier Epicycles", W * 0.5, safe.top + 48, {
+        size: isPortrait ? 42 : 48, weight: 700, family: SERIF, color: "#F8FAFC", align: "center", maxWidth: safe.w - 24, role: "headline",
+      });
+      stage.drawText("z(t) = Σ cₙ · e^(i n ω t)", W * 0.5, safe.top + 104, {
+        size: isPortrait ? 26 : 28, weight: 600, family: SERIF, style: "italic", color: C.gold, align: "center", maxWidth: safe.w - 40,
+      });
+
+      const wheelCenter = isPortrait ? { x: W * 0.5, y: 690 } : { x: 560, y: 565 };
+      const epScale = isPortrait ? 14.5 : 15.8;
+      const thetaNow = localT * 1.65;
+      const cur = evalEpicycles(thetaNow);
+
+      drawRadialGlow(ctx, wheelCenter.x, wheelCenter.y, 340, C.cyan, 0.14);
+
+      // Draw all 7 rotating circles and radiusphasor arms tip-to-tail
+      for (let i = 1; i < cur.chain.length; i++) {
+        const prev = cur.chain[i - 1];
+        const next = cur.chain[i];
+        const cx0 = wheelCenter.x + prev.x * epScale;
+        const cy0 = wheelCenter.y - prev.y * epScale;
+        const cx1 = wheelCenter.x + next.x * epScale;
+        const cy1 = wheelCenter.y - next.y * epScale;
+
+        ctx.save();
+        ctx.strokeStyle = withAlpha(next.color, 0.42);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cx0, cy0, next.r * epScale, 0, TAU);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#F8FAFC";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx0, cy0);
+        ctx.lineTo(cx1, cy1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Glowing yellow traced parametric curve!
+      const tipScreenX = wheelCenter.x + cur.x * epScale;
+      const tipScreenY = wheelCenter.y - cur.y * epScale;
+      const traceSamples = 220;
+      ctx.save();
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = C.gold;
+      ctx.strokeStyle = C.gold;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      for (let s = 0; s <= traceSamples; s++) {
+        const th = (s / traceSamples) * Math.min(TAU * 1.05, thetaNow);
+        const pt = evalEpicycles(th);
+        const sx = wheelCenter.x + pt.x * epScale;
+        const sy = wheelCenter.y - pt.y * epScale;
+        if (s === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Glowing pen nib
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(tipScreenX, tipScreenY, 6.5, 0, TAU);
+      ctx.fill();
+
+      // Live Projected Scrolling Waveform Box (Right on 16:9, Bottom on 9:16)
+      const waveBox = isPortrait
+        ? { x: safe.left + 24, y: 1120, w: safe.w - 48, h: 360 }
+        : { x: 1050, y: 310, w: 730, h: 510 };
+
+      drawCard(ctx, waveBox.x, waveBox.y, waveBox.w, waveBox.h, {
+        radius: 20, fill: "rgba(10, 14, 25, 0.86)", stroke: "rgba(56, 189, 248, 0.32)",
+      });
+      stage.drawText("Im(z(t)) & Re(z(t)) Harmonic Projection", waveBox.x + 28, waveBox.y + 42, {
+        size: 20, weight: 600, family: SERIF, style: "italic", color: "#BAE6FD", maxWidth: waveBox.w - 56,
+      });
+
+      const waveStartX = waveBox.x + 42;
+      const waveW = waveBox.w - 84;
+      const waveMidY = waveBox.y + waveBox.h * 0.56;
+      const waveAmp = isPortrait ? 8.5 : 13.5;
+
+      // Linkage dashed projection line from epicycle pen tip to wave head!
+      ctx.save();
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = withAlpha(C.pink, 0.72);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tipScreenX, tipScreenY);
+      ctx.lineTo(waveStartX, waveMidY - cur.y * waveAmp);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw scrolling Golden Y-wave + Cyan Square-Approximation harmonic wave
+      ctx.save();
+      ctx.strokeStyle = C.gold;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let k = 0; k <= 140; k++) {
+        const u = k / 140;
+        const sample = evalEpicycles(thetaNow - u * 4.8);
+        const wx = waveStartX + u * waveW;
+        const wy = waveMidY - sample.y * waveAmp;
+        if (k === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+
+      // Overlay crisp 7-harmonic square wave synthesis in cyan
+      ctx.strokeStyle = withAlpha(C.cyan, 0.75);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let k = 0; k <= 140; k++) {
+        const u = k / 140;
+        const ph = (thetaNow - u * 4.8) * 1.4;
+        let sq = 0;
+        for (let n = 1; n <= 13; n += 2) sq += (4 / (n * Math.PI)) * Math.sin(n * ph);
+        const wx = waveStartX + u * waveW;
+        const wy = waveMidY + 65 - sq * 42;
+        if (k === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      // ACT 3: Geometric Intuition & Unified Mathematical Lockup
+      const enter = clamp(localT * 2.2, 0, 1);
+      drawRadialGlow(ctx, W * 0.5, H * 0.46, 520, C.cyan, 0.16);
+      drawRadialGlow(ctx, W * 0.5, H * 0.46, 320, C.gold, 0.12);
+
+      stage.drawChip("VISUAL MATHEMATICS · PURE GEOMETRIC INTUITION", W * 0.5, safe.top + 16, {
+        align: "center", bg: "rgba(56, 189, 248, 0.12)", border: "rgba(250, 204, 21, 0.48)",
+        color: "#FEF08A", size: isPortrait ? 19 : 18, alpha: enter,
+      });
+
+      stage.drawText("Equations Are Geometry in Motion.", W * 0.5, safe.top + (isPortrait ? 112 : 104), {
+        size: isPortrait ? 48 : 62, weight: 700, family: SERIF, color: "#FFFFFF",
+        align: "center", maxWidth: safe.w - 24, alpha: enter, role: "headline",
+      });
+
+      const leftC = isPortrait ? { x: W * 0.5, y: 635 } : { x: 560, y: 560 };
+      const rightC = isPortrait ? { x: W * 0.5, y: 1215 } : { x: 1360, y: 560 };
+      const cardW = isPortrait ? 820 : 660;
+      const cardH = isPortrait ? 470 : 500;
+
+      // Left / Top Medallion: Eigen-Ellipse & Basis Span
+      drawCard(ctx, leftC.x - cardW * 0.5, leftC.y - cardH * 0.5, cardW, cardH, {
+        radius: 24, fill: "rgba(10, 14, 24, 0.9)", stroke: withAlpha(C.green, 0.5),
+      });
+      const miniU = 54;
+      const miniOrigin = { x: leftC.x, y: leftC.y - 25 };
+      drawLinearPlane(ctx, miniOrigin.x, miniOrigin.y, miniU, [2, 1, 0.5, 1.5], 3, 2, 0.65);
+      drawArrow(ctx, miniOrigin, toScreen(miniOrigin.x, miniOrigin.y, miniU, 2, 0.5), C.green, 4.2);
+      drawArrow(ctx, miniOrigin, toScreen(miniOrigin.x, miniOrigin.y, miniU, 1, 1.5), C.pink, 4.2);
+      drawArrow(ctx, miniOrigin, toScreen(miniOrigin.x, miniOrigin.y, miniU, 2.2, 1.1), C.gold, 4.2);
+
+      stage.drawText("A v = λ v   ·   Linear Eigen-Space", leftC.x, leftC.y + cardH * 0.5 - 42, {
+        size: 26, weight: 700, family: SERIF, style: "italic", color: C.gold, align: "center", maxWidth: cardW - 48,
+      });
+
+      // Right / Bottom Medallion: Live Spinning Fourier Epicycle Emblem
+      drawCard(ctx, rightC.x - cardW * 0.5, rightC.y - cardH * 0.5, cardW, cardH, {
+        radius: 24, fill: "rgba(10, 14, 24, 0.9)", stroke: withAlpha(C.cyan, 0.5),
+      });
+      const epCenter = { x: rightC.x, y: rightC.y - 28 };
+      const sc = 9.8;
+      const liveEp = evalEpicycles(t * 1.8);
+      for (let i = 1; i < liveEp.chain.length; i++) {
+        const pA = liveEp.chain[i - 1];
+        const pB = liveEp.chain[i];
+        ctx.strokeStyle = withAlpha(pB.color, 0.45);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(epCenter.x + pA.x * sc, epCenter.y - pA.y * sc, pB.r * sc, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(epCenter.x + pA.x * sc, epCenter.y - pA.y * sc);
+        ctx.lineTo(epCenter.x + pB.x * sc, epCenter.y - pB.y * sc);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = C.gold;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let s = 0; s <= 160; s++) {
+        const pt = evalEpicycles((s / 160) * TAU);
+        const sx = epCenter.x + pt.x * sc;
+        const sy = epCenter.y - pt.y * sc;
+        if (s === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      stage.drawText("f(t) = Σ cₙ e^(i n ω t)   ·   Harmonic Synthesis", rightC.x, rightC.y + cardH * 0.5 - 42, {
+        size: 25, weight: 700, family: SERIF, style: "italic", color: "#BAE6FD", align: "center", maxWidth: cardW - 48,
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.44 });
+    drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", { color: "#F1F5F9" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "iris", { color: C.bg, window: 0.24 });
+  });
+</script>
+</body>
+</html>

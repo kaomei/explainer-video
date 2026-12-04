@@ -1,13 +1,13 @@
 {
   "name": "explainer-video",
   "displayName": "Explainer Video Studio",
-  "version": "1.0.0",
-  "description": "Turn any topic, script, or URL into pure-code motion graphics & YouTube explainer videos (32 styles across 8 stations, 16:9 & 9:16, interactive Studio pane, $0 image API cost).",
+  "version": "2.0.0",
+  "description": "Turn any topic, repo, or script into pure-code 3D product launches, GLSL shader visuals & YouTube explainer videos (50 styles across 10 visual worlds, 16:9 & 9:16, interactive Studio pane, $0 image API cost).",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Open Explainer Studio and help me pick a visual style for a YouTube explainer video",
-    "Make a 30-second Vox Paper & Highlighter explainer video about why airport food is so expensive",
-    "Create a 9:16 Dan Koe monochrome short explaining compound leverage with voiceover and -14 LUFS audio"
+    "Open Explainer Studio and help me pick from the 50 visual styles for a launch or explainer video",
+    "Make a 20-second Three.js 3D MacBook launch video (macbook-3d-showcase) for my open-source AI tool",
+    "Create a 9:16 Vox Paper & Highlighter or Chalkboard explainer video with voiceover and -14 LUFS audio"
   ],
   "author": {
     "name": "Crazy Mei (@CrazyKaomei)",

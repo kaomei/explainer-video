@@ -23,6 +23,7 @@ export async function renderExplainer({
   webpFps = 15,
   webpWidth = 640,
   webpDuration = 5.0,
+  webpTrailer = false,
   outPoster = null,
   posterTime = null,
   posterWidth = 960,
@@ -75,14 +76,31 @@ export async function renderExplainer({
     // 2. Capture Animated WebP preview if requested
     if (outWebp) {
       fs.mkdirSync(path.dirname(path.resolve(outWebp)), { recursive: true });
-      const clipDur = Math.min(webpDuration, pageMeta.duration - startTime);
-      const frameCount = Math.max(8, Math.round(clipDur * webpFps));
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "explainer-webp-"));
-      for (let i = 0; i < frameCount; i++) {
-        const t = startTime + (i / webpFps);
-        await page.evaluate((sec) => window.seekTo(sec), t);
-        const jpg = await page.screenshot({ type: "jpeg", quality: 88 });
-        fs.writeFileSync(path.join(tmpDir, `f_${String(i).padStart(4, "0")}.jpg`), jpg);
+      if (webpTrailer && pageMeta.duration >= 14) {
+        // Multi-Act Highlight Trailer: sample 3 distinct shots (16%, 50%, 82% of film) so cards show full multi-shot variety!
+        const d = pageMeta.duration;
+        const shotDur = webpDuration / 3;
+        const anchors = [Math.max(0.8, d * 0.14), d * 0.46, Math.min(d - shotDur - 0.3, d * 0.78)];
+        const framesPerShot = Math.max(6, Math.round(shotDur * webpFps));
+        let frameIdx = 0;
+        for (const anchor of anchors) {
+          for (let s = 0; s < framesPerShot; s++) {
+            const t = clampTime(anchor + s / webpFps, 0, d - 0.05);
+            await page.evaluate((sec) => window.seekTo(sec), t);
+            const jpg = await page.screenshot({ type: "jpeg", quality: 88 });
+            fs.writeFileSync(path.join(tmpDir, `f_${String(frameIdx++).padStart(4, "0")}.jpg`), jpg);
+          }
+        }
+      } else {
+        const clipDur = Math.min(webpDuration, pageMeta.duration - startTime);
+        const frameCount = Math.max(8, Math.round(clipDur * webpFps));
+        for (let i = 0; i < frameCount; i++) {
+          const t = startTime + i / webpFps;
+          await page.evaluate((sec) => window.seekTo(sec), t);
+          const jpg = await page.screenshot({ type: "jpeg", quality: 88 });
+          fs.writeFileSync(path.join(tmpDir, `f_${String(i).padStart(4, "0")}.jpg`), jpg);
+        }
       }
       assembleAnimatedWebp(tmpDir, path.resolve(outWebp), webpFps, webpWidth);
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -179,6 +197,10 @@ export async function renderExplainer({
     if (ownBrowser) await browser.close();
     await srv.close();
   }
+}
+
+function clampTime(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
 }
 
 function convertPngToWebp(inPng, outWebp, targetWidth) {

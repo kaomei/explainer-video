@@ -1,40 +1,58 @@
-# Style 02 · Editorial Scrollytelling (`nyt-scrollstory`)
+# 08 · Broadsheet Data Scrollytelling (`nyt-scrollstory`)
 
-## 1. Visual DNA & Audience Fit
-Modeled after flagship interactive data-journalism desks (*The New York Times* Upshot, *Financial Times* Visual Journalism, *The Pudding*). It replaces flashy chrome with crisp ivory space, authoritative serif headlines, 1px hairline rules, and high-signal annotated charts where the visual gap *is* the story.
-- **Primary Use Cases**: Macroeconomic divergence explainers, housing/wage policy reports, annual research takeaways.
-- **Mood**: Authoritative, calm, analytical, newsroom-verified.
+## Visual DNA & Editorial Philosophy
+Modeled after Pulitzer-caliber interactive data journalism (*The New York Times* Upshot,
+*The Economist* Graphic Detail, and *The Pudding*), `nyt-scrollstory` elevates time-series statistics
+into calm, authoritative visual literature.
+Every element honors centuries-old broadsheet craft: warm ivory cotton paper, double-hairline column rules,
+high-contrast Georgia serif headlines, direct series labeling, and diagonal crimson ink cross-hatching
+that turns numerical divergence into visceral physical space.
 
-## 2. Palette & Typography Tokens
-- **Canvas Ground**: `#FAF9F5` archival ivory with faint `rgba(18,18,18,0.04)` column guide lines and a left-margin scroll progress rail.
-- **Editorial Ink**: `#121212` for primary headlines and double masthead rules; `#52525B` for methodology and source footnotes.
-- **Divergence Crimson**: `#D0021B` for the runaway metric stroke, callout pin, and translucent diagonal-hatched gap shading (`0.13` fill + `0.22` hatch).
-- **Baseline Slate**: `#334155` for the reference wage/inflation curve so the crimson outlier commands instant eye-trace.
-- **Typography**:
-  - Headlines & Hero Multiples: `Georgia, "Iowan Old Style", "Times New Roman", serif` (`700`, `44px–52px` landscape / `34px–38px` portrait).
-  - Axis Ticks, Badges & Metadata: `Inter, -apple-system, sans-serif` (`600–800`, `17px–20px`, tabular alignment).
+## Assigned Palette & Typographic Hierarchy
+- **Broadsheet Ivory (`#FAF8F3`)**:
+  Clean archival paper backdrop rendered via `drawPaperBackground` with zero dark-mode glare.
+- **Linotype Black (`#111111`)**:
+  Double masthead hairlines, crisp serif display headlines, engraved architectural strokes, and ledger rules.
+- **Divergence Crimson (`#DC2626`)**:
+  Escalating home-price index curve, 45-degree diagonal canyon cross-hatching, and critical ratio badges.
+- **Wage Cerulean (`#0284C7`)**:
+  Baseline household wage index curve and historical 1985 buyer benchmarks.
+- **Newsprint Stone (`#78716C`)**:
+  Five-column vertical hairlines, simulated body-copy columns, dotted axis gridlines, and year ticks.
 
-## 3. 3-Beat Choreography
-1. **Beat 1 (0–4s · Indexed Baseline Setup)**:
-   - Lock double-ruled newsroom masthead (`SCROLL 01 / 03`) and drop two `1990 = 100` parity benchmark cards (`$79,100` median home vs. `$29,943` median household income).
-   - Sweep a dual crimson/slate horizontal parity line across the lower baseline strip (`2.6x` multiple).
-2. **Beat 2 (4–8s · Dual-Line Divergence & Gap Hatching)**:
-   - Advance scroll indicator to `02 / 03` as camera glides rightward (`x: -10 -> +12`) along the `1990–2026` dual-line chart.
-   - Clip the polygon between `Home Price Index (534)` and `Median Income Index (268)` to fill diagonal crimson hatch lines, then spring-pop the `+266 INDEX PTS` callout chip.
-3. **Beat 3 (8–12s · The `6.8x` Ratio Takeaway Card)**:
-   - Settle into a double-bordered summary card counting up `2.6x -> 6.8x` alongside three horizontal era bars (`1990`, `2006`, `2026`) and Census/FRED source citation.
+## Editorial Choreography & Sound Design
+- **Typography**: `Georgia, "Times New Roman", serif` headlines paired with `ui-monospace` index readouts.
+- **Caption Preset**: `"vox_paper"` crisp white broadsheet strip with subtle crimson marker accent.
+- **Cut Transition**: `"paper"` clean page-turn wipe at `[5.0, 10.0, 15.0]`.
+- **Audio Bed & Foley**: `"minimal_zen"` BGM accented by `"paper"`, `"whoosh"`, `"type_tick"`, and `"chime"`.
 
-## 4. Dual-Aspect 16:9 & 9:16 Rules
-- **`16:9` (1920×1080)**:
-  - 8-column faint background grid; Beat 1 places benchmark cards side-by-side (`2 columns`); Beat 3 splits `6.8x` hero metric (left 48%) and era comparison bars (right 45%).
-- **`9:16` (1080×1920)**:
-  - 4-column vertical long-read column inside `y: 140..1580`; Beat 1 stacks benchmark cards vertically; Beat 2 increases chart height (`1050px`) and flips end-of-line chips left of the curve tips to prevent right-edge clipping.
-- **Readcheck Guardrail**: Keep Y-axis tick numerals `decorative: true` and separate curve-tip badges vertically by at least `56px`.
+## 4-Act Short Film Choreography (20 Seconds)
+1. **Act 0 · Five-Column Broadsheet Front Page (`0.0s–5.0s`)**
+   - Opens on a classic five-column Sunday broadsheet front page (`THE SUNDAY DATA BROADSHEET`) with
+     simulated newsprint columns flanking an engraved architectural house canvas (`1985 = 100`).
+   - Virtual camera glides and zooms smoothly into the central data frame as outer columns dissolve.
+2. **Act 1 · The Parity Era (`5.0s–10.0s`)**
+   - Sticky scrollytelling header introduces `1985–2005`.
+   - Dual-indexed lines for Median Home Price (`#DC2626`) and Median Wage (`#0284C7`) march closely
+     together (`100 -> 184` vs `100 -> 168`) across dotted broadsheet gridlines.
+3. **Act 2 · The Affordability Canyon (`10.0s–15.0s`)**
+   - Extends the axis through `2006–2026`: Home Price surges to `542` while Median Wage reaches `248`.
+   - Clipped 45-degree crimson diagonal ink cross-hatching dynamically fills the widening divergence
+     canyon (`GAP: 7.8× MEDIAN INCOME`).
+4. **Act 3 · Detail Callout Loupe & Generational Ledger (`15.0s–20.0s`)**
+   - Circular broadsheet detail loupe magnifies the steep `2020–2026` cross-hatched surge.
+   - Double-ruled Generational Ledger contrasts `1985 BUYER` (`3.2× INCOME`) vs `2026 BUYER` (`7.8× INCOME`).
 
-## 5. Sound Cues & BGM
-- **BGM**: `editorial_pulse` (measured marimba/piano newsroom pulse)
-- `t=0.18s`: `tick` — masthead rule & scroll rail lock
-- `t=1.25s`: `pop` — 1990 parity benchmark cards settle
-- `t=4.05s`: `whoosh` — scrollytelling step advance into divergence chart
-- `t=6.15s`: `ping` — crimson affordability gap callout pin
-- `t=8.10s`: `stamp` — `6.8x` ratio takeaway card reveal
+## Dual-Aspect Layout Rules (`16:9` & `9:16`)
+- **Landscape (`1920×1080`)**:
+  Full five-column spread in Act 0; wide horizontal time-series chart in Acts 1–2; side-by-side detail
+  loupe and generational ledger table in Act 3.
+- **Portrait (`1080×1920`)**:
+  Mobile scrollytelling edition; sticky step header at top, tall chart frame in center, and stacked
+  circular loupe above the generational ledger in Act 3 (`y < H - 330`).
+- Anchor legend/metric cards inside dedicated upper-left whitespace so text never collides with curves.
+
+## Anti-Patterns (Strict Prohibitions)
+- **NEVER** use dark backgrounds, neon glow blurs, 3D bevels, or generic SaaS dashboard chrome.
+- **NEVER** call `stage.drawCaptions` or `stage.drawChapterRail`.
+- **NEVER** use `Math.random()` or `Date.now()`; keep every fiber and curve 100% deterministic.

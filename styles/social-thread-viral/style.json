@@ -1,0 +1,28 @@
+{
+  "id": "social-thread-viral",
+  "station": "10-viral",
+  "stationTitleEn": "Viral Social Threads, Telestrator & Crowd Sims",
+  "stationTitleZh": "爆款推文实锤、战术定格画笔、千人模拟与竞赛榜",
+  "order": 46,
+  "titleEn": "Viral X Thread & Chat Receipts",
+  "titleZh": "爆款推文串与聊天实锤放大镜",
+  "taglineEn": "Tilted dark-glass viral X thread, surging 4.8M view & bookmark counters, insider chat DM scroll, and 1.5x crimson-circled receipt zoom.",
+  "taglineZh": "暗黑毛玻璃爆款推文卡、千万级浏览与收藏飙升、内部群聊实锤滚动与 1.5 倍红圈账单特写。",
+  "palette": ["#0B0F17", "#1D9BF0", "#F43F5E", "#10B981", "#F8FAFC"],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Founder build-in-public stories & case studies",
+    "SaaS ROI teardowns & agency cost comparisons",
+    "High-retention X, Shorts & Reels social proof hooks"
+  ],
+  "bestForZh": [
+    "创始人 Build in Public 幕后揭秘",
+    "SaaS 降本增效对比与实锤复盘",
+    "X / 视频号 / 小红书高完播社交实证短片"
+  ],
+  "demoTitleEn": "How 200 Lines of Code Sparked a 4.8M-View Thread",
+  "demoTitleZh": "200 行代码引爆 480 万浏览：零外包成本实锤拆解",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Dark Glass UI", "Exponential Counters", "DM Thread Scroll", "1.5x Receipt Zoom"]
+}

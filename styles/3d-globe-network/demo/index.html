@@ -2,560 +2,453 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Three.js Orbital Network — Explainer Demo</title>
+  <title>11 · Three.js Orbital Subsea &amp; Satellite Earth — explainer-video</title>
 </head>
 <body>
-  <script type="module">
-    import * as THREE from "/node_modules/three/build/three.module.js";
-    import { ExplainerStage } from "/core/runtime/stage.js";
-    import { clamp, lerp, spring, sceneWindow, withAlpha, Easing, TAU } from "/core/runtime/motion.js";
-    import { drawTechGrid, drawRadialGlow, drawVignette, drawCard } from "/core/runtime/primitives.js";
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, Easing, spring, createRng, noise2D, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawCard } from "/core/runtime/primitives.js";
+  import { createThreeStage, THREE } from "/core/runtime/three-helpers.js";
 
-    const stage = new ExplainerStage({
-      id: "3d-globe-network",
-      title: "99% of the Internet Lives on the Ocean Floor",
-      duration: 12,
-      fps: 30,
-      bg: "#040B1A",
-      bgm: "cyber_grid",
-      chapters: [
-        { title: "01 · Subsea Backbone", start: 0, end: 4 },
-        { title: "02 · Speed-of-Light Latency", start: 4, end: 8 },
-        { title: "03 · Fiber vs Orbital Mesh", start: 8, end: 12 },
-      ],
-      captions: [
-        { start: 0.2, end: 3.8, text: "99% of intercontinental data crosses the seabed, not satellites." },
-        { start: 4.15, end: 7.8, text: "Glass fibers carry light from New York to London in 58 milliseconds." },
-        { start: 8.15, end: 11.8, text: "550 subsea cables move 150x more bandwidth than all satellites combined." },
-      ],
-      events: [
-        { t: 0.2, sfx: "whoosh", gain: 0.7 },
-        { t: 0.95, sfx: "ping", gain: 0.75 },
-        { t: 4.1, sfx: "click", gain: 0.7 },
-        { t: 8.1, sfx: "pop", gain: 0.75 },
-      ],
-    });
+  const DURATION = 20;
+  const SCENES = [
+    { id: "earth-rise", start: 0, end: 5.0 },
+    { id: "atlantic-corridor", start: 5.0, end: 10.0 },
+    { id: "pacific-mesh", start: 10.0, end: 15.0 },
+    { id: "global-telemetry", start: 15.0, end: 20.0 },
+  ];
 
-    const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-    const GLOBE_R = 2.15;
+  const CAPTIONS = [
+    { start: 0.4, end: 4.7, text: "Beneath every instant cloud query lies an invisible planetary nervous system." },
+    { start: 5.2, end: 9.7, text: "Across the North Atlantic, photonic pulses link New York and London in 58 milliseconds." },
+    { start: 10.3, end: 14.7, text: "Subsea trunks fuse Tokyo, Singapore, and San Francisco into one Pacific mesh." },
+    { start: 15.3, end: 19.6, text: "Ninety-nine percent subsea fiber, orbital LEO backup—one resilient Earth." },
+  ];
 
-    function latLonToVec3(latDeg, lonDeg, radius) {
-      const phi = ((90 - latDeg) * Math.PI) / 180;
-      const theta = ((lonDeg + 180) * Math.PI) / 180;
-      return new THREE.Vector3(
-        -radius * Math.sin(phi) * Math.cos(theta),
-        radius * Math.cos(phi),
-        radius * Math.sin(phi) * Math.sin(theta)
-      );
+  const EVENTS = [
+    { t: 0.25, sfx: "sub_hit" },
+    { t: 1.2, sfx: "riser" },
+    { t: 5.0, sfx: "whoosh" },
+    { t: 6.1, sfx: "ping" },
+    { t: 8.2, sfx: "ping" },
+    { t: 10.0, sfx: "whoosh" },
+    { t: 11.4, sfx: "click" },
+    { t: 15.0, sfx: "impact" },
+    { t: 16.8, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "3d-globe-network", title: "How Subsea Fiber & LEO Satellites Carry 99% of Global Traffic", duration: DURATION, fps: 30,
+    bg: "#040814", captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  const three = createThreeStage(stage, {
+    alpha: true, fov: 38, exposure: 1.25, skyLight: 0x38bdf8, groundLight: 0x040814, hemiIntensity: 0.95, keyColor: 0xe0f2fe, keyIntensity: 2.1, keyPos: [7, 6, 9],
+    rimColor: 0x0ea5e9, rimIntensity: 3.6, rimPos: [-8, 5, -6], fillColor: 0xa855f7, fillIntensity: 2.0, fillPos: [6, -5, 5]
+  });
+
+  const R = 2.45;
+  const worldRoot = new THREE.Group();
+  three.scene.add(worldRoot);
+  const earthGroup = new THREE.Group();
+  worldRoot.add(earthGroup);
+
+  function lonLatToVec3(lon, lat, radius = R) {
+    const latR = (lat * Math.PI) / 180;
+      const lonR = (lon * Math.PI) / 180;
+      return new THREE.Vector3(radius * Math.cos(latR) * Math.sin(lonR),
+    radius * Math.sin(latR), radius * Math.cos(latR) * Math.cos(lonR));
+  }
+
+  // 1. Deep-Space Deterministic Starfield
+  {
+    const rng = createRng(1103);
+    const starCount = 520;
+    const pos = new Float32Array(starCount * 3);
+    const col = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const u = rng() * TAU;
+      const v = Math.acos(2 * rng() - 1);
+      const dist = 18 + rng() * 26;
+      pos[i * 3] = dist * Math.sin(v) * Math.cos(u);
+      pos[i * 3 + 1] = dist * Math.cos(v);
+      pos[i * 3 + 2] = -Math.abs(dist * Math.sin(v) * Math.sin(u)) - 4;
+      const hi = rng() > 0.8;
+      col.set(hi ? [0.98, 0.85, 1.0] : [0.55, 0.82, 1.0], i * 3);
     }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    sg.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    three.scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, opacity: 0.78 })));
+  }
 
-    const HUBS = [
-      { name: "NEW YORK", lat: 40.7, lon: -74.0, color: 0x22d3ee },
-      { name: "LONDON", lat: 51.5, lon: -0.1, color: 0x38bdf8 },
-      { name: "FRANKFURT", lat: 50.1, lon: 8.7, color: 0x60a5fa },
-      { name: "SINGAPORE", lat: 1.3, lon: 103.8, color: 0x22d3ee },
-      { name: "TOKYO", lat: 35.7, lon: 139.7, color: 0xa855f7 },
-      { name: "SAN FRANCISCO", lat: 37.8, lon: -122.4, color: 0xfacc15 },
-      { name: "SAO PAULO", lat: -23.5, lon: -46.6, color: 0x38bdf8 },
-      { name: "MUMBAI", lat: 19.1, lon: 72.9, color: 0x22d3ee },
-    ];
-
-    const LINKS = [
-      [0, 1, 0x22d3ee, 0.36],
-      [1, 2, 0x38bdf8, 0.18],
-      [1, 7, 0x22d3ee, 0.38],
-      [7, 3, 0x22d3ee, 0.28],
-      [3, 4, 0xa855f7, 0.32],
-      [4, 5, 0xfacc15, 0.44],
-      [5, 0, 0x38bdf8, 0.26],
-      [0, 6, 0x22d3ee, 0.35],
-    ];
-
-    // Setup Three.js WebGL scene with graceful software/2D fallback
-    let glState = null;
-    try {
-      const renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        preserveDrawingBuffer: true,
-      });
-      renderer.setPixelRatio(1);
-      renderer.setSize(stage.W, stage.H, false);
-      renderer.setClearColor(0x000000, 0);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(38, stage.W / stage.H, 0.1, 100);
-      camera.position.set(0, 0.35, 8.2);
-
-      const ambient = new THREE.AmbientLight(0x93c5fd, 1.35);
-      scene.add(ambient);
-      const keyLight = new THREE.DirectionalLight(0x38bdf8, 2.2);
-      keyLight.position.set(5, 4, 6);
-      scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0xa855f7, 1.4);
-      rimLight.position.set(-6, -2, -4);
-      scene.add(rimLight);
-
-      const root = new THREE.Group();
-      scene.add(root);
-
-      // Core dark-blue ocean sphere
-      const coreGeo = new THREE.SphereGeometry(GLOBE_R, 48, 36);
-      const coreMat = new THREE.MeshPhongMaterial({
-        color: 0x071936,
-        emissive: 0x040d21,
-        specular: 0x1d4ed8,
-        shininess: 28,
-      });
-      root.add(new THREE.Mesh(coreGeo, coreMat));
-
-      // Latitude / Longitude geodesic wireframe
-      const wireGeo = new THREE.SphereGeometry(GLOBE_R * 1.006, 24, 16);
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.16,
-      });
-      root.add(new THREE.Mesh(wireGeo, wireMat));
-
-      // Deterministic Fibonacci surface points (280 nodes)
-      const fibCount = 280;
-      const fibPos = new Float32Array(fibCount * 3);
-      const golden = Math.PI * (3 - Math.sqrt(5));
-      for (let i = 0; i < fibCount; i++) {
-        const y = 1 - (i / (fibCount - 1)) * 2;
-        const r = Math.sqrt(Math.max(0, 1 - y * y));
-        const th = golden * i;
-        // Deterministic land-cluster modulation so oceans have sparse nodes
-        const mask = Math.sin(th * 2.0 + y * 3.5) + Math.cos(th * 3.0 - y * 2.1);
-        const rad = mask > -0.35 ? GLOBE_R * 1.014 : GLOBE_R * 0.6;
-        fibPos[i * 3] = Math.cos(th) * r * rad;
-        fibPos[i * 3 + 1] = y * rad;
-        fibPos[i * 3 + 2] = Math.sin(th) * r * rad;
+  // 2. Core Ocean Sphere + Lat/Lon Wireframe Graticule
+  earthGroup.add(new THREE.Mesh(
+    new THREE.SphereGeometry(R, 64, 48),
+    new THREE.MeshStandardMaterial({ color: 0x051024, emissive: 0x061a38, emissiveIntensity: 0.55, roughness: 0.52, metalness: 0.35 })
+  ));
+  {
+    const gratVerts = [];
+    for (let lat = -60; lat <= 60; lat += 20) {
+      for (let s = 0; s < 72; s++) {
+        const a = lonLatToVec3(-180 + s * 5, lat, R * 1.003);
+      const b = lonLatToVec3(-180 + (s + 1) * 5, lat, R * 1.003);
+      gratVerts.push(a.x, a.y, a.z, b.x, b.y, b.z);
       }
-      const fibGeo = new THREE.BufferGeometry();
-      fibGeo.setAttribute("position", new THREE.BufferAttribute(fibPos, 3));
-      const fibMat = new THREE.PointsMaterial({
-        color: 0x67e8f9,
-        size: 0.055,
-        transparent: true,
-        opacity: 0.78,
-      });
-      root.add(new THREE.Points(fibGeo, fibMat));
+    }
+    for (let lon = -180; lon < 180; lon += 20) {
+      for (let s = 0; s < 36; s++) {
+        const a = lonLatToVec3(lon, -80 + s * 4.44, R * 1.003);
+      const b = lonLatToVec3(lon, -80 + (s + 1) * 4.44, R * 1.003);
+      gratVerts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+    }
+    const gratGeo = new THREE.BufferGeometry();
+    gratGeo.setAttribute("position", new THREE.Float32BufferAttribute(gratVerts, 3));
+    earthGroup.add(new THREE.LineSegments(gratGeo, new THREE.LineBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.22 })));
+  }
 
-      // Hub city beacons
-      const hubMeshes = HUBS.map((h) => {
-        const pos = latLonToVec3(h.lat, h.lon, GLOBE_R * 1.02);
-        const mesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.065, 14, 14),
-          new THREE.MeshBasicMaterial({ color: h.color })
-        );
-        mesh.position.copy(pos);
-        root.add(mesh);
-        return mesh;
-      });
+  // 3. Procedural 900 Fibonacci Golden-Spiral Continent Point Beacons
+  const CONTINENT_LOBES = [
+    [-104, 49, 27, 16], [-88, 35, 17, 11], [-134, 60, 20, 8], [-97, 20, 11, 8], [-44, 72, 15, 8],
+    [-60, -10, 15, 13], [-64, -31, 8, 18], [12, 50, 18, 10], [18, 62, 14, 8], [-2, 53, 6, 5],
+    [16, 15, 22, 14], [25, -12, 12, 18], [68, 56, 36, 13], [100, 36, 26, 15], [78, 20, 10, 10],
+    [45, 27, 12, 9], [138, 37, 6, 7], [109, 2, 14, 8], [134, -25, 16, 10], [172, -41, 5, 5],
+  ];
 
-      // Curved 3D cable arcs & pulsing photon spheres
-      const arcCurves = [];
-      const arcPackets = [];
-      LINKS.forEach(([ai, bi, hex, lift]) => {
-        const va = latLonToVec3(HUBS[ai].lat, HUBS[ai].lon, GLOBE_R * 1.02);
-        const vb = latLonToVec3(HUBS[bi].lat, HUBS[bi].lon, GLOBE_R * 1.02);
-        const mid = va.clone().add(vb).multiplyScalar(0.5).normalize().multiplyScalar(GLOBE_R * (1 + lift));
-        const curve = new THREE.QuadraticBezierCurve3(va, mid, vb);
-        const pts = curve.getPoints(56);
-        const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
-        const lineMat = new THREE.LineBasicMaterial({
-          color: hex,
-          transparent: true,
-          opacity: 0.85,
-        });
-        const line = new THREE.Line(lineGeo, lineMat);
-        root.add(line);
+  function isContinent(lon, lat) {
+    const coastNoise = noise2D(lon * 0.08, lat * 0.08, 91) * 0.22;
+    for (const [clon, clat, rx, ry] of CONTINENT_LOBES) {
+      let dLon = Math.abs(lon - clon);
+      if (dLon > 180) dLon = 360 - dLon;
+      if ((dLon / rx) ** 2 + ((lat - clat) / ry) ** 2 < 1.0 + coastNoise) return true;
+    }
+    return false;
+  }
 
-        const pkt = new THREE.Mesh(
-          new THREE.SphereGeometry(0.052, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0xffffff })
-        );
-        root.add(pkt);
-        arcCurves.push({ curve, line });
-        arcPackets.push(pkt);
-      });
+  {
+    const TARGET_BEACONS = 900;
+    const CANDIDATES = 2950;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const beaconPos = [];
+    const beaconCol = [];
+    const fallback = [];
 
-      // Two LEO Orbital Satellite Rings
-      const orbitGroup = new THREE.Group();
-      root.add(orbitGroup);
-      const makeOrbitRing = (rad, tiltX, tiltZ, hex) => {
-        const pts = [];
-        for (let i = 0; i <= 96; i++) {
-          const a = (i / 96) * TAU;
-          pts.push(new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad));
+    for (let i = 0; i < CANDIDATES; i++) {
+      const yNorm = 1 - (i / (CANDIDATES - 1)) * 2;
+      const theta = goldenAngle * i;
+      const lat = (Math.asin(clamp(yNorm, -1, 1)) * 180) / Math.PI;
+      const lon = ((theta % TAU) * 180) / Math.PI - 180;
+      const v = lonLatToVec3(lon, lat, R * 1.012);
+      if (isContinent(lon, lat)) {
+        beaconPos.push(v.x, v.y, v.z);
+      const hi = noise2D(lon * 0.14, lat * 0.14, 33) > 0.36;
+      beaconCol.push(...(hi ? [0.98, 0.8, 0.08] : [0.22, 0.74, 0.97]));
+      if (beaconPos.length / 3 >= TARGET_BEACONS) break;
+      } else if (Math.abs(lat) < 62) fallback.push(v);
+    }
+    for (let f = 0; beaconPos.length / 3 < TARGET_BEACONS && f < fallback.length; f++) { const v = fallback[f];
+      beaconPos.push(v.x, v.y, v.z);
+      beaconCol.push(0.05, 0.65, 0.91); }
+    const bGeo = new THREE.BufferGeometry();
+    bGeo.setAttribute("position", new THREE.Float32BufferAttribute(beaconPos, 3));
+    bGeo.setAttribute("color", new THREE.Float32BufferAttribute(beaconCol, 3));
+    earthGroup.add(new THREE.Points(bGeo, new THREE.PointsMaterial({
+      size: 0.068, vertexColors: true, transparent: true, opacity: 0.95,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    })));
+  }
+
+  // 4. Glowing Fresnel-like Outer Atmosphere Halo Shader
+  const fresnelAtmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(R * 1.11, 64, 48),
+    new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColorInner: { value: new THREE.Color("#38BDF8") },
+        uColorOuter: { value: new THREE.Color("#0EA5E9") },
+        uPulse: { value: 1.0 },
+      },
+      vertexShader: `
+        varying vec3 vNormalW; varying vec3 vViewDir;
+        void main() {
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      vNormalW = normalize(normalMatrix * normal);
+      vViewDir = normalize(-mvPos.xyz);
+      gl_Position = projectionMatrix * mvPos;
         }
-        const g = new THREE.BufferGeometry().setFromPoints(pts);
-        const m = new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.35 });
-        const ring = new THREE.Line(g, m);
-        ring.rotation.x = tiltX;
-        ring.rotation.z = tiltZ;
-        const sat = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.08, 0),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
-        ring.add(sat);
-        orbitGroup.add(ring);
-        return { ring, m, sat, rad };
-      };
-      const orbits = [
-        makeOrbitRing(GLOBE_R * 1.28, 0.52, 0.25, 0xa855f7),
-        makeOrbitRing(GLOBE_R * 1.36, -0.48, -0.32, 0x38bdf8),
-      ];
+      `,
+      fragmentShader: `
+        uniform vec3 uColorInner; uniform vec3 uColorOuter; uniform float uPulse;
+        varying vec3 vNormalW; varying vec3 vViewDir;
+        void main() {
+          float rim = pow(clamp(0.76 - dot(vNormalW, vViewDir), 0.0, 1.0), 2.5);
+      gl_FragColor = vec4(mix(uColorOuter, uColorInner, rim), rim * 0.88 * uPulse);
+        }
+      `,
+    })
+  );
+  earthGroup.add(fresnelAtmosphere);
 
-      glState = { renderer, scene, camera, root, hubMeshes, arcCurves, arcPackets, orbits };
-    } catch (e) {
-      glState = null;
+  // 5. Hubs & 8 Great-Circle Subsea Fiber / Satellite Arcs
+  const HUBS = {
+    NYC: { lon: -74.0, lat: 40.7 }, LON: { lon: -0.1, lat: 51.5 },
+    FRA: { lon: 8.7, lat: 50.1 }, TYO: { lon: 139.7, lat: 35.7 },
+    SIN: { lon: 103.8, lat: 1.35 }, SFO: { lon: -122.4, lat: 37.8 },
+    SYD: { lon: 151.2, lat: -33.9 }, SAO: { lon: -46.6, lat: -23.5 },
+  };
+  Object.values(HUBS).forEach((h) => {
+    h.localVec = lonLatToVec3(h.lon, h.lat, R * 1.018);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    beacon.position.copy(h.localVec);
+    earthGroup.add(beacon);
+  });
+
+  const CORRIDOR_DEFS = [
+    { a: "NYC", b: "LON", color: 0xfacc15, lift: 0.42, actStart: 0.8 },
+    { a: "NYC", b: "FRA", color: 0x38bdf8, lift: 0.34, actStart: 5.2 },
+    { a: "LON", b: "SIN", color: 0xa855f7, lift: 0.52, actStart: 6.4 },
+    { a: "TYO", b: "SIN", color: 0x38bdf8, lift: 0.36, actStart: 10.1 },
+    { a: "TYO", b: "SFO", color: 0xfacc15, lift: 0.54, actStart: 10.4 },
+    { a: "SIN", b: "SYD", color: 0x0ea5e9, lift: 0.34, actStart: 11.1 },
+    { a: "SFO", b: "NYC", color: 0xa855f7, lift: 0.28, actStart: 12.0 },
+    { a: "LON", b: "SAO", color: 0x0ea5e9, lift: 0.48, actStart: 15.1 },
+  ];
+
+  const ARC_SEGS = 72;
+  const corridors = CORRIDOR_DEFS.map((def, idx) => {
+    const vA = lonLatToVec3(HUBS[def.a].lon, HUBS[def.a].lat, 1).normalize();
+    const vB = lonLatToVec3(HUBS[def.b].lon, HUBS[def.b].lat, 1).normalize();
+    const omega = Math.acos(clamp(vA.dot(vB), -1, 1));
+    const sinOmega = Math.sin(omega) || 0.001;
+    const pts = [];
+    for (let i = 0; i <= ARC_SEGS; i++) {
+      const u = i / ARC_SEGS;
+      const wA = Math.sin((1 - u) * omega) / sinOmega;
+      const wB = Math.sin(u * omega) / sinOmega;
+      const dir = new THREE.Vector3(vA.x * wA + vB.x * wB, vA.y * wA + vB.y * wB, vA.z * wA + vB.z * wB).normalize();
+      pts.push(dir.multiplyScalar(R * 1.015 + Math.sin(u * Math.PI) * def.lift));
     }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: def.color, transparent: true, opacity: 0.88 }));
+    earthGroup.add(line);
 
-    stage.onResize((W, H) => {
-      if (glState) {
-        glState.renderer.setSize(W, H, false);
-        glState.camera.aspect = W / H;
-        glState.camera.updateProjectionMatrix();
-      }
-    });
+    const packet = new THREE.Mesh(
+      new THREE.SphereGeometry(idx === 0 || idx === 4 ? 0.068 : 0.048, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    packet.add(new THREE.Mesh(
+      new THREE.SphereGeometry(idx === 0 || idx === 4 ? 0.14 : 0.1, 16, 16),
+      new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false })
+    ));
+    earthGroup.add(packet);
+    return { ...def, pts, geo, line, packet, midLocal: pts[Math.floor(ARC_SEGS * 0.5)] };
+  });
 
-    function drawFallbackGlobe2D(ctx, cx, cy, R, rotY, alpha = 1) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      const grad = ctx.createRadialGradient(cx - R * 0.28, cy - R * 0.28, R * 0.1, cx, cy, R);
-      grad.addColorStop(0, "#102C57");
-      grad.addColorStop(1, "#051024");
-      ctx.fillStyle = grad;
+  // 6. Orbiting LEO Satellite Ring (Tilted Orbital Plane + 12 Satellites)
+  const orbitPivot = new THREE.Group();
+  orbitPivot.rotation.set(0.22, 0, 0.44);
+  worldRoot.add(orbitPivot);
+  const ORBIT_R = 3.28;
+  const orbitTrack = new THREE.Mesh(
+    new THREE.TorusGeometry(ORBIT_R, 0.012, 12, 120),
+    new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.52 })
+  );
+  orbitTrack.rotation.x = Math.PI * 0.5;
+  orbitPivot.add(orbitTrack);
+
+  const satellites = Array.from({ length: 12 }, (_, i) => {
+    const sat = new THREE.Group();
+    sat.add(
+      new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.2 })),
+      new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.015, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.5 }))
+    );
+    orbitPivot.add(sat);
+    return { group: sat, baseAngle: (i / 12) * TAU };
+  });
+
+  const projectEarthLocal = (localVec) => three.project(localVec.clone().applyMatrix4(earthGroup.matrixWorld));
+
+  function drawHudLeader(ctx, fromPt, toX, toY, color) {
+    ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, TAU);
+      ctx.moveTo(fromPt.x, fromPt.y);
+      ctx.lineTo(lerp(fromPt.x, toX, 0.55), toY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(fromPt.x, fromPt.y, 5.5, 0, TAU);
       ctx.fill();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(fromPt.x, fromPt.y, 12, 0, TAU);
+      ctx.strokeStyle = withAlpha(color, 0.42);
       ctx.stroke();
-
-      for (let lat = -60; lat <= 60; lat += 30) {
-        const ry = Math.sin((lat * Math.PI) / 180) * R;
-        const rx = Math.cos((lat * Math.PI) / 180) * R;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy - ry, rx, rx * 0.18, 0, 0, TAU);
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.2)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-      for (let i = 0; i < 6; i++) {
-        const ang = rotY + (i * Math.PI) / 6;
-        const rx = Math.abs(Math.cos(ang)) * R;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, Math.max(2, rx), R, 0, 0, TAU);
-        ctx.strokeStyle = "rgba(34, 211, 238, 0.2)";
-        ctx.stroke();
-      }
       ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    stage.wrapper.style.background = act === 2
+      ? "radial-gradient(circle at 50% 42%, #0c1f42 0%, #050b1c 56%, #02050d 100%)"
+      : "radial-gradient(circle at 50% 36%, #0a2246 0%, #040814 60%, #02040a 100%)";
+
+    fresnelAtmosphere.material.uniforms.uPulse.value = 0.92 + 0.12 * Math.sin(t * 2.4);
+    orbitPivot.rotation.y = t * 0.24;
+    satellites.forEach((s) => {
+      const ang = s.baseAngle + t * 0.55;
+      s.group.position.set(Math.cos(ang) * ORBIT_R, 0, Math.sin(ang) * ORBIT_R);
+      s.group.rotation.y = -ang;
+    });
+
+    const zPortrait = isPortrait ? 3.5 : 0;
+    if (act === 0) {
+      const rise = Easing.easeOutCubic(clamp(localT / 3.4, 0, 1));
+      earthGroup.position.y = lerp(-1.85, -0.15, rise);
+      earthGroup.rotation.set(0.16, lerp(-0.9, 0.42, p), 0);
+      three.camera.position.set(0, lerp(0.5, 1.15, p), lerp(9.8, 8.6, p) + zPortrait);
+      three.camera.lookAt(0, isPortrait ? 0.35 : 0.2, 0);
+    } else if (act === 1) {
+      earthGroup.position.y = -0.15;
+      const focusLon = lerp(-46, -28, Easing.easeInOutCubic(p));
+      earthGroup.rotation.set(lerp(0.42, 0.52, p), (-focusLon * Math.PI) / 180, 0);
+      three.camera.position.set(lerp(-0.4, 0.35, p), 1.65, 6.25 + zPortrait * 0.82);
+      three.camera.lookAt(0, isPortrait ? 0.55 : 0.45, 0);
+    } else if (act === 2) {
+      earthGroup.position.y = -0.15;
+      const focusLon = lerp(85, 160, Easing.easeOutCubic(clamp(localT / 1.5, 0, 1))) + localT * 2.4;
+      earthGroup.rotation.set(0.22, (-focusLon * Math.PI) / 180, 0);
+      three.camera.position.set(0, 1.05, 7.35 + zPortrait * 0.92);
+      three.camera.lookAt(0, isPortrait ? 0.3 : 0.18, 0);
+    } else {
+      earthGroup.position.y = isPortrait ? -0.35 : -0.25;
+      earthGroup.rotation.set(0.24, -2.4 + localT * 0.38, 0);
+      const pull = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
+      three.camera.position.set(0, lerp(1.1, 1.45, pull), lerp(7.4, 9.1, pull) + zPortrait);
+      three.camera.lookAt(0, isPortrait ? 0.42 : 0.22, 0);
     }
 
-    stage.start((t, st) => {
-      const { ctx, W, H, safe, isPortrait } = st;
-
-      // Cosmic deep backdrop
-      ctx.fillStyle = "#040B1A";
-      ctx.fillRect(0, 0, W, H);
-
-      const globeScreenX = isPortrait ? W * 0.5 : W * 0.69;
-      const globeScreenY = isPortrait ? H * 0.39 : H * 0.52;
-      drawRadialGlow(ctx, globeScreenX, globeScreenY, isPortrait ? 430 : 490, "#1D4ED8", 0.38);
-      drawTechGrid(ctx, W, H, {
-        spacing: 72,
-        minor: "rgba(56, 189, 248, 0.03)",
-        major: "rgba(56, 189, 248, 0.07)",
-      });
-
-      // Deterministic render of Three.js scene onto 2D stage canvas
-      if (glState) {
-        const { renderer, scene, camera, root, hubMeshes, arcCurves, arcPackets, orbits } = glState;
-        camera.aspect = W / H;
-        camera.fov = isPortrait ? 42 : 36;
-        camera.updateProjectionMatrix();
-
-        root.position.x = isPortrait ? 0 : 1.48;
-        root.position.y = isPortrait ? 0.68 : -0.05;
-        const scale = isPortrait ? 0.88 : 1.02;
-        root.scale.setScalar(scale);
-
-        root.rotation.y = -0.75 + t * 0.34;
-        root.rotation.x = 0.22 + Math.sin(t * 0.45) * 0.06;
-
-        hubMeshes.forEach((m, idx) => {
-          const pulse = 1 + 0.28 * Math.sin(t * 4.2 + idx * 1.1);
-          m.scale.setScalar(pulse);
-        });
-
-        arcCurves.forEach(({ curve, line }, idx) => {
-          const reveal = clamp((t - idx * 0.14) / 0.9, 0, 1);
-          line.geometry.setDrawRange(0, Math.max(2, Math.floor(57 * reveal)));
-          const u = ((t * 0.42 + idx * 0.19) % 1 + 1) % 1;
-          const pt = curve.getPoint(u);
-          arcPackets[idx].position.copy(pt);
-          arcPackets[idx].visible = reveal > 0.4;
-        });
-
-        const orbitBoost = t >= 8.0 ? lerp(0.35, 0.95, clamp((t - 8.0) / 0.8, 0, 1)) : 0.28;
-        orbits.forEach((o, idx) => {
-          o.m.opacity = orbitBoost;
-          const ang = t * (idx === 0 ? 1.15 : -0.95) + idx * 2.1;
-          o.sat.position.set(Math.cos(ang) * o.rad, 0, Math.sin(ang) * o.rad);
-          o.sat.scale.setScalar(t >= 8.0 ? 1.45 : 0.9);
-        });
-
-        renderer.render(scene, camera);
-        ctx.drawImage(renderer.domElement, 0, 0, W, H);
-      } else {
-        drawFallbackGlobe2D(ctx, globeScreenX, globeScreenY, isPortrait ? 250 : 300, t * 0.34, 1);
-      }
-
-      // Top telemetry chrome
-      st.drawText("GLOBAL SUBSEA & ORBITAL TOPOLOGY · THREE.JS TELEMETRY", safe.left, safe.top + 26, {
-        size: 18,
-        weight: 800,
-        family: MONO,
-        color: "#22D3EE",
-        letterSpacing: 1.4,
-      });
-      ctx.save();
-      ctx.strokeStyle = "rgba(34, 211, 238, 0.22)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(safe.left, safe.top + 42);
-      ctx.lineTo(safe.right, safe.top + 42);
-      ctx.stroke();
-      ctx.restore();
-
-      const colX = safe.left;
-      const colW = isPortrait ? safe.w : 740;
-
-      // Beat 1: 99% Undersea Backbone (0 - 4.05s)
-      const s1 = sceneWindow(t, 0, 4.05, 0.3, 0.28);
-      if (s1.alpha > 0.01) {
-        const drop = spring(s1.localT, { stiffness: 180, damping: 19 });
-        const headY = safe.top + (isPortrait ? 105 : 135);
-
-        st.drawChip("PLANETARY BACKBONE", colX, headY - 48, {
-          size: 17,
-          bg: "rgba(34, 211, 238, 0.14)",
-          border: "#22D3EE",
-          color: "#67E8F9",
-          alpha: s1.alpha,
-        });
-
-        st.drawText("99% of Global Data", colX, headY + 26, {
-          size: isPortrait ? 56 : 62,
-          weight: 900,
-          color: "#FFFFFF",
-          alpha: s1.alpha,
-        });
-        st.drawText("Travels Undersea", colX, headY + (isPortrait ? 90 : 98), {
-          size: isPortrait ? 56 : 62,
-          weight: 900,
-          color: "#22D3EE",
-          alpha: s1.alpha,
-        });
-
-        const cardY = isPortrait ? H * 0.61 + lerp(28, 0, drop) : headY + 150 + lerp(28, 0, drop);
-        const cardH = isPortrait ? 310 : 300;
-        drawCard(ctx, colX, cardY, colW, cardH, {
-          fill: "rgba(7, 18, 38, 0.88)",
-          stroke: "rgba(34, 211, 238, 0.36)",
-          radius: 20,
-          alpha: s1.alpha,
-          accentTop: "#22D3EE",
-        });
-
-        const stats = [
-          { label: "ACTIVE SUBSEA CABLES", val: "552 TRUNKS", color: "#FFFFFF" },
-          { label: "TOTAL SEABED FIBER", val: "1.4 MILLION KM", color: "#38BDF8" },
-          { label: "DAILY SWIFT CAPITAL", val: "$10 TRILLION / DAY", color: "#FACC15" },
-        ];
-        stats.forEach((row, idx) => {
-          const ry = cardY + 62 + idx * 84;
-          st.drawText(row.label, colX + 30, ry, {
-            size: 19,
-            weight: 700,
-            family: MONO,
-            color: "#94A3B8",
-            alpha: s1.alpha,
-          });
-          st.drawText(row.val, colX + colW - 30, ry, {
-            size: isPortrait ? 26 : 28,
-            weight: 900,
-            family: MONO,
-            color: row.color,
-            align: "right",
-            alpha: s1.alpha,
-          });
-        });
-      }
-
-      // Beat 2: Transoceanic Latency Readout (4.0 - 8.05s)
-      const s2 = sceneWindow(t, 4.0, 8.05, 0.3, 0.28);
-      if (s2.alpha > 0.01) {
-        const headY = safe.top + (isPortrait ? 105 : 120);
-        st.drawText("Transoceanic Light-Speed Latency", colX, headY, {
-          size: isPortrait ? 42 : 46,
-          weight: 900,
-          color: "#F8FAFC",
-          maxWidth: colW,
-          alpha: s2.alpha,
-        });
-
-        const routes = [
-          { pair: "NYC ⇄ LON", cable: "Amitie · 6,600 km", ms: 58.4, cap: 0.92, col: "#22D3EE" },
-          { pair: "SIN ⇄ TYO", cable: "SJC2 · 5,300 km", ms: 66.2, cap: 0.78, col: "#A855F7" },
-          { pair: "TYO ⇄ SFO", cable: "FASTER · 9,000 km", ms: 94.8, cap: 0.85, col: "#FACC15" },
-        ];
-
-        const baseY = isPortrait ? H * 0.58 : headY + 52;
-        routes.forEach((r, idx) => {
-          const rp = Easing.easeOutCubic(clamp((s2.localT - idx * 0.2) / 0.65, 0, 1));
-          const ry = baseY + idx * (isPortrait ? 148 : 168);
-          const rh = isPortrait ? 132 : 148;
-          drawCard(ctx, colX, ry, colW, rh, {
-            fill: "rgba(8, 19, 40, 0.9)",
-            stroke: withAlpha(r.col, 0.42),
-            radius: 18,
-            alpha: s2.alpha * rp,
-          });
-
-          st.drawText(r.pair, colX + 28, ry + 46, {
-            size: 28,
-            weight: 900,
-            family: MONO,
-            color: "#FFFFFF",
-            alpha: s2.alpha * rp,
-          });
-          st.drawText(r.cable, colX + 28, ry + 84, {
-            size: 19,
-            weight: 600,
-            color: "#94A3B8",
-            alpha: s2.alpha * rp,
-          });
-          const jitter = Math.sin(t * 9 + idx * 2) * 0.2;
-          st.drawText(`${(r.ms + jitter).toFixed(1)} ms`, colX + colW - 28, ry + 54, {
-            size: 34,
-            weight: 900,
-            family: MONO,
-            color: r.col,
-            align: "right",
-            alpha: s2.alpha * rp,
-          });
-
-          // Throughput bar
-          ctx.save();
-          ctx.globalAlpha = s2.alpha * rp;
-          const barX = colX + 28;
-          const barY = ry + rh - 24;
-          const barW = colW - 56;
-          ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
-          ctx.beginPath();
-          ctx.roundRect(barX, barY, barW, 8, 4);
-          ctx.fill();
-          ctx.fillStyle = r.col;
-          ctx.beginPath();
-          ctx.roundRect(barX, barY, barW * r.cap * rp, 8, 4);
-          ctx.fill();
-          ctx.restore();
-        });
-      }
-
-      // Beat 3: Subsea Fiber vs Orbital Satellites (8.0 - 12.0s)
-      const s3 = sceneWindow(t, 8.0, 12.0, 0.3, 0.25);
-      if (s3.alpha > 0.01) {
-        const headY = safe.top + (isPortrait ? 105 : 120);
-        st.drawText("Global Lit Capacity Comparison", colX, headY, {
-          size: isPortrait ? 42 : 48,
-          weight: 900,
-          color: "#FFFFFF",
-          maxWidth: colW,
-          alpha: s3.alpha,
-        });
-
-        const baseY = isPortrait ? H * 0.58 : headY + 56;
-        const cardH = isPortrait ? 205 : 225;
-
-        // Card A: Subsea Fiber
-        drawCard(ctx, colX, baseY, colW, cardH, {
-          fill: "rgba(8, 22, 46, 0.92)",
-          stroke: "rgba(34, 211, 238, 0.5)",
-          radius: 20,
-          alpha: s3.alpha,
-          accentTop: "#22D3EE",
-        });
-        st.drawText("SUBMARINE FIBER OPTICS", colX + 30, baseY + 46, {
-          size: 19,
-          weight: 800,
-          family: MONO,
-          color: "#22D3EE",
-          alpha: s3.alpha,
-        });
-        const fiberVal = Math.round(lerp(800, 3800, Easing.easeOutQuart(clamp(s3.localT / 1.1, 0, 1))));
-        st.drawText(`${fiberVal.toLocaleString()} Tbps`, colX + 30, baseY + 118, {
-          size: isPortrait ? 50 : 56,
-          weight: 900,
-          color: "#FFFFFF",
-          alpha: s3.alpha,
-        });
-        st.drawText("16–24 fiber pairs per cable · $0.02 per GB transit", colX + 30, baseY + 170, {
-          size: 21,
-          weight: 600,
-          color: "#CBD5E1",
-          alpha: s3.alpha,
-        });
-
-        // Card B: LEO Satellites
-        const card2Y = baseY + cardH + (isPortrait ? 26 : 30);
-        drawCard(ctx, colX, card2Y, colW, cardH, {
-          fill: "rgba(18, 14, 42, 0.92)",
-          stroke: "rgba(168, 85, 247, 0.5)",
-          radius: 20,
-          alpha: s3.alpha,
-          accentTop: "#A855F7",
-        });
-        st.drawText("LEO SATELLITE LASER MESH", colX + 30, card2Y + 46, {
-          size: 19,
-          weight: 800,
-          family: MONO,
-          color: "#C084FC",
-          alpha: s3.alpha,
-        });
-        st.drawText("24 Tbps", colX + 30, card2Y + 118, {
-          size: isPortrait ? 50 : 56,
-          weight: 900,
-          color: "#FFFFFF",
-          alpha: s3.alpha,
-        });
-        st.drawText("Vital for remote oceans & redundancy — 0.6% of total traffic", colX + 30, card2Y + 170, {
-          size: 21,
-          weight: 600,
-          color: "#CBD5E1",
-          maxWidth: colW - 60,
-          alpha: s3.alpha,
-        });
-      }
-
-      drawVignette(ctx, W, H, 0.35, "#020510");
-      st.drawCaptions(t, st.meta.captions, {
-        bg: "rgba(4, 11, 26, 0.92)",
-        color: "#F8FAFC",
-        accent: "#22D3EE",
-      });
-      st.drawChapterRail(t, st.meta.chapters, {
-        accent: "#22D3EE",
-        track: "rgba(148, 163, 184, 0.2)",
-      });
+    corridors.forEach((c, idx) => {
+      const drawP = act === 3 ? 1 : clamp((t - c.actStart) / 1.35, 0, 1);
+      c.geo.setDrawRange(0, drawP > 0.02 ? Math.max(2, Math.floor(drawP * (ARC_SEGS + 1))) : 0);
+      c.line.visible = drawP > 0.02;
+      if (drawP > 0.2) {
+        const maxU = Math.min((t * (idx === 0 ? 0.72 : 0.52) + idx * 0.19) % 1, drawP);
+      c.packet.position.copy(c.pts[Math.min(ARC_SEGS, Math.floor(maxU * ARC_SEGS))]);
+      c.packet.visible = true;
+      } else c.packet.visible = false;
     });
-  </script>
+
+    earthGroup.updateMatrixWorld(true);
+    three.render();
+
+    // 7. 2D HUD Typography & 3D-Projected Telemetry Callouts
+    if (act === 0) {
+      const enter = spring(localT * 1.4, { stiffness: 165, damping: 17 });
+      const chipY = safe.top + 8;
+      stage.drawChip("SUBSEA FIBER + LEO ORBITAL CONSTELLATION", W * 0.5, chipY, {
+        align: "center", bg: "rgba(14, 165, 233, 0.16)", border: "rgba(56, 189, 248, 0.5)",
+        color: "#7DD3FC", dotColor: "#FACC15", size: isPortrait ? 19 : 18, alpha: clamp(localT * 2.2, 0, 1)
+      });
+      stage.drawText("99% of the Cloud Runs Under the Sea", W * 0.5, chipY + (isPortrait ? 108 : 112) + 18 * (1 - enter), {
+        size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
+        align: "center", maxWidth: safe.w - 32, alpha: clamp(localT * 1.8, 0, 1), role: "headline"
+      });
+    } else if (act === 1) {
+      stage.drawChip("CORRIDOR 01 · TRANS-ATLANTIC TRUNK", safe.left, safe.top + 8, {
+        bg: "rgba(4, 8, 20, 0.84)", border: "#0EA5E9", color: "#38BDF8", dotColor: "#FACC15", size: isPortrait ? 19 : 18,
+      });
+
+      const midPt = projectEarthLocal(corridors[0].midLocal);
+      const nycPt = projectEarthLocal(HUBS.NYC.localVec);
+      const lonPt = projectEarthLocal(HUBS.LON.localVec);
+      const cardW = isPortrait ? safe.w - 20 : 520;
+      const cardH = 128;
+      const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
+      const cardY = isPortrait ? safe.top + 82 : safe.top + 18;
+
+      drawHudLeader(ctx, midPt, isPortrait ? W * 0.5 : cardX, cardY + cardH * 0.5, "#FACC15");
+      drawCard(ctx, cardX, cardY, cardW, cardH, {
+        radius: 18, fill: "rgba(4, 10, 24, 0.88)", stroke: "rgba(250, 204, 21, 0.55)", accentTop: "#FACC15",
+      });
+      stage.drawText("NYC ⇄ LON · 58ms RTT", cardX + 24, cardY + 52, {
+        size: isPortrait ? 32 : 34, weight: 900, color: "#FFFFFF", maxWidth: cardW - 48,
+      });
+      const rttLoad = (312 + 28 * Math.sin(t * 3.1)).toFixed(1);
+      stage.drawText(`OPTICAL CAPACITY: ${rttLoad} Tbps · GRACE HOPPER + DUNANT`, cardX + 24, cardY + 96, {
+        size: isPortrait ? 18 : 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#7DD3FC", maxWidth: cardW - 48,
+      });
+
+      const nycChipX = clamp(nycPt.x - 40, safe.left + 90, W * 0.42);
+      const lonChipX = clamp(lonPt.x + 40, W * 0.58, safe.right - 90);
+      const pinBandY = isPortrait ? H * 0.68 : H * 0.74;
+      drawHudLeader(ctx, nycPt, nycChipX, pinBandY, "#38BDF8");
+      drawHudLeader(ctx, lonPt, lonChipX, pinBandY + (isPortrait ? 58 : 0), "#38BDF8");
+      stage.drawChip("NEW YORK · LD4", nycChipX, pinBandY - 18, {
+        align: "center", bg: "rgba(4, 10, 24, 0.9)", border: "#38BDF8", color: "#F8FAFC", size: 18,
+      });
+      stage.drawChip("LONDON · SLOUGH", lonChipX, pinBandY + (isPortrait ? 40 : -18), {
+        align: "center", bg: "rgba(4, 10, 24, 0.9)", border: "#38BDF8", color: "#F8FAFC", size: 18,
+      });
+    } else if (act === 2) {
+      stage.drawChip("CORRIDOR 02 · INDO-PACIFIC SUBSEA MESH", W * 0.5, safe.top + 8, {
+        align: "center", bg: "rgba(4, 10, 24, 0.86)", border: "#A855F7", color: "#E9D5FF", dotColor: "#38BDF8", size: isPortrait ? 19 : 18,
+      });
+      const tyoPt = projectEarthLocal(HUBS.TYO.localVec);
+      const sinPt = projectEarthLocal(HUBS.SIN.localVec);
+      const sfoPt = projectEarthLocal(HUBS.SFO.localVec);
+      const slots = isPortrait
+        ? [
+            { pt: tyoPt, x: W * 0.5, y: safe.top + 86, label: "TYO ⇄ SFO · 108ms TRANS-PACIFIC", col: "#FACC15" },
+            { pt: sinPt, x: W * 0.5, y: H * 0.65, label: "TYO ⇄ SIN · STRAIT OF MALACCA TRUNK", col: "#38BDF8" },
+            { pt: sfoPt, x: W * 0.5, y: H * 0.71, label: "SFO GATEWAY · 420 Tbps MESH", col: "#A855F7" },
+          ]
+        : [
+            { pt: tyoPt, x: safe.left + 230, y: safe.top + 106, label: "TOKYO · CHIBA LANDING", col: "#38BDF8" },
+            { pt: sinPt, x: safe.left + 250, y: H * 0.73, label: "SINGAPORE · TUAS HUB (TYO ⇄ SIN)", col: "#0EA5E9" },
+            { pt: sfoPt, x: safe.right - 250, y: safe.top + 148, label: "SAN FRANCISCO · 420 Tbps", col: "#FACC15" },
+          ];
+      slots.forEach((s) => {
+        drawHudLeader(ctx, s.pt, s.x, s.y + 18, s.col);
+        stage.drawChip(s.label, s.x, s.y, {
+          align: "center", bg: "rgba(4, 10, 24, 0.9)", border: s.col, color: "#F8FAFC", size: isPortrait ? 19 : 18,
+        });
+      });
+    } else {
+      const topY = isPortrait ? safe.top + 22 : safe.top + 14;
+      stage.drawText("Planetary Fiber + Orbital Mesh", W * 0.5, topY + 46, {
+        size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.6, color: "#FFFFFF",
+        align: "center", maxWidth: safe.w - 28, role: "headline"
+      });
+      const stats = [
+        { label: "99% GLOBAL SUBSEA TRAFFIC", border: "#38BDF8", dot: "#38BDF8" },
+        { label: "58ms NYC ⇄ LON PHOTONIC RTT", border: "#FACC15", dot: "#FACC15" },
+        { label: "LEO SATELLITE FAILOVER RING", border: "#A855F7", dot: "#A855F7" },
+      ];
+      stats.forEach((st, i) => {
+        const cx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 430;
+        const cy = isPortrait ? topY + 96 + i * 56 : topY + 94;
+        stage.drawChip(st.label, cx, cy, {
+          align: "center", bg: "rgba(4, 10, 24, 0.86)", border: st.border,
+          color: "#F1F5F9", dotColor: st.dot, size: isPortrait ? 19 : 18
+        });
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.42, lightLeak: act === 3 ? 0.28 : 0.1 });
+    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
+      bgTop: "rgba(14, 165, 233, 0.22)", bgBottom: "rgba(4, 8, 20, 0.86)", border: "rgba(56, 189, 248, 0.42)",
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#BAE6FD", window: 0.18 });
+  });
+</script>
 </body>
 </html>

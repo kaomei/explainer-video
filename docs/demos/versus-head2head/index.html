@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>30 · Split-Screen Contender Clash Arena — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, stagger, Easing, noise2D, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawTechGrid, drawCard } from "../../runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "contender_slam", start: 0, end: 5.0 },
+    { id: "tug_of_war", start: 5.0, end: 10.0 },
+    { id: "radar_pentagon", start: 10.0, end: 15.0 },
+    { id: "verdict_crown", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.3, end: 4.8, text: "Open-weight clusters clash head-to-head against metered closed APIs." },
+    { start: 5.2, end: 9.8, text: "Four brutal rounds test token cost, privacy, control, and peak reasoning." },
+    { start: 10.2, end: 14.8, text: "Across the five-axis radar, unit economics and sovereignty reshape the map." },
+    { start: 15.2, end: 19.7, text: "Final verdict: nine-point-four to eight-point-one—open weights take the crown." },
+  ];
+
+  const EVENTS = [
+    { t: 0.2, sfx: "whoosh" }, { t: 0.65, sfx: "impact" }, { t: 5.0, sfx: "shutter" },
+    { t: 6.0, sfx: "pop" }, { t: 7.4, sfx: "pop" }, { t: 10.0, sfx: "shutter" },
+    { t: 11.2, sfx: "riser" }, { t: 15.0, sfx: "shutter" }, { t: 15.7, sfx: "impact" }, { t: 16.8, sfx: "chime" },
+  ];
+
+  const PAL = {
+    bg: "#0B0F19", cobalt: "#2563EB", cobaltDeep: "#1D4ED8",
+    orange: "#F97316", orangeDeep: "#EA580C", gold: "#FACC15", white: "#FFFFFF",
+  };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+
+  const stage = new ExplainerStage({
+    id: "versus-head2head", title: "Open Weights vs Closed API: The Production Showdown",
+    duration: DURATION, fps: 30, bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  function drawArenaSplit(ctx, W, H, isPortrait, t, seamAlpha = 0.85) {
+    ctx.fillStyle = PAL.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    // Cobalt side
+    const gL = ctx.createLinearGradient(0, 0, isPortrait ? 0 : W * 0.6, isPortrait ? H * 0.55 : H);
+    gL.addColorStop(0, "rgba(29, 78, 216, 0.52)");
+    gL.addColorStop(1, "rgba(11, 15, 25, 0.96)");
+    ctx.fillStyle = gL;
+    ctx.beginPath();
+    if (isPortrait) {
+      ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H * 0.45); ctx.lineTo(0, H * 0.51);
+    } else {
+      ctx.moveTo(0, 0); ctx.lineTo(W * 0.55, 0); ctx.lineTo(W * 0.45, H); ctx.lineTo(0, H);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Blaze Orange side
+    const gR = ctx.createLinearGradient(W, H, isPortrait ? W : W * 0.4, isPortrait ? H * 0.45 : 0);
+    gR.addColorStop(0, "rgba(234, 88, 12, 0.50)");
+    gR.addColorStop(1, "rgba(11, 15, 25, 0.96)");
+    ctx.fillStyle = gR;
+    ctx.beginPath();
+    if (isPortrait) {
+      ctx.moveTo(0, H * 0.51); ctx.lineTo(W, H * 0.45); ctx.lineTo(W, H); ctx.lineTo(0, H);
+    } else {
+      ctx.moveTo(W * 0.55, 0); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.lineTo(W * 0.45, H);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    drawTechGrid(ctx, W, H, { spacing: 56, minor: "rgba(255,255,255,0.03)", major: "rgba(255,255,255,0.07)" });
+
+    // Crackling golden diagonal lightning seam
+    if (seamAlpha > 0) {
+      const s0 = isPortrait ? { x: 0, y: H * 0.51 } : { x: W * 0.55, y: 0 };
+      const s1 = isPortrait ? { x: W, y: H * 0.45 } : { x: W * 0.45, y: H };
+      ctx.strokeStyle = withAlpha(PAL.gold, seamAlpha);
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      const segs = 22;
+      for (let i = 0; i <= segs; i++) {
+        const u = i / segs;
+        const j = (i === 0 || i === segs) ? 0 : noise2D(i * 1.9, t * 18, 303) * 12;
+        const px = lerp(s0.x, s1.x, u) + (isPortrait ? 0 : j);
+        const py = lerp(s0.y, s1.y, u) + (isPortrait ? j : 0);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawVsBadge(ctx, cx, cy, scale = 1) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.rotate(Math.PI * 0.25);
+    ctx.fillStyle = PAL.gold;
+    ctx.fillRect(-52, -52, 104, 104);
+    ctx.strokeStyle = PAL.white;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-44, -44, 88, 88);
+    ctx.restore();
+
+    stage.drawText("VS", cx, cy + 2, {
+      size: Math.round(44 * scale), weight: 900, color: PAL.bg, align: "center", baseline: "middle", decorative: true,
+    });
+  }
+
+  function drawCrown(ctx, cx, cy, scale = 1) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = PAL.gold;
+    ctx.strokeStyle = PAL.white;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-48, 22);
+    ctx.lineTo(-56, -20);
+    ctx.lineTo(-22, 2);
+    ctx.lineTo(0, -32);
+    ctx.lineTo(22, 2);
+    ctx.lineTo(56, -20);
+    ctx.lineTo(48, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    drawArenaSplit(ctx, W, H, isPortrait, t, act === 0 ? 0.9 : 0.28);
+    const botSafe = isPortrait ? H - 315 : H - 140;
+
+    // ACT 0: CONTENDER CARDS SLAM AT DIAGONAL WITH IMPACT SHAKE
+    if (act === 0) {
+      const impactEnv = localT > 0.55 && localT < 1.35 ? (1 - (localT - 0.55) / 0.8) * 14 : 0;
+      const slam = clamp(spring(localT * 1.6, { stiffness: 210, damping: 17 }), 0, 1.04);
+
+      stage.useCamera({ shake: impactEnv, t }, () => {
+        stage.drawChip("HEAD-TO-HEAD BENCHMARK ARENA · ENTERPRISE AI", W * 0.5, safe.top + 6, {
+          align: "center", bg: "rgba(11, 15, 25, 0.9)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+        });
+
+        if (!isPortrait) {
+          const cw = safe.w * 0.41;
+          const ch = 470;
+          const cy = 260;
+          const lx = lerp(-cw - 80, safe.left, slam);
+          const rx = lerp(W + 80, safe.right - cw, slam);
+
+          drawCard(ctx, lx, cy, cw, ch, { fill: "rgba(15, 33, 84, 0.92)", stroke: PAL.cobalt, strokeWidth: 3, accentTop: PAL.cobalt });
+          stage.drawText("CONTENDER 01 · SELF-HOSTED", lx + 34, cy + 68, { size: 19, weight: 800, family: MONO, color: "#93C5FD", maxWidth: cw - 68 });
+          stage.drawText("OPEN WEIGHTS", lx + 34, cy + 162, { size: 64, weight: 900, letterSpacing: -2, color: PAL.white, maxWidth: cw - 68, role: "headline" });
+          stage.drawText("$0.18 / 1M TOKENS", lx + 34, cy + 258, { size: 34, weight: 900, family: MONO, color: PAL.gold, maxWidth: cw - 68 });
+          stage.drawText("100% VPC DATA PRIVACY", lx + 34, cy + 332, { size: 22, weight: 700, family: MONO, color: PAL.white, maxWidth: cw - 68 });
+          stage.drawText("FULL WEIGHT FINE-TUNING", lx + 34, cy + 388, { size: 22, weight: 700, family: MONO, color: "#BFDBFE", maxWidth: cw - 68 });
+
+          drawCard(ctx, rx, cy, cw, ch, { fill: "rgba(88, 28, 12, 0.92)", stroke: PAL.orange, strokeWidth: 3, accentTop: PAL.orange });
+          stage.drawText("CONTENDER 02 · CLOUD SAAS", rx + 34, cy + 68, { size: 19, weight: 800, family: MONO, color: "#FDBA74", maxWidth: cw - 68 });
+          stage.drawText("CLOSED API", rx + 34, cy + 162, { size: 64, weight: 900, letterSpacing: -2, color: PAL.white, maxWidth: cw - 68, role: "headline" });
+          stage.drawText("$15.00 / 1M TOKENS", rx + 34, cy + 258, { size: 34, weight: 900, family: MONO, color: PAL.orange, maxWidth: cw - 68 });
+          stage.drawText("ZERO GPU INFRASTRUCTURE", rx + 34, cy + 332, { size: 22, weight: 700, family: MONO, color: PAL.white, maxWidth: cw - 68 });
+          stage.drawText("PROPRIETARY BLACKBOX", rx + 34, cy + 388, { size: 22, weight: 700, family: MONO, color: "#FED7AA", maxWidth: cw - 68 });
+
+          drawVsBadge(ctx, W * 0.5, cy + ch * 0.5, clamp(spring((localT - 0.35) * 2.2), 0, 1.15));
+        } else {
+          const ch = 460;
+          const topCardY = lerp(-ch, safe.top + 82, slam);
+          const botCardY = lerp(H + 80, botSafe - ch - 10, slam);
+          const midY = (safe.top + 82 + ch + (botSafe - ch - 10)) * 0.5;
+
+          drawCard(ctx, safe.left, topCardY, safe.w, ch, { fill: "rgba(15, 33, 84, 0.92)", stroke: PAL.cobalt, strokeWidth: 3, accentTop: PAL.cobalt });
+          stage.drawText("CONTENDER 01 · SELF-HOSTED", W * 0.5, topCardY + 68, { size: 20, weight: 800, family: MONO, color: "#93C5FD", align: "center", maxWidth: safe.w - 60 });
+          stage.drawText("OPEN WEIGHTS", W * 0.5, topCardY + 168, { size: 68, weight: 900, letterSpacing: -2, color: PAL.white, align: "center", maxWidth: safe.w - 60, role: "headline" });
+          stage.drawText("$0.18 / 1M TOKENS", W * 0.5, topCardY + 268, { size: 36, weight: 900, family: MONO, color: PAL.gold, align: "center", maxWidth: safe.w - 60 });
+          stage.drawText("100% VPC PRIVACY · FULL LORA", W * 0.5, topCardY + 356, { size: 23, weight: 700, family: MONO, color: PAL.white, align: "center", maxWidth: safe.w - 60 });
+
+          drawCard(ctx, safe.left, botCardY, safe.w, ch, { fill: "rgba(88, 28, 12, 0.92)", stroke: PAL.orange, strokeWidth: 3, accentTop: PAL.orange });
+          stage.drawText("CONTENDER 02 · CLOUD SAAS", W * 0.5, botCardY + 68, { size: 20, weight: 800, family: MONO, color: "#FDBA74", align: "center", maxWidth: safe.w - 60 });
+          stage.drawText("CLOSED API", W * 0.5, botCardY + 168, { size: 68, weight: 900, letterSpacing: -2, color: PAL.white, align: "center", maxWidth: safe.w - 60, role: "headline" });
+          stage.drawText("$15.00 / 1M TOKENS", W * 0.5, botCardY + 268, { size: 36, weight: 900, family: MONO, color: PAL.orange, align: "center", maxWidth: safe.w - 60 });
+          stage.drawText("INSTANT KEY · LOCKED WEIGHTS", W * 0.5, botCardY + 356, { size: 23, weight: 700, family: MONO, color: PAL.white, align: "center", maxWidth: safe.w - 60 });
+
+          drawVsBadge(ctx, W * 0.5, midY, clamp(spring((localT - 0.35) * 2.2), 0, 1.15));
+        }
+      });
+    }
+
+    // ACT 1: 4-BAR TUG-OF-WAR HEAD-TO-HEAD ROUNDS
+    if (act === 1) {
+      const topY = safe.top + 8;
+      stage.drawChip("4-ROUND TUG OF WAR · LIVE BENCHMARK CLASH", W * 0.5, topY, {
+        align: "center", bg: "rgba(11, 15, 25, 0.92)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+      });
+
+      const rounds = [
+        { title: "Cost / 1M Tok", left: "$0.18 WIN", right: "$15.00", share: 0.84 },
+        { title: "Data Privacy", left: "100% VPC WIN", right: "Cloud Log", share: 0.90 },
+        { title: "Fine-Tune Control", left: "Full LoRA WIN", right: "Locked", share: 0.86 },
+        { title: "Peak Reasoning", left: "96.2%", right: "97.4% EDGE", share: 0.47 },
+      ];
+
+      const listTop = topY + (isPortrait ? 90 : 78);
+      const slotH = (botSafe - listTop) / rounds.length;
+
+      rounds.forEach((rd, idx) => {
+        const ry = listTop + idx * slotH;
+        const settle = Easing.easeOutCubic(clamp((localT - idx * 0.25) / 1.5, 0, 1));
+        const tugWobble = (1 - settle) * Math.sin(t * 11 + idx * 2) * 0.14;
+        const ratio = clamp(lerp(0.5, rd.share, settle) + tugWobble, 0.12, 0.92);
+
+        const labelY = ry + (isPortrait ? 46 : 32);
+        const sideMaxW = safe.w * 0.27;
+        stage.drawText(rd.left, safe.left, labelY, {
+          size: isPortrait ? 23 : 24, weight: 900, family: MONO, color: "#93C5FD", align: "left", maxWidth: sideMaxW,
+        });
+        stage.drawText(rd.title.toUpperCase(), W * 0.5, labelY, {
+          size: isPortrait ? 24 : 26, weight: 900, color: PAL.white, align: "center", maxWidth: safe.w * 0.40,
+        });
+        stage.drawText(rd.right, safe.right, labelY, {
+          size: isPortrait ? 23 : 24, weight: 900, family: MONO, color: "#FDBA74", align: "right", maxWidth: sideMaxW,
+        });
+
+        const barY = labelY + (isPortrait ? 24 : 18);
+        const barH = isPortrait ? 46 : 42;
+        const splitX = safe.left + safe.w * ratio;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(safe.left, barY, Math.max(12, splitX - safe.left - 4), barH, [10, 0, 0, 10]);
+        ctx.fillStyle = PAL.cobalt;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(splitX + 4, barY, Math.max(12, safe.right - splitX - 4), barH, [0, 10, 10, 0]);
+        ctx.fillStyle = PAL.orange;
+        ctx.fill();
+
+        // Golden lightning clash spark at tug-of-war boundary
+        ctx.fillStyle = PAL.gold;
+        ctx.fillRect(splitX - 5, barY - 6, 10, barH + 12);
+        ctx.restore();
+      });
+    }
+
+    // ACT 2: 5-AXIS RADAR PENTAGON MORPHING LIVE
+    if (act === 2) {
+      const topY = safe.top + 8;
+      stage.drawChip("5-AXIS CAPABILITY RADAR · ENTERPRISE PROFILE", W * 0.5, topY, {
+        align: "center", bg: "rgba(11, 15, 25, 0.92)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+      });
+
+      const cx = W * 0.5;
+      const cy = isPortrait ? safe.top + 560 : H * 0.51;
+      const R = isPortrait ? 255 : 250;
+      const axes = ["Unit Cost", "Data Privacy", "Fine-Tune", "Reasoning", "Zero-Ops"];
+      const cobVals = [0.96, 0.98, 0.94, 0.88, 0.52];
+      const orgVals = [0.28, 0.34, 0.24, 0.95, 0.96];
+      const morph = Easing.easeOutBack(clamp(localT / 1.8, 0.05, 1), 1.25);
+
+      ctx.save();
+      for (let ring = 1; ring <= 4; ring++) {
+        const rr = (ring / 4) * R;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI * 0.5 + (i / 5) * TAU;
+          const px = cx + Math.cos(a) * rr;
+          const py = cy + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI * 0.5 + (i / 5) * TAU;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.stroke();
+
+        const lx = cx + Math.cos(a) * (R + (isPortrait ? 48 : 54));
+        const ly = cy + Math.sin(a) * (R + (isPortrait ? 38 : 42));
+        stage.drawText(axes[i].toUpperCase(), lx, ly, {
+          size: isPortrait ? 20 : 21, weight: 900, family: MONO, color: PAL.white,
+          align: "center", baseline: "middle", maxWidth: 210,
+        });
+      }
+
+      const drawRadarPoly = (vals, col, seedOff) => {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI * 0.5 + (i / 5) * TAU;
+          const pulse = 1 + 0.03 * Math.sin(t * 3.5 + i + seedOff);
+          const vr = R * clamp(vals[i] * morph * pulse, 0.05, 1.04);
+          const px = cx + Math.cos(a) * vr;
+          const py = cy + Math.sin(a) * vr;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = withAlpha(col, 0.34);
+        ctx.fill();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      };
+
+      drawRadarPoly(orgVals, PAL.orange, 2.1);
+      drawRadarPoly(cobVals, PAL.cobalt, 0.0);
+      ctx.restore();
+
+      // Clean Contender Legend Cards (Flanking on 16:9, Stacked below radar on 9:16)
+      if (!isPortrait) {
+        stage.drawChip("■ OPEN WEIGHTS · 4 AXES WON", safe.left + 10, 210, {
+          bg: "rgba(37, 99, 235, 0.28)", border: PAL.cobalt, color: PAL.white, size: 20,
+        });
+        stage.drawChip("■ CLOSED API · 1 AXIS EDGE", safe.right - 10, 210, {
+          align: "right", bg: "rgba(249, 115, 22, 0.28)", border: PAL.orange, color: PAL.white, size: 20,
+        });
+      } else {
+        const legY = cy + R + 115;
+        stage.drawChip("■ OPEN WEIGHTS · DOMINATES COST & PRIVACY", W * 0.5, legY, {
+          align: "center", bg: "rgba(37, 99, 235, 0.32)", border: PAL.cobalt, color: PAL.white, size: 21,
+        });
+        stage.drawChip("■ CLOSED API · WINS INSTANT ZERO-OPS", W * 0.5, legY + 68, {
+          align: "center", bg: "rgba(249, 115, 22, 0.32)", border: PAL.orange, color: PAL.white, size: 21,
+        });
+      }
+    }
+
+    // ACT 3: CHAMPIONSHIP VERDICT CROWN & TOTAL SCORE SLAM (9.4 VS 8.1)
+    if (act === 3) {
+      const slam = clamp(spring(localT * 1.6, { stiffness: 185, damping: 16 }), 0, 1.05);
+      const topY = safe.top + 8;
+      stage.drawChip("FINAL CHAMPIONSHIP VERDICT · PRODUCTION SCALE", W * 0.5, topY, {
+        align: "center", bg: "rgba(11, 15, 25, 0.92)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
+      });
+      stage.drawText("Open Weights Take The Crown.", W * 0.5, topY + (isPortrait ? 96 : 92), {
+        size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.8, color: PAL.white, align: "center", maxWidth: safe.w - 20, role: "headline",
+      });
+
+      if (!isPortrait) {
+        const cw = safe.w * 0.43;
+        const ch = botSafe - (topY + 150);
+        const cy = topY + 144;
+        const lx = safe.left;
+        const rx = safe.right - cw;
+
+        drawCard(ctx, lx, cy, cw, ch, { fill: "rgba(23, 52, 138, 0.94)", stroke: PAL.gold, strokeWidth: 4, accentTop: PAL.gold });
+        drawCrown(ctx, lx + cw * 0.5, cy + 64, slam);
+        stage.drawText("WINNER · OPEN WEIGHTS", lx + cw * 0.5, cy + 136, { size: 22, weight: 900, family: MONO, color: PAL.gold, align: "center", maxWidth: cw - 48 });
+        stage.drawText((9.4 * clamp(slam, 0, 1)).toFixed(1), lx + cw * 0.5, cy + 286, { size: 132, weight: 900, color: PAL.white, align: "center", maxWidth: cw - 48 });
+        stage.drawText("80× LOWER COST · FULL OWNERSHIP", lx + cw * 0.5, cy + 356, { size: 20, weight: 800, family: MONO, color: "#BFDBFE", align: "center", maxWidth: cw - 48 });
+
+        drawCard(ctx, rx, cy + 24, cw, ch - 24, { fill: "rgba(67, 24, 12, 0.88)", stroke: PAL.orange, strokeWidth: 2, accentTop: PAL.orange });
+        stage.drawText("RUNNER-UP · CLOSED API", rx + cw * 0.5, cy + 136, { size: 21, weight: 800, family: MONO, color: "#FDBA74", align: "center", maxWidth: cw - 48 });
+        stage.drawText((8.1 * clamp(slam, 0, 1)).toFixed(1), rx + cw * 0.5, cy + 286, { size: 116, weight: 900, color: "rgba(255,255,255,0.86)", align: "center", maxWidth: cw - 48 });
+        stage.drawText("BEST FOR DAY-1 PROTOTYPES", rx + cw * 0.5, cy + 356, { size: 20, weight: 700, family: MONO, color: "#FED7AA", align: "center", maxWidth: cw - 48 });
+
+        drawVsBadge(ctx, W * 0.5, cy + ch * 0.52, 0.92);
+      } else {
+        const areaTop = topY + 148;
+        const winH = (botSafe - areaTop - 28) * 0.56;
+        const runH = (botSafe - areaTop - 28) * 0.44;
+        const runY = areaTop + winH + 28;
+
+        drawCard(ctx, safe.left, areaTop, safe.w, winH, { fill: "rgba(23, 52, 138, 0.94)", stroke: PAL.gold, strokeWidth: 4, accentTop: PAL.gold });
+        drawCrown(ctx, W * 0.5, areaTop + 62, slam);
+        stage.drawText("WINNER · OPEN WEIGHTS", W * 0.5, areaTop + 136, { size: 23, weight: 900, family: MONO, color: PAL.gold, align: "center", maxWidth: safe.w - 48 });
+        stage.drawText((9.4 * clamp(slam, 0, 1)).toFixed(1), W * 0.5, areaTop + 298, { size: 138, weight: 900, color: PAL.white, align: "center", maxWidth: safe.w - 48 });
+        stage.drawText("80× LOWER COST · FULL OWNERSHIP", W * 0.5, areaTop + winH - 44, { size: 21, weight: 800, family: MONO, color: "#BFDBFE", align: "center", maxWidth: safe.w - 48 });
+
+        drawCard(ctx, safe.left, runY, safe.w, runH, { fill: "rgba(67, 24, 12, 0.88)", stroke: PAL.orange, strokeWidth: 2.5, accentTop: PAL.orange });
+        stage.drawText("RUNNER-UP · CLOSED API", W * 0.5, runY + 66, { size: 22, weight: 800, family: MONO, color: "#FDBA74", align: "center", maxWidth: safe.w - 48 });
+        stage.drawText((8.1 * clamp(slam, 0, 1)).toFixed(1), W * 0.5, runY + 198, { size: 108, weight: 900, color: "rgba(255,255,255,0.88)", align: "center", maxWidth: safe.w - 48 });
+        stage.drawText("BEST FOR DAY-1 PROTOTYPES", W * 0.5, runY + runH - 38, { size: 20, weight: 700, family: MONO, color: "#FED7AA", align: "center", maxWidth: safe.w - 48 });
+      }
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.34, lightLeak: 0.10 });
+    drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", {
+      accent: PAL.gold, activeText: PAL.bg, color: PAL.white,
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", {
+      color: PAL.orange, secondary: PAL.cobalt, window: 0.18,
+    });
+  });
+</script>
+</body>
+</html>

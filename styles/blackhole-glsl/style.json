@@ -1,0 +1,20 @@
+{
+  "id": "blackhole-glsl",
+  "station": "04-shaders",
+  "stationTitleEn": "GPU GLSL Shaders & Cosmic Science",
+  "stationTitleZh": "WebGL 着色器光影、天体物理与硬核科普",
+  "order": 16,
+  "titleEn": "Raymarched Gravitational Lensing Shader",
+  "titleZh": "GLSL 黑洞引力透镜与吸积盘",
+  "taglineEn": "Real-time WebGL geodesic raymarching with relativistic Doppler-beamed accretion disk, photon ring, and Einstein starfield lensing.",
+  "taglineZh": "WebGL 实时光线步进黑洞视界、光子球环、多普勒频移吸积盘与爱因斯坦引力透镜星空。",
+  "palette": ["#030308", "#FF6B00", "#FDE047", "#38BDF8", "#FFFFFF"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Astrophysics & hard-science explainers", "Deep-tech & compute engine reveals", "Cosmology documentary cold opens"],
+  "bestForZh": ["天体物理与硬核科学可视化", "底层算力与物理引擎宣传片", "宇宙纪录片高燃冷开场"],
+  "demoTitleEn": "Warping Spacetime at 60fps in Pure GLSL",
+  "demoTitleZh": "纯代码实时引力透镜：窥见黑洞视界边缘",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["WebGL GLSL", "Geodesic Lensing", "Doppler Beaming", "Astrophysics HUD"]
+}

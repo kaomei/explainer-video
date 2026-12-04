@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>43 · Apple Don't-Blink Percussion Type Slam — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import {
+    TAU,
+    clamp,
+    lerp,
+    Easing,
+    spring,
+    withAlpha,
+  } from "../../runtime/motion.js";
+  import {
+    resolveScene,
+    drawCutTransition,
+    drawStyledCaptions,
+  } from "../../runtime/cinema.js";
+
+  const DURATION = 18;
+  const SCENES = [
+    { id: "stop", start: 0.0, end: 4.5 },
+    { id: "prompt", start: 4.5, end: 9.0 },
+    { id: "fps", start: 9.0, end: 13.5 },
+    { id: "studio", start: 13.5, end: 18.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.25, end: 4.3, text: "Stop scrolling—your launch video shouldn't look like a template." },
+    { start: 4.75, end: 8.8, text: "Write one clean prompt and choreograph every beat in pure code." },
+    { start: 9.25, end: 13.3, text: "Render deterministic sixty-frame motion with zero agency bottlenecks." },
+    { start: 13.75, end: 17.7, text: "Open source, dual aspect, zero API tax—own your creative studio." },
+  ];
+
+  const EVENTS = [
+    { t: 0.15, sfx: "impact" },
+    { t: 2.5, sfx: "sub_hit" },
+    { t: 4.5, sfx: "shutter" },
+    { t: 5.7, sfx: "click" },
+    { t: 7.0, sfx: "impact" },
+    { t: 9.0, sfx: "shutter" },
+    { t: 11.5, sfx: "sub_hit" },
+    { t: 13.5, sfx: "impact" },
+    { t: 16.0, sfx: "pop" },
+  ];
+
+  const C = {
+    lime: "#BEF264",
+    black: "#09090B",
+    cobalt: "#2563EB",
+    coral: "#FB7185",
+    white: "#FFFFFF",
+  };
+
+  const DISPLAY = 'Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "kinetic-stomp-drums",
+    title: "Stop Scrolling. Write One Prompt. Own Your Studio.",
+    duration: DURATION,
+    fps: 30,
+    bg: C.lime,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  function getBeatTheme(t, act, localT) {
+    // Every ~2.25s-2.5s beat flips the ENTIRE background across the 5 high-voltage palette colors!
+    if (act === 0) {
+      return localT < 2.5
+        ? { bg: C.lime, fg: C.black, accent: C.black, slab: C.white, beat: "BEAT 01 · LIME" }
+        : { bg: C.white, fg: C.black, accent: C.cobalt, slab: C.lime, beat: "BEAT 02 · INVERT" };
+    }
+    if (act === 1) {
+      return localT < 2.5
+        ? { bg: C.cobalt, fg: C.white, accent: C.lime, slab: C.black, beat: "BEAT 03 · COBALT" }
+        : { bg: C.black, fg: C.white, accent: C.lime, slab: C.cobalt, beat: "BEAT 04 · OVERDRIVE" };
+    }
+    if (act === 2) {
+      return localT < 2.5
+        ? { bg: C.coral, fg: C.black, accent: C.white, slab: C.lime, beat: "BEAT 05 · CORAL" }
+        : { bg: C.lime, fg: C.black, accent: C.coral, slab: C.white, beat: "BEAT 06 · STROBE" };
+    }
+    return localT < 2.5
+      ? { bg: C.black, fg: C.white, accent: C.lime, slab: C.cobalt, beat: "BEAT 07 · OBSIDIAN" }
+      : { bg: C.black, fg: C.lime, accent: C.white, slab: C.coral, beat: "BEAT 08 · FINALE" };
+  }
+
+  function drawCornerBrackets(ctx, safe, topLimit, botLimit, color, pulse) {
+    const len = 34 + 10 * pulse;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4.5;
+    const corners = [
+      [safe.left, topLimit, 1, 1],
+      [safe.right, topLimit, -1, 1],
+      [safe.left, botLimit, 1, -1],
+      [safe.right, botLimit, -1, -1],
+    ];
+    corners.forEach(([cx, cy, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * len, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * len);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawVectorCursor(ctx, x, y, scale, fill, stroke) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 56);
+    ctx.lineTo(15, 43);
+    ctx.lineTo(27, 68);
+    ctx.lineTo(38, 62);
+    ctx.lineTo(26, 37);
+    ctx.lineTo(44, 37);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawKineticSunburst(ctx, cx, cy, rInner, rOuter, rays, rot, color, alpha = 0.25) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.strokeStyle = withAlpha(color, alpha);
+    ctx.lineWidth = 6;
+    for (let i = 0; i < rays; i++) {
+      const a = (i / rays) * TAU;
+      const r0 = i % 2 === 0 ? rInner : rInner * 1.18;
+      const r1 = i % 2 === 0 ? rOuter : rOuter * 0.84;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+    const subT = localT >= 2.5 ? localT - 2.5 : localT;
+    const beatHit = Math.exp(-subT * 9.5);
+    const theme = getBeatTheme(t, act, localT);
+
+    // 1. Full-bleed high-voltage color background
+    ctx.save();
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle rhythmic vertical percussion bars along left/right gutters
+    const barCount = 12;
+    const stepH = H / barCount;
+    for (let i = 0; i < barCount; i++) {
+      const wave = 0.5 + 0.5 * Math.sin(t * 9.0 + i * 0.8);
+      const w = 8 + 16 * wave * (0.4 + 0.6 * beatHit);
+      ctx.fillStyle = withAlpha(theme.fg, 0.12);
+      ctx.fillRect(0, i * stepH + 4, w, stepH - 8);
+      ctx.fillRect(W - w, i * stepH + 4, w, stepH - 8);
+    }
+    ctx.restore();
+
+    // Camera percussion punch on every beat flip (capped safely so text stays in bounds)
+    const camZoom = 1 + 0.032 * beatHit;
+    const camShake = beatHit > 0.35 ? 6 * beatHit : 0;
+
+    // Vertical layout coordinates strictly above H * 0.68!
+    const topBracketY = isPortrait ? safe.top + 8 : safe.top + 4;
+    const botBracketY = isPortrait ? H * 0.64 : H * 0.67;
+    const heroCx = W * 0.5;
+    const fontSize = isPortrait ? 106 : 124;
+    const lineGap = Math.round(fontSize * 1.58);
+    const line1Y = isPortrait ? 560 : 326;
+    const line2Y = line1Y + lineGap;
+    const pillTopY = isPortrait ? safe.top + 32 : safe.top + 18;
+    const subBadgeY = isPortrait ? line2Y + 86 : line2Y + 56;
+    const maxHeroW = safe.w - 84;
+
+    stage.useCamera({ zoom: camZoom, shake: camShake, t }, () => {
+      drawCornerBrackets(ctx, safe, topBracketY, botBracketY, theme.fg, beatHit);
+
+      // Top Percussion Counter Pill
+      const frameNum = String(Math.floor(t * 60)).padStart(4, "0");
+      stage.drawChip(`${theme.beat} · 60FPS #${frameNum}`, heroCx, pillTopY, {
+        align: "center",
+        bg: theme.fg,
+        border: theme.fg,
+        color: theme.bg,
+        family: MONO,
+        size: isPortrait ? 20 : 18,
+      });
+
+      // =========================================================================
+      // ACT 0 (0-4.5s): Electric Lime / White Invert + "STOP SCROLLING." Slam
+      // =========================================================================
+      if (act === 0) {
+        const s1 = clamp(spring(localT * 2.2, { stiffness: 260, damping: 16 }), 0, 1.08);
+        const s2 = clamp(spring((localT - 0.16) * 2.2, { stiffness: 260, damping: 16 }), 0, 1.08);
+
+        // Rotated background kinetic highlight slab behind Line 2
+        ctx.save();
+        ctx.translate(heroCx, line2Y - fontSize * 0.36);
+        ctx.rotate(-0.022);
+        const slabW = (isPortrait ? safe.w * 0.86 : 980) * s2;
+        ctx.fillStyle = theme.slab;
+        ctx.fillRect(-slabW * 0.5, -fontSize * 0.56, slabW, fontSize * 1.08);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = C.black;
+        ctx.strokeRect(-slabW * 0.5, -fontSize * 0.56, slabW, fontSize * 1.08);
+        ctx.restore();
+
+        stage.drawText("STOP", heroCx, line1Y - (1 - s1) * 45, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4.5,
+          color: theme.fg,
+          align: "center",
+          maxWidth: maxHeroW,
+          role: "headline",
+        });
+
+        stage.drawText("SCROLLING.", heroCx, line2Y + (1 - s2) * 45, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4.5,
+          color: C.black,
+          align: "center",
+          maxWidth: maxHeroW,
+          role: "headline",
+        });
+
+        // Heavy percussion underline bar
+        const barW = (isPortrait ? 640 : 880) * Easing.easeOutExpo(clamp(localT / 0.55, 0, 1));
+        ctx.fillStyle = theme.accent;
+        ctx.fillRect(heroCx - barW * 0.5, line2Y + 26, barW, 12);
+
+        stage.drawChip("DON'T BLINK · 100% DETERMINISTIC CODE", heroCx, subBadgeY, {
+          align: "center",
+          bg: theme.slab,
+          border: C.black,
+          color: C.black,
+          family: MONO,
+          size: isPortrait ? 21 : 19,
+        });
+      }
+
+      // =========================================================================
+      // ACT 1 (4.5-9.0s): Cobalt / Black Invert + "WRITE ONE PROMPT." + Cursor
+      // =========================================================================
+      if (act === 1) {
+        const s1 = clamp(spring(localT * 2.1, { stiffness: 250, damping: 16 }), 0, 1.06);
+        const s2 = clamp(spring((localT - 0.16) * 2.1, { stiffness: 250, damping: 16 }), 0, 1.06);
+
+        // Prompt frame slab around Line 2
+        const boxW = (isPortrait ? safe.w * 0.88 : 1080) * s2;
+        const boxH = fontSize * 1.14;
+        ctx.save();
+        ctx.fillStyle = theme.slab;
+        ctx.fillRect(heroCx - boxW * 0.5, line2Y - fontSize * 0.86, boxW, boxH);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(heroCx - boxW * 0.5, line2Y - fontSize * 0.86, boxW, boxH);
+        ctx.restore();
+
+        stage.drawText("WRITE", heroCx, line1Y - (1 - s1) * 40, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4.5,
+          color: theme.fg,
+          align: "center",
+          maxWidth: maxHeroW,
+          role: "headline",
+        });
+
+        stage.drawText("ONE PROMPT.", heroCx, line2Y, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4.5,
+          color: C.white,
+          align: "center",
+          maxWidth: boxW - 48,
+          role: "headline",
+        });
+
+        // Swooping giant vector cursor + click shockwave
+        const curMove = Easing.easeOutCubic(clamp((localT - 0.3) / 0.85, 0, 1));
+        const curX = lerp(safe.right - 60, heroCx + boxW * 0.36, curMove);
+        const curY = lerp(botBracketY + 20, line2Y - 12, curMove);
+        const clickPulse = localT > 1.15 ? (localT - 1.15) % 1.35 : 0;
+
+        if (clickPulse > 0 && clickPulse < 0.85) {
+          ctx.save();
+          ctx.strokeStyle = withAlpha(C.lime, 1 - clickPulse / 0.85);
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(curX, curY, 16 + clickPulse * 95, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+        const curScale = (isPortrait ? 1.25 : 1.4) * (clickPulse > 0 && clickPulse < 0.16 ? 0.84 : 1);
+        drawVectorCursor(ctx, curX, curY, curScale, C.lime, C.black);
+
+        stage.drawChip("$ npx explainer render launch.mp4", heroCx, subBadgeY, {
+          align: "center",
+          bg: C.lime,
+          border: C.black,
+          color: C.black,
+          family: MONO,
+          size: isPortrait ? 21 : 19,
+        });
+      }
+
+      // =========================================================================
+      // ACT 2 (9.0-13.5s): Hot Coral / Lime Invert + "RENDER 60 FPS." + Sunburst
+      // =========================================================================
+      if (act === 2) {
+        const sunCy = (line1Y + line2Y) * 0.5 - fontSize * 0.32;
+        const rIn = isPortrait ? 210 : 250;
+        const rOut = isPortrait ? 430 : 520;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(safe.left, topBracketY, safe.w, botBracketY - topBracketY);
+        ctx.clip();
+        drawKineticSunburst(ctx, heroCx, sunCy, rIn, rOut, 28, t * 0.85, C.black, 0.24);
+        ctx.restore();
+
+        // Crisp solid backing pills so sunburst never muddies glyphs
+        const w1 = isPortrait ? 660 : 780;
+        const w2 = isPortrait ? 680 : 820;
+        ctx.save();
+        ctx.fillStyle = C.black;
+        ctx.fillRect(heroCx - w1 * 0.5, line1Y - fontSize * 0.86, w1, fontSize * 1.08);
+        ctx.fillStyle = C.white;
+        ctx.fillRect(heroCx - w2 * 0.5, line2Y - fontSize * 0.86, w2, fontSize * 1.08);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = C.black;
+        ctx.strokeRect(heroCx - w2 * 0.5, line2Y - fontSize * 0.86, w2, fontSize * 1.08);
+        ctx.restore();
+
+        stage.drawText("RENDER", heroCx, line1Y, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4,
+          color: C.white,
+          align: "center",
+          maxWidth: w1 - 40,
+          role: "headline",
+        });
+
+        stage.drawText("60 FPS.", heroCx, line2Y, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4,
+          color: C.black,
+          align: "center",
+          maxWidth: w2 - 40,
+          role: "headline",
+        });
+
+        stage.drawChip("ZERO MOTION BLUR · PIXEL-EXACT MP4", heroCx, subBadgeY, {
+          align: "center",
+          bg: C.black,
+          border: C.white,
+          color: C.lime,
+          family: MONO,
+          size: isPortrait ? 21 : 19,
+        });
+      }
+
+      // =========================================================================
+      // ACT 3 (13.5-18.0s): Obsidian Bg + Lime/White "OWN YOUR STUDIO." Lockup
+      // =========================================================================
+      if (act === 3) {
+        const s1 = clamp(spring(localT * 2.0, { stiffness: 220, damping: 17 }), 0, 1.05);
+        const s2 = clamp(spring((localT - 0.18) * 2.0, { stiffness: 220, damping: 17 }), 0, 1.05);
+
+        // Electric Lime perimeter frame inside brackets
+        ctx.save();
+        ctx.strokeStyle = localT >= 2.5 ? C.coral : C.lime;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(safe.left + 20, topBracketY + 18, safe.w - 40, botBracketY - topBracketY - 36);
+
+        // Lime highlight slab behind STUDIO.
+        const studioW = (isPortrait ? 700 : 860) * s2;
+        ctx.fillStyle = C.lime;
+        ctx.fillRect(heroCx - studioW * 0.5, line2Y - fontSize * 0.86, studioW, fontSize * 1.1);
+        ctx.restore();
+
+        stage.drawText("OWN YOUR", heroCx, line1Y - (1 - s1) * 32, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4.5,
+          color: C.white,
+          align: "center",
+          maxWidth: maxHeroW,
+          role: "headline",
+        });
+
+        stage.drawText("STUDIO.", heroCx, line2Y, {
+          size: fontSize,
+          weight: 900,
+          family: DISPLAY,
+          letterSpacing: -4.5,
+          color: C.black,
+          align: "center",
+          maxWidth: studioW - 44,
+          role: "headline",
+        });
+
+        stage.drawChip("16:9 + 9:16 · MIT OPEN SOURCE · $0 API", heroCx, subBadgeY, {
+          align: "center",
+          bg: C.cobalt,
+          border: C.lime,
+          color: C.white,
+          family: MONO,
+          size: isPortrait ? 20 : 19,
+        });
+      }
+    });
+
+    // Bottom safe-zone kinetic_pop captions (cleanly below H * 0.68!)
+    const capDarkBg = theme.bg === C.black || theme.bg === C.cobalt;
+    drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", {
+      y: isPortrait ? H - 255 : H - 86,
+      size: isPortrait ? 44 : 38,
+      accent: theme.bg === C.lime ? C.black : C.lime,
+      activeText: theme.bg === C.lime ? C.lime : C.black,
+      color: capDarkBg ? C.white : C.white,
+    });
+
+    drawCutTransition(stage, t, [4.5, 9.0, 13.5], "shutter", {
+      color: C.black,
+      secondary: C.lime,
+      window: 0.18,
+    });
+  });
+</script>
+</body>
+</html>

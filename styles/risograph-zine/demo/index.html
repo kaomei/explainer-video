@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>09 · Two-Tone Risograph Print Studio — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawPaperBackground, drawStamp } from "/core/runtime/primitives.js";
+  import { drawHalftoneDots, drawPaperCutout } from "/core/runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "zine-cover", start: 0.0, end: 5.0 },
+    { id: "printing-drum", start: 5.0, end: 10.0 },
+    { id: "split-overprint", start: 10.0, end: 15.0 },
+    { id: "manifesto-stamp", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Renting attention from giant social feeds is a rigged game for creators." },
+    { start: 5.25, end: 9.75, text: "Direct print and email zines deliver thirty times the open rate of feeds." },
+    { start: 10.25, end: 14.75, text: "Trade throttled algorithms for physical vinyl, books, and owned lists." },
+    { start: 15.25, end: 19.65, text: "Press your own distribution—own every reader, dollar, and master plate." },
+  ];
+
+  const EVENTS = [
+    { t: 0.25, sfx: "impact" },
+    { t: 1.1, sfx: "paper" },
+    { t: 5.0, sfx: "shutter" },
+    { t: 5.8, sfx: "whoosh" },
+    { t: 7.4, sfx: "pop" },
+    { t: 10.0, sfx: "shutter" },
+    { t: 11.2, sfx: "pop" },
+    { t: 15.0, sfx: "shutter" },
+    { t: 16.1, sfx: "stamp" },
+  ];
+
+  const PALETTE = { paper: "#F2EAD8", pink: "#FF3366", cobalt: "#1D4ED8", yellow: "#FACC15", ink: "#18181B" };
+
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "Arial Black", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "risograph-zine", title: "Own Your Audience: The Indie Zine Manifesto", duration: DURATION, fps: 30,
+    bg: PALETTE.paper, captions: CAPTIONS, events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  function drawRisoSheet(ctx, W, H) {
+    drawPaperBackground(ctx, W, H, PALETTE.paper, PALETTE.ink, 909);
+
+    // Corner crop marks & misregistered 2-plate crosshairs
+    const m = stage.isPortrait ? 38 : 44;
+    const corners = [
+      [m, m],
+      [W - m, m],
+      [m, H - m],
+      [W - m, H - m],
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    corners.forEach(([cx, cy]) => {
+      const drawTarget = (ox, oy, col) => {
+        ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx + ox, cy + oy, 11, 0, TAU);
+      ctx.moveTo(cx + ox - 18, cy + oy);
+      ctx.lineTo(cx + ox + 18, cy + oy);
+      ctx.moveTo(cx + ox, cy + oy - 18);
+      ctx.lineTo(cx + ox, cy + oy + 18);
+      ctx.stroke();
+      };
+      drawTarget(0, 0, PALETTE.cobalt);
+      drawTarget(3, 2, PALETTE.pink);
+    });
+
+    // Top color bar swatches
+    const swX = stage.safe.right - 130;
+    const swY = stage.isPortrait ? stage.safe.top - 48 : 26;
+    [PALETTE.yellow, PALETTE.pink, PALETTE.cobalt, PALETTE.ink].forEach((c, idx) => { ctx.fillStyle = c;
+      ctx.fillRect(swX + idx * 28, swY, 22, 14); });
+    ctx.restore();
+  }
+
+  function drawRisoHeadline(text, x, y, opts = {}) {
+    const ox = opts.offsetX ?? 4;
+    const oy = opts.offsetY ?? 3;
+    const ghostColor = opts.ghostColor || PALETTE.pink;
+    // Misregistered Risograph ghost plate (decorative so readcheck only registers primary text)
+    stage.drawText(text, x + ox, y + oy, { ...opts, color: withAlpha(ghostColor, 0.78), decorative: true });
+    stage.drawText(text, x, y, opts);
+  }
+
+  function drawZineHeader(issueTag, headline) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = safe.top + 6;
+    stage.drawChip(issueTag, W * 0.5, chipY, {
+      align: "center", bg: PALETTE.ink, border: PALETTE.pink, color: PALETTE.paper,
+      size: isPortrait ? 18 : 18, weight: 900, family: MONO, radius: 2
+    });
+    const headY = chipY + (isPortrait ? 98 : 102);
+    drawRisoHeadline(headline, W * 0.5, headY, {
+      size: isPortrait ? 52 : 64, weight: 900, family: SANS, color: PALETTE.cobalt, ghostColor: PALETTE.pink,
+      align: "center", letterSpacing: -1.5, maxWidth: safe.w - 28, role: "headline"
+    });
+    return headY;
+  }
+
+  function drawAct0CoverCollage(localT, t) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const enter = spring(localT * 1.4, { stiffness: 185, damping: 16 });
+
+    const frameW = isPortrait ? safe.w - 24 : Math.min(1320, safe.w - 100);
+    const frameH = isPortrait ? 1060 : 680;
+    const fx = W * 0.5 - frameW * 0.5;
+    const fy = safe.top + (isPortrait ? 54 : 36);
+
+    // Outer brutalist print frame with 4px pink registration offset
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    ctx.strokeStyle = PALETTE.pink;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(fx + 5, fy + 4, frameW, frameH);
+    ctx.strokeStyle = PALETTE.cobalt;
+    ctx.strokeRect(fx, fy, frameW, frameH);
+
+    // Soy Yellow + Fluorescent Pink Halftone Sunburst inside collage
+    const sunX = W * 0.5;
+    const sunY = fy + frameH * (isPortrait ? 0.44 : 0.48);
+    const sunR = isPortrait ? 205 : 175;
+
+    ctx.beginPath();
+    ctx.rect(fx + 4, fy + 4, frameW - 8, frameH - 8);
+    ctx.clip();
+
+    // Rotating Soy Yellow rays
+    ctx.fillStyle = PALETTE.yellow;
+    const rays = 14;
+    for (let r = 0; r < rays; r++) {
+      const a0 = (r / rays) * TAU + t * 0.16;
+      const a1 = a0 + (TAU / rays) * 0.48;
+      ctx.beginPath();
+      ctx.moveTo(sunX, sunY);
+      ctx.arc(sunX, sunY, Math.max(frameW, frameH), a0, a1);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Pink multiply sun disc (offset 4px) + Cobalt halftone band
+    ctx.fillStyle = PALETTE.pink;
+    ctx.beginPath();
+    ctx.arc(sunX + 4, sunY + 3, sunR * clamp(enter, 0, 1.06), 0, TAU);
+    ctx.fill();
+
+    drawHalftoneDots(ctx, sunX - sunR, sunY - sunR, sunR * 2, sunR * 2, { spacing: 13, radius: 3.4, color: "rgba(29, 78, 216, 0.34)", angle: 0.3 });
+
+    // Jagged Cobalt paper-cutout collage wave at bottom of cover
+    drawPaperCutout(
+      ctx,
+      (g) => {
+        const baseTop = fy + frameH - (isPortrait ? 280 : 195);
+        g.moveTo(fx, fy + frameH);
+        g.lineTo(fx, baseTop);
+        const peaks = 7;
+        for (let i = 1; i <= peaks; i++) { const px = fx + (i / peaks) * frameW;
+      const py = baseTop + (i % 2 === 1 ? -34 : 18);
+      g.lineTo(px, py); }
+        g.lineTo(fx + frameW, fy + frameH);
+        g.closePath();
+      },
+      { fill: PALETTE.cobalt, elevation: 12, rimColor: PALETTE.paper }
+    );
+    ctx.restore();
+
+    // Cover Masthead & Bottom Manifesto Banner
+    stage.drawChip("ISSUE Nº 09 · TWO-PLATE RISOGRAPH STUDIO", W * 0.5, fy + 26, {
+      align: "center", bg: PALETTE.ink, border: PALETTE.yellow, color: PALETTE.yellow,
+      size: isPortrait ? 19 : 19, weight: 900, family: MONO, radius: 2
+    });
+
+    drawRisoHeadline("DITCH THE FEED.", W * 0.5, fy + (isPortrait ? 168 : 154), {
+      size: isPortrait ? 76 : 92, weight: 900, family: SANS, color: PALETTE.ink, ghostColor: PALETTE.pink, offsetX: 5,
+      offsetY: 4, align: "center", letterSpacing: -2.5, maxWidth: frameW - 48, role: "headline"
+    });
+
+    stage.drawText("PRINT DIRECT TO YOUR TRUE SUPERFANS", W * 0.5, fy + frameH - (isPortrait ? 92 : 68), {
+      size: isPortrait ? 32 : 36, weight: 900, family: MONO,
+      color: PALETTE.paper, align: "center", maxWidth: frameW - 56
+    });
+  }
+
+  function drawAct1PrintingDrum(localT, t) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawZineHeader("STENCIL PASS · CREATOR ECONOMICS", "Rolling Out The Real Numbers");
+
+    const posters = [
+      { metric: "1.4%", label: "SOCIAL FEED REACH", sub: "Throttled Unless Boosted", inkA: PALETTE.pink, inkB: PALETTE.yellow },
+      { metric: "46%", label: "DIRECT ZINE OPEN", sub: "Lands In Every Inbox", inkA: PALETTE.cobalt, inkB: PALETTE.yellow },
+      { metric: "11×", label: "SUPERFAN VALUE", sub: "Zero Middleman Tax", inkA: PALETTE.pink, inkB: PALETTE.cobalt },
+    ];
+
+    const sweep = Easing.easeInOutCubic(clamp((localT - 0.15) / 2.9, 0, 1));
+    const areaTop = headY + (isPortrait ? 48 : 54);
+    const areaBottom = isPortrait ? H - 350 : H - 170;
+    const areaH = areaBottom - areaTop;
+
+    const drumPos = isPortrait
+      ? lerp(areaTop - 30, areaBottom + 40, sweep)
+      : lerp(safe.left - 40, safe.right + 60, sweep);
+
+    posters.forEach((ps, i) => {
+      const pw = isPortrait ? safe.w - 36 : (safe.w - 72) / 3;
+      const ph = isPortrait ? (areaH - 48) / 3 : areaH - 20;
+      const px = isPortrait ? W * 0.5 - pw * 0.5 : safe.left + i * (pw + 36);
+      const py = isPortrait ? areaTop + i * (ph + 24) : areaTop + 8;
+
+      const centerCoord = isPortrait ? py + ph * 0.5 : px + pw * 0.5;
+      const inked = clamp((drumPos - centerCoord + 90) / 140, 0.16, 1);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      // Underbase yellow/secondary plate offset
+      ctx.fillStyle = withAlpha(ps.inkB, 0.35 * inked);
+      ctx.fillRect(px + 6, py + 6, pw, ph);
+
+      // Primary Riso border & header block
+      ctx.strokeStyle = withAlpha(ps.inkA, inked);
+      ctx.lineWidth = 4;
+      ctx.strokeRect(px, py, pw, ph);
+
+      ctx.fillStyle = withAlpha(ps.inkA, 0.88 * inked);
+      ctx.fillRect(px, py, pw, isPortrait ? 58 : 72);
+      ctx.restore();
+
+      drawHalftoneDots(ctx, px + 8, py + 76, pw - 16, ph - 84, { spacing: 14, radius: 2.6, color: withAlpha(ps.inkA, 0.14 * inked) });
+
+      stage.drawText(ps.label, px + pw * 0.5, py + (isPortrait ? 38 : 46), {
+        size: isPortrait ? 22 : 22, weight: 900, family: MONO, color: PALETTE.paper,
+        align: "center", maxWidth: pw - 28, alpha: Math.max(0.35, inked)
+      });
+
+      drawRisoHeadline(ps.metric, px + pw * 0.5, py + (isPortrait ? ph * 0.63 : ph * 0.56), {
+        size: isPortrait ? 74 : 96, weight: 900, family: SANS, color: PALETTE.ink, ghostColor: ps.inkA,
+        offsetX: 4, offsetY: 3, align: "center", maxWidth: pw - 32, alpha: Math.max(0.35, inked)
+      });
+
+      stage.drawText(ps.sub, px + pw * 0.5, py + ph - (isPortrait ? 26 : 42), {
+        size: isPortrait ? 22 : 23, weight: 800, family: SANS, color: PALETTE.cobalt,
+        align: "center", maxWidth: pw - 32, alpha: Math.max(0.35, inked)
+      });
+    });
+
+    // Mechanical Risograph Stencil Drum Roller sweeping across frame
+    if (sweep > 0.01 && sweep < 0.99) {
+      ctx.save();
+      if (isPortrait) {
+        const ry = drumPos;
+      ctx.fillStyle = PALETTE.ink;
+      ctx.fillRect(safe.left - 12, ry - 20, safe.w + 24, 40);
+      ctx.fillStyle = PALETTE.pink;
+      ctx.fillRect(safe.left, ry - 8, safe.w, 16);
+      } else {
+        const rx = drumPos;
+        ctx.shadowColor = "rgba(24,24,27,0.35)";
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = PALETTE.ink;
+        ctx.fillRect(rx - 24, areaTop - 14, 48, areaH + 24);
+        ctx.fillStyle = PALETTE.pink;
+        ctx.fillRect(rx - 9, areaTop - 6, 18, areaH + 8);
+        // Rotating gear hub on top of drum
+        ctx.beginPath();
+        ctx.arc(rx, areaTop - 14, 22, t * 4, t * 4 + TAU);
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawAct2SplitComparison(localT, t) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawZineHeader("OVERPRINT DUEL · RENTED VS OWNED", "Stop Feeding The Rent-Collector");
+
+    const top = headY + (isPortrait ? 48 : 54);
+    const bottom = isPortrait ? H - 350 : H - 170;
+    const pw = isPortrait ? safe.w - 32 : (safe.w - 56) * 0.5;
+    const ph = isPortrait ? (bottom - top - 36) * 0.5 : bottom - top;
+
+    const panels = [
+      {
+        title: "ALGORITHM RENT-SEEKING", stat: "45% PLATFORM TOLL", sub: "Locked Audience · Zero Export",
+        accent: PALETTE.pink, kind: "cage"
+      },
+      {
+        title: "DIRECT ZINE & VINYL CLUB", stat: "100% OWNED LIST", sub: "Portable Emails · Physical Drops",
+        accent: PALETTE.cobalt, kind: "vinyl"
+      },
+    ];
+
+    panels.forEach((pn, idx) => {
+      const enter = springStagger(localT, idx, 0.1, 0.3, { stiffness: 185, damping: 17 });
+      const bx = isPortrait ? W * 0.5 - pw * 0.5 : safe.left + idx * (pw + 56);
+      const by = isPortrait ? top + idx * (ph + 36) : top;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = idx === 1 ? "rgba(250, 204, 21, 0.28)" : "rgba(255, 51, 102, 0.14)";
+      ctx.fillRect(bx + 6, by + 6, pw, ph);
+      ctx.strokeStyle = pn.accent;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(bx, by, pw, ph);
+      ctx.restore();
+
+      drawHalftoneDots(ctx, bx + 10, by + 10, pw - 20, ph - 20, { spacing: 15, radius: 2.8, color: withAlpha(pn.accent, 0.14), angle: idx === 0 ? -0.2 : 0.2 });
+
+      stage.drawText(pn.title, bx + pw * 0.5, by + 52, {
+        size: isPortrait ? 24 : 25, weight: 900, family: MONO, color: pn.accent,
+        align: "center", maxWidth: pw - 36, alpha: clamp(enter, 0, 1)
+      });
+
+      // Center Risograph Icon Illustration (Cage Funnel vs Spinning Vinyl + Zine Book)
+      const icx = bx + pw * 0.5;
+      const icy = by + ph * 0.48;
+      const iconR = isPortrait ? 78 : 102;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      if (pn.kind === "cage") {
+        // Throttled Pink + Ink Cage Bars
+        ctx.fillStyle = withAlpha(PALETTE.pink, 0.78);
+        ctx.beginPath();
+        ctx.moveTo(icx - iconR, icy - iconR * 0.65);
+        ctx.lineTo(icx + iconR, icy - iconR * 0.65);
+        ctx.lineTo(icx + 22, icy + iconR * 0.65);
+        ctx.lineTo(icx - 22, icy + iconR * 0.65);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 5;
+        for (let b = -3; b <= 3; b++) {
+          ctx.beginPath();
+      ctx.moveTo(icx + b * (iconR * 0.28), icy - iconR * 0.72);
+      ctx.lineTo(icx + b * (iconR * 0.28), icy + iconR * 0.72);
+      ctx.stroke();
+        }
+      } else {
+        // Spinning Cobalt Vinyl Record + Open Soy Yellow/Pink Zine Book
+        const vx = icx - iconR * 0.48;
+        ctx.fillStyle = PALETTE.cobalt;
+        ctx.beginPath();
+        ctx.arc(vx, icy, iconR * 0.82, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = PALETTE.paper;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(vx, icy, iconR * 0.56, t * 2, t * 2 + Math.PI * 1.3);
+        ctx.stroke();
+        ctx.fillStyle = PALETTE.yellow;
+        ctx.beginPath();
+        ctx.arc(vx + 3, icy + 2, iconR * 0.28, 0, TAU);
+        ctx.fill();
+
+        // Bound Zine Book beside Vinyl
+        const zx = icx + iconR * 0.52;
+        ctx.fillStyle = PALETTE.pink;
+        ctx.fillRect(zx - iconR * 0.48, icy - iconR * 0.62, iconR * 0.96, iconR * 1.24);
+        ctx.strokeStyle = PALETTE.ink;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(zx - iconR * 0.52, icy - iconR * 0.66, iconR * 0.96, iconR * 1.24);
+        ctx.beginPath();
+        ctx.moveTo(zx - 4, icy - iconR * 0.66);
+        ctx.lineTo(zx - 4, icy + iconR * 0.58);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawRisoHeadline(pn.stat, bx + pw * 0.5, by + ph - (isPortrait ? 78 : 92), {
+        size: isPortrait ? 38 : 42, weight: 900, family: SANS, color: PALETTE.ink,
+        ghostColor: pn.accent, align: "center", maxWidth: pw - 36
+      });
+
+      stage.drawText(pn.sub, bx + pw * 0.5, by + ph - (isPortrait ? 32 : 40), { size: 21, weight: 700, family: MONO, color: PALETTE.ink, align: "center", maxWidth: pw - 36 });
+    });
+  }
+
+  function drawAct3Manifesto(localT) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const headY = drawZineHeader("COLLECTOR PLATE · EDITION 09/50", "The Indie Print Manifesto");
+
+    const mw = isPortrait ? safe.w - 36 : Math.min(1180, safe.w - 140);
+    const mh = isPortrait ? 760 : 490;
+    const mx = W * 0.5 - mw * 0.5;
+    const my = headY + (isPortrait ? 68 : 56);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "multiply";
+    // Overlapping Bauhaus Riso plates
+    ctx.fillStyle = PALETTE.yellow;
+    ctx.fillRect(mx + 12, my + 12, mw, mh);
+    ctx.fillStyle = "rgba(255, 51, 102, 0.22)";
+    ctx.beginPath();
+    ctx.arc(mx + mw * 0.82, my + mh * 0.35, isPortrait ? 140 : 165, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.cobalt;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(mx, my, mw, mh);
+    ctx.restore();
+
+    drawHalftoneDots(ctx, mx + 16, my + 16, mw - 32, mh - 32, { spacing: 16, radius: 2.6, color: "rgba(29, 78, 216, 0.12)", angle: 0.22 });
+
+    stage.drawText("SOY INK · 2-DRUM STENCIL · MIT OPEN PRESS", W * 0.5, my + 64, { size: isPortrait ? 20 : 22, weight: 900, family: MONO, color: PALETTE.cobalt, align: "center", maxWidth: mw - 48 });
+
+    drawRisoHeadline("OWN YOUR INK.", W * 0.5, my + (isPortrait ? 215 : 185), {
+      size: isPortrait ? 68 : 82, weight: 900, family: SANS, color: PALETTE.ink, ghostColor: PALETTE.pink,
+      offsetX: 5, offsetY: 4, align: "center", maxWidth: mw - 48
+    });
+
+    drawRisoHeadline("OWN YOUR CROWD.", W * 0.5, my + (isPortrait ? 315 : 282), {
+      size: isPortrait ? 68 : 82, weight: 900, family: SANS, color: PALETTE.cobalt, ghostColor: PALETTE.pink,
+      offsetX: 5, offsetY: 4, align: "center", maxWidth: mw - 48
+    });
+
+    const pills = ["ZERO ALGO RENT", "DIRECT EMAIL + PRINT", "100% CREATOR EQUITY"];
+    if (isPortrait) {
+      pills.forEach((pl, idx) => {
+        stage.drawChip(pl, W * 0.5, my + 395 + idx * 62, {
+          align: "center", bg: PALETTE.ink, border: PALETTE.pink, color: PALETTE.paper,
+          size: 20, weight: 900, family: MONO, radius: 2
+        });
+      });
+    } else {
+      pills.forEach((pl, idx) => {
+        stage.drawChip(pl, W * 0.5 + (idx - 1) * 335, my + 356, {
+          align: "center", bg: PALETTE.ink, border: PALETTE.pink, color: PALETTE.paper,
+          size: 19, weight: 900, family: MONO, radius: 2
+        });
+      });
+    }
+
+    drawStamp(ctx, stage, W * 0.5, my + mh - (isPortrait ? 86 : 62), "FIRST EDITION", clamp((localT - 1.05) / 0.5, 0, 1), { color: PALETTE.pink, angle: -0.09, size: isPortrait ? 32 : 36 });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    drawRisoSheet(ctx, W, H);
+
+    if (act === 0) drawAct0CoverCollage(localT, t);
+    else if (act === 1) drawAct1PrintingDrum(localT, t);
+    else if (act === 2) drawAct2SplitComparison(localT, t);
+    else drawAct3Manifesto(localT);
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.16, grain: 0.28 });
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", { bg: PALETTE.ink, accent: PALETTE.pink, color: PALETTE.paper });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: PALETTE.pink, secondary: PALETTE.cobalt, window: 0.2 });
+  });
+</script>
+</body>
+</html>

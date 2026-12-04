@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>47 · Freeze-Frame Tactical Pitch Breakdown — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, Easing, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawRadialGlow, drawCard } from "/core/runtime/primitives.js";
+  import { drawMarkerStroke } from "/core/runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "live-sprint", start: 0.0, end: 5.0 },
+    { id: "freeze-telestrator", start: 5.0, end: 10.0 },
+    { id: "resume-goal", start: 10.0, end: 15.0 },
+    { id: "heat-stats", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Watch five attackers sprint forward as the wide runner baits the defense." },
+    { start: 5.25, end: 9.75, text: "Freeze the frame—number ten sees a wide-open passing triangle ahead." },
+    { start: 10.25, end: 14.75, text: "Resume play and thread the needle straight into the top corner—goal!" },
+    { start: 15.25, end: 19.65, text: "One decoy run created zero point eight nine expected goals on command." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "whoosh" }, { t: 5.0, sfx: "shutter" }, { t: 5.45, sfx: "click" },
+    { t: 6.3, sfx: "highlighter" }, { t: 7.45, sfx: "highlighter" }, { t: 10.0, sfx: "ping" },
+    { t: 11.15, sfx: "whoosh" }, { t: 12.3, sfx: "impact" }, { t: 15.0, sfx: "shutter" }, { t: 16.1, sfx: "chime" },
+  ];
+
+  const C = { turfDark: "#0E4D2D", turfLight: "#15683E", yellow: "#FACC15", red: "#EF4444", white: "#FFFFFF", blue: "#2563EB" };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+
+  const stage = new ExplainerStage({
+    id: "sports-telestrator", title: "How One Bait Run Opens a 0.89 xG Scoring Triangle",
+    duration: DURATION, fps: 30, bg: C.turfDark, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  const BLUE_TEAM = [
+    { num: "6", u0: 0.14, v0: 0.52, u1: 0.28, v1: 0.54, u2: 0.34, v2: 0.52 },
+    { num: "8", u0: 0.24, v0: 0.28, u1: 0.48, v1: 0.24, u2: 0.58, v2: 0.26 },
+    { num: "10", u0: 0.21, v0: 0.62, u1: 0.45, v1: 0.63, u2: 0.50, v2: 0.60 },
+    { num: "7", u0: 0.35, v0: 0.83, u1: 0.68, v1: 0.86, u2: 0.78, v2: 0.84 },
+    { num: "9", u0: 0.40, v0: 0.46, u1: 0.71, v1: 0.43, u2: 0.82, v2: 0.45 },
+  ];
+
+  const RED_TEAM = [
+    { num: "6", u0: 0.44, v0: 0.50, u1: 0.51, v1: 0.56, u2: 0.56, v2: 0.54 },
+    { num: "5", u0: 0.64, v0: 0.58, u1: 0.59, v1: 0.73, u2: 0.68, v2: 0.76 },
+    { num: "4", u0: 0.69, v0: 0.35, u1: 0.75, v1: 0.28, u2: 0.80, v2: 0.33 },
+    { num: "2", u0: 0.66, v0: 0.17, u1: 0.74, v1: 0.15, u2: 0.79, v2: 0.18 },
+    { num: "1", u0: 0.90, v0: 0.50, u1: 0.92, v1: 0.50, u2: 0.93, v2: 0.54 },
+  ];
+
+  function getPitchBox() {
+    const { H, isPortrait, safe } = stage;
+    const top = safe.top + (isPortrait ? 158 : 138);
+    const bot = isPortrait ? H - 365 : H - 158;
+    return { x: safe.left + 16, y: top, w: safe.w - 32, h: bot - top };
+  }
+
+  function pitchXY(box, u, v) {
+    return { x: box.x + u * box.w, y: box.y + v * box.h };
+  }
+
+  function drawStripedTurfAndLines(box, dimAlpha = 0, goalRipple = 0) {
+    const { ctx, W, H } = stage;
+    const stripes = 14;
+    const sw = W / stripes;
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? C.turfDark : C.turfLight;
+      ctx.fillRect(i * sw, 0, sw + 1, H);
+    }
+
+    // Crisp white stadium chalk pitch lines
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
+    ctx.lineWidth = 3.5;
+    const { x, y, w, h } = box;
+    ctx.strokeRect(x, y, w, h);
+
+    // Halfway chalk line & center circle arc on left edge
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.06, y);
+    ctx.lineTo(x + w * 0.06, y + h);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + w * 0.06, y + h * 0.5, Math.min(w, h) * 0.17, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.stroke();
+
+    // Attacking 18-yard penalty box, 6-yard box, penalty spot & arc on right
+    const penW = w * 0.24;
+    const penH = h * 0.62;
+    ctx.strokeRect(x + w - penW, y + (h - penH) * 0.5, penW, penH);
+    const sixW = w * 0.085;
+    const sixH = h * 0.30;
+    ctx.strokeRect(x + w - sixW, y + (h - sixH) * 0.5, sixW, sixH);
+
+    ctx.fillStyle = C.white;
+    ctx.beginPath();
+    ctx.arc(x + w - penW * 0.68, y + h * 0.5, 5, 0, TAU);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(x + w - penW * 0.68, y + h * 0.5, penH * 0.22, Math.PI * 0.68, Math.PI * 1.32);
+    ctx.stroke();
+
+    // Goal frame + net mesh on right goal line
+    const goalH = h * 0.18;
+    const goalY = y + (h - goalH) * 0.5;
+    const netDepth = 22 + goalRipple * 12;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.fillRect(x + w, goalY, netDepth, goalH);
+    ctx.strokeStyle = C.white;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(x + w, goalY, netDepth, goalH);
+    ctx.restore();
+
+    if (dimAlpha > 0) {
+      ctx.fillStyle = `rgba(5, 22, 12, ${dimAlpha})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  function drawBroadcastHeader(modeBadge, headline, badgeBg = C.turfDark, badgeBorder = C.yellow, badgeText = C.yellow) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = safe.top + 4;
+    stage.drawChip(modeBadge, W * 0.5, chipY, {
+      align: "center", bg: badgeBg, border: badgeBorder, color: badgeText,
+      dotColor: badgeBorder, size: isPortrait ? 19 : 18, weight: 900, family: MONO,
+    });
+    const headY = chipY + (isPortrait ? 92 : 88);
+    stage.drawText(headline, W * 0.5, headY, {
+      size: isPortrait ? 43 : 52, weight: 900, letterSpacing: -1.3, color: C.white,
+      strokeColor: "rgba(6, 30, 16, 0.85)", strokeWidth: 5,
+      align: "center", maxWidth: safe.w - 28, role: "headline",
+    });
+  }
+
+  function drawPlayers(box, phaseMode, phaseP, highlight10 = false) {
+    const { ctx, isPortrait } = stage;
+    const r = isPortrait ? 21 : 23;
+
+    const renderUnit = (list, fillCol, isBlue) => {
+      list.forEach((pl) => {
+        let u = pl.u1, v = pl.v1;
+        if (phaseMode === "sprint") { u = lerp(pl.u0, pl.u1, phaseP); v = lerp(pl.v0, pl.v1, phaseP); }
+        else if (phaseMode === "resume") { u = lerp(pl.u1, pl.u2, phaseP); v = lerp(pl.v1, pl.v2, phaseP); }
+        const pt = pitchXY(box, u, v);
+
+        if (phaseMode !== "freeze") {
+          const prev = pitchXY(box, phaseMode === "sprint" ? lerp(pl.u0, u, 0.65) : lerp(pl.u1, u, 0.65), v);
+          ctx.save();
+          ctx.strokeStyle = withAlpha(fillCol, 0.38);
+          ctx.lineWidth = r * 1.1;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (isBlue && pl.num === "10" && highlight10) {
+          ctx.save();
+          ctx.strokeStyle = C.yellow;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(pt.x, pt.y + 4, r * 1.85, r * 1.05, 0, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = fillCol;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, TAU);
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = C.white;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        stage.drawText(pl.num, pt.x, pt.y + 7, {
+          size: 18, weight: 900, family: MONO, color: C.white, align: "center", decorative: true,
+        });
+      });
+    };
+
+    renderUnit(RED_TEAM, C.red, false);
+    renderUnit(BLUE_TEAM, C.blue, true);
+  }
+
+  function drawBall(ctx, x, y, trailFrom = null) {
+    if (trailFrom) {
+      const grad = ctx.createLinearGradient(trailFrom.x, trailFrom.y, x, y);
+      grad.addColorStop(0, "rgba(250, 204, 21, 0)");
+      grad.addColorStop(1, "rgba(250, 204, 21, 0.88)");
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(trailFrom.x, trailFrom.y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawRadialGlow(ctx, x, y, 36, C.yellow, 0.55);
+    ctx.save();
+    ctx.fillStyle = C.yellow;
+    ctx.strokeStyle = C.white;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTelestratorGeometry(box, coneProg, baitProg, triProg, ghostOnly = false) {
+    const { ctx, isPortrait } = stage;
+    const p10 = pitchXY(box, 0.45, 0.63);
+    const p8 = pitchXY(box, 0.48, 0.24);
+    const p9 = pitchXY(box, 0.71, 0.43);
+    const r5 = pitchXY(box, 0.59, 0.73);
+    const b7 = pitchXY(box, 0.68, 0.86);
+
+    // 1. Open Passing Triangle Zone
+    if (triProg > 0.01) {
+      ctx.save();
+      ctx.fillStyle = withAlpha(C.yellow, ghostOnly ? 0.14 : 0.24 * triProg);
+      ctx.beginPath();
+      ctx.moveTo(p10.x, p10.y);
+      ctx.lineTo(p8.x, p8.y);
+      ctx.lineTo(p9.x, p9.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      drawMarkerStroke(ctx, [[p10.x, p10.y], [p8.x, p8.y], [p9.x, p9.y], [p10.x, p10.y]], triProg, {
+        color: C.yellow, width: ghostOnly ? 3 : 5, wobble: 1.2, alpha: ghostOnly ? 0.45 : 0.95, seed: 47,
+      });
+
+      if (!ghostOnly && triProg > 0.55) {
+        const cx = (p10.x + p8.x + p9.x) / 3;
+        const cy = (p10.y + p8.y + p9.y) / 3;
+        stage.drawChip("OPEN TRIANGLE · 14.2m²", cx, cy - 18, {
+          align: "center", bg: "rgba(14, 77, 45, 0.94)", border: C.yellow, color: C.yellow,
+          size: isPortrait ? 16 : 17, weight: 900, family: MONO,
+        });
+      }
+    }
+
+    if (ghostOnly) return;
+
+    // 2. Volumetric Spotlight Cone onto #10
+    if (coneProg > 0.01) {
+      const topY = p10.y - (isPortrait ? 185 : 165);
+      ctx.save();
+      const grad = ctx.createLinearGradient(p10.x, topY, p10.x, p10.y + 18);
+      grad.addColorStop(0, withAlpha(C.yellow, 0.04 * coneProg));
+      grad.addColorStop(1, withAlpha(C.yellow, 0.42 * coneProg));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(p10.x - 10, topY);
+      ctx.lineTo(p10.x + 10, topY);
+      ctx.lineTo(p10.x + 48, p10.y + 10);
+      ctx.lineTo(p10.x - 48, p10.y + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      stage.drawChip("#10 VISION CONE", p10.x - (isPortrait ? 20 : 40), p10.y + 34, {
+        align: "center", bg: C.yellow, border: C.white, color: "#092E1A",
+        size: 16, weight: 900, family: MONO, alpha: coneProg,
+      });
+    }
+
+    // 3. Dashed Defender Bait Arrow on Red #5
+    if (baitProg > 0.01) {
+      const ex = lerp(r5.x, b7.x - 16, baitProg);
+      const ey = lerp(r5.y, b7.y - 10, baitProg);
+      ctx.save();
+      ctx.strokeStyle = C.red;
+      ctx.lineWidth = 4.5;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(r5.x, r5.y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const ang = Math.atan2(ey - r5.y, ex - r5.x);
+      ctx.fillStyle = C.red;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - Math.cos(ang - 0.5) * 16, ey - Math.sin(ang - 0.5) * 16);
+      ctx.lineTo(ex - Math.cos(ang + 0.5) * 16, ey - Math.sin(ang + 0.5) * 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      if (baitProg > 0.5) {
+        stage.drawChip("BAITED OUT OF LANE", r5.x + (isPortrait ? 45 : 95), r5.y - 18, {
+          align: "center", bg: "rgba(239, 68, 68, 0.92)", border: C.white, color: C.white,
+          size: 15, weight: 900, family: MONO,
+        });
+      }
+    }
+  }
+
+  function drawAct0Sprint(box, localT) {
+    drawBroadcastHeader("LIVE MATCHDAY FEED · FINAL THIRD", "5v5 High-Speed Attacking Transition", "rgba(14,77,45,0.92)", C.white, C.white);
+    const sprintP = Easing.easeOutCubic(clamp(localT / 4.4, 0, 1));
+    drawPlayers(box, "sprint", sprintP, false);
+    const p10 = pitchXY(box, lerp(0.21, 0.45, sprintP) + 0.025, lerp(0.62, 0.63, sprintP) - 0.015);
+    drawBall(stage.ctx, p10.x, p10.y);
+  }
+
+  function drawAct1FreezeFrame(box, localT) {
+    drawBroadcastHeader("⏸ FREEZE FRAME · TELESTRATOR PEN", "Spotlighting The Open Half-Space Pocket", C.yellow, C.white, "#092E1A");
+    const coneProg = clamp((localT - 0.2) / 0.85, 0, 1);
+    const baitProg = clamp((localT - 1.05) / 0.95, 0, 1);
+    const triProg = clamp((localT - 2.0) / 1.15, 0, 1);
+    drawTelestratorGeometry(box, coneProg, baitProg, triProg, false);
+    drawPlayers(box, "freeze", 1, coneProg > 0.2);
+    const p10 = pitchXY(box, 0.475, 0.615);
+    drawBall(stage.ctx, p10.x, p10.y);
+  }
+
+  function drawAct2ResumeGoal(box, localT) {
+    const { ctx, W, isPortrait } = stage;
+    drawBroadcastHeader("▶ RESUME PLAY · LIVE EXECUTION", "Threading The Exact Drawn Triangle", "rgba(239,68,68,0.92)", C.yellow, C.white);
+
+    const runP = Easing.easeOutQuad(clamp(localT / 2.2, 0, 1));
+    const goalHit = localT >= 2.25;
+    const shake = localT > 2.25 && localT < 2.68 ? 10 : 0;
+
+    stage.useCamera({ shake, t: localT }, () => {
+      drawTelestratorGeometry(box, 0, 0, 1, true);
+      drawPlayers(box, "resume", runP, true);
+
+      const startBall = pitchXY(box, 0.475, 0.615);
+      const recvBall = pitchXY(box, 0.81, 0.45);
+      const netBall = pitchXY(box, 0.992, 0.44);
+
+      if (localT < 1.35) {
+        const u = Easing.easeOutCubic(clamp(localT / 1.35, 0, 1));
+        drawBall(ctx, lerp(startBall.x, recvBall.x, u), lerp(startBall.y, recvBall.y, u), startBall);
+      } else {
+        const u = Easing.easeOutQuart(clamp((localT - 1.35) / 0.9, 0, 1));
+        drawBall(ctx, lerp(recvBall.x, netBall.x, u), lerp(recvBall.y, netBall.y, u), recvBall);
+      }
+
+      if (goalHit) {
+        const burst = clamp((localT - 2.25) / 0.7, 0, 1);
+        ctx.save();
+        ctx.strokeStyle = withAlpha(C.yellow, 1 - burst);
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(netBall.x, netBall.y, 18 + burst * 95, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    const xgVal = goalHit ? "0.89" : lerp(0.14, 0.89, clamp(localT / 2.2, 0, 1)).toFixed(2);
+    const bannerText = goalHit ? `xG: ${xgVal}  →  GOAL! 1 - 0` : `LIVE SHOT QUALITY · xG: ${xgVal}`;
+    const bw = isPortrait ? 560 : 620;
+    const bh = 74;
+    const bx = W * 0.5 - bw * 0.5;
+    const by = box.y + 20;
+    drawCard(ctx, bx, by, bw, bh, {
+      radius: 16, fill: goalHit ? "rgba(250, 204, 21, 0.96)" : "rgba(14, 77, 45, 0.94)",
+      stroke: C.white, strokeWidth: 2.5, shadowBlur: 24,
+    });
+    stage.drawText(bannerText, W * 0.5, by + 48, {
+      size: isPortrait ? 30 : 33, weight: 900, family: MONO,
+      color: goalHit ? "#092E1A" : C.yellow, align: "center", maxWidth: bw - 36,
+    });
+  }
+
+  function drawAct3HeatStats(box, localT) {
+    const { ctx, W, isPortrait } = stage;
+    drawBroadcastHeader("POST-GOAL TACTICAL TELEMETRY", "Freeze Chaos. Draw Winning Geometry.", "rgba(14,77,45,0.95)", C.yellow, C.yellow);
+
+    // Thermal Zone-14 Heat-Map Glows on the Turf
+    const pocket = pitchXY(box, 0.62, 0.45);
+    const goalZone = pitchXY(box, 0.90, 0.46);
+    drawRadialGlow(ctx, pocket.x, pocket.y, box.w * 0.24, C.yellow, 0.52);
+    drawRadialGlow(ctx, goalZone.x, goalZone.y, box.w * 0.18, C.red, 0.48);
+
+    const enter = spring(localT * 1.4, { stiffness: 175, damping: 16 });
+    const stats = [
+      { k: "EXPECTED GOALS", v: "0.89 xG", col: C.yellow },
+      { k: "DEFENDERS BYPASSED", v: "3 LINES", col: C.red },
+      { k: "HALF-SPACE POCKET", v: "14.2 m²", col: C.white },
+    ];
+
+    if (isPortrait) {
+      stats.forEach((st, i) => {
+        const cw = box.w - 48;
+        const cx = box.x + 24;
+        const cy = box.y + 44 + i * 215;
+        drawCard(ctx, cx, cy, cw, 180, {
+          radius: 18, fill: "rgba(8, 38, 22, 0.93)", stroke: C.white, strokeWidth: 2, alpha: clamp(enter, 0, 1),
+        });
+        stage.drawText(st.k, W * 0.5, cy + 62, {
+          size: 20, weight: 800, family: MONO, color: "rgba(255,255,255,0.75)", align: "center", maxWidth: cw - 40,
+        });
+        stage.drawText(st.v, W * 0.5, cy + 136, {
+          size: 54, weight: 900, color: st.col, align: "center", maxWidth: cw - 40,
+        });
+      });
+    } else {
+      const colW = (box.w - 96) / 3;
+      stats.forEach((st, i) => {
+        const cx = box.x + 32 + i * (colW + 16);
+        const cy = box.y + 64;
+        drawCard(ctx, cx, cy, colW, 240, {
+          radius: 20, fill: "rgba(8, 38, 22, 0.93)", stroke: C.white, strokeWidth: 2, alpha: clamp(enter, 0, 1),
+        });
+        stage.drawText(st.k, cx + colW * 0.5, cy + 76, {
+          size: 19, weight: 800, family: MONO, color: "rgba(255,255,255,0.75)", align: "center", maxWidth: colW - 32,
+        });
+        stage.drawText(st.v, cx + colW * 0.5, cy + 168, {
+          size: 58, weight: 900, color: st.col, align: "center", maxWidth: colW - 32,
+        });
+      });
+    }
+
+    const footW = box.w - (isPortrait ? 48 : 160);
+    const footX = W * 0.5 - footW * 0.5;
+    const footY = box.y + box.h - (isPortrait ? 132 : 118);
+    drawCard(ctx, footX, footY, footW, 88, {
+      radius: 16, fill: "rgba(14, 77, 45, 0.95)", stroke: C.yellow, strokeWidth: 2.5,
+    });
+    stage.drawText("DECISIVE ADVANTAGE: MANIPULATE SPACE BEFORE THE PASS", W * 0.5, footY + 54, {
+      size: isPortrait ? 23 : 27, weight: 900, family: MONO, color: C.yellow, align: "center", maxWidth: footW - 40,
+    });
+  }
+
+  stage.start((t) => {
+    const { index: act, localT } = resolveScene(t, SCENES);
+    const box = getPitchBox();
+    const goalRipple = act === 2 && localT > 2.25 ? Math.sin((localT - 2.25) * 18) * Math.exp(-(localT - 2.25) * 2.5) : 0;
+
+    drawStripedTurfAndLines(box, act === 1 ? 0.30 : act === 3 ? 0.22 : 0, Math.max(0, goalRipple));
+
+    if (act === 0) drawAct0Sprint(box, localT);
+    else if (act === 1) drawAct1FreezeFrame(box, localT);
+    else if (act === 2) drawAct2ResumeGoal(box, localT);
+    else drawAct3HeatStats(box, localT);
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.30 });
+    drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", { accent: C.yellow, activeText: "#092E1A" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: C.white, window: 0.16 });
+  });
+</script>
+</body>
+</html>

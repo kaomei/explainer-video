@@ -1,0 +1,20 @@
+{
+  "id": "zen-sumi-scroll",
+  "station": "05-handdrawn",
+  "stationTitleEn": "Hand-Drawn Chalk, Marker, Watercolor & Papercraft",
+  "stationTitleZh": "手绘黑板粉笔、白板马克笔、水彩与多层剪纸",
+  "order": 25,
+  "titleEn": "Sumi Ink & Gold Kintsugi Scroll",
+  "titleZh": "东方水墨宣纸长卷与金缮美学",
+  "taglineEn": "Aged Xuan rice paper, multi-bristle dry-brush ensō calligraphy, misty Shan-Shui scroll camera pan, and luminous liquid-gold kintsugi seams.",
+  "taglineZh": "陈年宣纸纤维肌理、枯笔飞白圆相挥毫、烟云山水手卷横移与流光金缮修补哲学。",
+  "palette": ["#EFE7D4", "#1C1917", "#B91C1C", "#D97706", "#57534E"],
+  "bgm": "docu_drone",
+  "bestForEn": ["Philosophy, Stoicism & antifragility essays", "Mindfulness, craft & design heritage films", "Executive resilience & post-mortem reflections"],
+  "bestForZh": ["反脆弱哲学、东方智慧与人文深度长片", "器物美学、匠心品牌与文化叙事短片", "危机复盘、组织韧性与心智成长解读"],
+  "demoTitleEn": "Kintsugi & Antifragility: Stronger Where It Breaks",
+  "demoTitleZh": "金缮与反脆弱哲学：所有裂痕终将铸成黄金筋骨",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["Dry-Brush Ensō", "Shan-Shui Scroll", "Liquid Gold Seams", "Vermilion Seal"]
+}

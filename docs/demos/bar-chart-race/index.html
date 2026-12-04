@@ -2,318 +2,361 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dynamic Leaderboard Race — Explainer Demo</title>
+  <title>49 · Multi-Decade Overtake Leaderboard Race — explainer-video</title>
 </head>
 <body>
-  <script type="module">
-    import { ExplainerStage } from "../../runtime/stage.js";
-    import {
-      clamp,
-      lerp,
-      smootherstep,
-      withAlpha,
-      Easing,
-    } from "../../runtime/motion.js";
-    import {
-      drawTechGrid,
-      drawRadialGlow,
-      drawVignette,
-      drawCard,
-    } from "../../runtime/primitives.js";
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawPaperBackground, drawHighlighter, drawStamp } from "../../runtime/primitives.js";
 
-    const stage = new ExplainerStage({
-      id: "bar-chart-race",
-      title: "How AI-Native Workflows Overtook the Stack (2020–2026)",
-      duration: 12,
-      fps: 30,
-      bgm: "finance_drive",
-      narration:
-        "In twenty twenty, AI-native workflows sat last at fourteen thousand teams. Watch the leaderboard shift year by year as automated code-driven pipelines overtake legacy slides, agencies, and cloud suites to claim number one.",
-      chapters: [
-        { title: "01 · 2020–2022 Start", start: 0, end: 4 },
-        { title: "02 · 2023–2024 Surge", start: 4, end: 8 },
-        { title: "03 · 2025–2026 #1 Lead", start: 8, end: 12 },
-      ],
-      captions: [
-        { start: 0.2, end: 3.8, text: "2020: AI-Native Workflows start at #5 at the bottom." },
-        { start: 4.1, end: 7.8, text: "2023–2024: Rapid adoption overtakes legacy workflows." },
-        { start: 8.1, end: 11.8, text: "2026: AI-Native Workflows surge to #1 at 248K teams." },
-      ],
-      events: [
-        { t: 0.25, sfx: "whoosh", gain: 0.7 },
-        { t: 4.4, sfx: "pop", gain: 0.75 },
-        { t: 6.4, sfx: "pop", gain: 0.8 },
-        { t: 8.6, sfx: "stamp", gain: 0.85 },
-      ],
+  const DURATION = 20;
+  const SCENES = [
+    { id: "grid-2018", start: 0.0, end: 5.0 },
+    { id: "climb-2022", start: 5.0, end: 10.0 },
+    { id: "overtake-2025", start: 10.0, end: 15.0 },
+    { id: "crown-2026", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "In twenty eighteen, legacy timelines and agencies owned creative video." },
+    { start: 5.25, end: 9.75, text: "By twenty twenty-two, deterministic code engines quietly climbed to number three." },
+    { start: 10.25, end: 14.75, text: "Watch twenty twenty-four—code overtakes legacy editors for the number two spot." },
+    { start: 15.25, end: 19.65, text: "Twenty twenty-six finish line—pure code surges ahead to claim the crown." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "paper" }, { t: 1.5, sfx: "type_tick" }, { t: 5.0, sfx: "paper" },
+    { t: 6.4, sfx: "whoosh" }, { t: 8.2, sfx: "ping" }, { t: 10.0, sfx: "paper" },
+    { t: 12.1, sfx: "impact" }, { t: 15.0, sfx: "paper" }, { t: 15.9, sfx: "highlighter" }, { t: 17.1, sfx: "stamp" },
+  ];
+
+  const C = {
+    paper: "#F7F4EC",
+    ink: "#111827",
+    blue: "#2563EB",
+    red: "#EF4444",
+    emerald: "#10B981",
+    slate: "#475569",
+    muted: "#94A3B8",
+    orange: "#EA580C",
+  };
+  const SERIF = 'Georgia, "Times New Roman", "Songti SC", serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+
+  const stage = new ExplainerStage({
+    id: "bar-chart-race",
+    title: "2018 to 2026: How Deterministic Code Climbed From #6 to #1",
+    duration: DURATION,
+    fps: 30,
+    bg: C.paper,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  // Yearly Production Share Index across 2018..2026 (9 annual checkpoints: idx 0..8)
+  const YEARS = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+  const STACKS = [
+    { id: "code", tag: "MIT JS", name: "Code Motion Engine", col: C.emerald, vals: [4.2, 8.5, 15.4, 22.8, 31.6, 39.4, 48.5, 56.8, 72.4] },
+    { id: "saas", tag: "WEB", name: "Template SaaS", col: C.blue, vals: [31.0, 35.5, 40.2, 44.8, 48.5, 52.0, 54.6, 58.2, 59.4] },
+    { id: "nle", tag: "DESK", name: "Legacy NLE", col: C.ink, vals: [54.0, 52.4, 50.8, 49.0, 47.2, 46.0, 44.2, 41.5, 38.6] },
+    { id: "ai", tag: "GEN", name: "AI Gacha Clips", col: C.red, vals: [6.8, 9.6, 13.0, 19.5, 27.4, 36.8, 35.0, 32.4, 29.8] },
+    { id: "agency", tag: "B2B", name: "Agency Retainers", col: C.slate, vals: [43.5, 40.8, 36.4, 32.0, 28.2, 24.5, 21.0, 18.4, 15.8] },
+    { id: "slides", tag: "DECK", name: "Manual Slides", col: C.muted, vals: [19.5, 17.8, 14.2, 12.6, 11.4, 10.2, 9.4, 8.6, 7.5] },
+  ];
+
+  // Pre-compute integer rank (0 = #1 .. 5 = #6) at each year checkpoint
+  const RANKS_BY_YEAR = YEARS.map((_, yi) => {
+    const order = STACKS.map((s, si) => ({ si, v: s.vals[yi] })).sort((a, b) => b.v - a.v);
+    const rankMap = new Array(STACKS.length);
+    order.forEach((item, r) => {
+      rankMap[item.si] = r;
+    });
+    return rankMap;
+  });
+
+  function mapTimeToYearIndex(act, localT) {
+    if (act === 0) return lerp(0.0, 0.35, Easing.easeOutCubic(clamp((localT - 1.2) / 3.8, 0, 1)));
+    if (act === 1) return lerp(0.8, 4.0, Easing.easeInOutCubic(clamp(localT / 4.6, 0, 1)));
+    if (act === 2) return lerp(4.2, 7.0, Easing.easeInOutCubic(clamp(localT / 4.6, 0, 1)));
+    return lerp(7.05, 8.0, Easing.easeOutQuart(clamp(localT / 2.2, 0, 1)));
+  }
+
+  function drawVectorCrown(ctx, cx, cy, size, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-size, size * 0.55);
+    ctx.lineTo(-size * 0.85, -size * 0.45);
+    ctx.lineTo(-size * 0.32, size * 0.08);
+    ctx.lineTo(0, -size * 0.68);
+    ctx.lineTo(size * 0.32, size * 0.08);
+    ctx.lineTo(size * 0.85, -size * 0.45);
+    ctx.lineTo(size, size * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTimelineScrubber(yearPos, yRail) {
+    const { ctx, isPortrait, safe } = stage;
+    const x0 = isPortrait ? safe.left : safe.right - 560;
+    const x1 = safe.right - 12;
+    const span = x1 - x0;
+    const u = clamp(yearPos / (YEARS.length - 1), 0, 1);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(17, 24, 39, 0.22)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x0, yRail);
+    ctx.lineTo(x1, yRail);
+    ctx.stroke();
+
+    ctx.strokeStyle = C.blue;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x0, yRail);
+    ctx.lineTo(x0 + span * u, yRail);
+    ctx.stroke();
+
+    YEARS.forEach((yr, idx) => {
+      const tx = x0 + (idx / (YEARS.length - 1)) * span;
+      const reached = idx <= yearPos + 0.05;
+      ctx.fillStyle = reached ? C.ink : C.paper;
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(tx, yRail, idx === 0 || idx === YEARS.length - 1 ? 6 : 4, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      if (idx % 2 === 0) {
+        stage.drawText(String(yr), tx, yRail - 12, {
+          size: 14, weight: 800, family: MONO, color: reached ? C.ink : "rgba(17,24,39,0.45)",
+          align: "center", decorative: true,
+        });
+      }
     });
 
-    const YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
-    const CONTENDERS = [
-      {
-        id: "ai",
-        name: "AI-Native Workflows",
-        color: "#10B981",
-        hero: true,
-        series: [18, 32, 58, 106, 152, 204, 248],
-      },
-      {
-        id: "cloud",
-        name: "Cloud SaaS Suites",
-        color: "#38BDF8",
-        hero: false,
-        series: [96, 112, 128, 144, 158, 168, 176],
-      },
-      {
-        id: "agency",
-        name: "Agency Retainers",
-        color: "#A855F7",
-        hero: false,
-        series: [118, 124, 129, 130, 126, 120, 114],
-      },
-      {
-        id: "nle",
-        name: "Legacy Desktop NLE",
-        color: "#F59E0B",
-        hero: false,
-        series: [136, 133, 124, 115, 105, 96, 88],
-      },
-      {
-        id: "slides",
-        name: "Static Slide Decks",
-        color: "#F43F5E",
-        hero: false,
-        series: [154, 142, 120, 98, 82, 70, 60],
-      },
+    // Live playhead beacon
+    ctx.fillStyle = C.red;
+    ctx.beginPath();
+    ctx.arc(x0 + span * u, yRail, 8, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEditorialBroadsheet(yearInt) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    drawPaperBackground(ctx, W, H, C.paper, C.ink, 4901);
+
+    ctx.save();
+    ctx.fillStyle = C.red;
+    ctx.fillRect(safe.left, safe.top - 10, 88, 6);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(safe.left, safe.top - 2, safe.w, 2.5);
+    ctx.restore();
+
+    // Giant subtle editorial serif watermark year in lower-right corner
+    stage.drawText(String(yearInt), safe.right - 18, isPortrait ? H - 420 : H - 195, {
+      size: isPortrait ? 210 : 250, weight: 900, family: SERIF,
+      color: "rgba(17, 24, 39, 0.065)", align: "right", decorative: true,
+    });
+  }
+
+  function drawBroadsheetHeader(kicker, headline, yearLabel) {
+    const { isPortrait, safe } = stage;
+    const chipY = safe.top + 12;
+    stage.drawChip(`${kicker}  ·  ${yearLabel}`, safe.left, chipY, {
+      align: "left", bg: C.ink, border: C.ink, color: C.paper,
+      size: 17, weight: 800, family: MONO, radius: 4,
+    });
+
+    const headY = chipY + (isPortrait ? 92 : 86);
+    stage.drawText(headline, safe.left, headY, {
+      size: isPortrait ? 42 : 50, weight: 900, family: SERIF, letterSpacing: -1.0,
+      color: C.ink, align: "left", maxWidth: safe.w - 20, role: "headline",
+    });
+    return headY;
+  }
+
+  function drawLeaderboardRace(act, localT, yearPos) {
+    const { ctx, W, H, isPortrait, safe } = stage;
+
+    const y0 = clamp(Math.floor(yearPos), 0, YEARS.length - 1);
+    const y1 = clamp(y0 + 1, 0, YEARS.length - 1);
+    const rawFrac = yearPos - y0;
+    const swapFrac = Easing.easeInOutCubic(rawFrac);
+    const displayYear = YEARS[Math.min(YEARS.length - 1, Math.round(yearPos))];
+
+    drawEditorialBroadsheet(displayYear);
+
+    const headers = [
+      ["THE VIDEO STACK LEDGER", "2018 Starting Grid: Legacy Suites Rule"],
+      ["MID-DECADE CLIMB", "2019–2022: Code Engine Climbs #6 to #3"],
+      ["RUNNER-UP BREAKOUT", "2023–2025: Overtaking Legacy NLE for #2"],
+      ["NEW MARKET SOVEREIGN", "2026 Finish Line: #1 Production Share Crown"],
     ];
+    const headY = drawBroadsheetHeader(headers[act][0], headers[act][1], `YEAR ${displayYear}`);
 
-    // Precompute exact discrete rank (0..4) at each integer year index
-    const YEAR_RANKS = YEARS.map((_, yIdx) => {
-      const order = CONTENDERS.map((c, cIdx) => ({ cIdx, val: c.series[yIdx] }))
-        .sort((a, b) => b.val - a.val);
-      const ranks = new Array(CONTENDERS.length);
-      order.forEach((item, rankPos) => {
-        ranks[item.cIdx] = rankPos;
-      });
-      return ranks;
-    });
+    if (!isPortrait) {
+      drawTimelineScrubber(yearPos, safe.top + 30);
+    }
 
-    stage.start((t, st) => {
-      const { ctx, W, H, safe, isPortrait } = st;
+    const chartTop = headY + (isPortrait ? 64 : 46);
+    const chartBot = isPortrait ? H - 415 : H - 185;
+    const chartH = chartBot - chartTop;
+    const slotH = chartH / STACKS.length;
+    const barH = Math.min(isPortrait ? 64 : 52, slotH * 0.68);
 
-      ctx.fillStyle = "#0A0F1C";
-      ctx.fillRect(0, 0, W, H);
-      drawRadialGlow(ctx, W * 0.68, H * 0.35, Math.max(W, H) * 0.48, "#10B981", 0.14);
-      drawRadialGlow(ctx, W * 0.25, H * 0.72, Math.max(W, H) * 0.44, "#38BDF8", 0.11);
-      drawTechGrid(ctx, W, H, {
-        spacing: 56,
-        minor: "rgba(148, 163, 184, 0.03)",
-        major: "rgba(56, 189, 248, 0.065)",
-        offsetX: -t * 8,
-      });
-      drawVignette(ctx, W, H, 0.48, "#04070E");
+    const labelW = isPortrait ? 245 : 295;
+    const chartX = safe.left + labelW + 46;
+    const maxTrackW = safe.right - chartX - (isPortrait ? 132 : 175);
+    const scaleMax = 76.0;
 
-      // Persistent Header
-      st.drawChip("ACTIVE PRODUCTION TEAMS (THOUSANDS)", safe.left, safe.top + 4, {
-        size: isPortrait ? 18 : 17,
-        bg: "rgba(16, 185, 129, 0.15)",
-        border: "rgba(16, 185, 129, 0.45)",
-        color: "#A7F3D0",
-        dotColor: "#10B981",
-      });
-
-      // Timeline progress from 2020 (0) to 2026 (6) across t = 0.2..11.1s
-      const raceU = clamp((t - 0.2) / 10.7, 0, 1) * (YEARS.length - 1);
-      const idx0 = Math.min(YEARS.length - 2, Math.floor(raceU));
-      const idx1 = idx0 + 1;
-      const frac = raceU - idx0;
-      const displayYear = Math.round(lerp(YEARS[0], YEARS[YEARS.length - 1], clamp((t - 0.2) / 10.7, 0, 1)));
-
-      st.drawText(`YEAR · ${displayYear}`, safe.right, safe.top + 22, {
-        size: isPortrait ? 20 : 19,
-        weight: 800,
-        color: "#F8FAFC",
-        align: "right",
-        baseline: "middle",
-        letterSpacing: 1.5,
-      });
-
-      const enter = Easing.easeOutCubic(clamp(t / 0.45, 0, 1));
-      st.useCamera({ zoom: lerp(0.98, 1.01, clamp(t / 12, 0, 1)), t }, () => {
-        const headY = safe.top + (isPortrait ? 96 : 80);
-        st.drawText("Global Workflow Leaderboard (2020 → 2026)", W * 0.5, headY, {
-          size: isPortrait ? 38 : 44,
-          weight: 900,
-          color: "#F8FAFC",
-          align: "center",
-          maxWidth: safe.w - 20,
-          alpha: enter,
-        });
-
-        const cardX = safe.left + (isPortrait ? 8 : 36);
-        const cardW = safe.w - (isPortrait ? 16 : 72);
-        const cardY = headY + (isPortrait ? 52 : 38);
-        const cardH = isPortrait ? 1140 : 635;
-
-        drawCard(ctx, cardX, cardY, cardW, cardH, {
-          radius: 24,
-          fill: "rgba(13, 20, 35, 0.93)",
-          stroke: "rgba(255,255,255,0.12)",
-          alpha: enter,
-        });
-
-        // Giant subtle decorative watermark year in bottom-right corner
-        st.drawText(String(displayYear), cardX + cardW - (isPortrait ? 36 : 54), cardY + cardH - (isPortrait ? 34 : 28), {
-          size: isPortrait ? 148 : 176,
-          weight: 900,
-          color: "rgba(255, 255, 255, 0.08)",
-          align: "right",
-          baseline: "bottom",
-          decorative: true,
-        });
-
-        // Compute interpolated values and smooth rank slots
-        const swapBlend = smootherstep(0.22, 0.72, frac);
-        const states = CONTENDERS.map((c, cIdx) => {
-          const val = lerp(c.series[idx0], c.series[idx1], frac);
-          const r0 = YEAR_RANKS[idx0][cIdx];
-          const r1 = YEAR_RANKS[idx1][cIdx];
-          const visualRank = lerp(r0, r1, swapBlend);
-          const climbing = r1 < r0;
-          const falling = r1 > r0;
-          return { ...c, val, visualRank, climbing, falling };
-        });
-
-        const maxVal = Math.max(...states.map((s) => s.val)) * 1.12;
-
-        // Vertical axis gridlines
-        const padLeft = isPortrait ? 88 : 340;
-        const padRight = isPortrait ? 132 : 156;
-        const barStartX = cardX + padLeft;
-        const maxBarW = cardW - padLeft - padRight;
-        const topPad = isPortrait ? 58 : 44;
-        const usableH = cardH - topPad * 2;
-        const slotH = usableH / CONTENDERS.length;
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
-        ctx.lineWidth = 1;
-        for (let g = 0; g <= 4; g++) {
-          const gx = barStartX + (g / 4) * maxBarW;
-          ctx.beginPath();
-          ctx.moveTo(gx, cardY + 26);
-          ctx.lineTo(gx, cardY + cardH - 26);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Draw falling bars first, then climbing hero bar on top
-        const drawOrder = states.slice().sort((a, b) => (a.hero === b.hero ? 0 : a.hero ? 1 : -1));
-
-        drawOrder.forEach((item) => {
-          const rowY = cardY + topPad + item.visualRank * slotH;
-          // Check if crossing closely with another item; dim falling item's text slightly during pass-under
-          let textAlpha = enter;
-          if (!item.hero) {
-            for (const other of states) {
-              if (other.id !== item.id && Math.abs(other.visualRank - item.visualRank) < 0.42) {
-                if (item.falling || other.hero) {
-                  textAlpha = Math.min(textAlpha, 0.42);
-                }
-              }
-            }
-          }
-
-          const barH = isPortrait ? 64 : 62;
-          const by = rowY + (slotH - barH) * 0.5 + (isPortrait ? 16 : 0);
-          const bw = Math.max(28, (item.val / maxVal) * maxBarW);
-          const rankNum = Math.round(item.visualRank) + 1;
-
-          // Rank pill on left
-          ctx.save();
-          ctx.globalAlpha = textAlpha;
-          ctx.beginPath();
-          ctx.roundRect(cardX + (isPortrait ? 24 : 32), by + (barH - 42) * 0.5, 44, 42, 11);
-          ctx.fillStyle = item.hero && rankNum === 1 ? "#FACC15" : "rgba(255,255,255,0.09)";
-          ctx.fill();
-          ctx.restore();
-
-          st.drawText(
-            `#${rankNum}`,
-            cardX + (isPortrait ? 46 : 54),
-            by + barH * 0.5,
-            {
-              size: 20,
-              weight: 900,
-              color: item.hero && rankNum === 1 ? "#0A0F1C" : "#CBD5E1",
-              align: "center",
-              baseline: "middle",
-              alpha: textAlpha,
-            }
-          );
-
-          // Bar fill + glow for hero
-          ctx.save();
-          ctx.globalAlpha = enter;
-          if (item.hero) {
-            ctx.shadowBlur = 24;
-            ctx.shadowColor = withAlpha(item.color, 0.48);
-          }
-          ctx.beginPath();
-          ctx.roundRect(barStartX, by, bw, barH, 14);
-          ctx.fillStyle = item.color;
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          if (item.hero) {
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = "#A7F3D0";
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // Contender Name (above bar in 9:16, left of bar in 16:9)
-          if (isPortrait) {
-            st.drawText(item.name, barStartX + 4, by - 14, {
-              size: 25,
-              weight: item.hero ? 900 : 700,
-              color: item.hero ? "#6EE7B7" : "#F1F5F9",
-              baseline: "bottom",
-              maxWidth: cardW - 140,
-              alpha: textAlpha,
-            });
-          } else {
-            st.drawText(item.name, barStartX - 18, by + barH * 0.5, {
-              size: 23,
-              weight: item.hero ? 900 : 700,
-              color: item.hero ? "#6EE7B7" : "#F1F5F9",
-              align: "right",
-              baseline: "middle",
-              maxWidth: padLeft - 102,
-              alpha: textAlpha,
-            });
-          }
-
-          // Live Numeric Readout at tip
-          st.drawText(`${Math.round(item.val)}K`, barStartX + bw + 14, by + barH * 0.5, {
-            size: isPortrait ? 25 : 24,
-            weight: 900,
-            color: item.hero ? "#6EE7B7" : "#FFFFFF",
-            baseline: "middle",
-            alpha: textAlpha,
-          });
-        });
-      });
-
-      st.drawCaptions(t, st.meta.captions, {
-        bg: "rgba(10, 15, 28, 0.9)",
-        color: "#F8FAFC",
-        accent: "#10B981",
-      });
-      st.drawChapterRail(t, st.meta.chapters, {
-        accent: "#10B981",
-        track: "rgba(255,255,255,0.14)",
+    // Vertical broadsheet gridlines + 2026 Finish Line rule
+    ctx.save();
+    [0, 25, 50, 75].forEach((tick) => {
+      const tx = chartX + (tick / scaleMax) * maxTrackW;
+      ctx.strokeStyle = tick === 75 && act === 3 ? C.emerald : "rgba(17, 24, 39, 0.11)";
+      ctx.lineWidth = tick === 0 ? 2 : 1.2;
+      ctx.setLineDash(tick === 75 ? [7, 5] : []);
+      ctx.beginPath();
+      ctx.moveTo(tx, chartTop - 12);
+      ctx.lineTo(tx, chartBot);
+      ctx.stroke();
+      stage.drawText(`${tick}%`, tx, chartTop - 20, {
+        size: 15, weight: 700, family: MONO, color: "rgba(17,24,39,0.52)", align: "center", decorative: true,
       });
     });
-  </script>
+    ctx.restore();
+
+    const rollIn = act === 0 ? Easing.easeOutQuart(clamp(localT / 1.35, 0, 1)) : 1;
+    let codeRowCenterY = chartTop;
+    let codeBarRightX = chartX;
+    let codeRankNow = 5;
+
+    STACKS.forEach((st, si) => {
+      const r0 = RANKS_BY_YEAR[y0][si];
+      const r1 = RANKS_BY_YEAR[y1][si];
+      const smoothRank = lerp(r0, r1, swapFrac);
+      const val = lerp(st.vals[y0], st.vals[y1], rawFrac) * rollIn;
+
+      const rowCenterY = chartTop + (smoothRank + 0.5) * slotH;
+      const by = rowCenterY - barH * 0.5;
+      const bw = Math.max(12, (val / scaleMax) * maxTrackW);
+      const isCode = st.id === "code";
+      const isFallingMidSwap = r1 > r0 && swapFrac > 0.18 && swapFrac < 0.82;
+
+      if (isCode) {
+        codeRowCenterY = rowCenterY;
+        codeBarRightX = chartX + bw;
+        codeRankNow = Math.round(smoothRank) + 1;
+      }
+
+      if (isCode && act === 3) {
+        drawHighlighter(ctx, safe.left, by - 6, safe.w, barH + 12, clamp((localT - 0.8) / 0.9, 0, 1), "#FDE68A", 0.52);
+      }
+
+      const sq = isPortrait ? 32 : 30;
+      ctx.save();
+      ctx.fillStyle = isCode ? C.emerald : C.ink;
+      ctx.fillRect(safe.left, rowCenterY - sq * 0.5, sq, sq);
+      ctx.restore();
+      stage.drawText(`${Math.round(smoothRank) + 1}`, safe.left + sq * 0.5, rowCenterY + 6, {
+        size: 16, weight: 900, family: MONO, color: C.paper, align: "center", decorative: true,
+      });
+
+      stage.drawText(st.name, chartX - 16, rowCenterY + 7, {
+        size: isPortrait ? 21 : 23, weight: isCode ? 900 : 700,
+        family: isCode ? SANS : SERIF, color: isCode ? C.ink : "rgba(17,24,39,0.86)",
+        align: "right", maxWidth: labelW - 12, decorative: isFallingMidSwap,
+      });
+
+      ctx.save();
+      ctx.fillStyle = st.col;
+      ctx.beginPath();
+      ctx.roundRect(chartX, by, bw, barH, [2, 8, 8, 2]);
+      ctx.fill();
+      if (isCode) {
+        ctx.strokeStyle = C.ink;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (bw > 84) {
+        stage.drawText(st.tag, chartX + 14, rowCenterY + 6, {
+          size: 14, weight: 900, family: MONO, color: "rgba(255,255,255,0.85)", decorative: true,
+        });
+      }
+
+      if (isCode && act === 3 && localT > 1.1) {
+        drawVectorCrown(ctx, chartX + bw - 26, rowCenterY - 2, 13, "#FACC15");
+      }
+
+      stage.drawText(`${val.toFixed(1)}%`, chartX + bw + 14, rowCenterY + 7, {
+        size: isPortrait ? 21 : 22, weight: 900, family: MONO,
+        color: isCode ? C.emerald : C.ink, align: "left", maxWidth: 115, decorative: isFallingMidSwap,
+      });
+    });
+
+    if (isPortrait) {
+      drawTimelineScrubber(yearPos, chartBot + 34);
+    }
+
+    const footY = chartBot + (isPortrait ? 66 : 36);
+    if (act === 0 && localT > 1.3) {
+      stage.drawChip("2018 DEBUT: CODE ENGINE ENTERS AT #6 (4.2%)", safe.left, footY, {
+        bg: "rgba(16, 185, 129, 0.14)", border: C.emerald, color: C.ink, size: 17, weight: 800, family: MONO, radius: 6,
+      });
+    } else if (act === 1 && localT > 1.2) {
+      stage.drawChip(`▲ CLIMBING FAST: #6 → #${codeRankNow} (+27.4 PTS)`, safe.left, footY, {
+        bg: C.emerald, border: C.ink, color: "#FFFFFF", size: 18, weight: 900, family: MONO, radius: 6,
+      });
+    } else if (act === 2 && yearPos >= 5.7) {
+      const pop = spring((yearPos - 5.7) * 2.2, { stiffness: 210, damping: 14 });
+      stage.drawChip("⚡ OVERTAKE · SURGES INTO #2 PAST LEGACY NLE", safe.left, footY, {
+        bg: C.orange, border: C.ink, color: "#FFFFFF", size: isPortrait ? 17 : 18, weight: 900, family: MONO,
+        radius: 6, alpha: clamp(pop, 0, 1),
+      });
+    } else if (act === 3 && localT > 0.9) {
+      stage.drawChip("👑 2026 #1 CROWN · 72.4% MARKET SHARE LEADER", safe.left, footY, {
+        bg: C.ink, border: C.emerald, color: "#FDE68A", size: isPortrait ? 17 : 18, weight: 900, family: MONO, radius: 6,
+      });
+
+      drawStamp(
+        ctx, stage,
+        isPortrait ? W * 0.5 : Math.min(safe.right - 165, codeBarRightX - 120),
+        isPortrait ? footY + 82 : codeRowCenterY,
+        "#1 CROWN",
+        clamp((localT - 1.65) / 0.5, 0, 1),
+        { color: C.red, angle: -0.06, size: 26 }
+      );
+    }
+  }
+
+  stage.start((t) => {
+    const { index: act, localT } = resolveScene(t, SCENES);
+    const yearPos = mapTimeToYearIndex(act, localT);
+    const zoom = act === 2 ? lerp(1.0, 1.03, Easing.easeOutCubic(clamp(localT / 2.5, 0, 1))) : 1.0;
+
+    stage.useCamera({ zoom, x: 0, y: 0, t }, () => {
+      drawLeaderboardRace(act, localT, yearPos);
+    });
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.14, grain: 0.18 });
+    drawStyledCaptions(stage, t, CAPTIONS, "vox_paper", { accent: C.red, highlight: "#FDE047" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "paper", { color: "#EFE9DC", window: 0.18 });
+  });
+</script>
 </body>
 </html>

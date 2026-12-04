@@ -1,0 +1,28 @@
+{
+  "id": "tier-list-arena",
+  "station": "10-viral",
+  "stationTitleEn": "Viral Social Threads, Telestrator & Crowd Sims",
+  "stationTitleZh": "爆款推文实锤、战术定格画笔、千人模拟与竞赛榜",
+  "order": 50,
+  "titleEn": "S-to-D Tier Slam & Crown Verdict",
+  "titleZh": "S 级封神榜卡片暴击评级",
+  "taglineEn": "Vivid 5-row S-to-D neon tier board, rapid contender slams with score pills, A-tier fake-out hover, and golden shockwave S-Tier crown.",
+  "taglineZh": "五档高饱和 S–D 评级竞技场、候选卡片连环暴击落位、A 级悬念假动作与金色冲击波 S 级封神夺冠。",
+  "palette": ["#10121A", "#FF3B5C", "#FB923C", "#FACC15", "#22C55E"],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Tool, AI model & framework tier-list rankings",
+    "Product comparisons & buyer verdict finales",
+    "High-retention YouTube, Shorts & Bilibili review hooks"
+  ],
+  "bestForZh": [
+    "AI 大模型、开发工具与产品横评封神榜",
+    "方案优劣对比与终极选购裁决",
+    "B 站 / YouTube / 短视频高互动评级爆款"
+  ],
+  "demoTitleEn": "Ranking Every Video Stack From D-Tier to 9.9/10 S-Tier Crown",
+  "demoTitleZh": "五大视频工作流残酷评级：谁能斩获 9.9 分 S 级封神王座",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["5-Row Neon Tier Board", "Spring Card Slams", "Fake-Out Magnetic Lift", "Golden Crown Shockwave"]
+}

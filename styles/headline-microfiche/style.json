@@ -1,0 +1,20 @@
+{
+  "id": "headline-microfiche",
+  "station": "02-editorial",
+  "stationTitleEn": "Investigative Print & Crime Desk",
+  "stationTitleZh": "深度调查报刊、探案软木板与丝网画报",
+  "order": 10,
+  "titleEn": "Archival Newspaper & Optical Loupe",
+  "titleZh": "历史报刊档案与光学放大镜蒙太奇",
+  "taglineEn": "Warm sepia press table, cascading historic front pages, 1.55x optical magnifying glass loupe with specular rim, and fountain-ink S-curves.",
+  "taglineZh": "复古棕褐报刊档案台、四代历史头版连环摔落、1.55倍光学黄铜放大镜扫读与钢笔墨水S曲线。",
+  "palette": ["#E5DCC5", "#1C1917", "#B91C1C", "#CA8A04", "#FAF5EB"],
+  "bgm": "editorial_pulse",
+  "bestForEn": ["Technology history & paradigm-shift essays", "Market cycle & macro perspective videos", "Documentary cold opens & book summaries"],
+  "bestForZh": ["科技史与技术范式转移深度视频", "商业周期与历史镜鉴叙事", "纪录片冷开场与人文商业解读"],
+  "demoTitleEn": "Every Century Panics Before It Adapts",
+  "demoTitleZh": "百年科技恐慌档案：从电力、互联网到 AI Agent",
+  "duration": 20,
+  "supports": ["16:9", "9:16"],
+  "tech": ["1.55x Optical Loupe", "Front-Page Cascade", "Fountain-Ink S-Curve", "Sepia Microfiche"]
+}
