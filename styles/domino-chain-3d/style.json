@@ -1,20 +1,42 @@
 {
   "id": "domino-chain-3d",
-  "station": "03-three-worlds",
-  "stationTitleEn": "3D WebGL Dioramas, Globes & Point Clouds",
-  "stationTitleZh": "Three.js 3D 微缩城市、地球与激光点云",
-  "order": 15,
+  "station": "07-courses-books",
+  "stationTitleEn": "Courses, Chalkboards, 3D Books & Mindmaps",
+  "stationTitleZh": "知识课程、满版板书、3D 拆书与思维导图",
+  "order": 44,
   "titleEn": "Three.js Exponential Domino Cascade",
   "titleZh": "3D 多米诺骨牌指数级杠杆连锁",
   "taglineEn": "Travertine gallery 3D physics: 9 curved dominoes scaling from a 0.25m crimson spark to a 4.8m solid-gold monolith.",
   "taglineZh": "暖米色洞石美术馆 3D 物理奇观：9 块弧线骨牌按约 1.5 倍递进放大，从 25cm 赤红起点一路推倒 4.8 米纯金巨碑。",
-  "palette": ["#EDE7DD", "#18181B", "#EF4444", "#F59E0B", "#2563EB"],
+  "palette": [
+    "#EDE7DD",
+    "#18181B",
+    "#EF4444",
+    "#F59E0B",
+    "#2563EB"
+  ],
   "bgm": "kinetic_drums",
-  "bestForEn": ["Compounding habits, strategy & leverage essays", "Startup flywheel, growth & viral loop explainers", "Financial compounding & systemic risk stories"],
-  "bestForZh": ["复利效应、微小习惯与认知杠杆深度内容", "商业飞轮、增长裂变与指数级放大拆解", "金融连锁反应、系统性传导与战略科普"],
+  "bestForEn": [
+    "Compounding habits, strategy & leverage essays",
+    "Startup flywheel, growth & viral loop explainers",
+    "Financial compounding & systemic risk stories"
+  ],
+  "bestForZh": [
+    "复利效应、微小习惯与认知杠杆深度内容",
+    "商业飞轮、增长裂变与指数级放大拆解",
+    "金融连锁反应、系统性传导与战略科普"
+  ],
   "demoTitleEn": "The 1.5x Domino Physics: How Tiny Habits Topple Giants",
   "demoTitleZh": "1.5 倍多米诺物理学：微小行动如何撬动 4.8 米纯金巨碑",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Bottom-Edge Kinematics", "Travertine Gallery PBR", "Exponential 9-Slab Arc", "Impact Camera Shake"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Bottom-Edge Kinematics",
+    "Travertine Gallery PBR",
+    "Exponential 9-Slab Arc",
+    "Impact Camera Shake"
+  ]
 }

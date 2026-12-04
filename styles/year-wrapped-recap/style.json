@@ -1,0 +1,42 @@
+{
+  "id": "year-wrapped-recap",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts, X Threads & Rankings",
+  "stationTitleZh": "爆款竖屏短视频、热帖与竞赛榜",
+  "order": 14,
+  "titleEn": "Spotify-Grade Wrapped Data Showreel",
+  "titleZh": "Spotify 级年度高光战报炫彩大片",
+  "taglineEn": "Full-bleed color explosion with rotating starburst ribbons, spinning holographic disc, 184,920 rolling Memphis odometer, 5-rank genre pills, and 3D archetype tarot card.",
+  "taglineZh": "全屏高饱和多巴胺撞色盛宴：旋转荧光星芒缎带、全息镭射黑胶、孟菲斯阶梯拱门滚轮里程表、五色流派胶囊榜与 3D 全息人格塔罗卡。",
+  "palette": [
+    "#1E0038",
+    "#FF007F",
+    "#CCFF00",
+    "#00F5D4",
+    "#FF6D00"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Annual product, SaaS & creator Wrapped recaps",
+    "GitHub Unwrapped & community milestone showreels",
+    "Shareable user persona & achievement trading cards"
+  ],
+  "bestForZh": [
+    "产品、App 与创作者年度总结战报 (Wrapped)",
+    "GitHub 年度回顾与社区破圈里程碑大片",
+    "高转发个人成就卡与年度创作者人格揭晓"
+  ],
+  "demoTitleEn": "Your 2026 in Motion — Top 0.2% Visual Architect",
+  "demoTitleZh": "2026 年度动态视觉战报：全球前 0.2% 视觉架构师",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Starburst Ribbons",
+    "Rolling Odometer",
+    "Memphis Geometry",
+    "3D Holo Tarot"
+  ]
+}

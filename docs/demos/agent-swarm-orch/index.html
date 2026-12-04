@@ -2,402 +2,438 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>31 · Multi-Agent Swarm Topology Live — explainer-video</title>
+  <title>15 · Multi-Agent Swarm Command Center — explainer-video</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "../../runtime/stage.js";
   import { TAU, clamp, lerp, spring, springStagger, createRng, withAlpha } from "../../runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
-  import { drawDotGrid, drawRadialGlow, drawCard, drawFlowEdge } from "../../runtime/primitives.js";
+  import { drawTechGrid, drawRadialGlow } from "../../runtime/primitives.js";
 
   const DURATION = 20;
   const SCENES = [
-    { id: "decompose", start: 0.0, end: 5.0 },
-    { id: "fanout", start: 5.0, end: 10.0 },
+    { id: "core", start: 0.0, end: 5.0 },
+    { id: "sandboxes", start: 5.0, end: 10.0 },
     { id: "selfheal", start: 10.0, end: 15.0 },
-    { id: "converge", start: 15.0, end: 20.0 },
+    { id: "master", start: 15.0, end: 20.0 },
   ];
 
   const CAPTIONS = [
-    { start: 0.4, end: 4.7, text: "One user prompt enters the Coordinator Brain and splits into a 5-task DAG." },
-    { start: 5.2, end: 9.7, text: "Five specialized agents stream tokens in parallel across isolated sandboxes." },
-    { start: 10.3, end: 14.7, text: "Browser QA catches a layout collision and auto-patches it green in 0.4 seconds." },
-    { start: 15.3, end: 19.6, text: "Every verified stream converges into a broadcast-ready 1080p MP4 artifact." },
+    { start: 0.3, end: 4.8, text: "One prompt enters the Orchestrator Core and fans into six live agent tasks." },
+    { start: 5.2, end: 9.8, text: "Six isolated sandboxes code 3D, shaders, voice, and audio in parallel." },
+    { start: 10.2, end: 14.8, text: "Readcheck QA catches a text overlap at 4.2s and auto-heals it green." },
+    { start: 15.2, end: 19.6, text: "All six verified streams fuse into a 1080p master MP4 in 18 seconds." },
   ];
 
   const EVENTS = [
-    { t: 0.3, sfx: "sub_hit" },
-    { t: 1.5, sfx: "whoosh" },
+    { t: 0.2, sfx: "sub_hit" },
+    { t: 1.0, sfx: "whoosh" },
     { t: 5.0, sfx: "shutter" },
-    { t: 6.1, sfx: "ping" },
+    { t: 6.0, sfx: "ping" },
     { t: 10.0, sfx: "glitch" },
-    { t: 10.6, sfx: "pop" },
-    { t: 12.4, sfx: "chime" },
+    { t: 10.5, sfx: "pop" },
+    { t: 12.1, sfx: "chime" },
     { t: 15.0, sfx: "impact" },
-    { t: 16.8, sfx: "riser" },
+    { t: 16.5, sfx: "riser" },
   ];
 
-  const C = { bg: "#070B19", cyan: "#38BDF8", violet: "#A855F7", emerald: "#10B981", amber: "#F59E0B", crimson: "#EF4444" };
-  const WORKERS = [
-    { id: "T1", name: "Researcher", task: "Context & Specs", color: C.cyan, rate: 480, basePct: 0.96 },
-    { id: "T2", name: "3D Coder", task: "WebGL Stage", color: C.violet, rate: 620, basePct: 0.89 },
-    { id: "T3", name: "Audio Synth", task: "-14 LUFS Mix", color: C.amber, rate: 340, basePct: 0.93 },
-    { id: "T4", name: "Browser QA", task: "Dual Readcheck", color: C.cyan, rate: 410, basePct: 0.86 },
-    { id: "T5", name: "Git Packager", task: "Deterministic Hash", color: C.emerald, rate: 290, basePct: 0.91 },
+  const AGENTS = [
+    { id: "01", title: "01 · Script & Hook", rate: "540 tok/s", col: "#38BDF8", sub: "4-Act Hook Beats · 96% Hold" },
+    { id: "02", title: "02 · Three.js 3D Coder", rate: "820 tok/s", col: "#A855F7", sub: "PBR Laptop Rig · 60fps" },
+    { id: "03", title: "03 · GLSL Shader GPU", rate: "1.6 TFLOPS", col: "#EC4899", sub: "Volumetric Rim Fragment" },
+    { id: "04", title: "04 · Neural TTS", rate: "24kHz Sync", col: "#38BDF8", sub: "Word-Timed Narration WAV" },
+    { id: "05", title: "05 · -14 LUFS Synth", rate: "Broadcast", col: "#F59E0B", sub: "Cyber Grid BGM + 9 SFX" },
+    { id: "06", title: "06 · Readcheck QA", rate: "16 Samples", col: "#10B981", sub: "16:9 + 9:16 Bounds Gate" },
   ];
 
-  const rng = createRng(3107);
-  const STARS = Array.from({ length: 42 }, () => ({ u: rng(), v: rng(), r: 1 + rng() * 2.2, phase: rng() * TAU }));
+  const rng = createRng(1509);
+  const STARS = Array.from({ length: 44 }, () => ({ u: rng(), v: rng(), r: 1.2 + rng() * 2.4, ph: rng() * TAU }));
 
   const stage = new ExplainerStage({
     id: "agent-swarm-orch",
-    title: "One Prompt, Five Specialized Agents, Zero Manual QA",
+    title: "Build Full SaaS Launch Video — 6-Agent Swarm Live",
     duration: DURATION,
     fps: 30,
-    bg: C.bg,
+    bg: "#070B19",
     captions: CAPTIONS,
     events: EVENTS,
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "cyber_grid";
 
-  function drawNeuralCore(ctx, cx, cy, r, t, accent = C.cyan, subAccent = C.violet) {
-    drawRadialGlow(ctx, cx, cy, r * 2.5, accent, 0.28);
-    drawRadialGlow(ctx, cx, cy, r * 1.7, subAccent, 0.22);
-    ctx.save();
-    ctx.translate(cx, cy);
+  const styleEl = document.createElement("style");
+  styleEl.textContent = `
+    #aso-root { position: absolute; inset: 0; overflow: hidden; font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; color: #F8FAFC; box-sizing: border-box; }
+    #aso-root * { box-sizing: border-box; }
+    #aso-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .s-act { position: absolute; inset: 0; z-index: 2; display: none; flex-direction: column; align-items: center; justify-content: space-between; }
+    .landscape .s-act { padding: 44px 76px 142px; }
+    .portrait .s-act { padding: 78px 48px 310px; }
 
-    ctx.save();
-    ctx.rotate(t * 0.45);
-    ctx.strokeStyle = withAlpha(accent, 0.55);
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([12, 8]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.24, 0, TAU);
-    ctx.stroke();
-    ctx.restore();
+    .hud-top { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 26px; border-radius: 16px; background: rgba(12,18,38,0.82); border: 1.5px solid rgba(56,189,248,0.35); backdrop-filter: blur(16px); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 700; color: #BAE6FD; }
+    .portrait .hud-top { font-size: 16px; padding: 10px 18px; }
+    .s-head { font-weight: 900; text-transform: uppercase; letter-spacing: -1.8px; text-align: center; margin: 4px 0; text-shadow: 0 8px 28px rgba(0,0,0,0.7); }
+    .landscape .s-head { font-size: 54px; }
+    .portrait .s-head { font-size: 46px; line-height: 1.08; }
 
-    ctx.save();
-    ctx.rotate(-t * 0.75);
-    ctx.strokeStyle = withAlpha(subAccent, 0.65);
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([22, 14]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.06, 0, TAU);
-    ctx.stroke();
-    ctx.restore();
+    /* ACT 0: Core + 6 Subtasks */
+    .a0-arena { width: 100%; flex: 1; display: grid; align-items: center; gap: 26px; margin-top: 8px; }
+    .landscape .a0-arena { grid-template-columns: 1fr 470px 1fr; }
+    .portrait .a0-arena { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 22px; }
+    .a0-col { display: flex; flex-direction: column; gap: 20px; }
+    .portrait .a0-grid6 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; }
+    .core-hex { position: relative; border-radius: 32px; padding: 30px 26px; background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.25), rgba(15,23,42,0.94) 72%); border: 3px solid #38BDF8; box-shadow: 0 0 65px rgba(56,189,248,0.35), inset 0 0 36px rgba(168,85,247,0.28); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+    .landscape .core-hex { height: 520px; }
+    .portrait .core-hex { height: 390px; width: 100%; }
+    .prompt-pill { background: rgba(168,85,247,0.22); border: 2px solid #A855F7; border-radius: 14px; padding: 10px 18px; font-family: ui-monospace, Menlo, monospace; font-size: 19px; font-weight: 800; color: #F3E8FF; }
+    .sub-node { background: rgba(13,20,40,0.88); border-radius: 20px; padding: 20px 24px; border: 2px solid rgba(56,189,248,0.45); backdrop-filter: blur(18px); box-shadow: 0 16px 36px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 8px; }
+    .sub-t { font-size: 25px; font-weight: 900; letter-spacing: -0.5px; color: #FFFFFF; }
+    .portrait .sub-t { font-size: 23px; }
 
-    const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
-    grad.addColorStop(0, "rgba(56, 189, 248, 0.42)");
-    grad.addColorStop(0.6, "rgba(168, 85, 247, 0.26)");
-    grad.addColorStop(1, "rgba(7, 11, 25, 0.95)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 2.8;
-    ctx.stroke();
+    /* ACT 1: 6 Rich Mini-Windows */
+    .win-wall { position: relative; width: 100%; flex: 1; display: grid; gap: 38px 34px; margin-top: 8px; }
+    .landscape .win-wall { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+    .portrait .win-wall { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 26px 24px; }
+    .mini-win { background: rgba(11,17,34,0.74); border-radius: 22px; border: 2px solid rgba(255,255,255,0.18); backdrop-filter: blur(18px); box-shadow: 0 20px 44px rgba(0,0,0,0.55); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .w-bar { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .w-dots { display: flex; gap: 7px; }
+    .w-dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .w-body { padding: 16px 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .w-title { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+    .portrait .w-title { font-size: 22px; }
+    .code-box { background: rgba(4,7,18,0.85); border-radius: 12px; padding: 12px 14px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 16px; line-height: 1.45; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.08); }
+    .gauge-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .gauge-fill { height: 100%; border-radius: 999px; }
 
-    ctx.strokeStyle = withAlpha("#FFFFFF", 0.28);
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const ang = (i / 6) * TAU + t * 0.3;
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * r * 0.62, Math.sin(ang) * r * 0.62);
+    /* ACT 2: Self-Healing QA Zoom */
+    .heal-stage { width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; margin-top: 8px; }
+    .heal-pair { display: grid; gap: 34px; flex: 1; }
+    .landscape .heal-pair { grid-template-columns: 1fr 1fr; }
+    .portrait .heal-pair { grid-template-columns: 1fr; gap: 22px; }
+    .diag-win { border-radius: 26px; padding: 26px 32px; background: rgba(11,17,34,0.92); backdrop-filter: blur(22px); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    .node-matrix { display: grid; gap: 14px; width: 100%; }
+    .landscape .node-matrix { grid-template-columns: repeat(6, 1fr); }
+    .portrait .node-matrix { grid-template-columns: repeat(2, 1fr); }
+    .m-chip { padding: 14px 16px; border-radius: 14px; font-weight: 800; font-size: 18px; text-align: center; font-family: ui-monospace, Menlo, monospace; border: 2px solid; }
+
+    /* ACT 3: Master MP4 Fusion */
+    .fuse-wrap { width: 100%; flex: 1; display: grid; align-items: center; gap: 36px; margin-top: 8px; }
+    .landscape .fuse-wrap { grid-template-columns: 430px 1fr; }
+    .portrait .fuse-wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 22px; }
+    .stream-col { display: grid; gap: 14px; }
+    .landscape .stream-col { grid-template-columns: 1fr; }
+    .portrait .stream-col { grid-template-columns: 1fr 1fr; }
+    .s-pill { padding: 14px 20px; border-radius: 16px; background: rgba(16,185,129,0.16); border: 2px solid #10B981; color: #D1FAE5; font-weight: 800; font-size: 20px; display: flex; justify-content: space-between; }
+    .master-card { height: 100%; border-radius: 32px; padding: 34px 42px; background: linear-gradient(155deg, rgba(6,78,59,0.45), rgba(10,16,34,0.96) 55%, rgba(56,189,248,0.22)); border: 3px solid #10B981; box-shadow: 0 0 70px rgba(16,185,129,0.32), 0 28px 70px rgba(0,0,0,0.65); display: flex; flex-direction: column; justify-content: space-between; }
+    .m-title { font-weight: 900; letter-spacing: -1.6px; color: #FFFFFF; }
+    .landscape .m-title { font-size: 52px; }
+    .portrait .m-title { font-size: 42px; line-height: 1.12; }
+    .nle-lane { display: flex; align-items: center; gap: 16px; background: rgba(4,8,18,0.78); padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); font-family: ui-monospace, Menlo, monospace; font-size: 18px; font-weight: 700; }
+  `;
+  document.head.appendChild(styleEl);
+
+  const subCardHTML = (a, idx) => `
+    <div id="a0n${idx}" class="sub-node" style="border-color:${withAlpha(a.col, 0.65)};">
+      <div style="display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:16px;color:${a.col};font-weight:800;">
+        <span>SUBTASK ${a.id}</span><span>${a.rate}</span>
+      </div>
+      <div class="sub-t" data-rc="title">${a.title}</div>
+      <div style="font-size:18px;color:#94A3B8;font-weight:600;">${a.sub}</div>
+    </div>`;
+
+  const root = document.createElement("div");
+  root.id = "aso-root";
+  root.innerHTML = `
+    <canvas id="aso-bg"></canvas>
+
+    <!-- ACT 0 -->
+    <div id="sAct0" class="s-act">
+      <div class="hud-top"><span>● SWARM MISSION CONTROL v4.6</span><span>PROMPT: "Build Full SaaS Launch Video"</span><span style="color:#10B981;">4,860 TOK/S</span></div>
+      <h1 class="s-head" data-rc="headline">COORDINATOR DECOMPOSES 6-AGENT DAG</h1>
+      <div id="a0Arena" class="a0-arena"></div>
+    </div>
+
+    <!-- ACT 1 -->
+    <div id="sAct1" class="s-act">
+      <div class="hud-top"><span>● PARALLEL SANDBOX EXECUTION</span><span>6 ISOLATED CONTAINERS</span><span style="color:#38BDF8;">GPU + AUDIO LIVE</span></div>
+      <h1 class="s-head" data-rc="headline">6 SPECIALIZED AGENTS STREAM IN PARALLEL</h1>
+      <div class="win-wall">
+        ${AGENTS.map((a, i) => `
+          <div id="win${i}" class="mini-win" style="border-top:4px solid ${a.col};">
+            <div class="w-bar">
+              <div class="w-dots"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#10B981"></i></div>
+              <span style="font-family:ui-monospace,monospace;font-size:15px;font-weight:800;color:${a.col};">${a.rate}</span>
+            </div>
+            <div class="w-body">
+              <div class="w-title" data-rc="title">${a.title}</div>
+              <div id="wViz${i}" class="code-box"></div>
+              <div class="gauge-track"><div id="wBar${i}" class="gauge-fill" style="background:${a.col};width:75%;"></div></div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <!-- ACT 2 -->
+    <div id="sAct2" class="s-act">
+      <div class="hud-top"><span>● CLOSED-LOOP VERIFICATION</span><span>READCHECK -> AST HOTFIX</span><span id="healBadge" style="color:#F59E0B;">DIAGNOSING...</span></div>
+      <h1 id="healHead" class="s-head" data-rc="headline">QA CATCHES OVERLAP · AUTO-HEALS LIVE</h1>
+      <div class="heal-stage">
+        <div class="heal-pair">
+          <div id="qaDiag" class="diag-win" style="border:3px solid #F59E0B;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="w-title" style="font-size:30px;" data-rc="title">06 · Readcheck QA</div>
+              <span id="qaAlert" style="padding:8px 16px;border-radius:10px;font-weight:900;font-family:ui-monospace,monospace;font-size:18px;">Text Overlap Caught @ 4.2s</span>
+            </div>
+            <div style="position:relative;height:185px;background:#050814;border-radius:16px;border:1.5px solid rgba(255,255,255,0.12);padding:20px;">
+              <div id="boxA" style="position:absolute;left:36px;right:60px;top:32px;height:52px;border:3px solid #38BDF8;border-radius:10px;background:rgba(56,189,248,0.14);display:flex;align-items:center;padding:0 16px;font-family:ui-monospace,monospace;font-weight:800;">HEADLINE BOUNDING BOX [16:9 &amp; 9:16]</div>
+              <div id="boxB" style="position:absolute;left:64px;right:36px;top:62px;height:52px;border:3px solid #F59E0B;border-radius:10px;background:rgba(245,158,11,0.22);display:flex;align-items:center;padding:0 16px;font-family:ui-monospace,monospace;font-weight:800;">SUBTITLE CARD BOX</div>
+            </div>
+            <div id="qaFoot" style="font-family:ui-monospace,monospace;font-size:20px;font-weight:800;color:#FDE68A;">⚠ Dispatching coordinate delta to 02 · Three.js Coder...</div>
+          </div>
+
+          <div id="codDiag" class="diag-win" style="border:3px solid #A855F7;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="w-title" style="font-size:30px;" data-rc="title">02 · Three.js 3D Coder</div>
+              <span style="padding:8px 16px;border-radius:10px;background:rgba(168,85,247,0.2);color:#E9D5FF;font-weight:900;font-family:ui-monospace,monospace;font-size:18px;">AST PATCH ENGINE</span>
+            </div>
+            <div class="code-box" style="font-size:20px;padding:20px;line-height:1.65;">
+              <div style="color:#FCA5A5;">- const cardY = 412; // overlaps @ 4.2s</div>
+              <div id="patchLine" style="color:#6EE7B7;font-weight:800;">+ const cardY = safe.top + 118; // verified</div>
+              <div style="color:#93C5FD;">await hotReloadScene({ deterministic: true });</div>
+            </div>
+            <div id="codFoot" style="font-family:ui-monospace,monospace;font-size:20px;font-weight:800;color:#C4B5FD;">Applying non-overlapping safe-zone constraint...</div>
+          </div>
+        </div>
+        <div class="node-matrix">
+          ${AGENTS.map((a, i) => `<div id="mat${i}" class="m-chip">${a.id} · VERIFYING</div>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 3 -->
+    <div id="sAct3" class="s-act">
+      <div class="hud-top"><span>● ARTIFACT CONVERGENCE COMPLETE</span><span>6/6 SANDBOXES MERGED</span><span style="color:#10B981;">SHA-256 LOCKED</span></div>
+      <h1 class="s-head" data-rc="headline">6 STREAMS FUSED · MASTER SHIPPED IN 18s</h1>
+      <div class="fuse-wrap">
+        <div class="stream-col">
+          ${AGENTS.map((a, i) => `<div id="fp${i}" class="s-pill"><span>✓ ${a.title}</span><span>100%</span></div>`).join("")}
+        </div>
+        <div id="masterCard" class="master-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span style="background:rgba(16,185,129,0.24);border:2px solid #10B981;color:#6EE7B7;padding:8px 18px;border-radius:999px;font-weight:900;font-size:18px;">✓ ZERO MANUAL EDITS · READY TO SHIP</span>
+            <span style="font-family:ui-monospace,monospace;font-weight:900;color:#38BDF8;font-size:20px;">1920×1080 + 1080×1920</span>
+          </div>
+          <div class="m-title" data-rc="title">1080p MASTER MP4 · SHIPPED IN 18s</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="nle-lane"><span style="color:#A855F7;width:190px;">THREE.JS + GLSL</span><div style="flex:1;height:14px;border-radius:7px;background:linear-gradient(90deg,#38BDF8,#A855F7,#EC4899);"></div><span>60 FPS</span></div>
+            <div class="nle-lane"><span style="color:#F59E0B;width:190px;">TTS + -14 LUFS</span><div style="flex:1;height:14px;border-radius:7px;background:linear-gradient(90deg,#10B981,#F59E0B);"></div><span>SYNCED</span></div>
+            <div class="nle-lane"><span style="color:#10B981;width:190px;">READCHECK QA</span><div style="flex:1;height:14px;border-radius:7px;background:#10B981;"></div><span>PASSED ✓</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:19px;font-weight:800;color:#A7F3D0;">
+            <span>$0.00 API COST</span><span>100% MIT CODE</span><span>DETERMINISTIC RENDER</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  stage.domLayer.appendChild(root);
+
+  const bgCanvas = root.querySelector("#aso-bg");
+  const bgCtx = bgCanvas.getContext("2d");
+  const actEls = [0, 1, 2, 3].map((i) => root.querySelector(`#sAct${i}`));
+  const a0Arena = root.querySelector("#a0Arena");
+  const wViz = [0, 1, 2, 3, 4, 5].map((i) => root.querySelector(`#wViz${i}`));
+  const wBar = [0, 1, 2, 3, 4, 5].map((i) => root.querySelector(`#wBar${i}`));
+  const winEls = [0, 1, 2, 3, 4, 5].map((i) => root.querySelector(`#win${i}`));
+  const healBadge = root.querySelector("#healBadge");
+  const healHead = root.querySelector("#healHead");
+  const qaDiag = root.querySelector("#qaDiag");
+  const codDiag = root.querySelector("#codDiag");
+  const qaAlert = root.querySelector("#qaAlert");
+  const boxB = root.querySelector("#boxB");
+  const qaFoot = root.querySelector("#qaFoot");
+  const codFoot = root.querySelector("#codFoot");
+  const matEls = [0, 1, 2, 3, 4, 5].map((i) => root.querySelector(`#mat${i}`));
+  const fpEls = [0, 1, 2, 3, 4, 5].map((i) => root.querySelector(`#fp${i}`));
+  const masterCard = root.querySelector("#masterCard");
+
+  let builtPortrait = null;
+  function rebuildAct0Layout(isPortrait) {
+    if (builtPortrait === isPortrait) return;
+    builtPortrait = isPortrait;
+    const coreHTML = `
+      <div id="coreBox" class="core-hex">
+        <div class="prompt-pill">"Build Full SaaS Launch Video"</div>
+        <svg viewBox="0 0 180 180" style="width:146px;height:146px;">
+          <polygon points="90,10 160,50 160,130 90,170 20,130 20,50" fill="rgba(56,189,248,0.16)" stroke="#38BDF8" stroke-width="4"/>
+          <polygon points="90,32 140,61 140,119 90,148 40,119 40,61" fill="rgba(168,85,247,0.22)" stroke="#A855F7" stroke-width="3"/>
+          <circle cx="90" cy="90" r="24" fill="#38BDF8"/>
+        </svg>
+        <div style="font-size:28px;font-weight:900;letter-spacing:-0.8px;color:#FFFFFF;" data-rc="title">GEMINI / CLAUDE ORCHESTRATOR</div>
+        <div style="font-family:ui-monospace,monospace;font-size:17px;color:#7DD3FC;font-weight:700;">HEXAGONAL DAG PLANNER · 6 LIVE STREAMS</div>
+      </div>`;
+    if (isPortrait) {
+      a0Arena.innerHTML = `${coreHTML}<div class="a0-grid6">${AGENTS.map(subCardHTML).join("")}</div>`;
+    } else {
+      a0Arena.innerHTML = `
+        <div class="a0-col">${AGENTS.slice(0, 3).map((a, i) => subCardHTML(a, i)).join("")}</div>
+        ${coreHTML}
+        <div class="a0-col">${AGENTS.slice(3, 6).map((a, i) => subCardHTML(a, i + 3)).join("")}</div>`;
     }
-    ctx.stroke();
-    ctx.restore();
   }
 
-  function drawProgressRing(ctx, cx, cy, r, pct, color) {
-    ctx.save();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(255,255,255,0.1)";
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, TAU);
-    ctx.stroke();
-    ctx.strokeStyle = color;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, -Math.PI * 0.5, -Math.PI * 0.5 + TAU * clamp(pct, 0, 1));
-    ctx.stroke();
-    ctx.restore();
+  function centerOf(el) {
+    const wr = stage.wrapper.getBoundingClientRect();
+    const inv = wr.width > 0 ? stage.W / wr.width : 1;
+    const r = el.getBoundingClientRect();
+    return { x: (r.left + r.width * 0.5 - wr.left) * inv, y: (r.top + r.height * 0.5 - wr.top) * inv };
   }
 
-  function drawHeader(stage, actTitle, chipLabel, chipColor, enter) {
-    const { W, isPortrait, safe } = stage;
-    const chipY = safe.top + 4;
-    stage.drawChip(chipLabel, W * 0.5, chipY, {
-      align: "center", bg: withAlpha(chipColor, 0.14), border: withAlpha(chipColor, 0.55),
-      color: "#E0F2FE", dotColor: chipColor, size: isPortrait ? 19 : 18, alpha: enter,
-    });
-    stage.drawText(actTitle, W * 0.5, chipY + (isPortrait ? 84 : 80), {
-      size: isPortrait ? 44 : 48, weight: 900, letterSpacing: -1.4, color: "#F8FAFC",
-      align: "center", maxWidth: safe.w - 24, alpha: enter, role: "headline",
-    });
+  function drawConduitWithOrbs(g, p1, p2, col, t, seedOff) {
+    const mx = (p1.x + p2.x) * 0.5;
+    const c1 = { x: mx, y: p1.y };
+    const c2 = { x: mx, y: p2.y };
+    const ptAt = (u) => {
+      const iv = 1 - u;
+      return {
+        x: iv ** 3 * p1.x + 3 * iv ** 2 * u * c1.x + 3 * iv * u ** 2 * c2.x + u ** 3 * p2.x,
+        y: iv ** 3 * p1.y + 3 * iv ** 2 * u * c1.y + 3 * iv * u ** 2 * c2.y + u ** 3 * p2.y,
+      };
+    };
+    g.save();
+    g.strokeStyle = withAlpha(col, 0.55);
+    g.lineWidth = 3.5;
+    g.beginPath();
+    for (let s = 0; s <= 28; s++) {
+      const p = ptAt(s / 28);
+      if (s === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y);
+    }
+    g.stroke();
+
+    for (let k = 0; k < 2; k++) {
+      const u = (((t * 0.65 + seedOff * 0.17 + k * 0.5) % 1) + 1) % 1;
+      const orb = ptAt(u);
+      g.fillStyle = withAlpha(col, 0.38);
+      g.beginPath(); g.arc(orb.x, orb.y, 13, 0, TAU); g.fill();
+      g.fillStyle = "#FFFFFF";
+      g.beginPath(); g.arc(orb.x, orb.y, 5.5, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  function updateSandboxVisuals(t, p) {
+    wViz[0].innerHTML = `<div style="color:#38BDF8">[00.8s] SHOCK_HOOK -> 96% hold</div><div style="color:#A7F3D0">[05.0s] RIP_REVEAL -> queued</div>`;
+    wViz[1].innerHTML = `<div><span style="color:#C084FC">const</span> rig = build3DLaptop();</div><div>rig.orbit(${(t * 0.6).toFixed(2)}, <span style="color:#38BDF8">60</span>);</div>`;
+    const hueShift = Math.round((t * 60) % 360);
+    wViz[2].innerHTML = `<div style="height:24px;border-radius:6px;margin-bottom:6px;background:linear-gradient(90deg,hsl(${hueShift},90%,60%),#A855F7,#38BDF8);"></div><div>fragColor = plasma(uv, ${(t).toFixed(1)});</div>`;
+    const bars = Array.from({ length: 12 }, (_, b) => {
+      const h = Math.round(10 + 24 * (0.5 + 0.5 * Math.sin(t * 7 + b * 0.7)));
+      return `<i style="display:inline-block;width:10px;height:${h}px;background:#38BDF8;border-radius:3px;margin-right:5px;vertical-align:bottom;"></i>`;
+    }).join("");
+    wViz[3].innerHTML = `<div style="height:36px;display:flex;align-items:flex-end;">${bars}</div>`;
+    const lPct = Math.round(74 + 18 * Math.sin(t * 6.2));
+    const rPct = Math.round(72 + 18 * Math.cos(t * 5.8));
+    wViz[4].innerHTML = `<div>L <span style="display:inline-block;width:${lPct}%;height:9px;background:#F59E0B;border-radius:4px;"></span></div><div>R <span style="display:inline-block;width:${rPct}%;height:9px;background:#10B981;border-radius:4px;"></span> -14 LUFS</div>`;
+    wViz[5].innerHTML = `<div style="color:#6EE7B7">✓ 16:9 SafeBounds [1920×1080]</div><div style="color:#6EE7B7">✓ 9:16 SafeBounds [1080×1920]</div>`;
+    wBar.forEach((b, i) => { b.style.width = `${Math.round(clamp(0.45 + p * 0.52 + i * 0.02, 0, 0.99) * 100)}%`; });
   }
 
   stage.start((t) => {
     const { ctx, W, H, isPortrait } = stage;
     const { index: act, localT, progress: p } = resolveScene(t, SCENES);
 
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, W, H);
-    drawDotGrid(ctx, W, H, { spacing: 46, radius: 1.3, color: "rgba(56, 189, 248, 0.11)" });
+    if (bgCanvas.width !== W || bgCanvas.height !== H) { bgCanvas.width = W; bgCanvas.height = H; }
+    root.className = isPortrait ? "portrait" : "landscape";
+    rebuildAct0Layout(isPortrait);
+    actEls.forEach((el, idx) => { el.style.display = idx === act ? "flex" : "none"; });
 
-    for (const st of STARS) {
-      const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.1 + st.phase));
-      ctx.fillStyle = `rgba(168, 85, 247, ${tw * 0.35})`;
-      ctx.beginPath();
-      ctx.arc(st.u * W, st.v * H, st.r, 0, TAU);
-      ctx.fill();
-    }
-
-    const camZoom = 1 + 0.025 * Math.sin(t * 0.55);
-    const camX = isPortrait ? 0 : Math.sin(t * 0.4) * 10;
-    const shake = act === 2 && localT > 0.4 && localT < 2.1 ? 3.5 : 0;
-
-    stage.useCamera({ x: camX, y: 0, zoom: camZoom, shake, t }, () => {
-      if (act === 0) {
-        const enter = clamp(localT * 2.2, 0, 1);
-        drawHeader(stage, "Prompt Decomposes Into a Live 5-Task DAG", "ACT I · COORDINATOR ORCHESTRATION", C.cyan, enter);
-
-        const promptPos = isPortrait ? { x: W * 0.5, y: 395 } : { x: 355, y: 555 };
-        const brainPos = isPortrait ? { x: W * 0.5, y: 720 } : { x: 945, y: 555 };
-        const pw = isPortrait ? 760 : 450;
-        const ph = 150;
-        const pSpring = clamp(spring(localT * 1.4, { stiffness: 170, damping: 18 }), 0, 1);
-
-        drawCard(ctx, promptPos.x - pw * 0.5, promptPos.y - ph * 0.5, pw, ph, {
-          radius: 20, fill: "rgba(15, 23, 42, 0.92)", stroke: withAlpha(C.cyan, 0.55), accentTop: C.cyan, alpha: pSpring,
-        });
-        stage.drawText("USER PROMPT · INPUT", promptPos.x, promptPos.y - 24, {
-          size: 18, weight: 800, color: C.cyan, align: "center", maxWidth: pw - 40, alpha: enter,
-        });
-        stage.drawText('"Ship 3D Launch Video + QA"', promptPos.x, promptPos.y + 26, {
-          size: isPortrait ? 28 : 25, weight: 700, family: 'ui-monospace, "SF Mono", Menlo, monospace',
-          color: "#FFFFFF", align: "center", maxWidth: pw - 40, alpha: enter,
-        });
-
-        const srcEdge = isPortrait ? { x: promptPos.x, y: promptPos.y + ph * 0.5 } : { x: promptPos.x + pw * 0.5, y: promptPos.y };
-        const dstEdge = isPortrait ? { x: brainPos.x, y: brainPos.y - 102 } : { x: brainPos.x - 118, y: brainPos.y };
-        drawFlowEdge(ctx, srcEdge, dstEdge, clamp((localT - 0.35) / 0.85, 0, 1), {
-          color: C.cyan, packetT: t * 1.4, packetColor: "#FFFFFF", lineWidth: 4, vertical: isPortrait,
-        });
-
-        drawNeuralCore(ctx, brainPos.x, brainPos.y, isPortrait ? 92 : 104, t);
-        stage.drawText("COORDINATOR", brainPos.x, brainPos.y - 8, { size: 22, weight: 900, color: "#FFFFFF", align: "center", maxWidth: 180 });
-        stage.drawText("DAG Planner", brainPos.x, brainPos.y + 24, { size: 17, weight: 600, color: "#BAE6FD", align: "center", maxWidth: 160 });
-
-        WORKERS.forEach((wk, i) => {
-          const reveal = clamp(springStagger(localT, i, 1.45, 0.16, { stiffness: 180, damping: 18 }), 0, 1);
-          if (reveal <= 0.02) return;
-          const tx = isPortrait ? W * 0.5 : 1535;
-          const ty = isPortrait ? 995 + i * 102 : 295 + i * 130;
-          const bOut = isPortrait ? { x: brainPos.x + (i - 2) * 28, y: brainPos.y + 96 } : { x: brainPos.x + 112, y: brainPos.y + (i - 2) * 20 };
-          const cw = isPortrait ? 460 : 390;
-
-          drawFlowEdge(ctx, bOut, { x: tx - cw * 0.5, y: ty }, reveal, {
-            color: withAlpha(wk.color, 0.8), packetT: t * 1.2 + i * 0.19, packetColor: wk.color, lineWidth: 2.6, vertical: isPortrait,
-          });
-          drawCard(ctx, tx - cw * 0.5, ty - 34, cw, 68, {
-            radius: 16, fill: "rgba(15, 23, 42, 0.9)", stroke: withAlpha(wk.color, 0.65), alpha: reveal,
-          });
-          stage.drawText(`${wk.id} · ${wk.name} — ${wk.task}`, tx, ty + 7, {
-            size: 20, weight: 700, color: "#F8FAFC", align: "center", maxWidth: cw - 36, alpha: reveal,
-          });
-        });
-      } else if (act === 1) {
-        const enter = clamp(localT * 2.5, 0, 1);
-        drawHeader(stage, "5 Specialized Workers Execute in Parallel", "ACT II · CONCURRENT TOKEN FAN-OUT", C.violet, enter);
-
-        const hub = isPortrait ? { x: W * 0.5, y: 375 } : { x: 255, y: 560 };
-        drawNeuralCore(ctx, hub.x, hub.y, isPortrait ? 72 : 86, t, C.violet, C.cyan);
-        stage.drawText("ORCHESTRATOR", hub.x, hub.y + 7, { size: 18, weight: 900, color: "#FFFFFF", align: "center", maxWidth: 155 });
-
-        const positions = isPortrait
-          ? [{ x: 295, y: 650 }, { x: 785, y: 650 }, { x: 295, y: 940 }, { x: 785, y: 940 }, { x: 540, y: 1230 }]
-          : [{ x: 840, y: 325 }, { x: 840, y: 560 }, { x: 840, y: 795 }, { x: 1455, y: 440 }, { x: 1455, y: 685 }];
-
-        WORKERS.forEach((wk, i) => {
-          const pos = positions[i];
-          const cw = isPortrait ? 430 : 450;
-          const ch = 152;
-          const fromPt = isPortrait
-            ? { x: hub.x + (i - 2) * 22, y: hub.y + 74 }
-            : i < 3 ? { x: hub.x + 88, y: hub.y + (i - 1) * 24 } : { x: positions[1].x + cw * 0.5, y: positions[1].y + (i === 3 ? -24 : 24) };
-          const toPt = isPortrait ? { x: pos.x, y: pos.y - ch * 0.5 } : { x: pos.x - cw * 0.5, y: pos.y };
-
-          drawFlowEdge(ctx, fromPt, toPt, clamp((localT - i * 0.08) * 2.2, 0, 1), {
-            color: withAlpha(wk.color, 0.78), packetT: t * 1.55 + i * 0.23, packetColor: wk.color, lineWidth: 3.2, vertical: isPortrait,
-          });
-        });
-
-        WORKERS.forEach((wk, i) => {
-          const pos = positions[i];
-          const cw = isPortrait ? 430 : 450;
-          const ch = 152;
-          const bx = pos.x - cw * 0.5;
-          const pct = clamp(0.22 + p * wk.basePct, 0, 0.98);
-
-          drawCard(ctx, bx, pos.y - ch * 0.5, cw, ch, {
-            radius: 20, fill: "rgba(13, 19, 36, 0.93)", stroke: withAlpha(wk.color, 0.65), accentTop: wk.color,
-          });
-          drawProgressRing(ctx, bx + 54, pos.y + 4, 30, pct, wk.color);
-          stage.drawText(`${Math.round(pct * 100)}%`, bx + 54, pos.y + 10, { size: 16, weight: 800, color: "#FFFFFF", align: "center", decorative: true });
-          stage.drawText(wk.name, bx + 104, pos.y - 16, { size: 24, weight: 800, color: "#F8FAFC", align: "left", maxWidth: cw - 124 });
-          stage.drawText(`${wk.task} · ${wk.rate} tok/s`, bx + 104, pos.y + 28, {
-            size: 18, weight: 600, family: 'ui-monospace, "SF Mono", Menlo, monospace', color: wk.color, align: "left", maxWidth: cw - 124,
-          });
-        });
-
-        if (isPortrait) {
-          stage.drawChip("AGGREGATE SWARM THROUGHPUT · 2,140 TOK/S", W * 0.5, 1435, {
-            align: "center", bg: "rgba(16, 185, 129, 0.14)", border: C.emerald, color: "#D1FAE5", dotColor: C.emerald, size: 20,
-          });
-        }
-      } else if (act === 2) {
-        const patched = localT >= 2.35;
-        const patching = localT >= 1.95 && localT < 2.35;
-        const stateColor = patched ? C.emerald : C.crimson;
-        const enter = clamp(localT * 2.5, 0, 1);
-
-        drawHeader(
-          stage,
-          patched ? "Self-Healed in 0.4s · Zero Human Intervention" : "Browser QA Catches Layout Overlap Live",
-          patched ? "ACT III · READCHECK VERIFIED CLEAN" : "ACT III · AUTOMATED QA SELF-HEALING",
-          stateColor,
-          enter
-        );
-
-        const qaC = isPortrait ? { x: W * 0.5, y: 555 } : { x: 520, y: 560 };
-        const codC = isPortrait ? { x: W * 0.5, y: 1210 } : { x: 1400, y: 560 };
-        const cw = isPortrait ? 840 : 590;
-        const ch = isPortrait ? 350 : 410;
-
-        drawRadialGlow(ctx, qaC.x, qaC.y, 320, stateColor, 0.24);
-        drawRadialGlow(ctx, codC.x, codC.y, 320, patched ? C.emerald : C.violet, 0.22);
-
-        drawCard(ctx, qaC.x - cw * 0.5, qaC.y - ch * 0.5, cw, ch, {
-          radius: 24, fill: "rgba(13, 19, 36, 0.95)", stroke: stateColor, strokeWidth: 2.4, accentTop: stateColor,
-        });
-        stage.drawText("BROWSER QA · HEADLESS INSPECTOR", qaC.x, qaC.y - ch * 0.5 + 54, {
-          size: 20, weight: 800, color: stateColor, align: "center", maxWidth: cw - 48,
-        });
-
-        const vx = qaC.x - (cw - 96) * 0.5;
-        const vy = qaC.y - 68;
-        const vw = cw - 96;
-        ctx.fillStyle = "rgba(7, 11, 25, 0.9)";
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(vx, vy, vw, 148, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        const sep = patched ? 34 : patching ? lerp(0, 34, (localT - 1.95) / 0.4) : 0;
-        ctx.strokeStyle = C.cyan;
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(vx + 48, vy + 36 - sep * 0.55, vw - 96, 44);
-        ctx.strokeStyle = stateColor;
-        ctx.fillStyle = withAlpha(stateColor, 0.22);
-        ctx.fillRect(vx + 72, vy + 58 + sep * 0.65, vw - 144, 44);
-        ctx.strokeRect(vx + 72, vy + 58 + sep * 0.65, vw - 144, 44);
-
-        stage.drawText(
-          patched ? "✓ 0 Collisions Across 16:9 & 9:16" : "⚠ Collision (41%) @ t=8.4s [9:16]",
-          qaC.x, qaC.y + ch * 0.5 - 38,
-          { size: 22, weight: 800, family: 'ui-monospace, "SF Mono", Menlo, monospace', color: patched ? "#6EE7B7" : "#FCA5A5", align: "center", maxWidth: cw - 56 }
-        );
-
-        const f1 = isPortrait ? { x: qaC.x - 90, y: qaC.y + ch * 0.5 } : { x: qaC.x + cw * 0.5, y: qaC.y - 36 };
-        const f2 = isPortrait ? { x: codC.x - 90, y: codC.y - ch * 0.5 } : { x: codC.x - cw * 0.5, y: codC.y - 36 };
-        drawFlowEdge(ctx, f1, f2, clamp(localT * 2, 0, 1), { color: C.amber, packetT: t * 2.2, packetColor: "#FFFFFF", lineWidth: 3.6, vertical: isPortrait });
-
-        const r1 = isPortrait ? { x: codC.x + 90, y: codC.y - ch * 0.5 } : { x: codC.x - cw * 0.5, y: codC.y + 44 };
-        const r2 = isPortrait ? { x: qaC.x + 90, y: qaC.y + ch * 0.5 } : { x: qaC.x + cw * 0.5, y: qaC.y + 44 };
-        drawFlowEdge(ctx, r1, r2, clamp((localT - 1.6) * 2.5, 0, 1), {
-          color: patched ? C.emerald : C.violet, packetT: t * 2.6, packetColor: C.emerald, lineWidth: 3.8, vertical: isPortrait,
-        });
-
-        stage.drawChip(patched ? "✓ AUTO-PATCHED IN 0.4s" : "PATCH LOOP · RE-COMPUTING SAFE Y", W * 0.5, isPortrait ? 862 : 295, {
-          align: "center", bg: withAlpha(patched ? C.emerald : C.violet, 0.2), border: patched ? C.emerald : C.violet,
-          color: "#FFFFFF", dotColor: patched ? C.emerald : C.amber, size: 21,
-        });
-
-        drawCard(ctx, codC.x - cw * 0.5, codC.y - ch * 0.5, cw, ch, {
-          radius: 24, fill: "rgba(13, 19, 36, 0.95)", stroke: patched ? C.emerald : C.violet, strokeWidth: 2.4, accentTop: patched ? C.emerald : C.violet,
-        });
-        stage.drawText("3D CODER · AST LAYOUT PATCH", codC.x, codC.y - ch * 0.5 + 54, {
-          size: 20, weight: 800, color: patched ? C.emerald : C.violet, align: "center", maxWidth: cw - 48,
-        });
-        stage.drawText("- badgeY = pt.y - 42;", codC.x - cw * 0.5 + 52, codC.y - 18, {
-          size: 22, weight: 700, family: 'ui-monospace, "SF Mono", Menlo, monospace', color: "#FCA5A5", align: "left", maxWidth: cw - 104,
-        });
-        stage.drawText("+ badgeY = safe.top + idx * 62;", codC.x - cw * 0.5 + 52, codC.y + 38, {
-          size: 22, weight: 700, family: 'ui-monospace, "SF Mono", Menlo, monospace', color: "#6EE7B7", align: "left", maxWidth: cw - 104,
-        });
-        stage.drawText(patched ? "AST Hot-Reload Complete · 14ms" : "Synthesizing Non-Overlapping Delta...", codC.x, codC.y + ch * 0.5 - 38, {
-          size: 20, weight: 700, color: "#CBD5E1", align: "center", maxWidth: cw - 56,
-        });
-      } else {
-        const enter = clamp(localT * 2.4, 0, 1);
-        drawHeader(stage, "5 Verified Streams -> 1080p MP4 Ready to Ship", "ACT IV · ARTIFACT CONVERGENCE", C.emerald, enter);
-
-        const vault = isPortrait ? { x: W * 0.5, y: 1150, w: 850, h: 520 } : { x: 1310, y: 565, w: 860, h: 490 };
-        drawRadialGlow(ctx, vault.x, vault.y, 440, C.emerald, 0.25);
-
-        WORKERS.forEach((wk, i) => {
-          const sx = isPortrait ? (i === 4 ? W * 0.5 : i % 2 === 0 ? 300 : 780) : 340;
-          const sy = isPortrait ? (i < 2 ? 365 : i < 4 ? 465 : 565) : 315 + i * 116;
-          const startPt = isPortrait ? { x: sx, y: sy + 44 } : { x: sx + 195, y: sy + 22 };
-          const endPt = isPortrait
-            ? { x: vault.x + (i - 2) * 75, y: vault.y - vault.h * 0.5 }
-            : { x: vault.x - vault.w * 0.5, y: vault.y + (i - 2) * 58 };
-
-          drawFlowEdge(ctx, startPt, endPt, clamp((localT - i * 0.08) * 1.9, 0, 1), {
-            color: C.emerald, packetT: t * 1.5 + i * 0.2, packetColor: wk.color, lineWidth: 3.2, vertical: isPortrait,
-          });
-          stage.drawChip(`✓ ${wk.name}`, sx, sy, {
-            align: "center", bg: "rgba(16, 185, 129, 0.16)", border: C.emerald, color: "#ECFDF5", size: 19,
-          });
-        });
-
-        const vx = vault.x - vault.w * 0.5;
-        const vy = vault.y - vault.h * 0.5;
-        drawCard(ctx, vx, vy, vault.w, vault.h, {
-          radius: 28, fill: "rgba(10, 18, 32, 0.95)", stroke: C.emerald, strokeWidth: 2.6, accentTop: C.emerald,
-        });
-        stage.drawChip("VERIFIED MASTER ARTIFACT · SHA-256 LOCKED", vault.x, vy + 36, {
-          align: "center", bg: "rgba(16, 185, 129, 0.18)", border: C.emerald, color: "#6EE7B7", dotColor: C.emerald, size: 18,
-        });
-        stage.drawText("launch-master-1080p.mp4", vault.x, vy + 148, {
-          size: isPortrait ? 46 : 50, weight: 900, letterSpacing: -1.2, family: 'ui-monospace, "SF Mono", Menlo, monospace',
-          color: "#FFFFFF", align: "center", maxWidth: vault.w - 64,
-        });
-
-        const bars = 28;
-        const barSpan = vault.w - 140;
-        for (let b = 0; b < bars; b++) {
-          const amp = 18 + 56 * (0.5 + 0.5 * Math.sin(t * 5.4 + b * 0.45));
-          const bx = vault.x - barSpan * 0.5 + (b / bars) * barSpan;
-          ctx.fillStyle = b % 3 === 0 ? C.cyan : b % 3 === 1 ? C.emerald : C.violet;
-          ctx.beginPath();
-          ctx.roundRect(bx, vy + 285 - amp * 0.5, 16, amp, 6);
-          ctx.fill();
-        }
-
-        stage.drawText("60 FPS DETERMINISTIC  ·  16:9 + 9:16  ·  5/5 AGENTS PASSED", vault.x, vy + vault.h - 54, {
-          size: 21, weight: 800, color: "#A7F3D0", align: "center", maxWidth: vault.w - 64,
-        });
-      }
+    // Backplate: Deep Mission Obsidian + glowing nebula + radar grid
+    bgCtx.fillStyle = "#070B19";
+    bgCtx.fillRect(0, 0, W, H);
+    drawRadialGlow(bgCtx, W * 0.5, H * 0.48, W * 0.62, act === 3 ? "#10B981" : "#38BDF8", 0.24);
+    drawRadialGlow(bgCtx, W * 0.25, H * 0.3, W * 0.45, "#A855F7", 0.18);
+    drawTechGrid(bgCtx, W, H, { spacing: 54, minor: "rgba(56,189,248,0.06)", major: "rgba(56,189,248,0.15)", offsetY: t * 16 });
+    STARS.forEach((st) => {
+      bgCtx.fillStyle = `rgba(186,230,253,${0.25 + 0.35 * Math.sin(t * 2.4 + st.ph)})`;
+      bgCtx.beginPath(); bgCtx.arc(st.u * W, st.v * H, st.r, 0, TAU); bgCtx.fill();
     });
 
-    drawCinemaAtmosphere(stage, t, { vignette: 0.4, lightLeak: act === 3 ? 0.25 : 0.08 });
+    if (act === 0) {
+      const coreBox = root.querySelector("#coreBox");
+      const cPt = centerOf(coreBox);
+      coreBox.style.transform = `scale(${(1 + Math.sin(t * 3) * 0.018).toFixed(3)})`;
+      for (let i = 0; i < 6; i++) {
+        const nd = root.querySelector(`#a0n${i}`);
+        const sp = clamp(springStagger(localT, i, 0.06, 0.1, { stiffness: 185, damping: 17 }), 0, 1);
+        nd.style.opacity = String(clamp(sp * 2, 0, 1));
+        nd.style.transform = `translateY(${lerp(32, 0, sp)}px)`;
+        drawConduitWithOrbs(bgCtx, cPt, centerOf(nd), AGENTS[i].col, t, i);
+      }
+    } else if (act === 1) {
+      updateSandboxVisuals(t, p);
+      const wr = stage.wrapper.getBoundingClientRect();
+      const inv = wr.width > 0 ? W / wr.width : 1;
+      const wallR = root.querySelector(".win-wall").getBoundingClientRect();
+      const hubPt = { x: (wallR.left + wallR.width * 0.5 - wr.left) * inv, y: (wallR.top + wallR.height * 0.5 - wr.top) * inv };
+      drawRadialGlow(bgCtx, hubPt.x, hubPt.y, 260, "#A855F7", 0.42);
+      winEls.forEach((wEl, i) => {
+        const sp = clamp(springStagger(localT, i, 0.03, 0.08, { stiffness: 190, damping: 18 }), 0, 1);
+        wEl.style.transform = `perspective(1200px) scale(${lerp(0.92, 1, sp)})`;
+        const r = wEl.getBoundingClientRect();
+        const cx = (r.left + r.width * 0.5 - wr.left) * inv;
+        const cy = (r.top + r.height * 0.5 - wr.top) * inv;
+        const portPt = {
+          x: cx < hubPt.x - 40 ? (r.right - wr.left) * inv : cx > hubPt.x + 40 ? (r.left - wr.left) * inv : cx,
+          y: cy < hubPt.y ? (r.bottom - wr.top) * inv : (r.top - wr.top) * inv,
+        };
+        drawConduitWithOrbs(ctx, hubPt, portPt, AGENTS[i].col, t * 1.35, i);
+      });
+      ctx.save();
+      ctx.fillStyle = "#0B1122";
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(hubPt.x, hubPt.y, 22, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#A855F7";
+      ctx.beginPath(); ctx.arc(hubPt.x, hubPt.y, 9 + Math.sin(t * 5) * 2, 0, TAU); ctx.fill();
+      ctx.restore();
+    } else if (act === 2) {
+      const healed = localT >= 2.1;
+      const sep = healed ? 38 : localT > 1.7 ? lerp(0, 38, (localT - 1.7) / 0.4) : 0;
+      boxB.style.top = `${62 + sep}px`;
+      boxB.style.borderColor = healed ? "#10B981" : "#F59E0B";
+      boxB.style.background = healed ? "rgba(16,185,129,0.22)" : "rgba(245,158,11,0.24)";
+      qaDiag.style.borderColor = healed ? "#10B981" : "#F59E0B";
+      codDiag.style.borderColor = healed ? "#10B981" : "#A855F7";
+      healBadge.textContent = healed ? "100% VERIFIED ✓" : "PATCHING @ 4.2s";
+      healBadge.style.color = healed ? "#10B981" : "#F59E0B";
+      healHead.textContent = healed ? "ALL 6 SWARM NODES 100% VERIFIED ✓" : "QA CATCHES OVERLAP · AUTO-HEALS LIVE";
+      qaAlert.textContent = healed ? "0 Collisions · Verified ✓" : "Text Overlap Caught @ 4.2s";
+      qaAlert.style.background = healed ? "rgba(16,185,129,0.24)" : "rgba(245,158,11,0.26)";
+      qaAlert.style.color = healed ? "#6EE7B7" : "#FDE68A";
+      qaFoot.textContent = healed ? "✓ Dual-aspect readcheck passed (16:9 & 9:16)" : "⚠ Dispatching coordinate delta to 02 · Three.js Coder...";
+      qaFoot.style.color = healed ? "#6EE7B7" : "#FDE68A";
+      codFoot.textContent = healed ? "✓ AST Hot-Reload Complete in 0.4s" : "Synthesizing safe-zone patch...";
+
+      drawConduitWithOrbs(bgCtx, centerOf(qaDiag), centerOf(codDiag), healed ? "#10B981" : "#F59E0B", t * 1.8, 2);
+      matEls.forEach((m, i) => {
+        const nodeOk = healed || (i !== 1 && i !== 5 && localT > 0.4);
+        m.textContent = healed ? `${AGENTS[i].id} · 100% VERIFIED ✓` : i === 5 ? "06 · OVERLAP @ 4.2s" : i === 1 ? "02 · PATCHING" : `${AGENTS[i].id} · STREAMING`;
+        m.style.borderColor = healed ? "#10B981" : nodeOk ? "#38BDF8" : "#F59E0B";
+        m.style.background = healed ? "rgba(16,185,129,0.2)" : "rgba(15,23,42,0.85)";
+        m.style.color = healed ? "#A7F3D0" : "#E2E8F0";
+      });
+    } else {
+      const mIn = clamp(spring(localT * 1.5, { stiffness: 175, damping: 18 }), 0, 1);
+      masterCard.style.transform = `perspective(1200px) scale(${lerp(0.92, 1, mIn)}) rotateY(${(Math.sin(t * 1.4) * 2.5).toFixed(2)}deg)`;
+      const mPt = centerOf(masterCard);
+      fpEls.forEach((fp, i) => {
+        drawConduitWithOrbs(bgCtx, centerOf(fp), mPt, "#10B981", t * 1.35, i);
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.36, lightLeak: act === 3 ? 0.24 : 0.08 });
     drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial");
     drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#BAE6FD", window: 0.18 });
   });

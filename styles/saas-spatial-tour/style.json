@@ -1,0 +1,42 @@
+{
+  "id": "saas-spatial-tour",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product, App & Open-Source Launches",
+  "stationTitleZh": "产品、App 与开源项目首发大片",
+  "order": 2,
+  "titleEn": "Linear-Grade 3D Spatial SaaS Tour",
+  "titleZh": "Linear 级 3D 空间毛玻璃 SaaS 导览大片",
+  "taglineEn": "CSS3 1300px perspective frosted-glass SaaS workspace, glowing cursor click shockwave, elevated ⌘K command modal, +664% MRR surge, and spatial triptych.",
+  "taglineZh": "CSS3 1300px 空间透视毛玻璃工作台、流光光标点击冲击波、悬浮 ⌘K 命令面板、MRR 暴涨 +664% 与三联空间卡片收官。",
+  "palette": [
+    "#0B0720",
+    "#6366F1",
+    "#38BDF8",
+    "#EC4899",
+    "#F8FAFC"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "B2B SaaS & AI workspace product tours",
+    "Linear, Raycast & developer cloud feature launches",
+    "Interactive ⌘K workflow & live MRR growth reels"
+  ],
+  "bestForZh": [
+    "B2B SaaS 与 AI 协同工作台首发大片",
+    "Linear / Raycast 级高质感功能导览",
+    "⌘K 快捷流与核心营收增长演示"
+  ],
+  "demoTitleEn": "Linear-Grade 3D Spatial SaaS Launch Film",
+  "demoTitleZh": "纯代码打造 Linear 级 3D 空间毛玻璃产品导览",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "CSS3 Perspective 3D",
+    "Backdrop Glass UI",
+    "⌘K Z-Elevation",
+    "Live SVG Telemetry"
+  ]
+}

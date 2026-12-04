@@ -1,0 +1,42 @@
+{
+  "id": "rsa-whiteboard-story",
+  "station": "07-courses-books",
+  "stationTitleEn": "Courses, Chalkboards, 3D Books & Mindmaps",
+  "stationTitleZh": "知识课程、满版板书、3D 拆书与思维导图",
+  "order": 40,
+  "titleEn": "RSA Illustrated 4-Panel Comic Sketchnote",
+  "titleZh": "RSA 满版四格彩色马克笔商业手绘漫",
+  "taglineEn": "Warm cream sketchnote paper packed with four chisel-ink comic panels, marker washes, expressive characters, a leaky bucket, pain magnet, spinning gears, and treasure chest.",
+  "taglineZh": "经典 RSA 暖白手绘纸四格商业漫画：粗头黑马克笔线稿、黄蓝珊瑚色块晕染、漏水木桶、痛点磁铁、内容飞轮三齿轮与复利宝箱。",
+  "palette": [
+    "#FBF9F3",
+    "#111827",
+    "#EF4444",
+    "#2563EB",
+    "#FACC15"
+  ],
+  "bgm": "bento_warm",
+  "bestForEn": [
+    "Business frameworks & mental model explainers",
+    "Creator economy, marketing & startup storytelling",
+    "Book summaries & TED/RSA-style visual essays"
+  ],
+  "bestForZh": [
+    "商业思维模型与增长方法论拆解",
+    "创作者经济、获客漏斗与创业故事科普",
+    "商业拆书、播客精华与手绘白板演讲"
+  ],
+  "demoTitleEn": "Stop Pouring Paid Ads Into a Leaky Bucket",
+  "demoTitleZh": "别再往漏水木桶砸投流费：四格手绘讲透内容复利飞轮",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Chisel Marker Ink",
+    "4-Panel Sketchnote",
+    "Expressive Characters",
+    "Marker Wash Fills"
+  ]
+}

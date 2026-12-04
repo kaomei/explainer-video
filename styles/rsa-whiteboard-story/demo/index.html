@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>40 · RSA Illustrated 4-Panel Comic Sketchnote — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawPaperBackground, drawHighlighter } from "/core/runtime/primitives.js";
+  import { drawMarkerStroke, drawSketchCircle, drawSketchCharacter, drawWatercolorWash, drawHalftoneDots } from "/core/runtime/sketch-fx.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "spread_12", start: 0.0, end: 5.0 },
+    { id: "panel_3", start: 5.0, end: 10.0 },
+    { id: "panel_4", start: 10.0, end: 15.0 },
+    { id: "poster_all", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Pouring ad spend into a leaky bucket fails—pull true fans with one sharp magnet." },
+    { start: 5.2, end: 9.75, text: "Spin the content flywheel: one deep flagship video powers ten clips and 1,000 fans." },
+    { start: 10.2, end: 14.75, text: "Owned trust compounds exponentially—filling your equity chest at zero ad cost." },
+    { start: 15.2, end: 19.65, text: "Stop renting clicks. Sketch your four-step flywheel and own your audience." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "pop" },
+    { t: 1.4, sfx: "whoosh" },
+    { t: 5.0, sfx: "whoosh" },
+    { t: 6.1, sfx: "ping" },
+    { t: 10.0, sfx: "whoosh" },
+    { t: 11.2, sfx: "pop" },
+    { t: 15.0, sfx: "impact" },
+    { t: 16.3, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "rsa-whiteboard-story",
+    title: "Stop Pouring Paid Ads Into a Leaky Bucket",
+    duration: DURATION,
+    fps: 30,
+    bg: "#FBF9F3",
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "bento_warm";
+
+  function drawInkBox(ctx, x, y, w, h, fillCol = "#FFFFFF", seed = 17) {
+    ctx.save();
+    ctx.shadowColor = "rgba(17, 24, 39, 0.14)";
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetX = 6;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = fillCol;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    drawMarkerStroke(ctx, [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 1, {
+      color: "#111827", width: 5.2, wobble: 1.7, seed,
+    });
+  }
+
+  function drawRedCurvedArrow(ctx, x0, y0, x1, y1, bendY = -34, progress = 1, seed = 63) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0.02) return;
+    const mx = (x0 + x1) * 0.5;
+    const my = (y0 + y1) * 0.5 + bendY;
+    const pts = [];
+    for (let i = 0; i <= 18; i++) {
+      const u = (i / 18) * p;
+      const inv = 1 - u;
+      pts.push([inv * inv * x0 + 2 * inv * u * mx + u * u * x1, inv * inv * y0 + 2 * inv * u * my + u * u * y1]);
+    }
+    drawMarkerStroke(ctx, pts, 1, { color: "#EF4444", width: 6.2, wobble: 1.2, seed });
+    if (p > 0.75) {
+      const [tx, ty] = pts[pts.length - 1];
+      const [px, py] = pts[Math.max(0, pts.length - 3)];
+      const ang = Math.atan2(ty - py, tx - px);
+      drawMarkerStroke(
+        ctx,
+        [[tx - Math.cos(ang - 0.52) * 22, ty - Math.sin(ang - 0.52) * 22], [tx, ty], [tx - Math.cos(ang + 0.52) * 22, ty - Math.sin(ang + 0.52) * 22]],
+        1,
+        { color: "#EF4444", width: 6.0, wobble: 1.0, seed: seed + 4 }
+      );
+    }
+  }
+
+  function drawMarkerGear(ctx, cx, cy, outerR, teeth, angle, fillHex, seed = 88) {
+    const rootR = outerR * 0.8;
+    const step = TAU / teeth;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a = i * step;
+      const seg = [
+        [a - 0.48 * step, rootR], [a - 0.22 * step, rootR],
+        [a - 0.13 * step, outerR], [a + 0.13 * step, outerR],
+        [a + 0.22 * step, rootR], [a + 0.48 * step, rootR],
+      ];
+      seg.forEach(([ang, rad], j) => {
+        const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+        if (i === 0 && j === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+    }
+    ctx.closePath();
+    ctx.fillStyle = fillHex;
+    ctx.fill();
+    ctx.lineWidth = 4.6;
+    ctx.strokeStyle = "#111827";
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, outerR * 0.34, 0, TAU);
+    ctx.fillStyle = "#FBF9F3";
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPanel1Bucket(ctx, stage, box, compact, t) {
+    const { x, y, w, h } = box;
+    const midY = y + h * 0.54;
+    const sc = compact ? 0.72 : Math.min(1.42, w / 550);
+    drawWatercolorWash(ctx, x + w * 0.62, midY, 168 * sc, 124 * sc, "#EF4444", { layers: 3, alpha: 0.15, seed: 14 });
+    drawSketchCharacter(ctx, x + w * 0.22, midY + 34 * sc, 1.16 * sc, "confused", t, { color: "#111827", accent: "#EF4444" });
+
+    const bx = x + w * 0.62, by = midY + 8 * sc;
+    const bwTop = 156 * sc, bwBot = 114 * sc, bh = 160 * sc;
+    ctx.save();
+    ctx.fillStyle = "rgba(37, 99, 235, 0.18)";
+    ctx.beginPath();
+    ctx.moveTo(bx - bwTop * 0.46, by - bh * 0.25); ctx.lineTo(bx + bwTop * 0.46, by - bh * 0.25);
+    ctx.lineTo(bx + bwBot * 0.5, by + bh * 0.5); ctx.lineTo(bx - bwBot * 0.5, by + bh * 0.5);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    drawMarkerStroke(ctx, [
+      [bx - bwTop * 0.5, by - bh * 0.5], [bx + bwTop * 0.5, by - bh * 0.5],
+      [bx + bwBot * 0.5, by + bh * 0.5], [bx - bwBot * 0.5, by + bh * 0.5], [bx - bwTop * 0.5, by - bh * 0.5],
+    ], 1, { color: "#111827", width: 5.2, seed: 21 });
+    drawSketchCircle(ctx, bx, by - bh * 0.5, bwTop * 0.5, 18 * sc, 1, { color: "#111827", width: 4.5, seed: 25 });
+
+    drawMarkerStroke(ctx, [[bx, by - bh * 0.88], [bx, by - bh * 0.36]], 1, { color: "#2563EB", width: 7.5 * sc, seed: 28 });
+    [-1, 1].forEach((side, sIdx) => {
+      for (let k = 0; k < 2; k++) {
+        const holeY = by - 10 * sc + k * 42 * sc;
+        const holeX = bx + side * lerp(bwTop * 0.48, bwBot * 0.48, 0.5 + k * 0.25);
+        ctx.fillStyle = "#111827";
+        ctx.beginPath(); ctx.arc(holeX, holeY, 6 * sc, 0, TAU); ctx.fill();
+        for (let d = 0; d < 3; d++) {
+          const u = ((t * 2.1 + d * 0.33 + sIdx * 0.2) % 1);
+          ctx.fillStyle = d % 2 === 0 ? "#2563EB" : "#EF4444";
+          ctx.beginPath(); ctx.arc(holeX + side * u * 78 * sc, holeY + u * u * 68 * sc, 5 * sc, 0, TAU); ctx.fill();
+        }
+      }
+    });
+
+    if (!compact) {
+      stage.drawChip("$10K PAID ADS IN", bx, y + 84, { align: "center", bg: "#FEF2F2", border: "#EF4444", color: "#B91C1C", size: 18 });
+      stage.drawChip("RENTED ATTENTION", x + w * 0.22, y + h - 122, { align: "center", bg: "#FFF1F2", border: "#111827", color: "#991B1B", size: 17 });
+    }
+  }
+
+  function drawPanel2Magnet(ctx, stage, box, compact, t) {
+    const { x, y, w, h } = box;
+    const midY = y + h * 0.54;
+    const sc = compact ? 0.72 : Math.min(1.42, w / 550);
+    drawWatercolorWash(ctx, x + w * 0.56, midY, 175 * sc, 124 * sc, "#60A5FA", { layers: 3, alpha: 0.18, seed: 34 });
+    drawSketchCharacter(ctx, x + w * 0.2, midY + 34 * sc, 1.16 * sc, "point", t, { color: "#111827", accent: "#2563EB" });
+
+    const mx = x + w * 0.46, my = midY;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.lineWidth = 26 * sc; ctx.strokeStyle = "#EF4444"; ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.arc(0, 0, 56 * sc, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+    ctx.fillStyle = "#EF4444";
+    ctx.fillRect(0, -69 * sc, 54 * sc, 26 * sc); ctx.fillRect(0, 43 * sc, 54 * sc, 26 * sc);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.fillRect(54 * sc, -69 * sc, 22 * sc, 26 * sc); ctx.fillRect(54 * sc, 43 * sc, 22 * sc, 26 * sc);
+    ctx.strokeStyle = "#111827"; ctx.lineWidth = 4;
+    ctx.strokeRect(0, -69 * sc, 76 * sc, 26 * sc); ctx.strokeRect(0, 43 * sc, 76 * sc, 26 * sc);
+    ctx.restore();
+
+    for (let f = 0; f < 4; f++) {
+      const u = 1 - ((t * 0.75 + f * 0.25) % 1);
+      const fx = lerp(mx + 86 * sc, x + w - 54 * sc, u);
+      const fy = my + (f - 1.5) * 38 * sc + Math.sin(t * 5 + f) * 5;
+      ctx.fillStyle = f % 2 === 0 ? "#2563EB" : "#FACC15";
+      ctx.beginPath(); ctx.arc(fx, fy, 13 * sc, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#111827"; ctx.lineWidth = 3; ctx.stroke();
+      drawMarkerStroke(ctx, [[mx + 80 * sc, my + (f < 2 ? -56 : 56) * sc], [fx - 14 * sc, fy]], 0.7, { color: "#FACC15", width: 3, seed: 40 + f });
+    }
+
+    if (!compact) {
+      stage.drawChip("1 SHARP PAIN = MAGNETIC PULL", mx + 50 * sc, y + 84, { align: "center", bg: "#EFF6FF", border: "#2563EB", color: "#1D4ED8", size: 18 });
+      stage.drawChip("INBOUND TRUST", x + w * 0.2, y + h - 122, { align: "center", bg: "#DBEAFE", border: "#111827", color: "#1E3A8A", size: 17 });
+    }
+  }
+
+  function drawPanel3Flywheel(ctx, stage, box, compact, t) {
+    const { x, y, w, h } = box;
+    const cx = x + w * 0.5, cy = y + h * (compact ? 0.54 : 0.52);
+    const sc = compact ? 0.58 : Math.min(1.48, Math.min(w / 760, h / 520));
+    drawWatercolorWash(ctx, cx, cy, 310 * sc, 175 * sc, "#FACC15", { layers: 3, alpha: 0.18, seed: 51 });
+
+    const r1 = 106 * sc, r2 = 90 * sc, r3 = 98 * sc;
+    const g1x = cx - 186 * sc, g1y = cy - 12 * sc;
+    const g2x = cx, g2y = cy + 36 * sc;
+    const g3x = cx + 184 * sc, g3y = cy - 14 * sc;
+
+    drawMarkerGear(ctx, g1x, g1y, r1, 14, t * 0.85, "#FACC15", 71);
+    drawMarkerGear(ctx, g2x, g2y, r2, 12, -t * 0.85 * (14 / 12) + 0.25, "#93C5FD", 72);
+    drawMarkerGear(ctx, g3x, g3y, r3, 13, t * 0.85 * (14 / 13), "#FCA5A5", 73);
+
+    if (!compact) {
+      stage.drawChip("1 DEEP VIDEO", g1x, g1y - r1 - 54, { align: "center", bg: "#FEF9C3", border: "#111827", color: "#111827", size: 19 });
+      stage.drawChip("10 SHORT CLIPS", g2x, g2y + r2 + 18, { align: "center", bg: "#DBEAFE", border: "#111827", color: "#1E3A8A", size: 19 });
+      stage.drawChip("1,000 TRUE FANS", g3x, g3y - r3 - 54, { align: "center", bg: "#FEE2E2", border: "#111827", color: "#991B1B", size: 19 });
+      drawRedCurvedArrow(ctx, g1x + 40 * sc, g1y - r1 - 12, g3x - 40 * sc, g3y - r3 - 12, -42 * sc, 1, 89);
+
+      if (w > 1200) {
+        drawSketchCharacter(ctx, x + 150, cy + 55, 1.35, "idea", t, { color: "#111827", accent: "#FACC15" });
+        stage.drawChip("1 HR WEEKLY INPUT", x + 150, cy + 175, { align: "center", bg: "#FEF9C3", border: "#111827", color: "#111827", size: 18 });
+        ["YOUTUBE ESSAY", "X VIRAL THREAD", "REELS & SHORTS", "OWNED EMAIL LIST"].forEach((chName, ci) => {
+          stage.drawChip(chName, x + w - 190, y + 185 + ci * 112, { align: "center", bg: ci % 2 === 0 ? "#EFF6FF" : "#FEF2F2", border: "#111827", color: "#111827", size: 18 });
+        });
+      } else {
+        ["YOUTUBE", "X THREADS", "SHORTS"].forEach((chName, ci) => {
+          stage.drawChip(chName, x + (ci + 0.5) * (w / 3), y + 118, { align: "center", bg: "#EFF6FF", border: "#111827", color: "#1E3A8A", size: 18 });
+        });
+        drawSketchCharacter(ctx, cx, y + h - 175, 1.15, "idea", t, { color: "#111827", accent: "#EF4444" });
+      }
+    }
+  }
+
+  function drawPanel4Equity(ctx, stage, box, compact, t) {
+    const { x, y, w, h } = box;
+    const midY = y + h * 0.56;
+    const sc = compact ? 0.6 : Math.min(1.42, Math.min(w / 780, h / 540));
+    drawWatercolorWash(ctx, x + w * 0.58, midY - 20 * sc, 270 * sc, 160 * sc, "#FACC15", { layers: 3, alpha: 0.22, seed: 95 });
+
+    drawSketchCharacter(ctx, x + w * 0.18, midY + 42 * sc, 1.24 * sc, "celebrate", t, { color: "#111827", accent: "#EF4444" });
+
+    const tx = x + w * 0.42, ty = midY + 48 * sc;
+    const cw = 168 * sc, ch = 104 * sc;
+    ctx.save();
+    ctx.fillStyle = "#92400E";
+    ctx.fillRect(tx - cw * 0.5, ty - ch * 0.5, cw, ch);
+    for (let c = 0; c < 11; c++) {
+      const cx = tx - cw * 0.38 + (c / 10) * cw * 0.76;
+      const cy = ty - ch * 0.55 - Math.sin((c / 10) * Math.PI) * 28 * sc;
+      ctx.fillStyle = "#FACC15";
+      ctx.beginPath(); ctx.arc(cx, cy, 16 * sc, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "#111827"; ctx.lineWidth = 2.8; ctx.stroke();
+    }
+    ctx.strokeStyle = "#111827"; ctx.lineWidth = 4.8;
+    ctx.strokeRect(tx - cw * 0.5, ty - ch * 0.5, cw, ch);
+    ctx.fillStyle = "#FACC15";
+    ctx.fillRect(tx - 14 * sc, ty - 14 * sc, 28 * sc, 30 * sc);
+    ctx.strokeRect(tx - 14 * sc, ty - 14 * sc, 28 * sc, 30 * sc);
+    ctx.restore();
+
+    const gx0 = x + w * 0.58, gx1 = x + w - 54 * sc;
+    const gy0 = midY + 92 * sc, gy1 = y + (compact ? 78 : 118);
+    const expPts = [];
+    for (let i = 0; i <= 20; i++) {
+      const u = i / 20;
+      expPts.push([lerp(gx0, gx1, u), lerp(gy0, gy1, Math.pow(u, 2.3))]);
+    }
+    drawMarkerStroke(ctx, expPts, 1, { color: "#2563EB", width: 7 * sc, seed: 108 });
+    drawRedCurvedArrow(ctx, expPts[14][0], expPts[14][1], gx1, gy1, -12, 1, 112);
+
+    if (!compact) {
+      stage.drawChip("10X AUDIENCE EQUITY · $0 CAC", gx0 + (gx1 - gx0) * 0.32, gy1 + 6, {
+        align: "center", bg: "#FEF9C3", border: "#111827", color: "#111827", size: 20,
+      });
+      stage.drawChip("COMPOUNDING TRUST ASSET", tx, y + 108, {
+        align: "center", bg: "#DBEAFE", border: "#111827", color: "#1E3A8A", size: 19,
+      });
+    }
+  }
+
+  const PANELS = [
+    { num: "01", title: "THE LEAKY BUCKET", foot: "92% Paid Traffic Churns Immediately", accent: "#FEE2E2", draw: drawPanel1Bucket },
+    { num: "02", title: "THE PAIN MAGNET", foot: "Solve 1 Specific Pain -> Organic Pull", accent: "#DBEAFE", draw: drawPanel2Magnet },
+    { num: "03", title: "THE CONTENT FLYWHEEL", foot: "1 Deep Video -> 10 Clips -> 1,000 Fans", accent: "#FEF9C3", draw: drawPanel3Flywheel },
+    { num: "04", title: "COMPOUNDING EQUITY", foot: "Owned Distribution Grows 10x Forever", accent: "#FEF08A", draw: drawPanel4Equity },
+  ];
+
+  function renderSketchnotePanel(ctx, stage, idx, box, compact, t) {
+    const p = PANELS[idx];
+    drawInkBox(ctx, box.x, box.y, box.w, box.h, "#FFFDF9", 17 + idx * 13);
+
+    // Header highlighter band inside panel
+    const headH = compact ? 48 : 60;
+    drawHighlighter(ctx, box.x + 8, box.y + 8, box.w - 16, headH, 1, p.accent, 0.92);
+    drawMarkerStroke(ctx, [[box.x, box.y + headH + 10], [box.x + box.w, box.y + headH + 10]], 1, { color: "#111827", width: 3.2, seed: 5 + idx });
+
+    stage.drawText(`${p.num} · ${p.title}`, box.x + 22, box.y + headH * 0.5 + 8, {
+      size: compact ? 22 : 29, weight: 900, color: "#111827", baseline: "middle", maxWidth: box.w - 44,
+    });
+
+    p.draw(ctx, stage, box, compact, t);
+
+    // Bottom takeaway strip inside panel
+    const footH = compact ? 42 : 52;
+    const fy = box.y + box.h - footH - 8;
+    drawHighlighter(ctx, box.x + 14, fy, box.w - 28, footH, 1, "#FACC15", idx >= 2 ? 0.55 : 0.28);
+    stage.drawText(p.foot, box.x + box.w * 0.5, fy + footH * 0.5, {
+      size: compact ? 18 : 23, weight: 800, family: 'Georgia, "Times New Roman", serif', color: "#111827", align: "center", baseline: "middle", maxWidth: box.w - 40,
+    });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    drawPaperBackground(ctx, W, H, "#FBF9F3", "#111827", 404);
+    drawHalftoneDots(ctx, 0, 0, 320, 220, { color: "rgba(37, 99, 235, 0.08)", spacing: 16 });
+    drawHalftoneDots(ctx, W - 340, H - 260, 340, 260, { color: "rgba(239, 68, 68, 0.08)", spacing: 16 });
+
+    // Top Sketchnote Masthead with Yellow Marker Swipe
+    const mastheads = [
+      "STOP RENTING CLICKS: BUCKET VS MAGNET",
+      "PANEL 03 · SPIN THE CONTENT FLYWHEEL",
+      "PANEL 04 · COMPOUNDING AUDIENCE EQUITY",
+      "THE 4-PANEL CREATOR FLYWHEEL SKETCHNOTE",
+    ];
+    if (isPortrait) {
+      stage.drawChip("RSA SKETCHNOTE #40 · VISUAL STRATEGY", W * 0.5, safe.top - 8, {
+        align: "center", bg: "#111827", border: "#111827", color: "#FACC15", size: 17,
+      });
+      drawHighlighter(ctx, safe.left + 20, safe.top + 48, safe.w - 40, 56, smoothstep(0, 0.6, localT), "#FACC15", 0.72);
+      stage.drawText(mastheads[act], W * 0.5, safe.top + 78, {
+        size: 44, weight: 900, letterSpacing: -1.2, color: "#111827", align: "center", baseline: "middle", maxWidth: safe.w - 16, role: "headline",
+      });
+    } else {
+      stage.drawChip("RSA SKETCHNOTE #40", safe.left, 36, {
+        align: "left", bg: "#111827", border: "#111827", color: "#FACC15", size: 17,
+      });
+      drawHighlighter(ctx, safe.left + 268, 30, 1180, 54, smoothstep(0, 0.6, localT), "#FACC15", 0.72);
+      stage.drawText(mastheads[act], safe.left + 282, 57, {
+        size: 44, weight: 900, letterSpacing: -1.3, color: "#111827", baseline: "middle", maxWidth: 1420, role: "headline",
+      });
+    }
+
+    if (act === 0) {
+      // ACT 0 (0-5s): Rich 2-Panel Comic Spread (Panel 1 Leaky Bucket & Panel 2 Pain Magnet)
+      if (isPortrait) {
+        const b1 = { x: safe.left, y: 274, w: safe.w, h: 604 };
+        const b2 = { x: safe.left, y: 944, w: safe.w, h: 604 };
+        renderSketchnotePanel(ctx, stage, 0, b1, false, t);
+        renderSketchnotePanel(ctx, stage, 1, b2, false, t);
+        drawRedCurvedArrow(ctx, W * 0.5, 882, W * 0.5, 940, 0, smoothstep(0.2, 0.9, localT), 131);
+      } else {
+        const pw = 812, ph = 782, py = 114;
+        const b1 = { x: safe.left, y: py, w: pw, h: ph };
+        const b2 = { x: safe.right - pw, y: py, w: pw, h: ph };
+        renderSketchnotePanel(ctx, stage, 0, b1, false, t);
+        renderSketchnotePanel(ctx, stage, 1, b2, false, t);
+        drawRedCurvedArrow(ctx, b1.x + pw - 12, py + ph * 0.5, b2.x + 12, py + ph * 0.5, -48, smoothstep(0.2, 0.9, localT), 133);
+        stage.drawChip("FLIP!", W * 0.5, py + ph * 0.5 - 12, { align: "center", bg: "#EF4444", border: "#111827", color: "#FFFFFF", size: 19 });
+      }
+    } else if (act === 1 || act === 2) {
+      // ACT 1 (Panel 3 Flywheel) & ACT 2 (Panel 4 Compounding Equity) Hero Camera Pan!
+      const panShift = lerp(act === 1 ? 45 : -45, 0, Easing.easeOutCubic(clamp(localT / 0.65, 0, 1)));
+      stage.useCamera({ x: panShift, zoom: 1.0, t }, () => {
+        const heroBox = isPortrait
+          ? { x: safe.left, y: 278, w: safe.w, h: 1272 }
+          : { x: safe.left, y: 114, w: safe.w, h: 782 };
+        renderSketchnotePanel(ctx, stage, act === 1 ? 2 : 3, heroBox, false, t);
+      });
+    } else {
+      // ACT 3 (15-20s): Full 4-Panel Sketchnote Poster Zoom-Out + Bold Yellow Banner!
+      const zoomOut = lerp(1.06, 1.0, Easing.easeOutCubic(clamp(localT / 0.85, 0, 1)));
+      stage.useCamera({ zoom: zoomOut, t }, () => {
+        if (isPortrait) {
+          const cw = 450, ch = 556, gx = 36, gy = 34;
+          const boxes = [
+            { x: safe.left, y: 274, w: cw, h: ch },
+            { x: safe.left + cw + gx, y: 274, w: cw, h: ch },
+            { x: safe.left, y: 274 + ch + gy, w: cw, h: ch },
+            { x: safe.left + cw + gx, y: 274 + ch + gy, w: cw, h: ch },
+          ];
+          boxes.forEach((bx, idx) => renderSketchnotePanel(ctx, stage, idx, bx, true, t));
+          drawRedCurvedArrow(ctx, boxes[0].x + cw - 8, 550, boxes[1].x + 8, 550, -24, 1, 171);
+          drawRedCurvedArrow(ctx, boxes[2].x + cw - 8, 1140, boxes[3].x + 8, 1140, -24, 1, 175);
+
+          drawInkBox(ctx, safe.left, 1456, safe.w, 92, "#FACC15", 191);
+          stage.drawText("BUILD ONCE · DISTRIBUTE 10X · OWN YOUR EQUITY", W * 0.5, 1502, {
+            size: 28, weight: 900, color: "#111827", align: "center", baseline: "middle", maxWidth: safe.w - 40,
+          });
+        } else {
+          const cw = 840, ch = 344, gy = 26;
+          const boxes = [
+            { x: safe.left, y: 108, w: cw, h: ch },
+            { x: safe.right - cw, y: 108, w: cw, h: ch },
+            { x: safe.left, y: 108 + ch + gy, w: cw, h: ch },
+            { x: safe.right - cw, y: 108 + ch + gy, w: cw, h: ch },
+          ];
+          boxes.forEach((bx, idx) => renderSketchnotePanel(ctx, stage, idx, bx, true, t));
+          drawRedCurvedArrow(ctx, boxes[0].x + cw - 10, 280, boxes[1].x + 10, 280, -26, 1, 181);
+          drawRedCurvedArrow(ctx, boxes[2].x + cw - 10, 650, boxes[3].x + 10, 650, -26, 1, 185);
+
+          drawInkBox(ctx, 210, 844, 1500, 66, "#FACC15", 195);
+          stage.drawText("SKETCHNOTE RULE: BUILD ONCE · SPIN 10 CLIPS · COMPOUND TRUE FANS FOREVER", 960, 877, {
+            size: 27, weight: 900, color: "#111827", align: "center", baseline: "middle", maxWidth: 1440,
+          });
+        }
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.16 });
+    drawStyledCaptions(stage, t, CAPTIONS, "vox_paper");
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "paper", { color: "#FBF9F3" });
+  });
+</script>
+</body>
+</html>

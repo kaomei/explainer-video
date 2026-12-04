@@ -1,20 +1,42 @@
 {
   "id": "exploded-3d",
-  "station": "03-three-worlds",
-  "stationTitleEn": "3D WebGL Dioramas, Globes & Point Clouds",
-  "stationTitleZh": "Three.js 3D 微缩城市、地球与激光点云",
-  "order": 14,
+  "station": "06-science-3d",
+  "stationTitleEn": "Space, Chip Teardowns & Bio-Science",
+  "stationTitleZh": "宇宙奇观、硬件芯片拆解与微观科学",
+  "order": 34,
   "titleEn": "Three.js AI Superchip CAD Teardown",
   "titleZh": "3D 算力芯片五层爆炸解剖图",
   "taglineEn": "5-layer PBR metallic hardware stack—CNC copper fins, dual Tensor dies, 8x HBM3e, CoWoS interposer, PCB & 144 gold BGA pins.",
   "taglineZh": "五层 PBR 金属算力芯片爆炸拆解：CNC 纯铜均热鳍片、双 Tensor 核心、8 颗 HBM3e、硅中介层、绿金基板与 BGA 针脚。",
-  "palette": ["#090D16", "#F59E0B", "#38BDF8", "#10B981", "#E2E8F0"],
+  "palette": [
+    "#090D16",
+    "#F59E0B",
+    "#38BDF8",
+    "#10B981",
+    "#E2E8F0"
+  ],
   "bgm": "editorial_pulse",
-  "bestForEn": ["Semiconductor, GPU & AI hardware launches", "Consumer electronics & industrial CAD teardowns", "Deep-tech engineering & architecture films"],
-  "bestForZh": ["AI 芯片、GPU 与半导体架构发布会", "智能硬件、消费电子内部堆叠拆解片", "硬科技工程原理与散热架构深度科普"],
+  "bestForEn": [
+    "Semiconductor, GPU & AI hardware launches",
+    "Consumer electronics & industrial CAD teardowns",
+    "Deep-tech engineering & architecture films"
+  ],
+  "bestForZh": [
+    "AI 芯片、GPU 与半导体架构发布会",
+    "智能硬件、消费电子内部堆叠拆解片",
+    "硬科技工程原理与散热架构深度科普"
+  ],
   "demoTitleEn": "Inside a 1,200W AI Superchip: 5-Layer CoWoS Architecture Teardown",
   "demoTitleZh": "解剖 1200W 算力怪兽：五层 CoWoS 先进封装 3D 爆炸图",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["5-Layer PBR CAD", "Lithography CanvasTex", "Instanced BGA Matrix", "Spring Y-Explosion"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "5-Layer PBR CAD",
+    "Lithography CanvasTex",
+    "Instanced BGA Matrix",
+    "Spring Y-Explosion"
+  ]
 }

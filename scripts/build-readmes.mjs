@@ -54,7 +54,7 @@ function buildEnglishReadme(styles, stations) {
 <br/>
 
 [![License: MIT](https://img.shields.io/badge/License-MIT%20(100%25%20Commercial--Free)-10b981?style=flat-square)](LICENSE)
-[![Styles](https://img.shields.io/badge/Pure--Code%20Styles-${styles.length}%20(${stations.length}%20Worlds)-38bdf8?style=flat-square)](#the-50-styles-across-10-visual-worlds)
+[![Styles](https://img.shields.io/badge/Pure--Code%20Styles-${styles.length}%20(${stations.length}%20Scenarios)-38bdf8?style=flat-square)](#the-50-styles-across-8-creator-scenarios)
 [![Aspect](https://img.shields.io/badge/Native-16%3A9%20%26%209%3A16-818cf8?style=flat-square)](ARCHITECTURE.md)
 [![Works With](https://img.shields.io/badge/Works%20With-Google%20Antigravity%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f43f5e?style=flat-square)](#30-second-quickstart)
 [![Telegram](https://img.shields.io/badge/Telegram-1%2C000%2B%20Creators-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://telegram.me/stickmanskill)
@@ -151,7 +151,7 @@ Create a 9:16 Shorts explainer in "chalkboard-lecture" or "kinetic-stomp-drums" 
 
 ---
 
-## 🎨 The ${styles.length} Styles Across ${stations.length} Visual Worlds
+## 🎨 The ${styles.length} Styles Across ${stations.length} Creator Scenarios
 
 > Every card below is a **real deterministic code render** — zero stock footage, zero image-generation models. Click any style title to read its \`STYLE.md\` director spec, or [**open the Live 60fps Gallery**](https://kaomei.github.io/explainer-video/) to scrub and switch \`16:9 / 9:16\` in real time!
 
@@ -237,7 +237,7 @@ function buildChineseReadme(styles, stations) {
 <br/>
 
 [![License: MIT](https://img.shields.io/badge/协议-MIT%20(100%25%20免费可商用)-10b981?style=flat-square)](LICENSE)
-[![Styles](https://img.shields.io/badge/纯代码高定风格-${styles.length}%20(${stations.length}%20大视觉世界)-38bdf8?style=flat-square)](#10-大视觉世界--50-套纯代码大片全览)
+[![Styles](https://img.shields.io/badge/纯代码高定风格-${styles.length}%20(${stations.length}%20大应用场景)-38bdf8?style=flat-square)](#8-大应用场景--50-套纯代码大片全览)
 [![Aspect](https://img.shields.io/badge/原生双画幅-16%3A9%20横屏%20%26%209%3A16%20竖屏-818cf8?style=flat-square)](ARCHITECTURE.md)
 [![Works With](https://img.shields.io/badge/完美支持-Google%20Antigravity%20%C2%B7%20Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-f43f5e?style=flat-square)](#30-秒极速上手)
 
@@ -320,7 +320,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## 🎨 ${stations.length} 大视觉世界 × ${styles.length} 套纯代码大片全览
+## 🎨 ${stations.length} 大应用场景 × ${styles.length} 套纯代码大片全览
 
 > 下方所有动图均由本仓库代码 **100% 实机确定性渲染**（零素材拼凑、零生图模型）。点击任意风格名称查看导演规范 \`STYLE.md\`，或前往 [**在线 60fps 交互画廊**](https://kaomei.github.io/explainer-video/) 实时拖拽预览！
 

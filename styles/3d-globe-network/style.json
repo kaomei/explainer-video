@@ -1,20 +1,42 @@
 {
   "id": "3d-globe-network",
-  "station": "03-three-worlds",
-  "stationTitleEn": "3D WebGL Dioramas, Globes & Point Clouds",
-  "stationTitleZh": "Three.js 3D 微缩城市、地球与激光点云",
-  "order": 11,
+  "station": "05-finance-maps",
+  "stationTitleEn": "Finance, Earnings & Geopolitical Maps",
+  "stationTitleZh": "商业财经、财报桑基图与全球沙盘",
+  "order": 28,
   "titleEn": "Three.js Orbital Subsea & Satellite Earth",
   "titleZh": "3D 地球海底光缆与星链轨道网",
   "taglineEn": "Procedural 900-beacon Fibonacci Earth, Fresnel atmosphere halo, great-circle subsea fiber arcs, and orbiting LEO satellites.",
   "taglineZh": "900 点斐波那契大陆信标、菲涅尔大气辉光、海底光缆大圆弧线脉冲与低轨卫星环绕实景运镜。",
-  "palette": ["#040814", "#0EA5E9", "#38BDF8", "#FACC15", "#A855F7"],
+  "palette": [
+    "#040814",
+    "#0EA5E9",
+    "#38BDF8",
+    "#FACC15",
+    "#A855F7"
+  ],
   "bgm": "docu_drone",
-  "bestForEn": ["Global cloud & CDN infrastructure films", "Telecom, subsea cable & satellite explainers", "Geopolitical & cross-border payment stories"],
-  "bestForZh": ["全球云计算与 CDN 骨干网宣传片", "海底光缆、低轨星链与通信科普", "跨境金融清算与全球化基础设施叙事"],
+  "bestForEn": [
+    "Global cloud & CDN infrastructure films",
+    "Telecom, subsea cable & satellite explainers",
+    "Geopolitical & cross-border payment stories"
+  ],
+  "bestForZh": [
+    "全球云计算与 CDN 骨干网宣传片",
+    "海底光缆、低轨星链与通信科普",
+    "跨境金融清算与全球化基础设施叙事"
+  ],
   "demoTitleEn": "How Subsea Fiber & LEO Satellites Carry 99% of Global Traffic",
   "demoTitleZh": "跨越深海与低轨：全球 99% 互联网流量的真实动脉",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Three.js Globe", "Fibonacci 900-Pt", "Fresnel Shader", "3D Great-Circle Arcs"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js Globe",
+    "Fibonacci 900-Pt",
+    "Fresnel Shader",
+    "3D Great-Circle Arcs"
+  ]
 }

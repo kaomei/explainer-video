@@ -1,20 +1,42 @@
 {
   "id": "cyberpunk-glitch",
-  "station": "08-retro",
-  "stationTitleEn": "Retro CRT, VHS Tape, 1-Bit Mac & Pixel Arcade",
-  "stationTitleZh": "复古荧光示波器、VHS 磁带、1-Bit 桌面与像素闯关",
-  "order": 40,
+  "station": "08-creative-brand",
+  "stationTitleEn": "Brand Manifestos, Stop-Motion & Gamified Reels",
+  "stationTitleZh": "品牌宣言、剪纸定格与游戏化破圈大片",
+  "order": 49,
   "titleEn": "High-Voltage Cyber Yellow Glitch HUD",
   "titleZh": "赛博朋克黄黑高压故障快切",
   "taglineEn": "Bold Cyber Yellow #FCEE0A & Void Black diagonal hazard blocks, 45° chamfered industrial typography, cyan neural breach matrix, RGB slice cuts, and cybernetic badge lockup.",
   "taglineZh": "标志性赛博黄 #FCEE0A 与黑曜石斜切警示色块、45° 倒角工业机能排版、青色神经入侵矩阵、RGB 错位快切与赛博徽章定格。",
-  "palette": ["#FCEE0A", "#09090B", "#00F0FF", "#FF003C", "#FFFFFF"],
+  "palette": [
+    "#FCEE0A",
+    "#09090B",
+    "#00F0FF",
+    "#FF003C",
+    "#FFFFFF"
+  ],
   "bgm": "cyber_grid",
-  "bestForEn": ["AI infrastructure, security & high-speed GPU launches", "Cybersecurity, Red-Team & Web3 protocol trailers", "High-energy gaming & hardware benchmark reels"],
-  "bestForZh": ["AI 算力、安全攻防与高性能引擎首发片", "极客黑客松、游戏硬件跑分与快节奏预告片", "高视觉冲击力短视频钩子与品牌宣言"],
+  "bestForEn": [
+    "AI infrastructure, security & high-speed GPU launches",
+    "Cybersecurity, Red-Team & Web3 protocol trailers",
+    "High-energy gaming & hardware benchmark reels"
+  ],
+  "bestForZh": [
+    "AI 算力、安全攻防与高性能引擎首发片",
+    "极客黑客松、游戏硬件跑分与快节奏预告片",
+    "高视觉冲击力短视频钩子与品牌宣言"
+  ],
   "demoTitleEn": "Breach Protocol 99.8%: High-Voltage Neural Throughput",
   "demoTitleZh": "入侵协议 99.8%：高能赛博算力与毫秒级神经同步",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["45° Chamfer Geometry", "Cyber Yellow Hazard", "Hex Breach Matrix", "RGB Slice Glitch"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "45° Chamfer Geometry",
+    "Cyber Yellow Hazard",
+    "Hex Breach Matrix",
+    "RGB Slice Glitch"
+  ]
 }

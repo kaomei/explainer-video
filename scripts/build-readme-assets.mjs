@@ -159,14 +159,14 @@ async function renderStationBanners(browser, stations) {
 }
 
 async function renderHeroCovers(browser, baseUrl, styles) {
-  // Capture 6 radically diverse visual showcase stills (3D, Paper, GLSL Black Hole, 3D Miniature City, Chalkboard, Corkboard)
+  // Capture 6 diverse high-attraction Scenario Flagship stills for the Hero Cover mosaic
   const candidateIds = [
-    "macbook-3d-showcase",
-    "vox-halftone",
-    "blackhole-glsl",
-    "isometric-city-3d",
-    "chalkboard-lecture",
+    "saas-spatial-tour",
+    "year-wrapped-recap",
     "magnates-corkboard",
+    "blackhole-glsl",
+    "mit-chalkboard-pro",
+    "book-3d-summary",
   ].filter((id) => fs.existsSync(path.join(REPO_ROOT, "styles", id, "demo/index.html")));
 
   const stillDataUrls = [];
@@ -205,12 +205,12 @@ async function renderHeroCovers(browser, baseUrl, styles) {
       const title = lang === "zh" ? "Explainer Video" : "Explainer Video";
       const subtitle =
         lang === "zh"
-          ? `一句话直出苹果发布会级 3D 实机片与百万播放讲解视频。内置 ${styles.length} 套高定风格 × 10 大视觉世界（Three.js 3D · GLSL 着色器 · 手绘粉笔 · 探案桌面），原生支持 16:9 & 9:16。`
-          : `Turn any topic or repo into studio-grade 3D product launches & YouTube explainers. ${styles.length} pure-code styles across 10 visual worlds (Three.js, GLSL, Chalk, Vox, Retro), 16:9 & 9:16.`;
+          ? `按 8 大高变现创作场景精选 ${styles.length} 套满版纯代码大片（产品首发 · 爆款竖屏 · AI 教程 · 罪案调查 · 财经沙盘 · 宇宙拆解 · 满版板书拆书），原生 16:9 & 9:16，0 抽卡费。`
+          : `${styles.length} studio-grade pure-code video styles across 8 real-world creator scenarios (SaaS Launches, Viral Shorts, AI Tutorials, True Crime, Finance, 3D Science, Courses & Books).`;
       const chips =
         lang === "zh"
-          ? [`${styles.length} 套纯代码大片`, "Three.js 3D & GLSL", "16:9 & 9:16 双画幅", "Antigravity 侧边栏导演台"]
-          : [`${styles.length} Pure-Code Styles`, "Three.js 3D & GLSL", "16:9 & 9:16 Native", "Antigravity Studio Pane"];
+          ? [`8 大变现场景 × ${styles.length} 套大片`, "Three.js 3D & CSS3 空间玻璃", "16:9 & 9:16 双画幅", "Antigravity 侧边栏导演台"]
+          : [`${styles.length} Styles · 8 Scenarios`, "Three.js 3D & Spatial UI", "16:9 & 9:16 Native", "Antigravity Studio Pane"];
 
       const imgsHtml = stillDataUrls
         .map(

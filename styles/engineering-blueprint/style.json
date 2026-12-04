@@ -1,20 +1,42 @@
 {
   "id": "engineering-blueprint",
-  "station": "04-shaders",
-  "stationTitleEn": "GPU GLSL Shaders & Cosmic Science",
-  "stationTitleZh": "WebGL 着色器光影、天体物理与硬核科普",
-  "order": 20,
+  "station": "06-science-3d",
+  "stationTitleEn": "Space, Chip Teardowns & Bio-Science",
+  "stationTitleZh": "宇宙奇观、硬件芯片拆解与微观科学",
+  "order": 38,
   "titleEn": "Prussian Cyanotype Turbofan CAD",
   "titleZh": "普鲁士蓝工程制图与涡扇引擎剖面",
   "taglineEn": "Authentic Prussian cyanotype drafting sheet with turbofan CAD cross-sections, 9:1 thermal streamlines, meshing 16T:48T gears, and ISO stamps.",
   "taglineZh": "正统普鲁士蓝晒图纸、高涵道比涡扇引擎 CAD 剖面、冷热流线矢量、16T:48T 行星齿轮啮合与工程签章。",
-  "palette": ["#0B2948", "#164270", "#E0F2FE", "#FDE047", "#FB7185"],
+  "palette": [
+    "#0B2948",
+    "#164270",
+    "#E0F2FE",
+    "#FDE047",
+    "#FB7185"
+  ],
   "bgm": "cyber_grid",
-  "bestForEn": ["Aerospace, automotive & hardware teardowns", "Mechanical CAD & systems architecture", "Industrial R&D & manufacturing films"],
-  "bestForZh": ["航空航天、硬科技与机械结构拆解", "工业设计 CAD 与系统工程科普", "高端制造与硬核硬件原理大片"],
+  "bestForEn": [
+    "Aerospace, automotive & hardware teardowns",
+    "Mechanical CAD & systems architecture",
+    "Industrial R&D & manufacturing films"
+  ],
+  "bestForZh": [
+    "航空航天、硬科技与机械结构拆解",
+    "工业设计 CAD 与系统工程科普",
+    "高端制造与硬核硬件原理大片"
+  ],
   "demoTitleEn": "Inside a 9:1 High-Bypass Geared Turbofan",
   "demoTitleZh": "航空工业皇冠：高涵道比齿轮涡扇引擎工程拆解",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Prussian Cyanotype", "Progressive CAD", "16T:48T Epicyclic Mesh", "Aerodynamic Vectors"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Prussian Cyanotype",
+    "Progressive CAD",
+    "16T:48T Epicyclic Mesh",
+    "Aerodynamic Vectors"
+  ]
 }

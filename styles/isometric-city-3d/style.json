@@ -1,20 +1,42 @@
 {
   "id": "isometric-city-3d",
-  "station": "03-three-worlds",
-  "stationTitleEn": "3D WebGL Dioramas, Globes & Point Clouds",
-  "stationTitleZh": "Three.js 3D 微缩城市、地球与激光点云",
-  "order": 12,
+  "station": "05-finance-maps",
+  "stationTitleEn": "Finance, Earnings & Geopolitical Maps",
+  "stationTitleZh": "商业财经、财报桑基图与全球沙盘",
+  "order": 31,
   "titleEn": "Three.js Miniature Smart Supply-Chain City",
   "titleZh": "3D 等距微缩智能城市与物流沙盘",
   "taglineEn": "Sunlit orthographic 3D architectural maquette with spring-popping city blocks, green parks, and autonomous delivery vans.",
   "taglineZh": "晴空暖阳正交等距 3D 建筑沙盘：弹性生长街区、玻璃写字楼、绿地林木与自动驾驶物流车队实时追踪。",
-  "palette": ["#DDF0FF", "#1E293B", "#F97316", "#10B981", "#2563EB"],
+  "palette": [
+    "#DDF0FF",
+    "#1E293B",
+    "#F97316",
+    "#10B981",
+    "#2563EB"
+  ],
   "bgm": "bento_warm",
-  "bestForEn": ["Supply-chain, logistics & fleet SaaS", "Smart city, mobility & urban tech explainers", "E-commerce fulfillment & retail operations"],
-  "bestForZh": ["智能供应链、仓储与车队管理 SaaS", "智慧城市、自动驾驶与出行科技科普", "即时零售、前置仓与履约效率拆解"],
+  "bestForEn": [
+    "Supply-chain, logistics & fleet SaaS",
+    "Smart city, mobility & urban tech explainers",
+    "E-commerce fulfillment & retail operations"
+  ],
+  "bestForZh": [
+    "智能供应链、仓储与车队管理 SaaS",
+    "智慧城市、自动驾驶与出行科技科普",
+    "即时零售、前置仓与履约效率拆解"
+  ],
   "demoTitleEn": "Inside a 14-Minute Autonomous Urban Fulfillment Grid",
   "demoTitleZh": "14 分钟极速送达：微缩沙盘拆解智能城市无人履约网",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Orthographic 3D", "Tilt-Shift Maquette", "Autonomous Fleet Pathing", "3D-Tracked Pins"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Orthographic 3D",
+    "Tilt-Shift Maquette",
+    "Autonomous Fleet Pathing",
+    "3D-Tracked Pins"
+  ]
 }

@@ -1,0 +1,42 @@
+{
+  "id": "ai-benchmark-arena",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Models, Agent Swarms & Code Tutorials",
+  "stationTitleZh": "AI 大模型、Agent 编排与代码教程",
+  "order": 20,
+  "titleEn": "Frontier AI Pareto Scatter & Speed Race",
+  "titleZh": "前沿大模型智商与价格帕累托冲刺榜",
+  "taglineEn": "Illuminated 2D Elo-vs-Cost Pareto Gold Zone scatter arena, rocket-orb frontier curve bend, grouped benchmark speed race, and executive #1 matrix.",
+  "taglineZh": "大模型 Elo 智商与推理成本帕累托黄金象限、新模型冲刺弯曲前沿曲线、SWE/GPQA 极速竞赛条与高管对比矩阵。",
+  "palette": [
+    "#070B14",
+    "#38BDF8",
+    "#F43F5E",
+    "#10B981",
+    "#FACC15"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Frontier LLM & multimodal model release videos",
+    "AI benchmark, Elo & price-performance breakdowns",
+    "Inference engine & GPU throughput comparisons"
+  ],
+  "bestForZh": [
+    "前沿大模型与多模态新品重磅发布",
+    "AI 跑分榜单、Elo 智商与性价比深度横评",
+    "推理加速引擎与 Token 吞吐速度实测对比"
+  ],
+  "demoTitleEn": "Breaking the Intelligence-to-Cost Pareto Frontier",
+  "demoTitleZh": "智商第一、价格直降 92%：冲破大模型帕累托前沿",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Pareto Curve Spline",
+    "Shockwave Scatter",
+    "Grouped Speed Race",
+    "Executive Matrix"
+  ]
+}

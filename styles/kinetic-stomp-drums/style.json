@@ -1,14 +1,20 @@
 {
   "id": "kinetic-stomp-drums",
-  "station": "09-minimal",
-  "stationTitleEn": "Master Kinetic Typography & Minimalist Philosophy",
-  "stationTitleZh": "大师级满版动态字卡、包豪斯与极简认知",
-  "order": 43,
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts, X Threads & Rankings",
+  "stationTitleZh": "爆款竖屏短视频、热帖与竞赛榜",
+  "order": 8,
   "titleEn": "Apple Don't-Blink Percussion Type Slam",
   "titleZh": "鼓点卡点满屏色彩反转暴击字卡",
   "taglineEn": "High-voltage 2.5s full-bleed background color inversions, spring-slamming viewport typography, kinetic sunbursts, and percussion camera punch.",
   "taglineZh": "苹果 Don't Blink 级高燃鼓点卡点、每 2.5 秒满屏高饱和色彩反转、弹簧暴击超大字卡与镜头冲击。",
-  "palette": ["#BEF264", "#09090B", "#2563EB", "#FB7185", "#FFFFFF"],
+  "palette": [
+    "#BEF264",
+    "#09090B",
+    "#2563EB",
+    "#FB7185",
+    "#FFFFFF"
+  ],
   "bgm": "kinetic_drums",
   "bestForEn": [
     "High-voltage product teasers & sizzle openers",
@@ -23,6 +29,14 @@
   "demoTitleEn": "Stop Scrolling. Write One Prompt. Own Your Studio.",
   "demoTitleZh": "停止划走！写下一句提示词，拥有你的 60 帧片场",
   "duration": 18,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Beat Color Inversion", "Spring Type Slam", "Kinetic Sunburst", "Percussion Camera"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Beat Color Inversion",
+    "Spring Type Slam",
+    "Kinetic Sunburst",
+    "Percussion Camera"
+  ]
 }

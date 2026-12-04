@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>29 · Naval Sonar & Strait Chokepoint Command — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, stagger, Easing, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { drawRadialGlow, drawCard, drawLineChart } from "../../runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "sonar-transit", start: 0.0, end: 5.0 },
+    { id: "lane-blockade", start: 5.0, end: 10.0 },
+    { id: "market-shock", start: 10.0, end: 15.0 },
+    { id: "global-matrix", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Twenty-one million barrels a day squeeze through a twenty-one-mile strait." },
+    { start: 5.25, end: 9.75, text: "Seal the two-mile shipping lanes and eight supertankers drop anchor immediately." },
+    { start: 10.25, end: 14.75, text: "Brent crude rockets to one thirty-four while tanker war-risk jumps four hundred percent." },
+    { start: 15.25, end: 19.65, text: "Three maritime chokepoints now govern over fifty million barrels of daily energy." },
+  ];
+
+  const EVENTS = [
+    { t: 0.3, sfx: "ping" }, { t: 2.2, sfx: "ping" }, { t: 5.0, sfx: "shutter" },
+    { t: 5.35, sfx: "riser" }, { t: 6.5, sfx: "ping" }, { t: 10.0, sfx: "impact" },
+    { t: 11.4, sfx: "riser" }, { t: 15.0, sfx: "shutter" }, { t: 16.1, sfx: "ping" },
+  ];
+
+  const C = {
+    sea0: "#041524", bathy1: "#062138", bathy2: "#0A2E4D", bathy3: "#104068",
+    land: "#D4C3A3", landDark: "#B49F7A", red: "#EF4444", amber: "#FACC15", cyan: "#22D3EE",
+  };
+  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+
+  const stage = new ExplainerStage({
+    id: "geopolitics-chokepoint", title: "21 Miles Wide: Inside a Strait of Hormuz Energy Shock",
+    duration: DURATION, fps: 30, bg: C.sea0, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  // 34-vertex Arabian Peninsula + Musandam Horn coastline (normalized [u, v])
+  const ARABIA_POLY = [
+    [-0.08, 1.08], [-0.08, 0.72], [0.04, 0.75], [0.08, 0.77], [0.12, 0.79], [0.16, 0.80], [0.20, 0.79], [0.24, 0.77], [0.28, 0.74],
+    [0.32, 0.71], [0.36, 0.67], [0.40, 0.63], [0.43, 0.58], [0.46, 0.53], [0.49, 0.48], [0.515, 0.43], [0.535, 0.39], [0.552, 0.362],
+    [0.566, 0.372], [0.576, 0.405], [0.572, 0.448], [0.568, 0.49], [0.578, 0.535], [0.595, 0.585], [0.618, 0.635], [0.645, 0.685],
+    [0.68, 0.73], [0.72, 0.77], [0.77, 0.81], [0.82, 0.845], [0.88, 0.88], [0.95, 0.91], [1.08, 0.93], [1.08, 1.08],
+  ];
+
+  // 32-vertex Iranian Plateau & Makran coastline
+  const IRAN_POLY = [
+    [-0.08, -0.08], [-0.08, 0.21], [0.04, 0.24], [0.09, 0.27], [0.14, 0.30], [0.19, 0.325], [0.24, 0.345], [0.29, 0.355],
+    [0.34, 0.352], [0.39, 0.335], [0.43, 0.305], [0.47, 0.272], [0.51, 0.242], [0.55, 0.228], [0.585, 0.242], [0.615, 0.278],
+    [0.64, 0.325], [0.665, 0.372], [0.695, 0.408], [0.73, 0.424], [0.77, 0.422], [0.81, 0.428], [0.85, 0.438], [0.89, 0.446],
+    [0.93, 0.452], [0.97, 0.458], [1.08, 0.465], [1.08, -0.08], [0.75, -0.08], [0.5, -0.08], [0.25, -0.08], [0.08, -0.08],
+  ];
+
+  // Qeshm & Hormuz Islands inside the Strait neck
+  const QESHM_POLY = [[0.435, 0.318], [0.465, 0.295], [0.505, 0.278], [0.538, 0.275], [0.548, 0.288], [0.525, 0.305], [0.488, 0.318], [0.452, 0.325]];
+  const HORMUZ_ISL = [[0.562, 0.262], [0.576, 0.258], [0.582, 0.272], [0.568, 0.279]];
+
+  // 3 Concentric Bathymetric Ocean Depth Contours (#062138, #0A2E4D, #104068)
+  const BATHY_BANDS = [
+    { col: C.bathy1, pts: [[-0.06, 0.27], [0.18, 0.37], [0.38, 0.37], [0.52, 0.285], [0.59, 0.285], [0.66, 0.41], [0.84, 0.47], [1.06, 0.50], [1.06, 0.89], [0.76, 0.77], [0.60, 0.54], [0.555, 0.35], [0.47, 0.47], [0.32, 0.67], [0.14, 0.74], [-0.06, 0.68]] },
+    { col: C.bathy2, pts: [[-0.04, 0.35], [0.22, 0.43], [0.41, 0.41], [0.535, 0.305], [0.585, 0.308], [0.66, 0.45], [0.85, 0.53], [1.06, 0.56], [1.06, 0.82], [0.78, 0.71], [0.62, 0.51], [0.56, 0.342], [0.46, 0.45], [0.30, 0.61], [0.14, 0.66], [-0.04, 0.59]] },
+    { col: C.bathy3, pts: [[0.04, 0.44], [0.26, 0.49], [0.43, 0.44], [0.545, 0.316], [0.58, 0.322], [0.66, 0.48], [0.86, 0.59], [1.06, 0.62], [1.06, 0.75], [0.80, 0.66], [0.63, 0.49], [0.562, 0.336], [0.45, 0.43], [0.28, 0.55], [0.10, 0.57]] },
+  ];
+
+  // Curved Traffic Separation Scheme (TSS) shipping lane spine
+  const SHIPPING_WAYPOINTS = [
+    [0.06, 0.54], [0.18, 0.54], [0.30, 0.50], [0.41, 0.43], [0.49, 0.36],
+    [0.555, 0.326], [0.61, 0.365], [0.68, 0.46], [0.79, 0.57], [0.93, 0.66],
+  ];
+
+  const BRENT_SERIES = [76, 77.4, 79.1, 82.5, 88.0, 96.4, 108.2, 118.6, 126.4, 131.8, 134.0];
+
+  function sampleLane(u, laneOffset = 0) {
+    const scaled = clamp(u, 0, 0.999) * (SHIPPING_WAYPOINTS.length - 1);
+    const idx = Math.floor(scaled);
+    const f = scaled - idx;
+    const p0 = SHIPPING_WAYPOINTS[idx];
+    const p1 = SHIPPING_WAYPOINTS[Math.min(SHIPPING_WAYPOINTS.length - 1, idx + 1)];
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy) || 1;
+    return {
+      u: lerp(p0[0], p1[0], f) + (-dy / len) * laneOffset,
+      v: lerp(p0[1], p1[1], f) + (dx / len) * laneOffset,
+      ang: Math.atan2(dy, dx),
+    };
+  }
+
+  function traceSmoothPoly(ctx, pts, box) {
+    if (!pts.length) return;
+    const toXY = (pt) => [box.x + pt[0] * box.w, box.y + pt[1] * box.h];
+    const first = toXY(pts[0]);
+    ctx.beginPath();
+    ctx.moveTo(first[0], first[1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const cur = toXY(pts[i]);
+      const nxt = toXY(pts[i + 1]);
+      ctx.quadraticCurveTo(cur[0], cur[1], (cur[0] + nxt[0]) * 0.5, (cur[1] + nxt[1]) * 0.5);
+    }
+    const last = toXY(pts[pts.length - 1]);
+    ctx.lineTo(last[0], last[1]);
+    ctx.closePath();
+  }
+
+  function drawTopHeader(chip, headline, accent = C.cyan) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = isPortrait ? safe.top - 4 : safe.top - 14;
+    stage.drawChip(chip, W * 0.5, chipY, {
+      align: "center", bg: "rgba(4, 21, 36, 0.92)", border: withAlpha(accent, 0.72),
+      color: accent, dotColor: accent, size: isPortrait ? 18 : 17, weight: 800, family: MONO,
+    });
+    const headY = chipY + (isPortrait ? 90 : 82);
+    stage.drawText(headline, W * 0.5, headY, {
+      size: isPortrait ? 54 : 62, weight: 900, letterSpacing: -1.6, color: "#F8FAFC",
+      align: "center", maxWidth: safe.w - 24, role: "headline",
+    });
+    return headY;
+  }
+
+  function getMapBox(headY) {
+    const { W, H, isPortrait, safe } = stage;
+    const top = headY + (isPortrait ? 42 : 28);
+    const bot = isPortrait ? H - 332 : H - 140;
+    const w = isPortrait ? safe.w - 8 : Math.min(1680, safe.w - 16);
+    return { x: (W - w) * 0.5, y: top, w, h: bot - top };
+  }
+
+  function drawShipChevron(ctx, x, y, ang, color, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = "#041524";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.lineTo(-10, -7.5);
+    ctx.lineTo(-5.5, 0);
+    ctx.lineTo(-10, 7.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHydrographicChart(box, t, opts = {}) {
+    const { zoom = 1, blockade = 0, dimAlpha = 1 } = opts;
+    const { ctx } = stage;
+    const chokeX = box.x + 0.555 * box.w;
+    const chokeY = box.y + 0.335 * box.h;
+
+    ctx.save();
+    ctx.globalAlpha = dimAlpha;
+    drawCard(ctx, box.x, box.y, box.w, box.h, {
+      radius: 18, fill: C.sea0, stroke: withAlpha(blockade > 0 ? C.red : C.cyan, 0.58), strokeWidth: 2.2,
+    });
+
+    ctx.beginPath();
+    ctx.roundRect(box.x + 2, box.y + 2, box.w - 4, box.h - 4, 16);
+    ctx.clip();
+
+    // Camera zoom around Strait of Hormuz chokepoint
+    ctx.translate(chokeX, chokeY);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-chokeX, -chokeY);
+
+    // 1. 3 Concentric Bathymetric Ocean Depth Contours
+    BATHY_BANDS.forEach((b) => {
+      traceSmoothPoly(ctx, b.pts, box);
+      ctx.fillStyle = b.col;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.16)";
+      ctx.lineWidth = 1.2 / zoom;
+      ctx.stroke();
+    });
+
+    // 2. Lat/Lon Tactical Graticule
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.13)";
+    ctx.lineWidth = 1 / zoom;
+    for (let i = 1; i <= 5; i++) {
+      const gx = box.x + (i / 6) * box.w;
+      ctx.beginPath(); ctx.moveTo(gx, box.y); ctx.lineTo(gx, box.y + box.h); ctx.stroke();
+    }
+    for (let j = 1; j <= 4; j++) {
+      const gy = box.y + (j / 5) * box.h;
+      ctx.beginPath(); ctx.moveTo(box.x, gy); ctx.lineTo(box.x + box.w, gy); ctx.stroke();
+    }
+
+    // 3. Smooth 30+ Vertex Landmasses, Islands & Engraved Cartographic Labels
+    [ARABIA_POLY, IRAN_POLY, QESHM_POLY, HORMUZ_ISL].forEach((poly) => {
+      traceSmoothPoly(ctx, poly, box);
+      ctx.fillStyle = C.land;
+      ctx.fill();
+      ctx.strokeStyle = C.landDark;
+      ctx.lineWidth = 3 / zoom;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.2 / zoom;
+      ctx.stroke();
+    });
+    [
+      ["IRANIAN PLATEAU", 0.73, 0.18, "rgba(4,21,36,0.58)"],
+      ["ARABIAN PENINSULA · UAE / OMAN", 0.44, 0.80, "rgba(4,21,36,0.58)"],
+      ["MUSANDAM", 0.54, 0.49, "rgba(4,21,36,0.68)"],
+      ["PERSIAN GULF", 0.21, 0.50, "rgba(34,211,238,0.48)"],
+      ["GULF OF OMAN", 0.82, 0.64, "rgba(34,211,238,0.48)"],
+    ].forEach(([lbl, lu, lv, col]) => {
+      stage.drawText(lbl, box.x + lu * box.w, box.y + lv * box.h, {
+        size: Math.round(20 / Math.sqrt(zoom)), weight: 900, letterSpacing: 2.5, family: MONO, color: col, align: "center", decorative: true,
+      });
+    });
+
+    // 4. Shipping Channel Guide Lanes (2-mile Inbound / Outbound TSS)
+    [-0.012, 0.012].forEach((off, li) => {
+      ctx.save();
+      ctx.setLineDash([8 / zoom, 6 / zoom]);
+      ctx.strokeStyle = blockade > 0 ? withAlpha(C.red, 0.55) : withAlpha(C.cyan, li === 0 ? 0.55 : 0.38);
+      ctx.lineWidth = 2 / zoom;
+      ctx.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const pt = sampleLane(s / 40, off);
+        const px = box.x + pt.u * box.w, py = box.y + pt.v * box.h;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 5. Rotating Cyan Naval Sonar OR Crimson Naval Exclusion Zone
+    const sonarR = Math.min(box.w, box.h) * 0.36;
+    if (blockade <= 0) {
+      const sweepAng = (t * 1.45) % TAU;
+      [0.35, 0.68, 1.0].forEach((rk) => {
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.24)";
+        ctx.lineWidth = 1.4 / zoom;
+        ctx.beginPath(); ctx.arc(chokeX, chokeY, sonarR * rk, 0, TAU); ctx.stroke();
+      });
+      ctx.save();
+      ctx.translate(chokeX, chokeY);
+      ctx.rotate(sweepAng);
+      const cone = ctx.createLinearGradient(0, 0, sonarR, 0);
+      cone.addColorStop(0, "rgba(34, 211, 238, 0.42)");
+      cone.addColorStop(1, "rgba(34, 211, 238, 0.03)");
+      ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, sonarR, -0.48, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = C.cyan;
+      ctx.lineWidth = 2.5 / zoom;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sonarR, 0); ctx.stroke();
+      ctx.restore();
+
+      // 10 Moving VLCC Supertanker Chevrons + Dotted Wake Trails
+      for (let i = 0; i < 10; i++) {
+        const eastbound = i % 2 === 0;
+        const rawU = (i * 0.1 + t * (eastbound ? 0.055 : -0.048) + 2) % 1;
+        const off = eastbound ? 0.013 : -0.013;
+        const head = sampleLane(rawU, off);
+        for (let w = 1; w <= 6; w++) {
+          const wk = sampleLane(clamp(rawU + (eastbound ? -w : w) * 0.012, 0.02, 0.98), off);
+          ctx.fillStyle = withAlpha(eastbound ? C.cyan : C.amber, (1 - w / 7) * 0.65);
+          ctx.beginPath();
+          ctx.arc(box.x + wk.u * box.w, box.y + wk.v * box.h, 2.4 / zoom, 0, TAU);
+          ctx.fill();
+        }
+        drawShipChevron(
+          ctx, box.x + head.u * box.w, box.y + head.v * box.h,
+          eastbound ? head.ang : head.ang + Math.PI, eastbound ? C.cyan : C.amber, 1.05 / Math.sqrt(zoom)
+        );
+      }
+    } else {
+      // Act 1: Pulsing Crimson Naval Exclusion Zone Ring + 4 Warning Beacons + 8 Halted Supertankers
+      const zoneR = Math.min(box.w, box.h) * 0.16 * blockade;
+      const pulse = (t * 1.6) % 1;
+      ctx.fillStyle = withAlpha(C.red, 0.22);
+      ctx.beginPath(); ctx.arc(chokeX, chokeY, zoneR, 0, TAU); ctx.fill();
+      ctx.save();
+      ctx.setLineDash([10 / zoom, 6 / zoom]);
+      ctx.strokeStyle = C.red;
+      ctx.lineWidth = 3.5 / zoom;
+      ctx.beginPath(); ctx.arc(chokeX, chokeY, zoneR, t * 0.5, t * 0.5 + TAU); ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = withAlpha(C.red, (1 - pulse) * 0.85);
+      ctx.lineWidth = 2.5 / zoom;
+      ctx.beginPath(); ctx.arc(chokeX, chokeY, zoneR * (1 + pulse * 0.55), 0, TAU); ctx.stroke();
+
+      // 4 Flashing Warning Beacons on perimeter
+      for (let b = 0; b < 4; b++) {
+        const ba = (b / 4) * TAU + 0.4;
+        const bx = chokeX + Math.cos(ba) * zoneR, by = chokeY + Math.sin(ba) * zoneR;
+        ctx.fillStyle = Math.sin(t * 14 + b) > 0 ? C.red : C.amber;
+        ctx.beginPath(); ctx.arc(bx, by, 6.5 / zoom, 0, TAU); ctx.fill();
+      }
+
+      // 8 Anchored Supertankers halted outside Exclusion Zone
+      const HALT_POS = [0.35, 0.39, 0.43, 0.46, 0.65, 0.69, 0.73, 0.77];
+      HALT_POS.forEach((uPos, idx) => {
+        const east = idx < 4;
+        const pt = sampleLane(uPos, east ? 0.015 : -0.015);
+        const sx = box.x + pt.u * box.w, sy = box.y + pt.v * box.h;
+        ctx.strokeStyle = withAlpha(C.amber, 0.55);
+        ctx.lineWidth = 1.6 / zoom;
+        ctx.beginPath(); ctx.arc(sx, sy, 14 / zoom, 0, TAU); ctx.stroke();
+        drawShipChevron(ctx, sx, sy, east ? pt.ang : pt.ang + Math.PI, C.amber, 0.95 / Math.sqrt(zoom));
+      });
+    }
+    ctx.restore();
+  }
+
+  function drawAct2MarketOverlay(box, localT) {
+    const { ctx, isPortrait } = stage;
+    const gap = 26;
+    const c1 = isPortrait
+      ? { x: box.x, y: box.y, w: box.w, h: (box.h - gap) * 0.52 }
+      : { x: box.x, y: box.y, w: (box.w - gap) * 0.54, h: box.h };
+    const c2 = isPortrait
+      ? { x: box.x, y: c1.y + c1.h + gap, w: box.w, h: (box.h - gap) * 0.48 }
+      : { x: c1.x + c1.w + gap, y: box.y, w: (box.w - gap) * 0.46, h: box.h };
+
+    // Left / Top: Brent Crude Live Price Spike ($76 -> $134/bbl)
+    drawCard(ctx, c1.x, c1.y, c1.w, c1.h, {
+      radius: 18, fill: "rgba(4, 21, 36, 0.93)", stroke: withAlpha(C.red, 0.72), strokeWidth: 2.2, accentTop: C.red,
+    });
+    const chartP = Easing.easeOutCubic(clamp(localT / 2.6, 0, 1));
+    const curPrice = lerp(76, 134, chartP);
+    stage.drawText("BRENT CRUDE FUTURES · LIVE SHOCK", c1.x + 28, c1.y + 44, {
+      size: 19, weight: 800, family: MONO, color: "#FCA5A5", maxWidth: c1.w - 56,
+    });
+    stage.drawText(`$${curPrice.toFixed(2)} / BBL`, c1.x + 28, c1.y + 102, {
+      size: isPortrait ? 46 : 54, weight: 900, family: SANS, color: "#FFFFFF", maxWidth: c1.w - 56,
+    });
+
+    const chBox = { x: c1.x + 32, y: c1.y + 136, w: c1.w - 64, h: c1.h - 206 };
+    drawLineChart(ctx, stage, chBox, BRENT_SERIES, chartP, {
+      color: C.red, fillTopAlpha: 0.36, lineWidth: 5, minVal: 68, maxVal: 142,
+      labels: ["D-0", "H+4", "H+12", "H+24", "H+48"],
+      formatTip: (v) => `$${Math.round(v)}/bbl`, tipBg: "#041524",
+    });
+
+    // Right / Bottom: LNG Tanker War-Risk Insurance Surge (+420%)
+    drawCard(ctx, c2.x, c2.y, c2.w, c2.h, {
+      radius: 18, fill: "rgba(4, 21, 36, 0.93)", stroke: withAlpha(C.amber, 0.72), strokeWidth: 2.2, accentTop: C.amber,
+    });
+    const surgePct = Math.round(lerp(40, 420, chartP));
+    stage.drawText("LNG & VLCC WAR-RISK INSURANCE", c2.x + 28, c2.y + 44, {
+      size: 19, weight: 800, family: MONO, color: C.amber, maxWidth: c2.w - 56,
+    });
+    stage.drawText(`+${surgePct}% SURGE`, c2.x + 28, c2.y + 104, {
+      size: isPortrait ? 46 : 56, weight: 900, family: SANS, color: C.amber, maxWidth: c2.w - 56,
+    });
+
+    const rows = [
+      { k: "PRE-BLOCKADE HULL RATE", v: "$0.35M / VOYAGE", ratio: 0.22, col: C.cyan },
+      { k: "STRAIT WAR-RISK PREMIUM", v: "$1.82M / VOYAGE", ratio: chartP, col: C.red },
+      { k: "CAPE REROUTE DELAY", v: "+14.5 SAILING DAYS", ratio: 0.78 * chartP, col: C.amber },
+    ];
+    const startY = c2.y + (isPortrait ? 140 : 162);
+    const rowStep = (c2.h - (isPortrait ? 162 : 196)) / 3;
+    rows.forEach((r, i) => {
+      const ry = startY + i * rowStep;
+      stage.drawText(`${r.k} · ${r.v}`, c2.x + 28, ry + 18, {
+        size: isPortrait ? 18 : 19, weight: 800, family: MONO, color: "#E2E8F0", maxWidth: c2.w - 56,
+      });
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.09)";
+      ctx.beginPath(); ctx.roundRect(c2.x + 28, ry + 30, c2.w - 56, 22, 8); ctx.fill();
+      ctx.fillStyle = r.col;
+      ctx.beginPath(); ctx.roundRect(c2.x + 28, ry + 30, Math.max(12, (c2.w - 56) * r.ratio), 22, 8); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawAct3Scorecard(box, localT, t) {
+    const { ctx, isPortrait } = stage;
+    const straits = [
+      { name: "STRAIT OF HORMUZ", reg: "PERSIAN GULF -> OMAN", flow: "21.0M BBL/D", share: "20% WORLD OIL + LNG", risk: 96, status: "CRITICAL BLOCKADE", col: C.red },
+      { name: "STRAIT OF MALACCA", reg: "INDIAN OCEAN -> PACIFIC", flow: "23.7M BBL/D", share: "ASIA ENERGY ARTERY", risk: 78, status: "CONGESTION ALERT", col: C.amber },
+      { name: "BAB EL-MANDEB", reg: "RED SEA -> SUEZ CANAL", flow: "8.8M BBL/D", share: "EUROPE REROUTE ZONE", risk: 88, status: "HIGH THREAT", col: C.red },
+    ];
+    const gap = 22;
+    const barH = 62;
+    const gridH = box.h - barH - 20;
+
+    straits.forEach((st, i) => {
+      const ep = stagger(localT, i, 0.06, 0.14, 0.55);
+      const cw = isPortrait ? box.w : (box.w - gap * 2) / 3;
+      const ch = isPortrait ? (gridH - gap * 2) / 3 : gridH;
+      const cx = isPortrait ? box.x : box.x + i * (cw + gap);
+      const cy = isPortrait ? box.y + i * (ch + gap) : box.y + (1 - ep) * 22;
+
+      drawCard(ctx, cx, cy, cw, ch, {
+        radius: 18, fill: "rgba(6, 33, 56, 0.94)", stroke: withAlpha(st.col, 0.72), strokeWidth: 2.2, accentTop: st.col, alpha: ep,
+      });
+
+      // Mini tactical radar emblem in top-right of card
+      const rx = cx + cw - 52, ry = cy + 52;
+      ctx.save();
+      ctx.globalAlpha = ep;
+      ctx.strokeStyle = withAlpha(st.col, 0.45);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(rx, ry, 26, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + Math.cos(t * 2 + i) * 26, ry + Math.sin(t * 2 + i) * 26); ctx.stroke();
+      ctx.restore();
+
+      stage.drawText(st.reg, cx + 26, cy + 40, { size: 17, weight: 800, family: MONO, color: C.cyan, maxWidth: cw - 96, alpha: ep });
+      stage.drawText(st.name, cx + 26, cy + (isPortrait ? 82 : 90), { size: isPortrait ? 32 : 34, weight: 900, family: SANS, color: "#FFFFFF", maxWidth: cw - 96, alpha: ep });
+      stage.drawText(st.flow, cx + 26, cy + (isPortrait ? 138 : 172), { size: isPortrait ? 42 : 52, weight: 900, family: SANS, color: st.col, maxWidth: cw - 52, alpha: ep });
+      stage.drawText(st.share, cx + 26, cy + (isPortrait ? 178 : 222), { size: 19, weight: 700, family: MONO, color: C.land, maxWidth: cw - 52, alpha: ep });
+
+      const meterY = cy + ch - (isPortrait ? 54 : 78);
+      ctx.save();
+      ctx.globalAlpha = ep;
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.beginPath(); ctx.roundRect(cx + 26, meterY, cw - 52, 16, 8); ctx.fill();
+      ctx.fillStyle = st.col;
+      ctx.beginPath(); ctx.roundRect(cx + 26, meterY, (cw - 52) * (st.risk / 100) * ep, 16, 8); ctx.fill();
+      ctx.restore();
+
+      stage.drawText(`${st.status} · RISK ${st.risk}/100`, cx + 26, meterY - 12, {
+        size: 17, weight: 800, family: MONO, color: "#F8FAFC", maxWidth: cw - 52, alpha: ep,
+      });
+    });
+
+    const fy = box.y + box.h - barH;
+    drawCard(ctx, box.x, fy, box.w, barH, { radius: 12, fill: "#062138", stroke: withAlpha(C.cyan, 0.45), strokeWidth: 1.5 });
+    stage.drawText("COMBINED EXPOSURE: 53.5M BBL/DAY SEABORNE CRUDE & LNG · GLOBAL MARITIME COMMAND", box.x + box.w * 0.5, fy + barH * 0.52, {
+      size: isPortrait ? 17 : 20, weight: 800, family: MONO, color: C.amber, align: "center", baseline: "middle", maxWidth: box.w - 40,
+    });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    ctx.fillStyle = C.sea0;
+    ctx.fillRect(0, 0, W, H);
+    drawRadialGlow(ctx, W * 0.5, H * 0.45, Math.max(W, H) * 0.58, act === 1 ? C.red : C.cyan, 0.16);
+
+    if (act === 0) {
+      const headY = drawTopHeader("NAVAL SONAR SEA CHART · 26°34'N 56°15'E", "21.0M BBL/DAY · 20% of World Oil", C.cyan);
+      const box = getMapBox(headY);
+      drawHydrographicChart(box, t, { zoom: 1.0, blockade: 0 });
+
+      // Tactical HUD callouts inside sea chart corners
+      drawCard(ctx, box.x + 22, box.y + 22, isPortrait ? 390 : 430, 74, {
+        radius: 12, fill: "rgba(4, 21, 36, 0.88)", stroke: withAlpha(C.cyan, 0.6), strokeWidth: 1.5,
+      });
+      stage.drawText("STRAIT WIDTH: 21 NM · 10 VLCC ACTIVE", box.x + 42, box.y + 60, {
+        size: 19, weight: 800, family: MONO, color: C.cyan, maxWidth: isPortrait ? 350 : 390,
+      });
+
+      drawCard(ctx, box.x + 22, box.y + box.h - 88, isPortrait ? box.w - 44 : 520, 66, {
+        radius: 12, fill: "rgba(4, 21, 36, 0.9)", stroke: withAlpha(C.amber, 0.6), strokeWidth: 1.5,
+      });
+      stage.drawText("PERSIAN GULF -> GULF OF OMAN ARTERY", box.x + 42, box.y + box.h - 48, {
+        size: 19, weight: 800, family: MONO, color: C.land, maxWidth: isPortrait ? box.w - 84 : 480,
+      });
+    } else if (act === 1) {
+      const headY = drawTopHeader("NAVAL EXCLUSION ZONE · 2-MILE SHIPPING LANES", "Blockade Halts 8 Supertankers", C.red);
+      const box = getMapBox(headY);
+      const zoom = lerp(1.0, 1.7, Easing.easeInOutCubic(clamp(localT / 1.35, 0, 1)));
+      const blk = Easing.easeOutCubic(clamp((localT - 0.25) / 0.85, 0, 1));
+      drawHydrographicChart(box, t, { zoom, blockade: blk });
+
+      drawCard(ctx, box.x + 24, box.y + box.h - 92, box.w - 48, 68, {
+        radius: 12, fill: "rgba(69, 10, 10, 0.9)", stroke: C.red, strokeWidth: 2,
+      });
+      stage.drawText("EXCLUSION PERIMETER ACTIVE · 1.7X LANE LOCK · 8 VLCC ANCHORED", box.x + box.w * 0.5, box.y + box.h - 56, {
+        size: isPortrait ? 18 : 21, weight: 900, family: MONO, color: "#FEF08A", align: "center", baseline: "middle", maxWidth: box.w - 80,
+      });
+    } else if (act === 2) {
+      const headY = drawTopHeader("COMMODITY & WAR-RISK SHOCKWAVE · LIVE", "Brent $134 & +420% Insurance", C.amber);
+      const box = getMapBox(headY);
+      drawHydrographicChart(box, t, { zoom: 1.35, blockade: 1, dimAlpha: 0.28 });
+      drawAct2MarketOverlay(box, localT);
+    } else {
+      const headY = drawTopHeader("GLOBAL MARITIME SECURITY · RISK SCORECARD", "3 Global Chokepoints Matrix", C.cyan);
+      const box = getMapBox(headY);
+      drawAct3Scorecard(box, localT, t);
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.4, scanlines: 0.03 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow");
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#22D3EE", window: 0.2 });
+  });
+</script>
+</body>
+</html>

@@ -1,20 +1,42 @@
 {
   "id": "bloomberg-quant",
-  "station": "06-finance",
-  "stationTitleEn": "Wall Street Quant, Geopolitics & Empires",
-  "stationTitleZh": "华尔街多屏量化、地缘海峡与商业帝国",
-  "order": 26,
+  "station": "05-finance-maps",
+  "stationTitleEn": "Finance, Earnings & Geopolitical Maps",
+  "stationTitleZh": "商业财经、财报桑基图与全球沙盘",
+  "order": 27,
   "titleEn": "Multi-Pane Institutional Trading Desk",
   "titleZh": "华尔街四屏量化交易终端",
   "taglineEn": "Amber-on-obsidian multi-pane terminal chrome, live OHLC candlesticks, Level-2 liquidity depth walls, gamma squeeze curves, and Sharpe attribution.",
   "taglineZh": "经典黑底琥珀金华尔街四屏交易台、实时 K 线量价突破、Level-2 买卖盘流动性深度墙、期权 Gamma 逼空曲线与夏普归因矩阵。",
-  "palette": ["#05080D", "#F59E0B", "#10B981", "#EF4444", "#38BDF8"],
+  "palette": [
+    "#05080D",
+    "#F59E0B",
+    "#10B981",
+    "#EF4444",
+    "#38BDF8"
+  ],
   "bgm": "cyber_grid",
-  "bestForEn": ["Quantitative finance & hedge fund explainers", "Market microstructure & options flow breakdowns", "Earnings, macro rates & trading strategy recaps"],
-  "bestForZh": ["量化交易与对冲基金策略拆解", "市场微观结构与期权资金流复盘", "美股财报、宏观利率与交易系统演示"],
+  "bestForEn": [
+    "Quantitative finance & hedge fund explainers",
+    "Market microstructure & options flow breakdowns",
+    "Earnings, macro rates & trading strategy recaps"
+  ],
+  "bestForZh": [
+    "量化交易与对冲基金策略拆解",
+    "市场微观结构与期权资金流复盘",
+    "美股财报、宏观利率与交易系统演示"
+  ],
   "demoTitleEn": "Inside a Multi-Billion Quantitative Gamma Squeeze",
   "demoTitleZh": "拆解华尔街百亿级量化 Gamma 逼空微观机制",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["4-Pane Terminal UI", "L2 Depth Ladder", "Convex Gamma Curve", "Live Ticker Chrome"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "4-Pane Terminal UI",
+    "L2 Depth Ladder",
+    "Convex Gamma Curve",
+    "Live Ticker Chrome"
+  ]
 }

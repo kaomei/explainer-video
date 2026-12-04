@@ -1,20 +1,42 @@
 {
   "id": "quantum-fluid-shader",
-  "station": "04-shaders",
-  "stationTitleEn": "GPU GLSL Shaders & Cosmic Science",
-  "stationTitleZh": "WebGL 着色器光影、天体物理与硬核科普",
-  "order": 18,
+  "station": "08-creative-brand",
+  "stationTitleEn": "Brand Manifestos, Stop-Motion & Gamified Reels",
+  "stationTitleZh": "品牌宣言、剪纸定格与游戏化破圈大片",
+  "order": 45,
   "titleEn": "GLSL Iridescent Liquid Metal & Wavefield",
   "titleZh": "GLSL 液态流光与量子干涉场",
   "taglineEn": "Domain-warped FBM iridescent liquid silk morphing into dual-source quantum wave interference with frosted AI keynote typography.",
   "taglineZh": "域扭曲 FBM 炫彩液态金属平滑演化为双源量子波干涉场，叠加超净毛玻璃大模型发布视觉。",
-  "palette": ["#050816", "#00F5D4", "#7B2CBF", "#FF007F", "#F8FAFC"],
+  "palette": [
+    "#050816",
+    "#00F5D4",
+    "#7B2CBF",
+    "#FF007F",
+    "#F8FAFC"
+  ],
   "bgm": "minimal_zen",
-  "bestForEn": ["Frontier AI & foundation model launches", "Quantum computing & research keynotes", "Luxury deep-tech brand anthem films"],
-  "bestForZh": ["前沿大模型与推理引擎官宣片", "量子计算与科研突破发布会", "高定科技品牌概念视觉短片"],
+  "bestForEn": [
+    "Frontier AI & foundation model launches",
+    "Quantum computing & research keynotes",
+    "Luxury deep-tech brand anthem films"
+  ],
+  "bestForZh": [
+    "前沿大模型与推理引擎官宣片",
+    "量子计算与科研突破发布会",
+    "高定科技品牌概念视觉短片"
+  ],
   "demoTitleEn": "Frontier Model v4 — Quantum Wave Architecture",
   "demoTitleZh": "Frontier v4 旗舰模型发布：液态流光与量子相干",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Domain-Warped FBM", "Wave Interference", "Fresnel Iridescence", "Frosted Keynote UI"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Domain-Warped FBM",
+    "Wave Interference",
+    "Fresnel Iridescence",
+    "Frosted Keynote UI"
+  ]
 }

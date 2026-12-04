@@ -1,20 +1,42 @@
 {
   "id": "magnates-corkboard",
-  "station": "02-editorial",
-  "stationTitleEn": "Investigative Print & Crime Desk",
-  "stationTitleZh": "深度调查报刊、探案软木板与丝网画报",
-  "order": 7,
-  "titleEn": "Crime & Money Corkboard Thriller",
-  "titleZh": "商业罪案软木板宝丽来红线推演",
-  "taglineEn": "Dark mahogany detective corkboard, moving tungsten flashlight cone, pinned Polaroid silhouettes, taut crimson yarn, and federal indictment stamps.",
-  "taglineZh": "深色红木探案软木板、动态手电筒聚光灯锥、图钉宝丽来剪影、紧绷红线追踪与联邦起诉红章。",
-  "palette": ["#231710", "#D97706", "#DC2626", "#FAF7F0", "#FDE047"],
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, True Crime & Biographies",
+  "stationTitleZh": "深度商业调查、罪案悬疑与传记纪实",
+  "order": 22,
+  "titleEn": "True-Crime Corkboard & Polaroid Trail",
+  "titleZh": "罪案软木板宝丽来与红毛线探案",
+  "taglineEn": "Full-board 5-Polaroid detective corkboard, tungsten flashlight sweep, taut crimson yarn trail, spinning leaked-call micro-cassette, and SEIZED BY DOJ stamp.",
+  "taglineZh": "全画幅五张宝丽来物证软木板、钨丝手电筒扫光、紧绷红毛线追踪、旋转泄密录音磁带与联邦查封红章。",
+  "palette": [
+    "#2A1A11",
+    "#D97706",
+    "#DC2626",
+    "#FAF7F0",
+    "#FDE047"
+  ],
   "bgm": "docu_drone",
-  "bestForEn": ["Financial fraud & corporate collapse docs", "True-crime & investigative deep dives", "Startup scandal & forensic money trails"],
-  "bestForZh": ["商业欺诈与巨头崩盘纪录片", "悬疑探案与深度幕后调查", "独角兽暴雷与离岸资金追踪"],
-  "demoTitleEn": "Anatomy of a $3.4B Offshore Vanishing Act",
-  "demoTitleZh": "34 亿美元离岸蒸发案：探案红线全推演",
+  "bestForEn": [
+    "Financial fraud & unicorn scandal investigations",
+    "True-crime & forensic money-trail documentaries",
+    "Corporate collapse & whistleblower deep dives"
+  ],
+  "bestForZh": [
+    "百亿金融欺诈与独角兽暴雷起底",
+    "真实罪案悬疑与离岸资金链追踪",
+    "商业帝国崩塌与吹哨人内幕纪实"
+  ],
+  "demoTitleEn": "Inside the $3.42 Billion Midnight Vanishing Act",
+  "demoTitleZh": "34.2 亿美元午夜蒸发案：探案软木板全链条还原",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Flashlight Cone", "Polaroid Evidence", "Red Yarn Rig", "Detective Camera"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "5-Polaroid Board",
+    "Tungsten Flashlight",
+    "Spinning Cassette",
+    "Red Yarn Web"
+  ]
 }

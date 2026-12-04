@@ -1,0 +1,42 @@
+{
+  "id": "split-timeline-heist",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, True Crime & Biographies",
+  "stationTitleZh": "深度商业调查、罪案悬疑与传记纪实",
+  "order": 26,
+  "titleEn": "Multi-Cam Crisis Countdown Split-Screen",
+  "titleZh": "奈飞级三屏同步毫秒倒计时危机复盘",
+  "taglineEn": "Relentless crimson millisecond T-minus clock above three synchronized 3D glass surveillance feeds—transponder radar, control-room audio spectrogram, and liquidity reserve—ending in a forensic timeline freeze.",
+  "taglineZh": "顶部猩红毫秒级倒计时统筹三路同步监控分屏（航迹应答机雷达、控制室声谱波形、流动性核心压力柱），最终定格为四分钟危机崩盘时间轴。",
+  "palette": [
+    "#07090E",
+    "#EF4444",
+    "#FACC15",
+    "#38BDF8",
+    "#10B981"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Financial crash & bank-run reconstructions",
+    "Aviation, maritime & infrastructure crisis docs",
+    "Cybersecurity breach & outage post-mortems"
+  ],
+  "bestForZh": [
+    "金融闪崩与挤兑危机毫秒级复盘",
+    "航空航海与重大工程事故纪实",
+    "网络安全攻防与宕机事故溯源"
+  ],
+  "demoTitleEn": "Zero Hour: Anatomy of a 4-Minute Systemic Meltdown",
+  "demoTitleZh": "零点危机：四分钟系统级连环熔断全复盘",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "DOM Split-Screen",
+    "Millisecond Clock",
+    "3D Glass Monitors",
+    "Forensic Timeline"
+  ]
+}

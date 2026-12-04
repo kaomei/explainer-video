@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>41 · Infinite-Canvas Glowing Mindmap Tour — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, spring, createRng, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawTechGrid, drawDotGrid, drawRadialGlow, drawCard, drawFlowEdge } from "/core/runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "graph-wide", start: 0, end: 5.0 },
+    { id: "branch-cyan", start: 5.0, end: 10.0 },
+    { id: "branch-emerald", start: 10.0, end: 15.0 },
+    { id: "synthesis-ring", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Map complex mental models across an infinite, living knowledge canvas." },
+    { start: 5.2, end: 9.75, text: "Step one: strip away inherited analogies and question every industry myth." },
+    { start: 10.2, end: 14.75, text: "Step two: isolate the physics floor—$80 of raw atoms inside a $600 battery." },
+    { start: 15.2, end: 19.65, text: "Reconnect every axiom to engineer a ten-times breakthrough from scratch." },
+  ];
+
+  const EVENTS = [
+    { t: 0.25, sfx: "sub_hit" }, { t: 1.1, sfx: "ping" },
+    { t: 5.0, sfx: "whoosh" }, { t: 6.1, sfx: "pop" },
+    { t: 10.0, sfx: "whoosh" }, { t: 11.1, sfx: "ping" },
+    { t: 15.0, sfx: "sub_hit" }, { t: 16.2, sfx: "chime" },
+  ];
+
+  const PALETTE = { bg: "#080C16", violet: "#8B5CF6", cyan: "#38BDF8", emerald: "#10B981", gold: "#F59E0B" };
+
+  const stage = new ExplainerStage({
+    id: "mindmap-infinite-canvas",
+    title: "First-Principles Engine: Strip Analogies to Find the $80/kWh Floor",
+    duration: DURATION,
+    fps: 30,
+    bg: PALETTE.bg,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  // Deterministic ambient canvas dust motes
+  const rng = createRng(4107);
+  const MOTES = Array.from({ length: 44 }, () => ({
+    ux: rng(),
+    uy: rng(),
+    r: 1.2 + rng() * 2.4,
+    spd: 0.35 + rng() * 0.85,
+    ph: rng() * TAU,
+    col: [PALETTE.violet, PALETTE.cyan, PALETTE.emerald, PALETTE.gold][Math.floor(rng() * 4)],
+  }));
+
+  function buildGraphLayout(W, H, isPortrait) {
+    if (!isPortrait) {
+      // 16:9 Landscape: 13 rich cards spanning x = 86..1834, y = 216..896 (85%+ viewport fill)
+      const nodes = [
+        { id: "hub", group: 0, kind: "central", x: 786, y: 222, w: 348, h: 226, color: PALETTE.violet, badge: "CORE HUB · 00", title: "FIRST-PRINCIPLES ENGINE", sub: "Deconstruct -> Physics Floor -> 10x", tag: "#aristotle", bars: [0.95, 0.82, 1.0] },
+        { id: "b1", group: 1, kind: "branch", x: 432, y: 368, w: 318, h: 214, color: PALETTE.cyan, badge: "BRANCH 01", title: "1. Strip Away Analogies", sub: "Expose inherited market assumptions", tag: "#deconstruct", bars: [0.92, 0.44, 0.78, 0.96] },
+        { id: "b1a", group: 1, kind: "leaf", x: 86, y: 244, w: 308, h: 138, color: PALETTE.cyan, badge: "NODE 1.1", title: "Legacy Cost Myth", sub: "'Packs always cost $600/kWh'", tag: "#dogma", bars: [0.88, 0.32, 0.54] },
+        { id: "b1b", group: 1, kind: "leaf", x: 86, y: 404, w: 308, h: 138, color: PALETTE.cyan, badge: "NODE 1.2", title: "Status-Quo Herd", sub: "Copying rivals locks old limits", tag: "#mimicry", bars: [0.65, 0.62, 0.58] },
+        { id: "b1c", group: 1, kind: "leaf", x: 86, y: 564, w: 308, h: 138, color: PALETTE.cyan, badge: "NODE 1.3", title: "Root Axiom Test", sub: "What is it physically made of?", tag: "#truth", bars: [0.42, 0.78, 0.98] },
+        { id: "b2", group: 2, kind: "physics", x: 1170, y: 360, w: 320, h: 228, color: PALETTE.emerald, badge: "BRANCH 02", title: "2. Isolate Physics Floor", sub: "Raw $80/kWh vs Pack $600/kWh", tag: "#atoms", bars: [1.0, 0.14] },
+        { id: "b2a", group: 2, kind: "leaf", x: 1526, y: 244, w: 308, h: 138, color: PALETTE.emerald, badge: "NODE 2.1", title: "Raw Material Floor", sub: "Li · Ni · Co · C = $80/kWh", tag: "#lme-spot", bars: [0.22, 0.88, 0.94] },
+        { id: "b2b", group: 2, kind: "leaf", x: 1526, y: 404, w: 308, h: 138, color: PALETTE.gold, badge: "NODE 2.2", title: "Retail Pack Price", sub: "$600/kWh Legacy Assembly", tag: "#bloat", bars: [0.96, 0.84, 0.76] },
+        { id: "b2c", group: 2, kind: "leaf", x: 1526, y: 564, w: 308, h: 138, color: PALETTE.emerald, badge: "NODE 2.3", title: "87% Margin Opportunity", sub: "$520/kWh pure process waste", tag: "#delta", bars: [0.35, 0.72, 1.0] },
+        { id: "b3", group: 3, kind: "branch", x: 786, y: 502, w: 348, h: 186, color: PALETTE.gold, badge: "BRANCH 03", title: "3. Rebuild Architecture", sub: "Recombine cheap atoms into 10x", tag: "#synthesis", bars: [0.34, 0.58, 0.82, 1.0] },
+        { id: "b3a", group: 3, kind: "leaf", x: 392, y: 742, w: 356, h: 146, color: PALETTE.gold, badge: "NODE 3.1", title: "Structural Battery Pack", sub: "Cells double as chassis floor", tag: "#design", bars: [0.55, 0.78, 0.92] },
+        { id: "b3b", group: 3, kind: "leaf", x: 782, y: 742, w: 356, h: 146, color: PALETTE.violet, badge: "NODE 3.2", title: "Gigafactory Throughput", sub: "Continuouschemistry -> $82/kWh", tag: "#scale", bars: [0.48, 0.82, 0.96] },
+        { id: "b3c", group: 3, kind: "leaf", x: 1172, y: 742, w: 356, h: 146, color: PALETTE.gold, badge: "NODE 3.3", title: "10x Cost Breakthrough", sub: "Unlocks mass clean transport", tag: "#payoff", bars: [0.62, 0.88, 1.0] },
+      ];
+      return {
+        nodes,
+        cam1: { wx: 418, wy: 474, sx: W * 0.5, sy: 558, zoom: 1.45 },
+        cam2: { wx: 1502, wy: 474, sx: W * 0.5, sy: 558, zoom: 1.45 },
+        ring: { cx: 960, cy: 548, rx: 690, ry: 316 },
+      };
+    }
+
+    // 9:16 Portrait: 4-tier native vertical knowledge canvas (x = 78..1002, y = 324..1554)
+    const nodes = [
+      { id: "hub", group: 0, kind: "central", x: 190, y: 324, w: 700, h: 168, color: PALETTE.violet, badge: "CORE HUB · 00", title: "FIRST-PRINCIPLES ENGINE", sub: "Deconstruct -> Physics Floor -> Rebuild 10x", tag: "#core", bars: [0.95, 0.84, 1.0] },
+      { id: "b1", group: 1, kind: "branch", x: 78, y: 526, w: 650, h: 142, color: PALETTE.cyan, badge: "BRANCH 01", title: "1. Strip Away Analogies", sub: "Question inherited industry assumptions", tag: "#axiom", bars: [0.92, 0.52, 0.84, 0.98] },
+      { id: "b1a", group: 1, kind: "leaf", x: 78, y: 684, w: 206, h: 162, color: PALETTE.cyan, badge: "1.1", title: "Legacy Myth", sub: "$600/kWh dogma", tag: "#myth", bars: [0.86, 0.34, 0.52] },
+      { id: "b1b", group: 1, kind: "leaf", x: 300, y: 684, w: 206, h: 162, color: PALETTE.cyan, badge: "1.2", title: "Herd Trap", sub: "Rival mimicry", tag: "#bias", bars: [0.64, 0.61, 0.58] },
+      { id: "b1c", group: 1, kind: "leaf", x: 522, y: 684, w: 206, h: 162, color: PALETTE.cyan, badge: "1.3", title: "Root Query", sub: "Pure atom list", tag: "#truth", bars: [0.42, 0.78, 0.96] },
+      { id: "b2", group: 2, kind: "physics", x: 352, y: 882, w: 650, h: 156, color: PALETTE.emerald, badge: "BRANCH 02", title: "2. Isolate Physics Floor", sub: "Raw Material $80/kWh vs Pack $600/kWh", tag: "#atoms", bars: [1.0, 0.14] },
+      { id: "b2a", group: 2, kind: "leaf", x: 352, y: 1054, w: 206, h: 160, color: PALETTE.emerald, badge: "2.1", title: "$80/kWh Floor", sub: "Li · Ni · Co · C", tag: "#spot", bars: [0.25, 0.88, 0.95] },
+      { id: "b2b", group: 2, kind: "leaf", x: 574, y: 1054, w: 206, h: 160, color: PALETTE.gold, badge: "2.2", title: "$600/kWh Pack", sub: "Legacy retail", tag: "#bloat", bars: [0.96, 0.84, 0.72] },
+      { id: "b2c", group: 2, kind: "leaf", x: 796, y: 1054, w: 206, h: 160, color: PALETTE.emerald, badge: "2.3", title: "-87% Delta", sub: "$520/kWh gap", tag: "#edge", bars: [0.38, 0.76, 1.0] },
+      { id: "b3", group: 3, kind: "branch", x: 110, y: 1252, w: 860, h: 132, color: PALETTE.gold, badge: "BRANCH 03", title: "3. Rebuild 10x Architecture", sub: "Recombine low-cost atoms into breakthrough scale", tag: "#10x", bars: [0.35, 0.62, 0.85, 1.0] },
+      { id: "b3a", group: 3, kind: "leaf", x: 110, y: 1400, w: 274, h: 152, color: PALETTE.gold, badge: "3.1", title: "Structural Pack", sub: "Cells as chassis", tag: "#design", bars: [0.56, 0.78, 0.92] },
+      { id: "b3b", group: 3, kind: "leaf", x: 403, y: 1400, w: 274, h: 152, color: PALETTE.violet, badge: "3.2", title: "Gigafactory", sub: "$82/kWh volume", tag: "#scale", bars: [0.48, 0.82, 0.96] },
+      { id: "b3c", group: 3, kind: "leaf", x: 696, y: 1400, w: 274, h: 152, color: PALETTE.gold, badge: "3.3", title: "10x Collapse", sub: "Global EV shift", tag: "#win", bars: [0.64, 0.88, 1.0] },
+    ];
+    return {
+      nodes,
+      cam1: { wx: 403, wy: 686, sx: W * 0.5, sy: 960, zoom: 1.45 },
+      cam2: { wx: 677, wy: 1048, sx: W * 0.5, sy: 960, zoom: 1.45 },
+      ring: { cx: 540, cy: 942, rx: 418, ry: 565 },
+    };
+  }
+
+  const EDGES = [
+    ["hub", "b1", PALETTE.cyan], ["hub", "b2", PALETTE.emerald], ["hub", "b3", PALETTE.gold],
+    ["b1", "b1a", PALETTE.cyan], ["b1", "b1b", PALETTE.cyan], ["b1", "b1c", PALETTE.cyan],
+    ["b2", "b2a", PALETTE.emerald], ["b2", "b2b", PALETTE.gold], ["b2", "b2c", PALETTE.emerald],
+    ["b3", "b3a", PALETTE.gold], ["b3", "b3b", PALETTE.violet], ["b3", "b3c", PALETTE.gold],
+    ["b1", "b2", PALETTE.violet], ["b2", "b3", PALETTE.emerald],
+  ];
+
+  function centerOf(n) {
+    return { x: n.x + n.w * 0.5, y: n.y + n.h * 0.5 };
+  }
+
+  function cameraOffsetForTarget(W, H, target) {
+    // Solve sx = W/2 + (wx - W/2 - camX) * zoom => camX = wx - W/2 - (sx - W/2)/zoom
+    return {
+      x: target.wx - W * 0.5 - (target.sx - W * 0.5) / target.zoom,
+      y: target.wy - H * 0.5 - (target.sy - H * 0.5) / target.zoom,
+      zoom: target.zoom,
+    };
+  }
+
+  function drawKnowledgeCard(ctx, stage, n, t, idx, opts) {
+    const { alpha, inFocus, isPortrait } = opts;
+    const isCentral = n.kind === "central";
+    const isPhysics = n.kind === "physics";
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.1 + idx * 0.7);
+
+    // Soft outer node glow
+    drawRadialGlow(ctx, n.x + n.w * 0.5, n.y + n.h * 0.5, Math.max(n.w, n.h) * 0.68, n.color, (isCentral ? 0.24 : 0.14) * alpha);
+
+    // Glassmorphic card shell
+    const grad = ctx.createLinearGradient(n.x, n.y, n.x + n.w, n.y + n.h);
+    grad.addColorStop(0, withAlpha(isCentral ? "#1E1638" : "#111A2E", 0.93));
+    grad.addColorStop(1, withAlpha("#090E1A", 0.95));
+
+    drawCard(ctx, n.x, n.y, n.w, n.h, {
+      radius: isCentral ? 22 : 18,
+      fill: grad,
+      stroke: withAlpha(n.color, isCentral ? 0.85 : 0.55 + 0.2 * pulse),
+      strokeWidth: isCentral ? 2.6 : 1.8,
+      shadowBlur: isCentral ? 34 : 22,
+      shadowY: 10,
+      shadowColor: "rgba(2, 6, 18, 0.72)",
+      accentTop: isCentral ? PALETTE.gold : n.color,
+      alpha,
+    });
+
+    // Top metadata row: glowing status dot + badge + #tag pill (decorative chrome)
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.fillStyle = n.color;
+    ctx.beginPath();
+    ctx.arc(n.x + 20, n.y + 24, 4.5, 0, TAU);
+    ctx.fill();
+
+    // Tag pill on top-right
+    const tagW = Math.max(62, n.tag.length * 8.5 + 18);
+    ctx.fillStyle = withAlpha(n.color, 0.16);
+    ctx.strokeStyle = withAlpha(n.color, 0.42);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(n.x + n.w - tagW - 14, n.y + 12, tagW, 24, 999);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    stage.drawText(n.badge, n.x + 32, n.y + 25, {
+      size: 13,
+      weight: 800,
+      family: 'ui-monospace, "SF Mono", Menlo, monospace',
+      color: withAlpha(n.color, 0.95),
+      baseline: "middle",
+      alpha,
+      decorative: true,
+    });
+    stage.drawText(n.tag, n.x + n.w - 14 - tagW * 0.5, n.y + 24, {
+      size: 13,
+      weight: 700,
+      family: 'ui-monospace, "SF Mono", Menlo, monospace',
+      color: "#E2E8F0",
+      align: "center",
+      baseline: "middle",
+      alpha,
+      decorative: true,
+    });
+
+    // Primary Card Title & Subtitle
+    const compactLeaf = isPortrait && n.kind === "leaf" && n.w < 230;
+    const titleSize = isCentral ? (isPortrait ? 27 : 26) : n.kind === "leaf" ? (compactLeaf ? 19 : 21) : 23;
+    const subSize = isCentral ? 18 : compactLeaf ? 15 : 16;
+    const titleY = n.y + (isCentral ? 64 : 58);
+    const subY = titleY + titleSize + 11;
+
+    stage.drawText(n.title, n.x + 18, titleY, {
+      size: titleSize,
+      weight: 800,
+      letterSpacing: -0.4,
+      color: "#F8FAFC",
+      maxWidth: n.w - 36,
+      alpha,
+      decorative: !inFocus,
+      role: isCentral ? "hub-title" : "card-title",
+    });
+
+    stage.drawText(n.sub, n.x + 18, subY, {
+      size: subSize,
+      weight: 600,
+      color: isCentral ? "#FDE68A" : "#94A3B8",
+      maxWidth: n.w - 36,
+      alpha,
+      decorative: !inFocus,
+      role: "card-sub",
+    });
+
+    // Bottom visual telemetry inside card
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    if (isPhysics) {
+      // Explicit Battery Cost Breakdown: $600/kWh Pack vs $80/kWh Raw Atoms
+      const barX = n.x + 18;
+      const barW = n.w - 122;
+      const yPack = n.y + n.h - (isPortrait ? 48 : 68);
+      const yAtom = n.y + n.h - (isPortrait ? 22 : 34);
+      const sweep = Easing.easeOutCubic(clamp((t - 0.6) / 1.4, 0, 1));
+
+      ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+      ctx.beginPath();
+      ctx.roundRect(barX, yPack, barW, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = PALETTE.gold;
+      ctx.beginPath();
+      ctx.roundRect(barX, yPack, barW * sweep, 14, 7);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+      ctx.beginPath();
+      ctx.roundRect(barX, yAtom, barW, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = PALETTE.emerald;
+      ctx.beginPath();
+      ctx.roundRect(barX, yAtom, Math.max(18, barW * 0.135 * sweep), 14, 7);
+      ctx.fill();
+
+      ctx.font = "800 13px ui-monospace, Menlo, monospace";
+      ctx.fillStyle = "#FDE68A";
+      ctx.fillText("$600 PACK", barX + barW + 10, yPack + 11);
+      ctx.fillStyle = "#6EE7B7";
+      ctx.fillText("$80 ATOMS", barX + barW + 10, yAtom + 11);
+    } else if (isCentral) {
+      // Glowing Gold/Violet Core Axiom Meter + Synthesis Emblem
+      const meterY = n.y + n.h - (isPortrait ? 38 : 54);
+      const segs = [
+        { label: "STRIP", col: PALETTE.cyan },
+        { label: "FLOOR", col: PALETTE.emerald },
+        { label: "10X", col: PALETTE.gold },
+      ];
+      const sw = (n.w - 56) / 3;
+      segs.forEach((sg, si) => {
+        const sx = n.x + 18 + si * (sw + 10);
+        ctx.fillStyle = withAlpha(sg.col, 0.2);
+        ctx.strokeStyle = withAlpha(sg.col, 0.65);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(sx, meterY, sw, isPortrait ? 24 : 34, 9);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#F8FAFC";
+        ctx.font = "800 13px ui-monospace, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(sg.label, sx + sw * 0.5, meterY + (isPortrait ? 16 : 22));
+      });
+    } else {
+      // Mini animated bar icons + baseline spark track
+      const bars = n.bars || [0.5, 0.8, 0.65];
+      const baseLineY = n.y + n.h - 14;
+      const maxBarH = n.kind === "branch" ? (isPortrait ? 22 : 42) : 24;
+      const bx0 = n.x + 18;
+      bars.forEach((bv, bi) => {
+        const anim = clamp(bv * (0.82 + 0.18 * Math.sin(t * 3.6 + idx + bi)), 0.18, 1);
+        const bh = Math.max(5, maxBarH * anim);
+        ctx.fillStyle = bi === bars.length - 1 ? n.color : withAlpha(n.color, 0.48);
+        ctx.beginPath();
+        ctx.roundRect(bx0 + bi * 16, baseLineY - bh, 10, bh, 3);
+        ctx.fill();
+      });
+      // Progress rail to the right of mini bars
+      const railX = bx0 + bars.length * 16 + 10;
+      const railW = Math.max(36, n.w - (railX - n.x) - 18);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
+      ctx.fillRect(railX, baseLineY - 8, railW, 5);
+      ctx.fillStyle = withAlpha(n.color, 0.85);
+      ctx.fillRect(railX, baseLineY - 8, railW * (0.58 + 0.32 * pulse), 5);
+    }
+    ctx.restore();
+  }
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait, safe } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+    const layout = buildGraphLayout(W, H, isPortrait);
+    const nodeMap = Object.fromEntries(layout.nodes.map((n) => [n.id, n]));
+
+    // 1. Deep Obsidian Infinite Canvas Backdrop
+    ctx.fillStyle = PALETTE.bg;
+    ctx.fillRect(0, 0, W, H);
+    drawRadialGlow(ctx, W * 0.5, H * 0.42, Math.max(W, H) * 0.58, PALETTE.violet, 0.16);
+    drawRadialGlow(ctx, W * 0.2, H * 0.55, W * 0.42, PALETTE.cyan, act === 1 ? 0.2 : 0.1);
+    drawRadialGlow(ctx, W * 0.82, H * 0.55, W * 0.42, PALETTE.emerald, act === 2 ? 0.22 : 0.1);
+
+    // 2. Smooth Anti-Slideshow Virtual Camera Trajectory
+    const c1 = cameraOffsetForTarget(W, H, layout.cam1);
+    const c2 = cameraOffsetForTarget(W, H, layout.cam2);
+    let cam = { x: 0, y: 0, zoom: 1 };
+
+    if (act === 0) {
+      const drift = Easing.easeOutCubic(p);
+      cam.zoom = lerp(0.97, 1.015, drift);
+      cam.y = lerp(12, 0, drift);
+    } else if (act === 1) {
+      const k = clamp(spring(localT * 1.35, { stiffness: 135, damping: 18 }), 0, 1.03);
+      cam.x = lerp(0, c1.x, k) + Math.sin(localT * 0.9) * 8;
+      cam.y = lerp(0, c1.y, k);
+      cam.zoom = lerp(1.015, c1.zoom, k);
+    } else if (act === 2) {
+      const glide = Easing.easeInOutCubic(clamp(localT / 0.85, 0, 1));
+      cam.x = lerp(c1.x, c2.x, glide) + Math.cos(localT * 0.8) * 8;
+      cam.y = lerp(c1.y, c2.y, glide);
+      cam.zoom = c2.zoom - Math.sin(glide * Math.PI) * 0.12;
+    } else {
+      const out = Easing.easeOutCubic(clamp(localT / 0.78, 0, 1));
+      cam.x = lerp(c2.x, 0, out);
+      cam.y = lerp(c2.y, 0, out);
+      cam.zoom = lerp(c2.zoom, 1.0, out);
+    }
+
+    // 3. Render Infinite Canvas World Layer Inside Virtual Camera
+    stage.useCamera({ x: cam.x, y: cam.y, zoom: cam.zoom, t }, () => {
+      drawTechGrid(ctx, W, H, {
+        spacing: 72,
+        minor: "rgba(148, 163, 184, 0.035)",
+        major: "rgba(56, 189, 248, 0.08)",
+        majorEvery: 4,
+      });
+      drawDotGrid(ctx, W, H, {
+        spacing: 36,
+        radius: 1.5,
+        color: "rgba(148, 163, 184, 0.19)",
+      });
+
+      // Ambient drifting particles across the canvas
+      ctx.save();
+      for (const m of MOTES) {
+        const mx = m.ux * W + Math.sin(t * m.spd + m.ph) * 22;
+        const my = m.uy * H + Math.cos(t * m.spd * 0.8 + m.ph) * 18;
+        ctx.fillStyle = withAlpha(m.col, 0.28);
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Act 3 Golden Synthesis Ring uniting all 3 branches
+      if (act === 3) {
+        const ringP = Easing.easeOutCubic(clamp(localT / 1.1, 0, 1));
+        const { cx, cy, rx, ry } = layout.ring;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = withAlpha(PALETTE.gold, 0.55 * ringP);
+        ctx.lineWidth = 4;
+        ctx.setLineDash([18, 10]);
+        ctx.lineDashOffset = -t * 48;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * ringP, ry * ringP, 0, 0, TAU);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = withAlpha(PALETTE.violet, 0.34 * ringP);
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx * 0.96 * ringP, ry * 0.96 * ringP, 0, 0, TAU);
+        ctx.stroke();
+
+        for (let k = 0; k < 6; k++) {
+          const ang = (k / 6) * TAU + t * 0.45;
+          const ox = Math.cos(ang) * rx * ringP;
+          const oy = Math.sin(ang) * ry * ringP;
+          drawRadialGlow(ctx, ox, oy, 28, PALETTE.gold, 0.55 * ringP);
+          ctx.fillStyle = "#FFFBEB";
+          ctx.beginPath();
+          ctx.arc(ox, oy, 5, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Glowing Bezier Neural Synapses with traveling light pulses
+      EDGES.forEach(([fromId, toId, col], ei) => {
+        const a = nodeMap[fromId];
+        const b = nodeMap[toId];
+        const pa = centerOf(a);
+        const pb = centerOf(b);
+        const edgeProg = clamp((t - 0.12 - ei * 0.04) / 0.55, 0, 1);
+
+        let focusMul = 0.85;
+        if (act === 1) focusMul = a.group === 1 || b.group === 1 ? 1.0 : 0.24;
+        else if (act === 2) focusMul = a.group === 2 || b.group === 2 ? 1.0 : 0.24;
+        else if (act === 3) focusMul = 1.0;
+
+        // Soft outer neural bloom + crisp core + traveling light packet
+        drawFlowEdge(ctx, pa, pb, edgeProg, {
+          color: withAlpha(col, 0.22 * focusMul),
+          lineWidth: 9,
+          vertical: isPortrait,
+        });
+        drawFlowEdge(ctx, pa, pb, edgeProg, {
+          color: withAlpha(col, 0.78 * focusMul),
+          packetT: t * 0.62 + ei * 0.17,
+          packetColor: act === 3 ? PALETTE.gold : col,
+          lineWidth: 3.1,
+          vertical: isPortrait,
+        });
+      });
+
+      // Render all 13 glassmorphic knowledge cards
+      layout.nodes.forEach((n, idx) => {
+        const reveal = clamp(spring((t - idx * 0.035) * 1.8, { stiffness: 170, damping: 18 }), 0, 1);
+        let alpha = reveal;
+        let inFocus = true;
+
+        if (act === 1) {
+          inFocus = n.group === 1 && localT > 0.45;
+          alpha = n.group === 1 ? 1 : 0.28;
+        } else if (act === 2) {
+          inFocus = n.group === 2 && localT > 0.82;
+          alpha = n.group === 2 ? 1 : 0.28;
+        } else if (act === 3) {
+          inFocus = localT > 0.75;
+          alpha = 1;
+        }
+
+        drawKnowledgeCard(ctx, stage, n, t, idx, { alpha, inFocus, isPortrait });
+      });
+    });
+
+    // 4. Screen-Space Spatial Workspace Header & Bold Display Headline (56px–64px)
+    const headlines = [
+      { chip: "OBSIDIAN × HEPTABASE · 13-NODE CANVAS", title: "Map Ideas on an Infinite Canvas", accent: PALETTE.violet },
+      { chip: "ZOOM 1.45× · CYAN BRANCH 01", title: "1. Strip Away Analogies", accent: PALETTE.cyan },
+      { chip: "PAN SYNAPSE · EMERALD BRANCH 02", title: "$80 Atoms vs $600 Battery Pack", accent: PALETTE.emerald },
+      { chip: "FULL GRAPH · GOLDEN SYNTHESIS RING", title: "13 Nodes. One 10x Breakthrough.", accent: PALETTE.gold },
+    ];
+    const hud = headlines[act];
+    const barY = isPortrait ? safe.top + 2 : safe.top - 8;
+    const headY = barY + (isPortrait ? 108 : 102);
+
+    // Top backdrop scrim so hero typography stays razor-legible over zoomed graph
+    const topGrad = ctx.createLinearGradient(0, 0, 0, headY + 46);
+    topGrad.addColorStop(0, "rgba(8, 12, 22, 0.94)");
+    topGrad.addColorStop(0.75, "rgba(8, 12, 22, 0.72)");
+    topGrad.addColorStop(1, "rgba(8, 12, 22, 0)");
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, W, headY + 46);
+
+    stage.drawChip(hud.chip, W * 0.5, barY, {
+      align: "center",
+      bg: withAlpha(hud.accent, 0.16),
+      border: withAlpha(hud.accent, 0.6),
+      color: "#F8FAFC",
+      dotColor: hud.accent,
+      size: isPortrait ? 19 : 17,
+    });
+
+    stage.drawText(hud.title, W * 0.5, headY, {
+      size: isPortrait ? 56 : 62,
+      weight: 900,
+      letterSpacing: -1.8,
+      color: "#FFFFFF",
+      align: "center",
+      maxWidth: safe.w - 24,
+      shadowBlur: 18,
+      shadowColor: "rgba(0,0,0,0.65)",
+      role: "headline",
+    });
+
+    // 5. Cinema Polish, Glass Spatial Captions & Flash Cuts
+    drawCinemaAtmosphere(stage, t, { vignette: 0.34, lightLeak: act === 3 ? 0.28 : 0.08 });
+    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
+      bgTop: "rgba(30, 41, 59, 0.82)",
+      bgBottom: "rgba(8, 12, 22, 0.94)",
+      border: withAlpha(hud.accent, 0.55),
+    });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#E0F2FE", window: 0.18 });
+  });
+</script>
+</body>
+</html>

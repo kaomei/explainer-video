@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>26 · Multi-Cam Crisis Countdown Split-Screen — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { clamp, lerp, spring, Easing, noise2D } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "cams-green", start: 0.0, end: 5.0 },
+    { id: "anomaly-hit", start: 5.0, end: 10.0 },
+    { id: "breaker-trip", start: 10.0, end: 15.0 },
+    { id: "forensic-freeze", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Three live feeds lock in sync—three minutes forty-two seconds before collapse." },
+    { start: 5.25, end: 9.75, text: "Two fifteen left: vector drifts off course and core reserves plunge below forty percent." },
+    { start: 10.25, end: 14.75, text: "Forty-five seconds out—circuit breakers trip offline at forty-eight billion per hour." },
+    { start: 15.25, end: 19.65, text: "Zero hour freeze: four minutes from green telemetry to total systemic halt." },
+  ];
+
+  const EVENTS = [
+    { t: 0.2, sfx: "click" }, { t: 0.85, sfx: "ping" }, { t: 5.0, sfx: "shutter" },
+    { t: 5.4, sfx: "riser" }, { t: 6.8, sfx: "ping" }, { t: 10.0, sfx: "impact" },
+    { t: 10.6, sfx: "click" }, { t: 11.4, sfx: "click" }, { t: 12.2, sfx: "impact" }, { t: 15.0, sfx: "shutter" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "split-timeline-heist",
+    title: "Zero Hour: Anatomy of a 4-Minute Systemic Meltdown",
+    duration: DURATION,
+    fps: 30,
+    bg: "#07090E",
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  const NUM_BARS = 24;
+  const NUM_SEGS = 12;
+
+  stage.domLayer.innerHTML = `
+    <style>
+      .heist-root {
+        position: absolute; inset: 0; background: #07090E; color: #F8FAFC;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+        display: flex; flex-direction: column; box-sizing: border-box;
+        padding: 58px 76px 136px 76px; overflow: hidden;
+      }
+      .heist-root.portrait { padding: 132px 58px 318px 58px; }
+      .bg-grid {
+        position: absolute; inset: 0; pointer-events: none;
+        background-image:
+          linear-gradient(rgba(56,189,248,0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(56,189,248,0.05) 1px, transparent 1px);
+        background-size: 56px 56px;
+      }
+      .bg-aura { position: absolute; inset: 0; pointer-events: none; }
+      .top-hud {
+        position: relative; z-index: 2; display: flex; flex-direction: column;
+        align-items: center; gap: 10px; margin-bottom: 18px;
+      }
+      .clock-pill {
+        display: inline-flex; align-items: center; gap: 16px;
+        padding: 10px 28px; border-radius: 14px;
+        background: linear-gradient(180deg, rgba(239,68,68,0.24), rgba(15,23,42,0.92));
+        border: 2px solid rgba(239,68,68,0.85);
+        box-shadow: 0 0 34px rgba(239,68,68,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+        backdrop-filter: blur(20px);
+      }
+      .rec-dot { width: 13px; height: 13px; border-radius: 50%; background: #EF4444; box-shadow: 0 0 12px #EF4444; }
+      .clock-digits {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 30px; font-weight: 900; letter-spacing: 2px; color: #FCA5A5;
+      }
+      .hero-head {
+        margin: 0; font-size: 60px; font-weight: 900; letter-spacing: -1.8px;
+        line-height: 1.06; text-align: center; color: #FFFFFF;
+        text-shadow: 0 8px 28px rgba(0,0,0,0.7);
+      }
+      .heist-root.portrait .hero-head { font-size: 54px; }
+      .cams-grid {
+        position: relative; z-index: 2; flex: 1; display: grid;
+        grid-template-columns: repeat(3, 1fr); gap: 22px; min-height: 0;
+      }
+      .heist-root.portrait .cams-grid { grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); gap: 18px; }
+      .cam-card {
+        position: relative; display: flex; flex-direction: column; justify-content: space-between;
+        padding: 20px 22px; border-radius: 20px;
+        background: linear-gradient(165deg, rgba(17,24,39,0.86) 0%, rgba(7,10,18,0.95) 100%);
+        border: 2px solid rgba(16,185,129,0.55);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 22px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12);
+        overflow: hidden;
+      }
+      .cam-hdr {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+      .cam-title {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 17px; font-weight: 800; letter-spacing: 0.6px; color: #E2E8F0;
+      }
+      .cam-badge {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 14px; font-weight: 900; padding: 5px 11px; border-radius: 999px;
+        background: rgba(16,185,129,0.18); border: 1px solid #10B981; color: #6EE7B7; white-space: nowrap;
+      }
+      .cam-viz { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; margin: 10px 0; }
+      .cam-ftr {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.09);
+      }
+      .cam-stat { font-size: 28px; font-weight: 900; letter-spacing: -0.8px; }
+      .cam-sub { font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 700; color: #94A3B8; }
+      .trip-banner {
+        position: absolute; left: 18px; right: 18px; top: 50%; transform: translateY(-50%);
+        padding: 14px 16px; border-radius: 12px; text-align: center;
+        background: rgba(127, 29, 29, 0.94); border: 2px solid #EF4444;
+        box-shadow: 0 12px 36px rgba(239,68,68,0.5);
+        font-family: ui-monospace, Menlo, monospace; font-size: 24px; font-weight: 900;
+        letter-spacing: 1.4px; color: #FFFFFF; display: none;
+      }
+      .transcript-box {
+        width: 100%; padding: 10px 14px; border-radius: 10px; box-sizing: border-box;
+        background: rgba(15,23,42,0.88); border-left: 4px solid #10B981;
+        font-family: ui-monospace, Menlo, monospace; font-size: 16px; font-weight: 800; color: #E2E8F0;
+      }
+      .wave-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center; }
+      .bars-row { display: flex; align-items: center; justify-content: space-between; height: 128px; gap: 5px; padding: 0 4px; }
+      .heist-root.portrait .bars-row { height: 82px; }
+      .w-bar { flex: 1; border-radius: 4px; background: #10B981; min-height: 8px; }
+      .press-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+      .segs-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 54px; }
+      .heist-root.portrait .segs-row { height: 38px; }
+      .p-seg { border-radius: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+      .nodes-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .node-pill {
+        padding: 9px 8px; border-radius: 9px; text-align: center;
+        font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 800;
+        background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.5); color: #A7F3D0;
+      }
+      /* Act 3 Forensic Freeze Board */
+      .freeze-board {
+        position: relative; z-index: 2; flex: 1; display: none; flex-direction: column;
+        justify-content: space-between; padding: 28px 32px; border-radius: 24px;
+        background: linear-gradient(170deg, rgba(15,23,42,0.92), rgba(7,9,14,0.97));
+        border: 2px solid rgba(239,68,68,0.65); backdrop-filter: blur(24px);
+        box-shadow: 0 28px 70px rgba(0,0,0,0.75);
+      }
+      .mini-cams { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .mini-cam {
+        padding: 14px 18px; border-radius: 14px; background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.45); display: flex; justify-content: space-between; align-items: center;
+        font-family: ui-monospace, Menlo, monospace; font-size: 16px; font-weight: 800;
+      }
+      .heist-root.portrait .mini-cams { grid-template-columns: 1fr; gap: 10px; }
+      .rail-track { position: relative; height: 14px; border-radius: 999px; background: rgba(255,255,255,0.1); margin: 18px 0; overflow: hidden; }
+      .rail-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10B981 0%, #FACC15 38%, #EF4444 75%, #EF4444 100%); }
+      .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; flex: 1; max-height: 360px; }
+      .heist-root.portrait .steps-grid { grid-template-columns: 1fr; max-height: none; gap: 12px; }
+      .step-card {
+        padding: 20px; border-radius: 16px; background: rgba(17,24,39,0.88);
+        border: 1.5px solid rgba(255,255,255,0.15); display: flex; flex-direction: column; justify-content: space-between;
+      }
+      .step-time { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 900; }
+      .step-title { font-size: 25px; font-weight: 900; color: #FFFFFF; margin: 6px 0; }
+      .step-desc { font-size: 17px; font-weight: 600; color: #CBD5E1; line-height: 1.35; }
+    </style>
+    <div class="heist-root" id="hRoot">
+      <div class="bg-aura" id="hAura"></div>
+      <div class="bg-grid"></div>
+
+      <div class="top-hud">
+        <div class="clock-pill" id="hClockPill">
+          <span class="rec-dot" id="hRecDot"></span>
+          <span class="clock-digits" id="hClock" data-rc="clock">T-MINUS 00:03:42.18</span>
+        </div>
+        <h1 class="hero-head" id="hHead" data-rc="headline">Synchronized Telemetry Nominal</h1>
+      </div>
+
+      <div class="cams-grid" id="hCamsGrid">
+        <!-- CAM 01 -->
+        <div class="cam-card" id="cam1">
+          <div class="cam-hdr">
+            <span class="cam-title" data-rc="panel-title">CAM 01 · VESSEL TRANSPONDER</span>
+            <span class="cam-badge" id="b1">LOCKED</span>
+          </div>
+          <div class="cam-viz">
+            <svg viewBox="0 0 360 190" style="width:100%;height:100%;max-height:220px;">
+              <circle cx="180" cy="95" r="78" fill="none" stroke="rgba(56,189,248,0.2)" stroke-width="1.5"/>
+              <circle cx="180" cy="95" r="46" fill="none" stroke="rgba(56,189,248,0.18)" stroke-dasharray="4 4"/>
+              <line x1="22" y1="135" x2="338" y2="55" stroke="rgba(16,185,129,0.45)" stroke-width="3" stroke-dasharray="8 6"/>
+              <path id="svgPathNom" d="M 34 132 L 210 87" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round"/>
+              <path id="svgPathDev" d="M 170 97 Q 235 105 312 158" fill="none" stroke="#FACC15" stroke-width="5" stroke-dasharray="7 5" opacity="0"/>
+              <circle id="svgBlip" cx="170" cy="97" r="9" fill="#10B981"/>
+              <circle id="svgRing" cx="170" cy="97" r="20" fill="none" stroke="#10B981" stroke-width="2.5"/>
+            </svg>
+            <div class="trip-banner" id="trip1">NODE A OFFLINE</div>
+          </div>
+          <div class="cam-ftr">
+            <span class="cam-stat" id="stat1" style="color:#10B981;">0.2° DRIFT</span>
+            <span class="cam-sub" id="sub1">SQK 4210 · CORRIDOR GREEN</span>
+          </div>
+        </div>
+
+        <!-- CAM 02 -->
+        <div class="cam-card" id="cam2">
+          <div class="cam-hdr">
+            <span class="cam-title" data-rc="panel-title">CAM 02 · CONTROL ROOM AUDIO</span>
+            <span class="cam-badge" id="b2">-22 dB</span>
+          </div>
+          <div class="cam-viz">
+            <div class="wave-wrap">
+              <div class="bars-row" id="barsRow">
+                ${Array.from({ length: NUM_BARS }, () => `<div class="w-bar"></div>`).join("")}
+              </div>
+              <div class="transcript-box" id="txBox">"PRIMARY BUS STABLE — ALL VALVES NOMINAL."</div>
+            </div>
+            <div class="trip-banner" id="trip2">NODE B OFFLINE</div>
+          </div>
+          <div class="cam-ftr">
+            <span class="cam-stat" id="stat2" style="color:#38BDF8;">VOICE CLEAR</span>
+            <span class="cam-sub" id="sub2">CH-04 ENCRYPTED REC</span>
+          </div>
+        </div>
+
+        <!-- CAM 03 -->
+        <div class="cam-card" id="cam3">
+          <div class="cam-hdr">
+            <span class="cam-title" data-rc="panel-title">CAM 03 · LIQUIDITY / PRESSURE</span>
+            <span class="cam-badge" id="b3">STABLE</span>
+          </div>
+          <div class="cam-viz">
+            <div class="press-wrap">
+              <div class="segs-row" id="segsRow">
+                ${Array.from({ length: NUM_SEGS }, () => `<div class="p-seg"></div>`).join("")}
+              </div>
+              <div class="nodes-row">
+                <div class="node-pill" id="ndA">NODE A: ON</div>
+                <div class="node-pill" id="ndB">NODE B: ON</div>
+                <div class="node-pill" id="ndC">CORE: 95%</div>
+              </div>
+            </div>
+            <div class="trip-banner" id="trip3">$48B OUTFLOW/HR</div>
+          </div>
+          <div class="cam-ftr">
+            <span class="cam-stat" id="stat3" style="color:#10B981;">94.6% RESERVE</span>
+            <span class="cam-sub" id="sub3">FLOW $0.4B/HR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3 FORENSIC RECONSTRUCTION -->
+      <div class="freeze-board" id="hFreeze">
+        <div class="mini-cams">
+          <div class="mini-cam"><span style="color:#FCA5A5;">CAM 01 · TRANSPONDER</span><span style="color:#EF4444;">NODE A OFFLINE</span></div>
+          <div class="mini-cam"><span style="color:#FDE047;">CAM 02 · CONTROL AUDIO</span><span style="color:#EF4444;">NODE B OFFLINE</span></div>
+          <div class="mini-cam"><span style="color:#7DD3FC;">CAM 03 · CORE RESERVE</span><span style="color:#EF4444;">$48B/HR DRAIN</span></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:16px;font-weight:800;color:#94A3B8;">
+            <span>FORENSIC MILLISECOND RECONSTRUCTION</span>
+            <span style="color:#FACC15;">TOTAL ELAPSED: 03M 42.18S</span>
+          </div>
+          <div class="rail-track"><div class="rail-fill" id="railFill" style="width:100%;"></div></div>
+        </div>
+        <div class="steps-grid" id="stepsGrid">
+          <div class="step-card" style="border-top:4px solid #10B981;">
+            <div class="step-time" style="color:#10B981;">T-03:42.18</div>
+            <div class="step-title" data-rc="step">Nominal Lock</div>
+            <div class="step-desc">All 3 surveillance feeds green; reserve holding at 94.6%.</div>
+          </div>
+          <div class="step-card" style="border-top:4px solid #FACC15;">
+            <div class="step-time" style="color:#FACC15;">T-02:15.00</div>
+            <div class="step-title" data-rc="step">Anomaly Strike</div>
+            <div class="step-desc">+19.4° vector drift &amp; audio spike as reserve plunges &lt;40%.</div>
+          </div>
+          <div class="step-card" style="border-top:4px solid #EF4444;">
+            <div class="step-time" style="color:#EF4444;">T-00:45.00</div>
+            <div class="step-title" data-rc="step">Breaker Cascade</div>
+            <div class="step-desc">Node A &amp; Node B trip offline; outflow hits $48B/hr.</div>
+          </div>
+          <div class="step-card" style="border-top:4px solid #38BDF8;">
+            <div class="step-time" style="color:#38BDF8;">T-00:00.00</div>
+            <div class="step-title" data-rc="step">Zero-Hour Halt</div>
+            <div class="step-desc">Emergency freeze locks forensic black-box evidence trail.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const el = {
+    root: stage.domLayer.querySelector("#hRoot"),
+    aura: stage.domLayer.querySelector("#hAura"),
+    clock: stage.domLayer.querySelector("#hClock"),
+    recDot: stage.domLayer.querySelector("#hRecDot"),
+    head: stage.domLayer.querySelector("#hHead"),
+    camsGrid: stage.domLayer.querySelector("#hCamsGrid"),
+    freeze: stage.domLayer.querySelector("#hFreeze"),
+    cams: [1, 2, 3].map((n) => stage.domLayer.querySelector(`#cam${n}`)),
+    badges: [1, 2, 3].map((n) => stage.domLayer.querySelector(`#b${n}`)),
+    stats: [1, 2, 3].map((n) => stage.domLayer.querySelector(`#stat${n}`)),
+    subs: [1, 2, 3].map((n) => stage.domLayer.querySelector(`#sub${n}`)),
+    trips: [1, 2, 3].map((n) => stage.domLayer.querySelector(`#trip${n}`)),
+    pathNom: stage.domLayer.querySelector("#svgPathNom"),
+    pathDev: stage.domLayer.querySelector("#svgPathDev"),
+    blip: stage.domLayer.querySelector("#svgBlip"),
+    ring: stage.domLayer.querySelector("#svgRing"),
+    bars: Array.from(stage.domLayer.querySelectorAll(".w-bar")),
+    txBox: stage.domLayer.querySelector("#txBox"),
+    segs: Array.from(stage.domLayer.querySelectorAll(".p-seg")),
+    ndA: stage.domLayer.querySelector("#ndA"),
+    ndB: stage.domLayer.querySelector("#ndB"),
+    ndC: stage.domLayer.querySelector("#ndC"),
+    railFill: stage.domLayer.querySelector("#railFill"),
+    steps: Array.from(stage.domLayer.querySelectorAll(".step-card")),
+  };
+
+  function formatCountdown(t) {
+    let rem = 0;
+    if (t < 5) rem = lerp(222.18, 135.0, t / 5);
+    else if (t < 10) rem = lerp(135.0, 45.0, (t - 5) / 5);
+    else if (t < 15) rem = lerp(45.0, 0.0, (t - 10) / 5);
+    const mins = Math.floor(rem / 60);
+    const secs = Math.floor(rem % 60);
+    const cs = Math.floor((rem - Math.floor(rem)) * 100);
+    return `T-MINUS 00:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+  }
+
+  function setPanelTheme(idx, col, badgeTxt, borderFlash = 1) {
+    el.cams[idx].style.borderColor = col;
+    el.cams[idx].style.boxShadow = `0 20px 48px rgba(0,0,0,0.65), 0 0 ${Math.round(28 * borderFlash)}px ${col}44`;
+    el.badges[idx].textContent = badgeTxt;
+    el.badges[idx].style.borderColor = col;
+    el.badges[idx].style.color = col;
+    el.badges[idx].style.background = `${col}22`;
+  }
+
+  stage.start((t) => {
+    const { isPortrait } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+
+    el.root.classList.toggle("portrait", isPortrait);
+    el.clock.textContent = act === 3 ? "T-MINUS 00:00:00.00 · FREEZE" : formatCountdown(t);
+    el.recDot.style.opacity = act === 3 ? "1" : String(0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 14)));
+
+    const auraCol = act === 0 ? "rgba(16,185,129,0.16)" : act === 1 ? "rgba(250,204,21,0.18)" : "rgba(239,68,68,0.24)";
+    el.aura.style.background = `radial-gradient(circle at 50% 24%, ${auraCol} 0%, rgba(56,189,248,0.08) 46%, transparent 78%)`;
+
+    if (act < 3) {
+      el.camsGrid.style.display = "grid";
+      el.freeze.style.display = "none";
+
+      const snap = clamp(spring(t * 2.2, { stiffness: 210, damping: 18 }), 0, 1);
+      el.cams.forEach((card, i) => {
+        const tiltY = isPortrait ? 0 : (i === 0 ? 4.5 : i === 2 ? -4.5 : 0);
+        card.style.transform = `perspective(1400px) rotateY(${tiltY}deg) scale(${lerp(0.88, 1, snap)})`;
+        card.style.opacity = String(clamp(t * 4 - i * 0.15, 0, 1));
+      });
+
+      if (act === 0) {
+        el.head.textContent = "Synchronized Telemetry Nominal";
+        setPanelTheme(0, "#10B981", "NOMINAL");
+        setPanelTheme(1, "#10B981", "-22.4 dB");
+        setPanelTheme(2, "#10B981", "94.6% OK");
+        el.trips.forEach((tr) => (tr.style.display = "none"));
+
+        const bx = lerp(58, 195, p), by = lerp(126, 91, p);
+        el.pathNom.setAttribute("d", `M 34 132 L ${bx.toFixed(1)} ${by.toFixed(1)}`);
+        el.pathDev.setAttribute("opacity", "0");
+        el.blip.setAttribute("cx", bx.toFixed(1));
+        el.blip.setAttribute("cy", by.toFixed(1));
+        el.blip.setAttribute("fill", "#10B981");
+        el.ring.setAttribute("cx", bx.toFixed(1));
+        el.ring.setAttribute("cy", by.toFixed(1));
+        el.ring.setAttribute("stroke", "#10B981");
+        el.ring.setAttribute("r", (14 + ((t * 18) % 16)).toFixed(1));
+        el.stats[0].textContent = "0.2° DRIFT";
+        el.stats[0].style.color = "#10B981";
+        el.subs[0].textContent = "SQK 4210 · CORRIDOR GREEN";
+
+        el.txBox.textContent = '"PRIMARY BUS STABLE — ALL VALVES NOMINAL."';
+        el.txBox.style.borderLeftColor = "#10B981";
+        el.txBox.style.color = "#E2E8F0";
+        el.stats[1].textContent = "VOICE CLEAR";
+        el.stats[1].style.color = "#38BDF8";
+        el.stats[2].textContent = `${(94.8 - p * 0.6).toFixed(1)}% RESERVE`;
+        el.stats[2].style.color = "#10B981";
+        el.subs[2].textContent = "FLOW $0.4B/HR";
+      } else if (act === 1) {
+        el.head.textContent = "02:15.00 — Multi-Feed Anomaly";
+        const blink = 0.55 + 0.45 * Math.sin(t * 16);
+        setPanelTheme(0, "#FACC15", "VECTOR DRIFT", blink);
+        setPanelTheme(1, "#FACC15", "+5.8 dB PEAK", blink);
+        setPanelTheme(2, "#EF4444", "CRITICAL <40%", blink);
+        el.trips.forEach((tr) => (tr.style.display = "none"));
+
+        const dp = Easing.easeOutCubic(clamp(localT / 2.2, 0, 1));
+        const bx = lerp(170, 304, dp), by = lerp(97, 154, dp);
+        el.pathDev.setAttribute("opacity", String(blink > 0.45 ? 1 : 0.35));
+        el.blip.setAttribute("cx", bx.toFixed(1));
+        el.blip.setAttribute("cy", by.toFixed(1));
+        el.blip.setAttribute("fill", "#FACC15");
+        el.ring.setAttribute("cx", bx.toFixed(1));
+        el.ring.setAttribute("cy", by.toFixed(1));
+        el.ring.setAttribute("stroke", "#FACC15");
+        el.stats[0].textContent = `+${lerp(4.2, 19.4, dp).toFixed(1)}° DEVIATION`;
+        el.stats[0].style.color = "#FACC15";
+        el.subs[0].textContent = "SQK 7700 · OFF CORRIDOR";
+
+        el.txBox.textContent = '"MAYDAY — CORE TWO PRESSURE FAILING FAST!"';
+        el.txBox.style.borderLeftColor = "#FACC15";
+        el.txBox.style.color = "#FEF08A";
+        el.stats[1].textContent = "AUDIO SPIKE";
+        el.stats[1].style.color = "#FACC15";
+
+        const res = lerp(74.0, 33.4, Easing.easeOutQuart(clamp(localT / 1.8, 0, 1)));
+        el.stats[2].textContent = `${res.toFixed(1)}% RESERVE`;
+        el.stats[2].style.color = res < 40 ? "#EF4444" : "#FACC15";
+        el.subs[2].textContent = "RESERVE PLUNGED BELOW 40%";
+      } else {
+        el.head.textContent = "00:45.00 — Breaker Cascade";
+        const strobe = 0.5 + 0.5 * Math.sin(t * 22);
+        [0, 1, 2].forEach((i) => setPanelTheme(i, "#EF4444", "BREAKER TRIP", 0.7 + strobe * 0.9));
+
+        el.trips[0].style.display = localT > 0.25 ? "block" : "none";
+        el.trips[1].style.display = localT > 0.95 ? "block" : "none";
+        el.trips[2].style.display = localT > 1.65 ? "block" : "none";
+
+        el.stats[0].textContent = "SIGNAL LOST";
+        el.stats[0].style.color = "#EF4444";
+        el.stats[1].textContent = "+11.2 dB CLIP";
+        el.stats[1].style.color = "#EF4444";
+        const outB = Math.round(lerp(18, 48, clamp(localT / 1.8, 0, 1)));
+        el.stats[2].textContent = `$${outB}B OUTFLOW/HR`;
+        el.stats[2].style.color = "#EF4444";
+        el.subs[2].textContent = "RESERVE CRITICAL · 8.4%";
+      }
+
+      // Deterministic spectrogram bars & reserve segments
+      const resPct = act === 0 ? 0.94 : act === 1 ? lerp(0.72, 0.33, clamp(localT / 1.8, 0, 1)) : 0.12;
+      const activeSegs = Math.max(1, Math.round(resPct * NUM_SEGS));
+      const segCol = act === 0 ? "#10B981" : resPct < 0.4 ? "#EF4444" : "#FACC15";
+      el.segs.forEach((sg, i) => {
+        const lit = i < activeSegs;
+        sg.style.background = lit ? segCol : "rgba(255,255,255,0.06)";
+        sg.style.borderColor = lit ? segCol : "rgba(255,255,255,0.1)";
+      });
+
+      const aOff = act === 2 && localT > 0.25;
+      const bOff = act === 2 && localT > 0.95;
+      el.ndA.textContent = aOff ? "NODE A: OFF" : "NODE A: ON";
+      el.ndA.style.borderColor = aOff ? "#EF4444" : "#10B981";
+      el.ndA.style.color = aOff ? "#FCA5A5" : "#A7F3D0";
+      el.ndB.textContent = bOff ? "NODE B: OFF" : "NODE B: ON";
+      el.ndB.style.borderColor = bOff ? "#EF4444" : "#10B981";
+      el.ndB.style.color = bOff ? "#FCA5A5" : "#A7F3D0";
+      el.ndC.textContent = `RES: ${Math.round(resPct * 100)}%`;
+      el.ndC.style.borderColor = segCol;
+      el.ndC.style.color = "#FFFFFF";
+
+      el.bars.forEach((bar, i) => {
+        const n = 0.5 + 0.5 * noise2D(i * 0.55, t * (act === 0 ? 5 : 14), 260);
+        const amp = act === 0 ? 18 + n * 34 : act === 1 ? 26 + n * 96 : 38 + n * 92;
+        bar.style.height = `${Math.round(amp)}%`;
+        bar.style.background = act === 0 ? (i % 3 === 0 ? "#38BDF8" : "#10B981") : amp > 74 ? "#EF4444" : "#FACC15";
+      });
+    } else {
+      el.camsGrid.style.display = "none";
+      el.freeze.style.display = "flex";
+      el.head.textContent = "4-Minute Chain of Failure";
+      el.railFill.style.width = `${Math.round(Easing.easeOutQuart(clamp(localT / 1.5, 0, 1)) * 100)}%`;
+      el.steps.forEach((st, idx) => {
+        const ep = Easing.easeOutCubic(clamp((localT - idx * 0.16) / 0.55, 0, 1));
+        st.style.opacity = String(ep);
+        st.style.transform = `translateY(${Math.round((1 - ep) * 18)}px)`;
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.34, scanlines: 0.045 });
+    drawStyledCaptions(stage, t, CAPTIONS, "vhs_osd");
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "glitch", { window: 0.22 });
+  });
+</script>
+</body>
+</html>

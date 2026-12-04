@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>25 · CIA Declassified Dossier & UV Scanner — explainer-video</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import { TAU, clamp, lerp, spring, stagger, Easing, createRng, noise2D, withAlpha } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
+  import { drawTechGrid, drawRadialGlow, drawCard, drawStamp } from "/core/runtime/primitives.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "dossier-slam", start: 0.0, end: 5.0 },
+    { id: "uv-scanner", start: 5.0, end: 10.0 },
+    { id: "forensic-dual", start: 10.0, end: 15.0 },
+    { id: "smoking-gun", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "For forty years this Treasury cable stayed buried under black censor ink." },
+    { start: 5.25, end: 9.75, text: "Run a forensic ultraviolet sweep and every redacted line burns into view." },
+    { start: 10.25, end: 14.75, text: "Encrypted voiceprints and satellite coordinates lock onto the desert drop." },
+    { start: 15.25, end: 19.65, text: "Six hundred forty million traced—the full smoking gun is now verified." },
+  ];
+
+  const EVENTS = [
+    { t: 0.22, sfx: "impact" }, { t: 0.85, sfx: "stamp" }, { t: 5.0, sfx: "shutter" },
+    { t: 5.35, sfx: "riser" }, { t: 6.4, sfx: "ping" }, { t: 7.8, sfx: "ping" },
+    { t: 10.0, sfx: "shutter" }, { t: 11.2, sfx: "type_tick" }, { t: 15.0, sfx: "impact" }, { t: 16.05, sfx: "stamp" },
+  ];
+
+  const C = {
+    steel: "#12161F", steelDark: "#090C12", manila: "#E5CE9F", manilaDark: "#C9AE78",
+    paper: "#FAF5E8", uv: "#00F5D4", violet: "#8B5CF6", red: "#EF4444", ink: "#18181B", muted: "#52525B",
+  };
+  const MONO = 'ui-monospace, "Courier New", Menlo, monospace';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+
+  const stage = new ExplainerStage({
+    id: "declassified-redacted", title: "Inside Project Nightfall: Declassifying the $640M Cable",
+    duration: DURATION, fps: 30, bg: C.steel, captions: CAPTIONS, events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  const rng = createRng(2504);
+  const STEEL_SCRATCHES = Array.from({ length: 58 }, () => ({ x: rng(), y: rng(), len: 0.08 + rng() * 0.28, a: 0.025 + rng() * 0.055 }));
+  const PAPER_SPECKS = Array.from({ length: 120 }, () => ({ x: rng(), y: rng(), r: 0.8 + rng() * 1.8, a: 0.04 + rng() * 0.08 }));
+  const DUST_MOTES = Array.from({ length: 24 }, (_, i) => ({ ang: (i / 24) * TAU + rng() * 0.25, dist: 0.44 + rng() * 0.16, size: 6 + rng() * 16 }));
+
+  const CLAUSES = [
+    { key: "01 // DIRECTIVE CODENAME", plain: "AUTH:", secret: "PROJECT NIGHTFALL" },
+    { key: "02 // COVERT DISBURSEMENT", plain: "WIRE:", secret: "$640M BLACK BUDGET" },
+    { key: "03 // OFFSHORE CONDUIT", plain: "ROUTED:", secret: "SWISS ACCT #881-X" },
+    { key: "04 // SHELL CUSTODIAN", plain: "ENTITY:", secret: "HELVETIA VAULT AG" },
+    { key: "05 // AIRDROP COORDINATES", plain: "GRID:", secret: "37°14'06\"N 115°48'W" },
+  ];
+
+  function drawSteelDesk(act) {
+    const { ctx, W, H } = stage;
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#171D29");
+    g.addColorStop(0.55, C.steel);
+    g.addColorStop(1, C.steelDark);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    drawTechGrid(ctx, W, H, { spacing: 72, minor: "rgba(255,255,255,0.022)", major: "rgba(0, 245, 212, 0.05)", majorEvery: 4 });
+
+    ctx.save();
+    STEEL_SCRATCHES.forEach((s) => {
+      ctx.strokeStyle = `rgba(226, 232, 240, ${s.a})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(s.x * W, s.y * H);
+      ctx.lineTo((s.x + s.len) * W, s.y * H + 1.5);
+      ctx.stroke();
+    });
+    ctx.fillStyle = "rgba(229, 206, 159, 0.18)";
+    for (let y = 80; y < H - 80; y += 28) {
+      const w = y % 112 === 0 ? 18 : 9;
+      ctx.fillRect(18, y, w, 2);
+      ctx.fillRect(W - 18 - w, y, w, 2);
+    }
+    ctx.restore();
+    drawRadialGlow(ctx, W * 0.5, H * 0.46, Math.max(W, H) * 0.56, act === 1 ? C.uv : C.manila, act === 1 ? 0.18 : 0.13);
+  }
+
+  function drawTopBanner(chipText, headline, accent = C.red) {
+    const { W, isPortrait, safe } = stage;
+    const chipY = isPortrait ? safe.top - 4 : safe.top - 14;
+    stage.drawChip(chipText, W * 0.5, chipY, {
+      align: "center", bg: "rgba(24, 24, 27, 0.92)", border: withAlpha(accent, 0.72),
+      color: accent === C.uv ? C.uv : "#FCA5A5", dotColor: accent, size: isPortrait ? 19 : 17, weight: 800, family: MONO,
+    });
+    const headY = chipY + (isPortrait ? 92 : 84);
+    stage.drawText(headline, W * 0.5, headY, {
+      size: isPortrait ? 56 : 64, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
+      align: "center", maxWidth: safe.w - 24, role: "headline",
+    });
+    return headY;
+  }
+
+  function getFolderBox(headY) {
+    const { W, H, isPortrait, safe } = stage;
+    const top = headY + (isPortrait ? 44 : 30);
+    const bottom = isPortrait ? H - 335 : H - 142;
+    const fw = isPortrait ? safe.w - 8 : Math.min(1660, safe.w - 24);
+    return { fx: (W - fw) * 0.5, fy: top, fw, fh: bottom - top };
+  }
+
+  function drawManilaDossierShell(box, tabTitle = "FILE NO. 77-OMEGA // EYES ONLY") {
+    const { ctx, isPortrait } = stage;
+    const { fx, fy, fw, fh } = box;
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.68)";
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 18;
+    ctx.fillStyle = C.manilaDark;
+    ctx.beginPath();
+    ctx.roundRect(fx - 10, fy + 10, fw + 20, fh, 16);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    const tabW = Math.min(410, fw * 0.46);
+    ctx.fillStyle = C.manila;
+    ctx.beginPath();
+    ctx.moveTo(fx + 18, fy);
+    ctx.lineTo(fx + 38, fy - 30);
+    ctx.lineTo(fx + tabW, fy - 30);
+    ctx.lineTo(fx + tabW + 22, fy);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.roundRect(fx, fy, fw, fh, 14);
+    ctx.fill();
+    PAPER_SPECKS.forEach((sp) => {
+      ctx.fillStyle = `rgba(60, 42, 18, ${sp.a})`;
+      ctx.fillRect(fx + sp.x * fw, fy + sp.y * fh, sp.r, sp.r);
+    });
+    ctx.strokeStyle = withAlpha(C.red, 0.52);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(fx + 14, fy + 14, fw - 28, fh - 28);
+    ctx.strokeStyle = "rgba(24, 24, 27, 0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(fx + 22, fy + 22, fw - 44, fh - 44);
+    ctx.restore();
+
+    stage.drawText(tabTitle, fx + 48, fy - 9, { size: 16, weight: 800, family: MONO, color: C.ink, decorative: true });
+
+    const padX = isPortrait ? 30 : 44;
+    const padY = isPortrait ? 34 : 30;
+    const px = fx + padX, py = fy + padY, pw = fw - padX * 2, ph = fh - padY * 2;
+    drawCard(ctx, px, py, pw, ph, {
+      radius: 8, fill: C.paper, stroke: "rgba(24, 24, 27, 0.2)", strokeWidth: 1.5, shadowBlur: 18, shadowY: 6, shadowColor: "rgba(0,0,0,0.22)",
+    });
+    return { px, py, pw, ph };
+  }
+
+  function drawClippedIdBadge(x, y, scale = 1) {
+    const { ctx } = stage;
+    const bw = 210 * scale, bh = 248 * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(0.065);
+    ctx.shadowColor = "rgba(0,0,0,0.38)";
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#F8FAFC";
+    ctx.beginPath();
+    ctx.roundRect(-bw * 0.5, 0, bw, bh, 10 * scale);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = C.red;
+    ctx.fillRect(-bw * 0.5 + 2, 2, bw - 4, 34 * scale);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `900 ${Math.round(14 * scale)}px ${MONO}`;
+    ctx.textAlign = "center";
+    ctx.fillText("CLEARANCE LVL-5", 0, 24 * scale);
+
+    ctx.fillStyle = "#1E293B";
+    ctx.fillRect(-bw * 0.33, 48 * scale, bw * 0.66, bh * 0.48);
+    ctx.fillStyle = "#0F172A";
+    ctx.beginPath();
+    ctx.arc(0, 88 * scale, 23 * scale, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(-42 * scale, 114 * scale, 84 * scale, 52 * scale, 22 * scale);
+    ctx.fill();
+    ctx.fillStyle = C.red;
+    ctx.fillRect(-26 * scale, 82 * scale, 52 * scale, 10 * scale);
+
+    ctx.fillStyle = C.ink;
+    for (let i = 0; i < 18; i++) {
+      ctx.fillRect(-bw * 0.36 + i * (bw * 0.042), bh - 44 * scale, (i % 3 === 0 ? 4 : 2) * scale, 26 * scale);
+    }
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 4.2 * scale;
+    ctx.beginPath();
+    ctx.roundRect(-16 * scale, -22 * scale, 32 * scale, 64 * scale, 14 * scale);
+    ctx.stroke();
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 1.8 * scale;
+    ctx.beginPath();
+    ctx.roundRect(-11 * scale, -16 * scale, 20 * scale, 46 * scale, 9 * scale);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCableRows(page, uvRatio = -0.1, t = 0) {
+    const { ctx, isPortrait } = stage;
+    const { px, py, pw, ph } = page;
+    ctx.save();
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(px + 28, py + 22, pw - 56, 4);
+    ctx.fillRect(px + 28, py + 31, pw - 56, 1.5);
+    ctx.restore();
+
+    stage.drawText("CIA // TREASURY INTERCEPT CABLE #881-DC · TOP SECRET", px + 32, py + 62, {
+      size: isPortrait ? 20 : 22, weight: 900, family: MONO, color: C.ink, maxWidth: pw - (isPortrait ? 180 : 310),
+    });
+
+    const rowsTop = py + (isPortrait ? 108 : 96);
+    const rowsH = ph - (isPortrait ? 142 : 120);
+    const slotH = rowsH / CLAUSES.length;
+    const scanY = uvRatio <= 0 ? py - 40 : lerp(rowsTop - 16, rowsTop + rowsH + 10, clamp(uvRatio, 0, 1));
+
+    CLAUSES.forEach((cl, idx) => {
+      const ry = rowsTop + idx * slotH;
+      const midY = ry + slotH * 0.5;
+      const revealP = uvRatio <= 0 ? 0 : clamp((scanY - (midY - 22)) / 48, 0, 1);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(24, 24, 27, 0.12)";
+      ctx.beginPath();
+      ctx.moveTo(px + 28, ry + slotH - 6);
+      ctx.lineTo(px + pw - 28, ry + slotH - 6);
+      ctx.stroke();
+      ctx.restore();
+
+      const rightReserve = idx < 2 ? (isPortrait ? 165 : 265) : 36;
+      const barX = isPortrait ? px + 32 : px + 430;
+      const barY = isPortrait ? ry + slotH * 0.44 : midY - 24;
+      const barW = Math.max(220, px + pw - barX - rightReserve);
+      const barH = isPortrait ? 54 : 48;
+
+      if (isPortrait) {
+        stage.drawText(`${cl.key} · ${cl.plain}`, px + 32, ry + 26, {
+          size: 19, weight: 800, family: MONO, color: C.muted, maxWidth: pw - rightReserve - 36,
+        });
+      } else {
+        stage.drawText(cl.key, px + 32, midY + 6, { size: 21, weight: 800, family: MONO, color: C.ink, maxWidth: 380 });
+      }
+
+      if (revealP > 0.02) {
+        ctx.save();
+        ctx.fillStyle = withAlpha("#091924", 0.94 * revealP);
+        ctx.strokeStyle = withAlpha(C.uv, 0.9 * revealP);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        if (revealP > 0.45) {
+          stage.drawText(cl.secret, barX + 18, barY + barH * 0.52, {
+            size: isPortrait ? 27 : 28, weight: 900, family: MONO, color: C.uv,
+            baseline: "middle", maxWidth: barW - 36, alpha: clamp((revealP - 0.35) / 0.45, 0, 1),
+          });
+        }
+      }
+
+      if (revealP < 0.98) {
+        const remW = barW * (1 - Easing.easeInOutCubic(revealP));
+        const rx = barX + (barW - remW);
+        ctx.save();
+        ctx.fillStyle = C.ink;
+        ctx.fillRect(rx, barY, remW, barH);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        for (let sx = rx + 14; sx < rx + remW - 14; sx += 26) ctx.fillRect(sx, barY + 8, 12, barH - 16);
+        if (revealP > 0.04 && revealP < 0.96) {
+          ctx.fillStyle = C.uv;
+          for (let k = 0; k < 7; k++) {
+            const sy = barY + ((k + 0.5) / 7) * barH + noise2D(k * 3.1, t * 18, 91) * 6;
+            ctx.fillRect(rx + noise2D(t * 22, k * 4.7, 93) * 14 - 3, sy - 2, 8, 4);
+          }
+        }
+        ctx.restore();
+      }
+    });
+
+    if (uvRatio > 0 && uvRatio < 1.02) {
+      ctx.save();
+      const corona = ctx.createLinearGradient(0, scanY - 58, 0, scanY + 58);
+      corona.addColorStop(0, "rgba(139, 92, 246, 0)");
+      corona.addColorStop(0.35, "rgba(139, 92, 246, 0.34)");
+      corona.addColorStop(0.5, "rgba(0, 245, 212, 0.68)");
+      corona.addColorStop(0.65, "rgba(139, 92, 246, 0.34)");
+      corona.addColorStop(1, "rgba(139, 92, 246, 0)");
+      ctx.fillStyle = corona;
+      ctx.fillRect(px - 26, scanY - 58, pw + 52, 116);
+
+      ctx.shadowColor = C.uv;
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(px - 22, scanY - 3.5, pw + 44, 7);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#1E293B";
+      ctx.strokeStyle = C.uv;
+      ctx.lineWidth = 2.5;
+      [px - 34, px + pw + 10].forEach((ex) => {
+        ctx.fillRect(ex, scanY - 16, 24, 32);
+        ctx.strokeRect(ex, scanY - 16, 24, 32);
+      });
+      ctx.restore();
+    }
+  }
+
+  function drawAct2Forensics(box, localT, t) {
+    const { ctx, isPortrait } = stage;
+    const { px, py, pw, ph } = drawManilaDossierShell(box, "EXHIBIT B & C // SIGNAL & KH-11 RECON");
+    const pad = 28, gap = 28;
+    const b1 = isPortrait
+      ? { x: px + pad, y: py + pad, w: pw - pad * 2, h: (ph - pad * 2 - gap) * 0.48 }
+      : { x: px + pad, y: py + pad, w: (pw - pad * 2 - gap) * 0.5, h: ph - pad * 2 };
+    const b2 = isPortrait
+      ? { x: px + pad, y: b1.y + b1.h + gap, w: pw - pad * 2, h: (ph - pad * 2 - gap) * 0.52 }
+      : { x: b1.x + b1.w + gap, y: py + pad, w: (pw - pad * 2 - gap) * 0.5, h: ph - pad * 2 };
+
+    drawCard(ctx, b1.x, b1.y, b1.w, b1.h, { radius: 12, fill: "#0B1018", stroke: withAlpha(C.uv, 0.55), strokeWidth: 2, accentTop: C.uv });
+    stage.drawText("INTERCEPT TAPE #09-B · VOICEPRINT", b1.x + 24, b1.y + 42, { size: 20, weight: 800, family: MONO, color: C.uv, maxWidth: b1.w - 48 });
+    stage.drawText("99.4% BIOMETRIC MATCH", b1.x + 24, b1.y + 84, { size: isPortrait ? 34 : 38, weight: 900, family: SANS, color: "#FFFFFF", maxWidth: b1.w - 48 });
+
+    const scopeY = b1.y + 116, scopeH = b1.h - 196, scopeMid = scopeY + scopeH * 0.5;
+    ctx.save();
+    ctx.fillStyle = "#060A10";
+    ctx.fillRect(b1.x + 22, scopeY, b1.w - 44, scopeH);
+    [
+      { col: C.uv, w: 3.2, f1: 0.035, f2: 8.5, amp: 0.38 },
+      { col: C.red, w: 2.2, f1: 0.052, f2: -6.2, amp: 0.24 },
+    ].forEach((wv) => {
+      ctx.beginPath();
+      for (let x = 0; x <= b1.w - 48; x += 6) {
+        const env = Math.sin((x / (b1.w - 48)) * Math.PI);
+        const n = Math.sin(x * wv.f1 + t * wv.f2) * 0.65 + noise2D(x * 0.04, t * 4, 55) * 0.55;
+        const wy = scopeMid + n * env * scopeH * wv.amp;
+        if (x === 0) ctx.moveTo(b1.x + 24 + x, wy);
+        else ctx.lineTo(b1.x + 24 + x, wy);
+      }
+      ctx.strokeStyle = wv.col;
+      ctx.lineWidth = wv.w;
+      ctx.stroke();
+    });
+    ctx.restore();
+    stage.drawText('"AUTHORIZE NIGHTFALL WIRE TO ZURICH #881-X"', b1.x + 24, b1.y + b1.h - 32, { size: 19, weight: 800, family: MONO, color: "#FDE047", maxWidth: b1.w - 48 });
+
+    drawCard(ctx, b2.x, b2.y, b2.w, b2.h, { radius: 12, fill: "#0B111A", stroke: withAlpha(C.red, 0.65), strokeWidth: 2, accentTop: C.red });
+    stage.drawText("KH-11 SATELLITE RECON · TARGET LOCK", b2.x + 24, b2.y + 42, { size: 20, weight: 800, family: MONO, color: "#FCA5A5", maxWidth: b2.w - 48 });
+    stage.drawText("37°14'06\"N · 115°48'W", b2.x + 24, b2.y + 84, { size: isPortrait ? 34 : 38, weight: 900, family: MONO, color: "#FFFFFF", maxWidth: b2.w - 48 });
+
+    const satX = b2.x + 22, satY = b2.y + 116, satW = b2.w - 44, satH = b2.h - 196;
+    const cx = satX + satW * 0.52, cy = satY + satH * 0.52;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(satX, satY, satW, satH);
+    ctx.clip();
+    ctx.fillStyle = "#0D1722";
+    ctx.fillRect(satX, satY, satW, satH);
+    ctx.strokeStyle = "rgba(0, 245, 212, 0.22)";
+    ctx.lineWidth = 1.5;
+    for (let r = 1; r <= 4; r++) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 68, r * 42, -0.25, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.32);
+    ctx.fillStyle = "rgba(226, 232, 240, 0.18)";
+    ctx.fillRect(-satW * 0.42, -16, satW * 0.84, 32);
+    for (let h = -2; h <= 2; h++) {
+      ctx.fillStyle = "rgba(0, 245, 212, 0.28)";
+      ctx.fillRect(h * 46 - 14, 28, 28, 22);
+    }
+    ctx.restore();
+
+    const lockR = lerp(88, 42, Easing.easeOutCubic(clamp(localT / 1.4, 0, 1)));
+    ctx.strokeStyle = C.red;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, lockR, 0, TAU);
+    ctx.moveTo(cx - lockR - 22, cy);
+    ctx.lineTo(cx + lockR + 22, cy);
+    ctx.moveTo(cx, cy - lockR - 22);
+    ctx.lineTo(cx, cy + lockR + 22);
+    ctx.stroke();
+    ctx.restore();
+    stage.drawText("SECTOR 7 AIRSTRIP · ELEV 4,462 FT · CONFIRMED", b2.x + 24, b2.y + b2.h - 32, { size: 19, weight: 800, family: MONO, color: C.uv, maxWidth: b2.w - 48 });
+  }
+
+  function drawAct3Summary(box, localT) {
+    const { ctx, isPortrait } = stage;
+    const { px, py, pw, ph } = drawManilaDossierShell(box, "CASE #77-OMEGA // SMOKING-GUN EVIDENCE MATRIX");
+    stage.drawText("UNREDACTED CONGRESSIONAL ARCHIVE SUMMARY", px + 34, py + 48, {
+      size: isPortrait ? 20 : 22, weight: 900, family: MONO, color: C.ink, maxWidth: pw - 68,
+    });
+
+    const cards = [
+      { tag: "EXHIBIT 01 · CODENAME", val: "PROJECT NIGHTFALL", sub: "Signed Executive Directive · 14 Cables", accent: C.uv },
+      { tag: "EXHIBIT 02 · BLACK BUDGET", val: "$640,000,000", sub: "Unvouchered Treasury Wire Tranches", accent: C.red },
+      { tag: "EXHIBIT 03 · CUSTODY TRAIL", val: "SWISS ACCT #881-X", sub: "Helvetia Vault AG -> Sector 37°14'06\"N", accent: C.uv },
+    ];
+    const topY = py + 82, availH = ph - 176;
+    cards.forEach((cd, i) => {
+      const enter = stagger(localT, i, 0.08, 0.14, 0.5);
+      const cw = isPortrait ? pw - 68 : (pw - 108) / 3;
+      const ch = isPortrait ? (availH - 36) / 3 : availH;
+      const cx = isPortrait ? px + 34 : px + 34 + i * (cw + 20);
+      const cy = isPortrait ? topY + i * (ch + 18) : topY + (1 - enter) * 20;
+      drawCard(ctx, cx, cy, cw, ch, { radius: 12, fill: "#111621", stroke: withAlpha(cd.accent, 0.7), strokeWidth: 2.2, accentTop: cd.accent, alpha: enter });
+      stage.drawText(cd.tag, cx + 24, cy + (isPortrait ? 40 : 54), { size: 18, weight: 800, family: MONO, color: cd.accent, maxWidth: cw - 48, alpha: enter });
+      stage.drawText(cd.val, cx + 24, cy + (isPortrait ? 92 : 132), { size: isPortrait ? 34 : 38, weight: 900, family: SANS, color: "#FFFFFF", maxWidth: cw - 48, alpha: enter });
+      stage.drawText(cd.sub, cx + 24, cy + (isPortrait ? 136 : 196), { size: 19, weight: 600, family: SANS, color: "#CBD5E1", maxWidth: cw - 48, alpha: enter });
+    });
+
+    const barY = py + ph - 72;
+    drawCard(ctx, px + 34, barY, pw - 68, 50, { radius: 8, fill: "#18181B", stroke: C.ink, strokeWidth: 1 });
+    stage.drawText("CHAIN OF CUSTODY COMPLETE · 100% REDACTIONS LIFTED · NATIONAL SECURITY ARCHIVE", px + pw * 0.5, barY + 26, {
+      size: isPortrait ? 17 : 19, weight: 800, family: MONO, color: C.uv, align: "center", baseline: "middle", maxWidth: pw - 96,
+    });
+    drawStamp(ctx, stage, px + pw * (isPortrait ? 0.56 : 0.74), py + ph * (isPortrait ? 0.78 : 0.72), "VERIFIED ARCHIVE", (localT - 0.95) / 0.5, {
+      color: C.red, angle: -0.13, size: isPortrait ? 38 : 44,
+    });
+  }
+
+  stage.start((t) => {
+    const { ctx, W, isPortrait } = stage;
+    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+    drawSteelDesk(act);
+
+    if (act === 0) {
+      const slamShake = localT > 0.18 && localT < 0.62 ? (1 - (localT - 0.18) / 0.44) * 14 : 0;
+      const headY = drawTopBanner("TOP SECRET // EYES ONLY · ARCHIVE #77-OMEGA", "Operation Nightfall Dossier", C.red);
+      const box = getFolderBox(headY);
+
+      if (localT > 0.18 && localT < 1.8) {
+        const dp = clamp((localT - 0.18) / 1.5, 0, 1);
+        ctx.save();
+        DUST_MOTES.forEach((m) => {
+          const r = (0.85 + dp * 0.34) * Math.max(box.fw, box.fh) * m.dist;
+          ctx.fillStyle = withAlpha(C.manila, (1 - dp) * 0.28);
+          ctx.beginPath();
+          ctx.arc(W * 0.5 + Math.cos(m.ang) * r, box.fy + box.fh * 0.5 + Math.sin(m.ang) * r * 0.58, m.size * (0.6 + dp), 0, TAU);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      const dropScale = lerp(1.14, 1.0, clamp(spring(localT * 1.8, { stiffness: 220, damping: 17 }), 0, 1.05));
+      stage.useCamera({ zoom: dropScale, shake: slamShake, t }, () => {
+        const page = drawManilaDossierShell(box);
+        drawCableRows(page, -1, t);
+        drawClippedIdBadge(page.px + page.pw - (isPortrait ? 92 : 138), page.py + 12, isPortrait ? 0.72 : 0.92);
+        // Folder cover flap sliding open during first 0.72s
+        if (localT < 0.72) {
+          const flapW = box.fw * (1 - Easing.easeInOutCubic(clamp((localT - 0.18) / 0.54, 0, 1)));
+          ctx.save();
+          ctx.fillStyle = C.manila;
+          ctx.fillRect(box.fx, box.fy, flapW, box.fh);
+          ctx.restore();
+        }
+        drawStamp(ctx, stage, page.px + page.pw * (isPortrait ? 0.5 : 0.62), page.py + page.ph * 0.76, "DECLASSIFIED 2026", (localT - 0.8) / 0.55, {
+          color: C.red, angle: -0.15, size: isPortrait ? 38 : 46,
+        });
+      });
+    } else if (act === 1) {
+      const headY = drawTopBanner("FORENSIC UV SPECTRUM · 365NM LASER SWEEP", "UV Redaction Ink Dissolve", C.uv);
+      const box = getFolderBox(headY);
+      const uvProgress = clamp((localT - 0.15) / 4.1, 0, 1.02);
+      stage.useCamera({ zoom: lerp(1.0, 1.025, p), y: lerp(-4, 6, p), t }, () => {
+        const page = drawManilaDossierShell(box, "UV FORENSIC SCAN // BLACK INK DISSOLVE");
+        drawCableRows(page, uvProgress, t);
+        drawClippedIdBadge(page.px + page.pw - (isPortrait ? 92 : 138), page.py + 12, isPortrait ? 0.72 : 0.92);
+      });
+    } else if (act === 2) {
+      const headY = drawTopBanner("SIGNAL & ORBITAL CORROBORATION · UNLOCKED", "Voiceprint & Satellite Lock", C.uv);
+      drawAct2Forensics(getFolderBox(headY), localT, t);
+    } else {
+      const stampShake = localT > 0.95 && localT < 1.35 ? (1 - (localT - 0.95) / 0.4) * 10 : 0;
+      const headY = drawTopBanner("UNSEALED RECORD · TREASURY & CIA ARCHIVE", "Unredacted Smoking Gun", C.red);
+      stage.useCamera({ shake: stampShake, t }, () => drawAct3Summary(getFolderBox(headY), localT));
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.44, grain: 0.45, scanlines: act === 1 ? 0.04 : 0.02 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow");
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#E5CE9F", window: 0.2 });
+  });
+</script>
+</body>
+</html>

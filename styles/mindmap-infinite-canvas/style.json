@@ -1,0 +1,42 @@
+{
+  "id": "mindmap-infinite-canvas",
+  "station": "07-courses-books",
+  "stationTitleEn": "Courses, Chalkboards, 3D Books & Mindmaps",
+  "stationTitleZh": "知识课程、满版板书、3D 拆书与思维导图",
+  "order": 41,
+  "titleEn": "Infinite-Canvas Glowing Mindmap Tour",
+  "titleZh": "无限画布发光知识图谱漫游（Obsidian/Heptabase）",
+  "taglineEn": "Dark dot-grid infinite canvas populated with 13 glassmorphic knowledge cards, animated Bezier neural pulses, and smooth 1.45x camera glides.",
+  "taglineZh": "深邃点阵无限画布承载 13 张高密度毛玻璃知识卡片，配合发光贝塞尔神经突触脉冲与 1.45x 丝滑镜头推拉漫游。",
+  "palette": [
+    "#080C16",
+    "#8B5CF6",
+    "#38BDF8",
+    "#10B981",
+    "#F59E0B"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Deep-dive course & mental-model explainers",
+    "Obsidian / Heptabase second-brain walkthroughs",
+    "First-principles engineering & cost teardowns"
+  ],
+  "bestForZh": [
+    "硬核知识课程与底层思维模型拆解",
+    "Obsidian / Heptabase 视觉笔记漫游",
+    "第一性原理与商业成本结构推演"
+  ],
+  "demoTitleEn": "First-Principles Engine: Strip Analogies to Find the $80/kWh Floor",
+  "demoTitleZh": "第一性原理知识图谱：剥离类比迷思，直击 $80/kWh 物理底线",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Virtual Camera Rig",
+    "13-Card Spatial Graph",
+    "Bezier Synapse Pulses",
+    "Glassmorphic Nodes"
+  ]
+}

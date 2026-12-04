@@ -1,0 +1,42 @@
+{
+  "id": "geopolitics-chokepoint",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Finance, Earnings & Geopolitical Maps",
+  "stationTitleZh": "商业财经、财报桑基图与全球沙盘",
+  "order": 29,
+  "titleEn": "Naval Sonar & Strait Chokepoint Command",
+  "titleZh": "战略海峡声呐海图与能源封锁警报",
+  "taglineEn": "High-precision 30-vertex Strait of Hormuz hydrographic chart with 3 bathymetric depth contours, rotating cyan naval sonar, VLCC tanker wakes, 1.7x blockade zoom, Brent crude spike, and 3-chokepoint scorecard.",
+  "taglineZh": "高精度 30+ 顶点霍尔木兹海峡水文海图、三层等深线、旋转青色声呐扫描、超级油轮航迹、1.7 倍航道封锁推进、布伦特原油暴涨与全球三大咽喉风险榜。",
+  "palette": [
+    "#041524",
+    "#D4C3A3",
+    "#EF4444",
+    "#FACC15",
+    "#22D3EE"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Geopolitical risk & energy supply-chain explainers",
+    "Macro commodities, oil & LNG market analysis",
+    "Maritime trade routes & defense intelligence briefings"
+  ],
+  "bestForZh": [
+    "地缘政治博弈与能源供应链深度解析",
+    "原油、LNG 与大宗商品宏观研报视频",
+    "全球航运咽喉与海防态势沙盘推演"
+  ],
+  "demoTitleEn": "21 Miles Wide: Inside a Strait of Hormuz Energy Shock",
+  "demoTitleZh": "21 英里咽喉：霍尔木兹海峡能源封锁冲击波",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "30-Vertex Cartography",
+    "Bathymetric Contours",
+    "Naval Sonar Sweep",
+    "Chokepoint Matrix"
+  ]
+}

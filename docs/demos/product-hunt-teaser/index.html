@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>07 · Product Hunt #1 Launch Teaser — explainer-video</title>
+  <style>
+    .pht-root { position:absolute; inset:0; overflow:hidden; background:radial-gradient(110% 85% at 50% 12%, #FFFFFF 0%, #FFF7F4 56%, #FFE8E0 100%); color:#111827; font-family:Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+    .pht-dots { position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(rgba(255,97,84,0.18) 1.6px, transparent 1.6px); background-size:36px 36px; }
+    .pht-glow { position:absolute; border-radius:50%; filter:blur(72px); pointer-events:none; }
+    .pht-header { position:absolute; left:96px; right:96px; top:40px; display:flex; flex-direction:column; align-items:center; gap:10px; z-index:20; }
+    .portrait .pht-header { left:68px; right:68px; top:130px; gap:12px; }
+    .pht-pill { display:inline-flex; align-items:center; gap:9px; padding:7px 20px; border-radius:999px; background:#111827; color:#FFFFFF; font-size:15px; font-weight:800; letter-spacing:1.3px; box-shadow:0 8px 22px rgba(17,24,39,0.2); }
+    .pht-pill i { width:9px; height:9px; border-radius:50%; background:#FF6154; display:block; }
+    .pht-headline { margin:0; text-align:center; font-size:60px; font-weight:900; line-height:1.05; letter-spacing:-2.1px; color:#111827; max-width:1580px; }
+    .portrait .pht-headline { font-size:55px; max-width:910px; line-height:1.08; }
+    .pht-stage { position:absolute; left:0; right:0; top:168px; height:760px; perspective:1400px; display:flex; align-items:center; justify-content:center; }
+    .portrait .pht-stage { top:320px; height:1265px; }
+    .pile-wrap { position:relative; width:1460px; height:700px; display:flex; align-items:center; justify-content:center; }
+    .portrait .pile-wrap { width:920px; height:1160px; }
+    .inv-card { position:absolute; width:430px; padding:22px 26px; border-radius:20px; background:#FFFFFF; border:3px solid #EF4444; box-shadow:10px 12px 0 #111827, 0 22px 45px rgba(239,68,68,0.22); display:flex; flex-direction:column; gap:8px; }
+    .portrait .inv-card { width:425px; padding:22px; }
+    .inv-tag { display:inline-flex; align-self:flex-start; padding:4px 10px; border-radius:8px; background:#FEE2E2; color:#B91C1C; font-size:12px; font-weight:900; letter-spacing:0.9px; }
+    .inv-price { font-size:44px; font-weight:900; color:#DC2626; letter-spacing:-1.5px; line-height:1.05; }
+    .tax-stamp { position:absolute; z-index:12; padding:22px 46px; border-radius:18px; background:#DC2626; border:5px solid #111827; box-shadow:14px 14px 0 #111827, 0 30px 70px rgba(220,38,38,0.48); text-align:center; color:#FFFFFF; }
+    .portrait .tax-stamp { padding:20px 30px; width:840px; }
+    .studio-card { width:1380px; height:675px; border-radius:28px; overflow:hidden; background:#111827; color:#F9FAFB; border:3px solid #111827; box-shadow:14px 16px 0 #FF6154, 0 38px 85px rgba(17,24,39,0.34); display:flex; flex-direction:column; transform-style:preserve-3d; }
+    .portrait .studio-card { width:910px; height:1145px; }
+    .st-top { height:68px; padding:0 28px; background:linear-gradient(90deg, #1F2937, #111827); border-bottom:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .ph-logo { width:38px; height:38px; border-radius:50%; background:#FF6154; color:#FFF; font-weight:900; font-size:22px; display:inline-flex; align-items:center; justify-content:center; }
+    .mit-badge { padding:7px 16px; border-radius:999px; background:rgba(16,185,129,0.2); border:1.5px solid #10B981; color:#6EE7B7; font-size:14px; font-weight:900; letter-spacing:0.6px; }
+    .st-body { flex:1; display:grid; grid-template-columns:1.05fr 1fr; gap:24px; padding:26px 28px; }
+    .portrait .st-body { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+    .prompt-box { padding:22px; border-radius:20px; background:#1E293B; border:1.5px solid rgba(255,97,84,0.55); display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
+    .track-row { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:12px; background:rgba(17,24,39,0.78); font-size:15px; font-weight:700; }
+    .preview-pane { padding:24px; border-radius:20px; background:linear-gradient(155deg, #182234, #0B0F19); border:1.5px solid rgba(255,255,255,0.14); display:flex; flex-direction:column; justify-content:space-between; }
+    .wall-layout { width:1420px; height:670px; display:grid; grid-template-columns:1fr 410px; gap:28px; align-items:stretch; }
+    .portrait .wall-layout { width:910px; height:1160px; grid-template-columns:1fr; grid-template-rows:1fr 310px; gap:22px; }
+    .reviews-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .rev-card { padding:24px 26px; border-radius:22px; background:#FFFFFF; border:2.5px solid #111827; box-shadow:8px 8px 0 #111827; display:flex; flex-direction:column; justify-content:space-between; }
+    .portrait .rev-card { padding:20px 22px; }
+    .avatar { width:48px; height:48px; border-radius:50%; color:#FFF; font-weight:900; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .upvote-box { border-radius:28px; background:linear-gradient(165deg, #FF7466 0%, #FF6154 55%, #E0483B 100%); border:4px solid #111827; box-shadow:14px 14px 0 #111827, 0 28px 65px rgba(255,97,84,0.45); color:#FFFFFF; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:28px; text-align:center; }
+    .portrait .upvote-box { flex-direction:row; justify-content:space-around; padding:24px 36px; }
+    .trophy-card { width:1360px; height:655px; border-radius:30px; background:#111827; color:#FFFFFF; border:4px solid #F59E0B; box-shadow:14px 16px 0 #FF6154, 0 36px 85px rgba(17,24,39,0.38); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:38px 48px; text-align:center; }
+    .portrait .trophy-card { width:900px; height:1090px; padding:44px 34px; }
+    .url-bar { padding:16px 38px; border-radius:999px; background:#FF6154; border:3px solid #FFFFFF; font-family:ui-monospace, Menlo, monospace; font-size:24px; font-weight:900; color:#FFFFFF; box-shadow:0 16px 40px rgba(255,97,84,0.5); }
+    .portrait .url-bar { font-size:22px; padding:18px 28px; }
+  </style>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import { TAU, clamp, lerp, spring, springStagger, Easing, createRng, withAlpha, formatNumber } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+
+  const DURATION = 20;
+  const SCENES = [
+    { id: "tool-tax", start: 0.0, end: 5.0 },
+    { id: "studio-flip", start: 5.0, end: 10.0 },
+    { id: "maker-wall", start: 5.0 + 5.0, end: 15.0 },
+    { id: "trophy", start: 15.0, end: 20.0 },
+  ];
+
+  const CAPTIONS = [
+    { start: 0.35, end: 4.75, text: "Six subscriptions, five grand in agency fees, forty hours wasted." },
+    { start: 5.25, end: 9.75, text: "Flip into Explainer Studio—one prompt ships 60fps MIT code." },
+    { start: 10.25, end: 14.75, text: "Nearly two thousand makers upvoted the launch to number one." },
+    { start: 15.25, end: 19.65, text: "Number one Product of the Day—launch yours free right now." },
+  ];
+
+  const EVENTS = [
+    { t: 0.15, sfx: "pop" }, { t: 0.45, sfx: "pop" }, { t: 0.85, sfx: "stamp" },
+    { t: 5.0, sfx: "shutter" }, { t: 5.35, sfx: "whoosh" }, { t: 6.05, sfx: "impact" },
+    { t: 10.0, sfx: "shutter" }, { t: 10.8, sfx: "pop" }, { t: 12.0, sfx: "ping" },
+    { t: 15.0, sfx: "shutter" }, { t: 15.6, sfx: "chime" },
+  ];
+
+  const stage = new ExplainerStage({
+    id: "product-hunt-teaser",
+    title: "Stop Paying the Tool Tax — #1 Product of the Day",
+    duration: DURATION,
+    fps: 30,
+    bg: "#FFF7F4",
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  const HEADERS = [
+    { pill: "⚠️ CREATOR LAUNCH BOTTLENECK", title: "Why Pay $5,300+ Just to Ship a Demo?" },
+    { pill: "🚀 LIVE ON PRODUCT HUNT · MIT OPEN SOURCE", title: "Meet Explainer Studio — 1 Prompt to 60fps" },
+    { pill: "🔥 MAKER COMMUNITY VERDICT · 4.98★", title: "Founders & Designers Are Going Wild" },
+    { pill: "🏆 GOLDEN KITTY CONTENDER · SHIP TODAY", title: "Claim Your #1 Launch Video in Pure Code" },
+  ];
+
+  const INVOICES = [
+    { tag: "INVOICE #401 · BLOATED", name: "After Effects + Plugins", val: "$54/mo", sub: "32GB RAM Hog · Render Crashed", lx: -465, ly: -175, px: -215, py: -385, rot: -6 },
+    { tag: "QUOTE #882 · SLOW", name: "Motion Design Agency", val: "$5,000", sub: "3-Week Wait · $400 Per Edit", lx: 0, ly: -195, px: 215, py: -375, rot: 4 },
+    { tag: "BILLING #910 · GARBLED", name: "AI Video Credits", val: "$180/mo", sub: "Melted UI Text · 4s Clips Only", lx: 465, ly: -170, px: -215, py: -125, rot: -5 },
+    { tag: "BURNOUT LOG · MANUAL", name: "Timeline Keyframing", val: "40 Hours", sub: "Painful 9:16 Re-Layout Wasted", lx: -455, ly: 165, px: 215, py: 135, rot: 5 },
+    { tag: "LICENSE #309 · AUDIO", name: "Stock Music & SFX", val: "$89/mo", sub: "DMCA Copyright Strike Risk", lx: 0, ly: 185, px: -215, py: 385, rot: -4 },
+    { tag: "EXPORT PIPELINE · ERR", name: "MP4 Render Queue", val: "FAILED", sub: "ERR_OUT_OF_MEMORY AT 98%", lx: 460, ly: 170, px: 215, py: 385, rot: 6 },
+  ];
+
+  const REVIEWS = [
+    { ini: "SC", bg: "linear-gradient(135deg,#FF6154,#F59E0B)", who: "Sarah Chen", role: "YC W25 Founder", quote: "Replaced our $5,000 agency trailer in 12 minutes. Straight to #1 on Product Hunt!" },
+    { ini: "AR", bg: "linear-gradient(135deg,#10B981,#0EA5E9)", who: "Alex Rivera", role: "OSS Creator · 28K★", quote: "Deterministic 60fps DOM + Canvas with automatic 9:16 Shorts layout. Pure magic." },
+    { ini: "MP", bg: "linear-gradient(135deg,#8B5CF6,#EC4899)", who: "Mina Patel", role: "Indie Maker", quote: "Zero AI text hallucinations—every SaaS card and chart renders razor-sharp." },
+    { ini: "DB", bg: "linear-gradient(135deg,#111827,#4F46E5)", who: "Devon Brooks", role: "Staff Design Eng", quote: "Built-in readcheck QA + -14 LUFS audio mix saved our entire launch week." },
+  ];
+
+  const rng = createRng(7007);
+  const CONFETTI = Array.from({ length: 42 }, () => ({
+    x: rng(), y: rng(), w: 8 + rng() * 9, h: 5 + rng() * 6, sp: 0.14 + rng() * 0.22,
+    spin: (rng() - 0.5) * 8, ph: rng() * TAU,
+    col: ["#FF6154", "#F59E0B", "#10B981", "#111827"][Math.floor(rng() * 4)],
+  }));
+
+  stage.domLayer.innerHTML = `
+    <div class="pht-root" id="pht-root">
+      <div class="pht-dots"></div>
+      <div class="pht-glow" style="width:650px;height:650px;background:rgba(255,97,84,0.22);left:4%;top:8%;"></div>
+      <div class="pht-glow" style="width:620px;height:620px;background:rgba(245,158,11,0.2);right:5%;bottom:8%;"></div>
+
+      <div class="pht-header">
+        <div class="pht-pill"><i></i><span id="pht-pill-txt"></span></div>
+        <h1 class="pht-headline" id="pht-title" data-rc="headline"></h1>
+      </div>
+
+      <!-- ACT 0 (& early Act 1 shatter): 6 Painful Invoice Cards + Crimson Stamp -->
+      <div class="pht-stage" id="sc-pile">
+        <div class="pile-wrap">
+          ${INVOICES.map((it, idx) => `
+            <div class="inv-card" id="inv-${idx}">
+              <span class="inv-tag">${it.tag}</span>
+              <div style="font-size:19px;font-weight:800;color:#111827;">${it.name}</div>
+              <div class="inv-price">${it.val}</div>
+              <div style="font-size:14px;font-weight:700;color:#6B7280;">${it.sub}</div>
+            </div>
+          `).join("")}
+          <div class="tax-stamp" id="tax-stamp">
+            <div style="font-size:44px;font-weight:900;letter-spacing:1px;line-height:1.05;">STOP PAYING THE TOOL TAX</div>
+            <div style="font-size:18px;font-weight:800;margin-top:8px;color:#FEF08A;letter-spacing:1.2px;">$5,323 DRAINED · 40 HOURS WASTED PER LAUNCH</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 1: 3D Flip Coral & Obsidian Flagship Studio Card -->
+      <div class="pht-stage" id="sc-studio" style="display:none;">
+        <div class="studio-card" id="studio-card">
+          <div class="st-top">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span class="ph-logo">P</span>
+              <div>
+                <div style="font-weight:900;font-size:20px;">Explainer Studio v3.0</div>
+                <div style="font-size:13px;color:#9CA3AF;font-weight:600;">1-Prompt Deterministic Motion Engine</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <span class="mit-badge">✓ 100% Free MIT · 60fps</span>
+              <span style="padding:7px 16px;border-radius:999px;background:#FF6154;color:#FFF;font-size:14px;font-weight:900;">16:9 + 9:16 DUAL</span>
+            </div>
+          </div>
+          <div class="st-body">
+            <div class="prompt-box">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#FF6154;letter-spacing:1.1px;">PROMPT STUDIO · ZERO TIMELINE HELL</div>
+                <div style="margin-top:10px;padding:16px;border-radius:14px;background:#0F172A;font-family:ui-monospace,Menlo,monospace;font-size:16px;line-height:1.5;color:#E2E8F0;border:1px solid rgba(255,255,255,0.1);">
+                  <span style="color:#FF6154;font-weight:800;">$</span> build-launch --style product-hunt-teaser --fps 60 --aspect both
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="track-row"><span style="color:#FF6154;">● ACT 01</span><span>3D Glass & Studio Camera Rig</span><span style="margin-left:auto;color:#10B981;">60 FPS</span></div>
+                <div class="track-row"><span style="color:#F59E0B;">● ACT 02</span><span>Procedural -14 LUFS BGM & Foley</span><span style="margin-left:auto;color:#10B981;">SYNCED</span></div>
+                <div class="track-row"><span style="color:#38BDF8;">● ACT 03</span><span>Automated Readcheck Safe-Zone QA</span><span style="margin-left:auto;color:#10B981;">PASSED</span></div>
+              </div>
+            </div>
+            <div class="preview-pane">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:14px;font-weight:800;color:#F59E0B;letter-spacing:1px;">● LIVE 1080P RENDER OUTPUT</span>
+                <span style="font-family:ui-monospace,monospace;font-size:15px;color:#6EE7B7;font-weight:800;">$0.00 API COST</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(10,1fr);gap:10px;align-items:end;height:250px;padding:20px;border-radius:16px;background:rgba(255,255,255,0.04);" id="st-bars">
+                ${Array.from({ length: 10 }, (_, i) => `<div style="height:${35 + i * 6.5}%;border-radius:8px;background:${i % 2 === 0 ? "#FF6154" : "#10B981"};"></div>`).join("")}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;">
+                <div><div style="font-size:13px;color:#9CA3AF;font-weight:700;">BUILD SPEED</div><div style="font-size:32px;font-weight:900;color:#FFFFFF;">14 Seconds</div></div>
+                <div><div style="font-size:13px;color:#9CA3AF;font-weight:700;">AGENCY SAVED</div><div style="font-size:32px;font-weight:900;color:#10B981;">$5,000+</div></div>
+                <div><div style="font-size:13px;color:#9CA3AF;font-weight:700;">LICENSE</div><div style="font-size:32px;font-weight:900;color:#FF6154;">100% MIT</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 2: Dense 2x2 Maker Review Wall + Giant Pulsing Coral Upvote Box -->
+      <div class="pht-stage" id="sc-wall" style="display:none;">
+        <div class="wall-layout">
+          <div class="reviews-grid">
+            ${REVIEWS.map((r, i) => `
+              <div class="rev-card" id="rev-${i}">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div class="avatar" style="background:${r.bg};">${r.ini}</div>
+                    <div>
+                      <div style="font-weight:900;font-size:18px;color:#111827;">${r.who}</div>
+                      <div style="font-size:13px;font-weight:700;color:#6B7280;">${r.role}</div>
+                    </div>
+                  </div>
+                  <div style="color:#F59E0B;font-size:19px;letter-spacing:1px;">★★★★★</div>
+                </div>
+                <p style="margin:14px 0 0;font-size:18px;font-weight:700;line-height:1.42;color:#1F2937;">"${r.quote}"</p>
+              </div>
+            `).join("")}
+          </div>
+          <div class="upvote-box" id="upvote-box">
+            <div style="font-size:84px;line-height:0.9;font-weight:900;filter:drop-shadow(0 6px 0 rgba(17,24,39,0.35));">▲</div>
+            <div>
+              <div id="upvote-num" style="font-size:86px;font-weight:900;letter-spacing:-3px;line-height:1;">1,940</div>
+              <div style="font-size:18px;font-weight:900;letter-spacing:1.4px;margin-top:10px;padding:7px 16px;border-radius:999px;background:#111827;color:#FFF;">#1 TRENDING TODAY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACT 3: Golden Laurel Wreath #1 PRODUCT OF THE DAY Trophy + Launch URL -->
+      <div class="pht-stage" id="sc-trophy" style="display:none;">
+        <div class="trophy-card" id="trophy-card">
+          <div style="padding:8px 22px;border-radius:999px;background:rgba(245,158,11,0.18);border:1.5px solid #F59E0B;color:#FDE047;font-size:16px;font-weight:900;letter-spacing:1.6px;">
+            OFFICIAL LAUNCH DAY CHAMPION
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:nowrap;width:100%;">
+            <svg width="108" height="164" viewBox="0 0 120 170" style="flex-shrink:0;">
+              <path d="M95,152 C42,132 24,84 44,20" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+              <ellipse cx="42" cy="126" rx="18" ry="8" transform="rotate(-32 42 126)" fill="#FBBF24"/>
+              <ellipse cx="30" cy="94" rx="19" ry="8" transform="rotate(-18 30 94)" fill="#F59E0B"/>
+              <ellipse cx="32" cy="60" rx="18" ry="8" transform="rotate(8 32 60)" fill="#FDE047"/>
+              <ellipse cx="46" cy="30" rx="16" ry="7" transform="rotate(28 46 30)" fill="#FBBF24"/>
+            </svg>
+            <div style="text-align:center;min-width:0;">
+              <div style="display:inline-flex;align-items:center;justify-content:center;width:94px;height:94px;border-radius:50%;background:linear-gradient(135deg,#FF6154,#F59E0B);border:4px solid #FFF;font-size:44px;font-weight:900;box-shadow:0 0 42px rgba(245,158,11,0.55);">#1</div>
+              <div style="font-size:52px;font-weight:900;letter-spacing:-1.8px;margin-top:14px;line-height:1.05;background:linear-gradient(90deg,#FDE047,#FFFFFF,#FF6154);-webkit-background-clip:text;background-clip:text;color:transparent;">PRODUCT OF THE DAY</div>
+            </div>
+            <svg width="108" height="164" viewBox="0 0 120 170" style="transform:scaleX(-1);flex-shrink:0;">
+              <path d="M95,152 C42,132 24,84 44,20" fill="none" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+              <ellipse cx="42" cy="126" rx="18" ry="8" transform="rotate(-32 42 126)" fill="#FBBF24"/>
+              <ellipse cx="30" cy="94" rx="19" ry="8" transform="rotate(-18 30 94)" fill="#F59E0B"/>
+              <ellipse cx="32" cy="60" rx="18" ry="8" transform="rotate(8 32 60)" fill="#FDE047"/>
+              <ellipse cx="46" cy="30" rx="16" ry="7" transform="rotate(28 46 30)" fill="#FBBF24"/>
+            </svg>
+          </div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center;">
+            <span class="mit-badge">★ 4.98 MAKER SCORE</span>
+            <span class="mit-badge" style="border-color:#F59E0B;color:#FDE047;background:rgba(245,158,11,0.16);">▲ 1,940 VERIFIED UPVOTES</span>
+            <span class="mit-badge">100% MIT OPEN SOURCE</span>
+          </div>
+          <div class="url-bar">npx explainer-video  ·  github.com/explainer-video</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const elRoot = stage.domLayer.querySelector("#pht-root");
+  const elPill = stage.domLayer.querySelector("#pht-pill-txt");
+  const elTitle = stage.domLayer.querySelector("#pht-title");
+  const elPile = stage.domLayer.querySelector("#sc-pile");
+  const elInvs = INVOICES.map((_, i) => stage.domLayer.querySelector(`#inv-${i}`));
+  const elStamp = stage.domLayer.querySelector("#tax-stamp");
+  const elStudioWrap = stage.domLayer.querySelector("#sc-studio");
+  const elStudioCard = stage.domLayer.querySelector("#studio-card");
+  const elStudioBars = Array.from(stage.domLayer.querySelectorAll("#st-bars > div"));
+  const elWall = stage.domLayer.querySelector("#sc-wall");
+  const elRevs = REVIEWS.map((_, i) => stage.domLayer.querySelector(`#rev-${i}`));
+  const elUpvoteBox = stage.domLayer.querySelector("#upvote-box");
+  const elUpvoteNum = stage.domLayer.querySelector("#upvote-num");
+  const elTrophyWrap = stage.domLayer.querySelector("#sc-trophy");
+  const elTrophyCard = stage.domLayer.querySelector("#trophy-card");
+
+  stage.start((t) => {
+    const { ctx, W, H, isPortrait } = stage;
+    const { index: act, localT } = resolveScene(t, SCENES);
+
+    elRoot.classList.toggle("portrait", isPortrait);
+    elPill.textContent = HEADERS[act].pill;
+    elTitle.textContent = HEADERS[act].title;
+    elTitle.style.opacity = String(clamp(localT * 4.2, 0.3, 1));
+
+    const showShatter = act === 0 || (act === 1 && localT < 0.62);
+    elPile.style.display = showShatter ? "flex" : "none";
+    elStudioWrap.style.display = act === 1 ? "flex" : "none";
+    elWall.style.display = act === 2 ? "flex" : "none";
+    elTrophyWrap.style.display = act === 3 ? "flex" : "none";
+
+    if (act === 0) {
+      elInvs.forEach((el, i) => {
+        const d = INVOICES[i];
+        const sp = springStagger(localT, i, 0.03, 0.09, { stiffness: 230, damping: 18 });
+        const bx = isPortrait ? d.px : d.lx;
+        const by = isPortrait ? d.py : d.ly;
+        el.style.opacity = String(clamp(sp * 2, 0, 1));
+        el.style.transform = `translate3d(${bx}px, ${(by + (1 - clamp(sp, 0, 1)) * 90).toFixed(1)}px, 0) rotate(${d.rot}deg) scale(${clamp(sp, 0.7, 1.03).toFixed(3)})`;
+      });
+      const stP = spring((localT - 0.68) * 2.4, { stiffness: 260, damping: 16 });
+      elStamp.style.opacity = String(clamp((localT - 0.65) * 6, 0, 1));
+      elStamp.style.transform = `rotate(-5deg) scale(${lerp(1.85, 1, clamp(stP, 0, 1.06)).toFixed(3)})`;
+    } else if (act === 1) {
+      if (localT < 0.62) {
+        const blast = Easing.easeOutQuart(localT / 0.62);
+        elInvs.forEach((el, i) => {
+          const d = INVOICES[i];
+          const bx = (isPortrait ? d.px : d.lx) * (1 + blast * 2.2);
+          const by = (isPortrait ? d.py : d.ly) * (1 + blast * 2.2);
+          el.style.opacity = String(clamp(1 - blast * 1.4, 0, 1));
+          el.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0) rotate(${(d.rot + blast * 42 * (i % 2 ? 1 : -1)).toFixed(1)}deg)`;
+        });
+        elStamp.style.opacity = String(clamp(1 - blast * 2, 0, 1));
+      }
+      const flipP = spring((localT - 0.22) * 1.85, { stiffness: 185, damping: 18 });
+      const ry = lerp(-92, 0, clamp(flipP, 0, 1.03));
+      const rx = lerp(16, 2.5, clamp(flipP, 0, 1));
+      elStudioCard.style.opacity = String(clamp((localT - 0.18) * 5, 0, 1));
+      elStudioCard.style.transform = `scale(${isPortrait ? 0.96 : 0.95}) rotateY(${ry.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg)`;
+      elStudioBars.forEach((b, idx) => {
+        const wave = 38 + 58 * (0.5 + 0.5 * Math.sin(t * 5.4 + idx * 0.7));
+        b.style.height = `${wave.toFixed(1)}%`;
+      });
+    } else if (act === 2) {
+      elRevs.forEach((card, i) => {
+        const rp = springStagger(localT, i, 0.05, 0.11, { stiffness: 215, damping: 18 });
+        card.style.opacity = String(clamp(rp * 2, 0, 1));
+        card.style.transform = `translateY(${((1 - clamp(rp, 0, 1)) * 36).toFixed(1)}px) scale(${clamp(rp, 0.88, 1.02).toFixed(3)})`;
+      });
+      const upCount = Math.round(lerp(580, 1940, Easing.easeOutQuart(clamp(localT / 2.3, 0, 1))));
+      elUpvoteNum.textContent = formatNumber(upCount);
+      const beatPhase = (localT * 1.6) % 1;
+      const pulse = 1 + Math.exp(-beatPhase * 5.5) * 0.075;
+      elUpvoteBox.style.transform = `scale(${pulse.toFixed(3)})`;
+
+      // Canvas Coral Pulse Ring around Upvote Box
+      const ux = isPortrait ? W * 0.5 : W * 0.5 + 505;
+      const uy = isPortrait ? H * 0.72 : H * 0.54;
+      ctx.save();
+      ctx.strokeStyle = withAlpha("#FF6154", (1 - beatPhase) * 0.65);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(ux, uy, 120 + beatPhase * 165, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const trP = spring(localT * 1.9, { stiffness: 195, damping: 18 });
+      elTrophyCard.style.transform = `scale(${(lerp(0.86, 1, clamp(trP, 0, 1.03)) * (isPortrait ? 0.96 : 0.95)).toFixed(3)})`;
+    }
+
+    // Celebratory deterministic confetti in Acts 2 & 3
+    if (act >= 2) {
+      CONFETTI.forEach((c) => {
+        const cx = c.x * W + Math.sin(t * 2.1 + c.ph) * 34;
+        const cy = ((c.y + t * c.sp) % 1) * H;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(t * c.spin + c.ph);
+        ctx.fillStyle = withAlpha(c.col, act === 3 ? 0.85 : 0.45);
+        ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+        ctx.restore();
+      });
+    }
+
+    drawCinemaAtmosphere(stage, t, { vignette: 0.14, lightLeak: act === 3 ? 0.22 : 0.06 });
+    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", { bg: "#111827", accent: "#FF6154", color: "#FFFFFF" });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: "#FF6154", secondary: "#111827", window: 0.18 });
+  });
+</script>
+</body>
+</html>

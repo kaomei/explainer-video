@@ -1,8 +1,8 @@
 {
   "name": "explainer-video",
   "displayName": "Explainer Video Studio",
-  "version": "2.0.0",
-  "description": "Turn any topic, repo, or script into pure-code 3D product launches, GLSL shader visuals & YouTube explainer videos (50 styles across 10 visual worlds, 16:9 & 9:16, interactive Studio pane, $0 image API cost).",
+  "version": "3.0.0",
+  "description": "Turn any topic, repo, or script into studio-grade pure-code videos: 50 high-impact styles across 8 creator scenarios (SaaS & 3D Launches, Viral Shorts, AI Tutorials, True Crime, Finance, 3D Science, Courses & Books). 16:9 & 9:16, $0 API cost.",
   "logo": "logo.svg",
   "suggestedPrompts": [
     "Open Explainer Studio and help me pick from the 50 visual styles for a launch or explainer video",

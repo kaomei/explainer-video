@@ -1,28 +1,42 @@
 {
   "id": "social-thread-viral",
-  "station": "10-viral",
-  "stationTitleEn": "Viral Social Threads, Telestrator & Crowd Sims",
-  "stationTitleZh": "爆款推文实锤、战术定格画笔、千人模拟与竞赛榜",
-  "order": 46,
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts, X Threads & Rankings",
+  "stationTitleZh": "爆款竖屏短视频、热帖与竞赛榜",
+  "order": 9,
   "titleEn": "Viral X Thread & Chat Receipts",
-  "titleZh": "爆款推文串与聊天实锤放大镜",
-  "taglineEn": "Tilted dark-glass viral X thread, surging 4.8M view & bookmark counters, insider chat DM scroll, and 1.5x crimson-circled receipt zoom.",
-  "taglineZh": "暗黑毛玻璃爆款推文卡、千万级浏览与收藏飙升、内部群聊实锤滚动与 1.5 倍红圈账单特写。",
-  "palette": ["#0B0F17", "#1D9BF0", "#F43F5E", "#10B981", "#F8FAFC"],
+  "titleZh": "百万浏览 X 神帖与聊天实锤拆解",
+  "taglineEn": "Hyper-realistic 3D dark-glass X hero post (4.8M views), leaked Slack/iMessage chat with emoji reactions, 1.35x optical receipt zoom, and viral growth anatomy.",
+  "taglineZh": "超写实 3D 暗黑毛玻璃 X 爆款神帖（480万浏览）、内部群聊实锤与表情互动、1.35 倍红黄圈账单特写与爆款增长公式拆解。",
+  "palette": [
+    "#090D16",
+    "#1D9BF0",
+    "#F43F5E",
+    "#FACC15",
+    "#10B981"
+  ],
   "bgm": "kinetic_drums",
   "bestForEn": [
-    "Founder build-in-public stories & case studies",
-    "SaaS ROI teardowns & agency cost comparisons",
-    "High-retention X, Shorts & Reels social proof hooks"
+    "Founder build-in-public stories & viral X thread breakdowns",
+    "SaaS ROI teardowns & leaked chat receipt reels",
+    "High-retention Shorts, Reels & TikTok social proof hooks"
   ],
   "bestForZh": [
-    "创始人 Build in Public 幕后揭秘",
-    "SaaS 降本增效对比与实锤复盘",
-    "X / 视频号 / 小红书高完播社交实证短片"
+    "创始人 Build in Public 爆款神帖拆解",
+    "SaaS 降本增效对比与群聊账单实锤",
+    "高完播率短视频社交实证开场钩子"
   ],
-  "demoTitleEn": "How 200 Lines of Code Sparked a 4.8M-View Thread",
-  "demoTitleZh": "200 行代码引爆 480 万浏览：零外包成本实锤拆解",
+  "demoTitleEn": "How 200 Lines of JS Sparked a 4.8M-View X Thread",
+  "demoTitleZh": "200 行代码引爆 480 万浏览：X 神帖与零外包账单实锤",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Dark Glass UI", "Exponential Counters", "DM Thread Scroll", "1.5x Receipt Zoom"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "DOM Dark-Glass X UI",
+    "4-Bubble DM Receipts",
+    "1.35x Receipt Zoom",
+    "Canvas Marker FX"
+  ]
 }

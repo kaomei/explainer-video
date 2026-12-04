@@ -1,10 +1,7 @@
 #!/usr/bin/env node
 /**
  * explainer-video · scripts/build-gallery.mjs
- * Builds the standalone, subpath-safe 60fps Interactive GitHub Pages Showcase into `docs/`.
- * Rewrites `/core/runtime/` and `/node_modules/three/` imports into relative paths under `docs/`
- * so all 50 styles (2D, Three.js PBR 3D, GLSL Shaders, Hand-Drawn & Craft) play live at 60fps
- * on `https://<user>.github.io/explainer-video/` and locally!
+ * Builds the Scenario-First 60fps Interactive Showcase (`docs/`) for GitHub Pages & local preview.
  */
 
 import fs from "node:fs";
@@ -35,7 +32,7 @@ export function buildGallerySite() {
   const logoSrc = path.join(REPO_ROOT, "assets/logo.svg");
   if (fs.existsSync(logoSrc)) fs.copyFileSync(logoSrc, path.join(DOCS_DIR, "logo.svg"));
 
-  // 1. Copy runtime & Three.js into docs/runtime and docs/vendor (rewriting three-helpers.js relative path!)
+  // 1. Copy runtime & Three.js into docs/runtime and docs/vendor
   copyDirRecursive(path.join(REPO_ROOT, "core/runtime"), path.join(DOCS_DIR, "runtime"));
   fs.mkdirSync(path.join(DOCS_DIR, "vendor"), { recursive: true });
   const threeSrc = path.join(REPO_ROOT, "node_modules/three/build/three.module.js");
@@ -86,38 +83,38 @@ export function buildGallerySite() {
   const dataJs = `window.EXPLAINER_GALLERY_DATA = ${JSON.stringify({ stations, styles: enrichedStyles }, null, 2)};\n`;
   fs.writeFileSync(path.join(DOCS_DIR, "styles-data.js"), dataJs, "utf-8");
 
-  // 5. Write interactive Gallery index.html
+  // 5. Write interactive Scenario-First Gallery index.html
   const indexHtml = buildGalleryHtml(enrichedStyles.length, stations.length);
   fs.writeFileSync(path.join(DOCS_DIR, "index.html"), indexHtml, "utf-8");
 
-  console.log(`Built GitHub Pages live gallery in docs/ (${enrichedStyles.length} live demos across ${stations.length} visual worlds).`);
+  console.log(`Built Scenario-First live gallery in docs/ (${enrichedStyles.length} styles across ${stations.length} scenario hubs).`);
 }
 
-function buildGalleryHtml(styleCount, worldCount) {
+function buildGalleryHtml(styleCount, hubCount) {
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explainer Video Studio — ${styleCount} Pure-Code 3D & Motion Styles (MIT)</title>
+  <title>Explainer Video Studio — ${styleCount} Scenario-Driven 3D & Explainer Styles (MIT)</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-  <meta name="description" content="Open-source AI Agent Skill & Plugin for Google Antigravity, Claude Code & Codex. ${styleCount} pure-code 3D product launches, GLSL shaders, hand-drawn & YouTube explainer video styles (16:9 & 9:16, $0 image API cost, MIT)." />
+  <meta name="description" content="Open-source AI Agent Skill & Plugin for Google Antigravity, Claude Code & Codex. ${styleCount} pure-code video styles organized across ${hubCount} real-world creator & launch scenarios (16:9 & 9:16, $0 API cost, MIT)." />
   <style>
     :root[data-theme="dark"] {
-      --bg: #060911;
-      --surface: #0e1422;
-      --surface-hover: #151e33;
+      --bg: #050810;
+      --surface: #0d1322;
+      --surface-2: #131c31;
       --border: rgba(148, 163, 184, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-bg: rgba(56, 189, 248, 0.12);
+      --accent-bg: rgba(56, 189, 248, 0.14);
       --btn-primary: #0284c7;
     }
     :root[data-theme="light"] {
-      --bg: #f6f4ef;
+      --bg: #f6f4ee;
       --surface: #ffffff;
-      --surface-hover: #fcfbf9;
+      --surface-2: #f1efe8;
       --border: rgba(15, 23, 42, 0.12);
       --text: #0f172a;
       --muted: #475569;
@@ -138,39 +135,35 @@ function buildGalleryHtml(styleCount, worldCount) {
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
       border-bottom: 1px solid var(--border);
       padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 17px;
       letter-spacing: -0.02em;
     }
     .pill-badge {
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 3px 10px;
       border-radius: 999px;
       background: var(--accent-bg);
       color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
     .ghost-btn {
       padding: 7px 13px;
       border-radius: 999px;
@@ -178,7 +171,7 @@ function buildGalleryHtml(styleCount, worldCount) {
       background: var(--surface);
       color: var(--text);
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     .ghost-btn.active {
@@ -186,44 +179,47 @@ function buildGalleryHtml(styleCount, worldCount) {
       color: #040812;
       border-color: var(--accent);
     }
+    .ghost-btn.audio-ready {
+      border-color: #10b981;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .ghost-btn.audio-ready.active {
+      background: #10b981;
+      color: #03140c;
+    }
     .hero {
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 44px 24px 24px;
+      padding: 38px 24px 20px;
       text-align: center;
     }
     .hero h1 {
-      font-size: clamp(32px, 4.8vw, 56px);
+      font-size: clamp(30px, 4.4vw, 52px);
       font-weight: 900;
       letter-spacing: -0.035em;
-      line-height: 1.08;
-      margin: 14px 0 14px;
+      line-height: 1.1;
+      margin: 12px 0 12px;
     }
     .hero p {
-      max-width: 820px;
-      margin: 0 auto 22px;
-      font-size: 16.5px;
-      line-height: 1.6;
+      max-width: 840px;
+      margin: 0 auto 20px;
+      font-size: 16px;
+      line-height: 1.58;
       color: var(--muted);
     }
     .controls {
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 0 24px 18px;
+      padding: 0 24px 22px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
-    .search-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-    }
+    .search-row { display: flex; justify-content: center; }
     .search-input {
-      width: min(560px, 100%);
-      padding: 12px 18px;
+      width: min(620px, 100%);
+      padding: 13px 20px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -232,81 +228,78 @@ function buildGalleryHtml(styleCount, worldCount) {
       outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
-    .medium-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
+
+    /* Scenario Hub Visual Selector Grid */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 10px;
     }
-    .medium-pill {
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .medium-pill.active {
-      background: var(--accent-bg);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .station-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      justify-content: flex-start;
-    }
-    .tab {
-      white-space: nowrap;
-      padding: 8px 14px;
-      border-radius: 999px;
+    .scenario-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 600;
+      color: var(--text);
       cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    .tab.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
+    .scenario-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
     }
+    .scenario-card.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);
+    }
+    .sc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .sc-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
     .container {
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
-      padding: 8px 24px 72px;
+      padding: 6px 24px 76px;
     }
-    .station-section {
-      margin-bottom: 48px;
-    }
+    .station-section { margin-bottom: 52px; }
     .station-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .station-head h2 {
       margin: 0;
-      font-size: 22px;
-      font-weight: 800;
+      font-size: 23px;
+      font-weight: 900;
       letter-spacing: -0.02em;
     }
+    /* Larger, Cinema-Scale 2-to-3 Column Cards so high-density details pop! */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+      gap: 22px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       cursor: pointer;
       display: flex;
@@ -314,14 +307,14 @@ function buildGalleryHtml(styleCount, worldCount) {
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       border-color: var(--accent);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.36);
     }
     .thumb-wrap {
       position: relative;
       aspect-ratio: 16 / 9;
-      background: #0a0e17;
+      background: #080c16;
       overflow: hidden;
     }
     .thumb-wrap img {
@@ -332,35 +325,34 @@ function buildGalleryHtml(styleCount, worldCount) {
     }
     .tech-badge {
       position: absolute;
-      left: 10px;
-      top: 10px;
-      padding: 3px 9px;
+      left: 12px;
+      top: 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(8, 12, 22, 0.78);
+      background: rgba(6, 10, 20, 0.82);
       backdrop-filter: blur(8px);
       color: #7dd3fc;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      letter-spacing: 0.02em;
+      border: 1px solid rgba(125, 211, 252, 0.38);
     }
     .play-pill {
       position: absolute;
-      right: 10px;
-      bottom: 10px;
-      padding: 4px 10px;
+      right: 12px;
+      bottom: 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(8, 12, 22, 0.84);
+      background: rgba(6, 10, 20, 0.86);
       color: #f8fafc;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
     .card-body {
-      padding: 14px 16px 16px;
+      padding: 16px 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       flex: 1;
     }
     .card-top {
@@ -371,8 +363,8 @@ function buildGalleryHtml(styleCount, worldCount) {
     }
     .card-title {
       font-weight: 800;
-      font-size: 15.5px;
-      letter-spacing: -0.01em;
+      font-size: 16.5px;
+      letter-spacing: -0.015em;
     }
     .card-slug {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -380,61 +372,76 @@ function buildGalleryHtml(styleCount, worldCount) {
       color: var(--muted);
     }
     .card-desc {
-      font-size: 12.8px;
-      line-height: 1.48;
+      font-size: 13px;
+      line-height: 1.5;
       color: var(--muted);
-      flex: 1;
+    }
+    .usecase-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .usecase-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
     .card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 8px;
+      padding-top: 10px;
+      margin-top: 4px;
       border-top: 1px solid var(--border);
     }
-    .swatches {
-      display: flex;
-      gap: 5px;
-    }
+    .swatches { display: flex; gap: 5px; }
     .swatch-dot {
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       border: 1px solid rgba(128, 128, 128, 0.35);
     }
     .copy-mini {
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--text);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .copy-mini:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Live Preview & Audio MP4 Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(3, 6, 12, 0.84);
-      backdrop-filter: blur(12px);
+      background: rgba(3, 6, 12, 0.86);
+      backdrop-filter: blur(14px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: min(1140px, 96vw);
-      height: min(840px, 92vh);
+      width: min(1180px, 96vw);
+      height: min(860px, 92vh);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
     }
     .modal-header {
       padding: 14px 20px;
@@ -445,11 +452,26 @@ function buildGalleryHtml(styleCount, worldCount) {
       gap: 12px;
       flex-wrap: wrap;
     }
-    .modal-stage {
+    .modal-stage-wrap {
       flex: 1;
+      position: relative;
+      background: #04070d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .modal-stage {
       width: 100%;
+      height: 100%;
       border: none;
       background: #04070d;
+    }
+    .modal-video {
+      max-width: 100%;
+      max-height: 100%;
+      display: none;
+      background: #000;
     }
     .modal-bottom {
       padding: 14px 20px;
@@ -486,7 +508,7 @@ function buildGalleryHtml(styleCount, worldCount) {
   <header class="topbar">
     <div class="brand">
       <span>🎬 explainer-video</span>
-      <span class="pill-badge" id="top-badge">${styleCount} Styles · ${worldCount} Worlds · 100% MIT</span>
+      <span class="pill-badge" id="top-badge">${styleCount} Styles · ${hubCount} Scenarios · $0 API · MIT</span>
     </div>
     <div class="top-actions">
       <button class="ghost-btn" id="lang-btn" type="button">中文 / EN</button>
@@ -496,17 +518,16 @@ function buildGalleryHtml(styleCount, worldCount) {
   </header>
 
   <section class="hero">
-    <span class="pill-badge" id="hero-kicker">BUILT FOR GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX · CURSOR</span>
-    <h1 id="hero-title">${styleCount} Pure-Code 3D & Explainer Films.<br/>Zero Image API Tax.</h1>
-    <p id="hero-sub">From Three.js titanium laptop launches and raymarched GLSL black holes to dusty green chalkboards, Polaroid crime desks, and 9:16 kinetic Shorts — click any card to run live at 60fps.</p>
+    <span class="pill-badge" id="hero-kicker">GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX · CURSOR</span>
+    <h1 id="hero-title">Pick Your Use Case. Ship Studio-Grade Video in Code.</h1>
+    <p id="hero-sub">50 high-impact pure-code 3D, spatial UI, documentary & educational video styles organized by real-world creator scenarios — native 16:9 & 9:16, zero image API cost.</p>
   </section>
 
   <section class="controls">
     <div class="search-row">
-      <input class="search-input" id="search" type="text" placeholder="Search ${styleCount} styles: macbook 3d, blackhole, chalkboard, vox, lidar, vhs, tier list..." />
+      <input class="search-input" id="search" type="text" placeholder="Search by scenario or style: SaaS launch, Product Hunt, X thread, Wrapped, chalkboard, 3D book, crime..." />
     </div>
-    <div class="medium-pills" id="mediums"></div>
-    <div class="station-tabs" id="tabs"></div>
+    <div class="scenario-grid" id="scenarios"></div>
   </section>
 
   <main class="container" id="catalog"></main>
@@ -518,13 +539,17 @@ function buildGalleryHtml(styleCount, worldCount) {
           <strong id="m-title" style="font-size:17px;"></strong>
           <span id="m-slug" class="card-slug" style="margin-left:8px;"></span>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="ghost-btn audio-ready" id="m-mp4" type="button" style="display:none;">🔊 有声成片 MP4</button>
           <button class="ghost-btn" id="m-16" type="button">16:9 YouTube</button>
           <button class="ghost-btn" id="m-9" type="button">9:16 Shorts</button>
           <button class="ghost-btn" id="m-close" type="button">✕ Close</button>
         </div>
       </div>
-      <iframe class="modal-stage" id="m-frame" title="Live 60fps Style Preview"></iframe>
+      <div class="modal-stage-wrap">
+        <iframe class="modal-stage" id="m-frame" title="Live 60fps Style Preview"></iframe>
+        <video class="modal-video" id="m-video" controls playsinline></video>
+      </div>
       <div class="modal-bottom">
         <div class="prompt-box" id="m-prompt"></div>
         <button class="primary-btn" id="m-copy" type="button">Copy Agent Prompt</button>
@@ -536,63 +561,61 @@ function buildGalleryHtml(styleCount, worldCount) {
   <script>
     const DATA = window.EXPLAINER_GALLERY_DATA || { stations: [], styles: [] };
     const defaultLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
-    const state = { lang: defaultLang, station: "all", medium: "all", query: "", activeStyle: null, modalAspect: "16:9" };
+    const state = { lang: defaultLang, station: "all", query: "", activeStyle: null, modalMode: "16:9", mp4Url: null };
 
-    const MEDIUM_FILTERS = [
-      { id: "all", en: "✨ All Styles", zh: "✨ 全部画风", match: () => true },
-      { id: "3d", en: "🧊 Three.js 3D", zh: "🧊 Three.js 3D 空间", match: (s) => /three|3d|lidar|domino|macbook|iphone/i.test(s.id + " " + (s.tech || []).join(" ")) },
-      { id: "shader", en: "🌈 GLSL Shaders", zh: "🌈 GLSL 着色器特效", match: (s) => /glsl|shader|aurora/i.test(s.id + " " + (s.tech || []).join(" ") + " " + s.taglineEn) },
-      { id: "launch", en: "🚀 Product & SaaS Launch", zh: "🚀 产品与开源发布片", match: (s) => s.station === "01-launch" || /code-diff|arch-iso|social-thread/i.test(s.id) },
-      { id: "craft", en: "✏️ Hand-Drawn & Tactile", zh: "✏️ 手绘粉笔/水彩/剪纸", match: (s) => s.station === "05-handdrawn" || /risograph|vox|corkboard/i.test(s.id) },
-      { id: "retro", en: "🕹️ Retro, VHS & Pixel", zh: "🕹️ 复古 CRT/磁带/像素", match: (s) => s.station === "08-retro" },
-      { id: "viral", en: "🔥 High-Retention Shorts", zh: "🔥 爆款竖屏与字卡", match: (s) => s.station === "09-minimal" || s.station === "10-viral" },
-    ];
+    const SCENARIO_META = {
+      "01-product-launch": { icon: "🚀", subEn: "3D MacBook/iPhone, Spatial SaaS, Product Hunt, GitHub Repo", subZh: "SaaS 空间导览 · 3D 笔记本/手机 · Product Hunt · 开源冲星" },
+      "02-viral-shorts": { icon: "🔥", subEn: "Beat Stomp Type, Viral X Threads, Wrapped, Myth-Busters", subZh: "鼓点暴击字卡 · X 神帖实锤 · 年度 Wrapped · 辟谣反转榜" },
+      "03-ai-tech": { icon: "🤖", subEn: "Multi-Agent Swarms, IDE Code Diffs, CLI Launch, LLM Arena", subZh: "多智能体并发 · 代码百倍提速 · CLI 终端 · 大模型跑分" },
+      "04-documentary": { icon: "🕵️", subEn: "Vox Paper, True-Crime Corkboard, CIA UV Reveal, Split Heist", subZh: "Vox 剪报 · 软木板红线探案 · 绝密紫外线 · 三屏倒计时危机" },
+      "05-finance-maps": { icon: "💰", subEn: "Bloomberg Quant, 3D Globe, Naval Chokepoints, Dalio Gears", subZh: "华尔街四屏量化 · 3D 地球 · 海峡声呐 · 达利欧经济齿轮" },
+      "06-science-3d": { icon: "🪐", subEn: "GLSL Black Hole, 3D Chip Teardown, 18k LiDAR, Bio Cells", subZh: "GLSL 黑洞透镜 · 算力芯片爆炸图 · 两万点云 · 显微镜细胞" },
+      "07-courses-books": { icon: "🎓", subEn: "MIT Full Chalkboard, RSA Comic, 3D Book Flip, Mindmap Tour", subZh: "MIT 满版粉笔课 · 四格手绘漫 · 3D 烫金拆书 · 发光思维导图" },
+      "08-creative-brand": { icon: "🎨", subEn: "Liquid Shader, Papercraft Stop-Motion, Pixel RPG, Telestrator", subZh: "液态流光宣言 · 剪纸帆船定格 · 像素闯关 · 绿茵战术画笔" },
+    };
 
     function promptFor(s, aspect = "16:9") {
       if (state.lang === "zh") {
-        return \`使用 explainer-video 技能的 "\${s.id}"（\${s.titleZh}）风格，生成一支 \${aspect} 画幅的多镜头纯代码大片，主题：\${s.demoTitleZh}（含神经配音、词级字幕与 -14 LUFS 音效）。\`;
+        return \`使用 explainer-video 技能的 "\${s.id}"（\${s.titleZh}）风格，生成一支 \${aspect} 画幅的多镜头大片，主题：\${s.demoTitleZh}（含神经配音、词级字幕与 -14 LUFS 音效）。\`;
       }
-      return \`Make a \${aspect} multi-scene video in the "\${s.id}" (\${s.titleEn}) style about: \${s.demoTitleEn}.\`;
+      return \`Make a \${aspect} video in the "\${s.id}" (\${s.titleEn}) style about: \${s.demoTitleEn}.\`;
     }
 
     function render() {
       const zh = state.lang === "zh";
       document.getElementById("hero-title").innerHTML = zh
-        ? \`\${DATA.styles.length} 套纯代码 3D 与高定大片<br/>0 抽卡费 · 10 大视觉世界 · MIT 商用免费\`
-        : \`\${DATA.styles.length} Pure-Code 3D & Explainer Films.<br/>Zero Image API Tax.\`;
+        ? \`按真实赚钱场景选模板 · 一句话纯代码直出大片\`
+        : \`Pick Your Use Case. Ship Studio-Grade Video in Code.\`;
       document.getElementById("hero-sub").textContent = zh
-        ? "涵盖 Three.js 钛金属笔记本/手机实机发布片、GLSL 黑洞着色器、激光雷达两万点云、软木板宝丽来探案、黑板粉笔手绘、多层剪纸定格与鼓点暴击字卡——点击任意卡片直接 60fps 实时运行，一键切换 16:9 / 9:16。"
-        : "From Three.js titanium laptop launches and raymarched GLSL black holes to dusty green chalkboards, Polaroid crime desks, and 9:16 kinetic Shorts — click any card to run live at 60fps.";
+        ? \`8 大高变现创作场景 × \${DATA.styles.length} 套满版高密度视觉模板（产品首发、爆款竖屏、AI 教程、罪案调查、财经沙盘、宇宙拆解、满版板书拆书）—— 0 抽卡费 · 原生 16:9 & 9:16 · MIT 免费商用。\`
+        : \`\${DATA.styles.length} high-impact pure-code 3D, spatial UI, documentary & educational video styles organized across 8 real-world creator scenarios — native 16:9 & 9:16, zero image API cost.\`;
 
-      // Medium Quick Filters
-      const medWrap = document.getElementById("mediums");
-      medWrap.innerHTML = "";
-      MEDIUM_FILTERS.forEach((mf) => {
-        const b = document.createElement("button");
-        b.className = "medium-pill" + (state.medium === mf.id ? " active" : "");
-        b.textContent = zh ? mf.zh : mf.en;
-        b.onclick = () => { state.medium = mf.id; state.station = "all"; render(); };
-        medWrap.appendChild(b);
-      });
-
-      // Station Tabs
-      const tabs = document.getElementById("tabs");
-      tabs.innerHTML = "";
-      const allTab = document.createElement("button");
-      allTab.className = "tab" + (state.station === "all" ? " active" : "");
-      allTab.textContent = zh ? \`全部世界 (\${DATA.styles.length})\` : \`All Worlds (\${DATA.styles.length})\`;
-      allTab.onclick = () => { state.station = "all"; render(); };
-      tabs.appendChild(allTab);
+      // Scenario Hub Cards
+      const scGrid = document.getElementById("scenarios");
+      scGrid.innerHTML = "";
+      const allCard = document.createElement("button");
+      allCard.type = "button";
+      allCard.className = "scenario-card" + (state.station === "all" ? " active" : "");
+      allCard.innerHTML = \`
+        <div class="sc-top"><span>✨ \${zh ? "全部 8 大应用场景" : "All 8 Creator Scenarios"}</span><span class="card-slug">\${DATA.styles.length}</span></div>
+        <div class="sc-sub">\${zh ? "浏览全部 50 套满版高吸引力纯代码大片" : "Browse all 50 high-impact pure-code video styles"}</div>
+      \`;
+      allCard.onclick = () => { state.station = "all"; render(); };
+      scGrid.appendChild(allCard);
 
       DATA.stations.forEach((st) => {
-        const b = document.createElement("button");
-        b.className = "tab" + (state.station === st.id ? " active" : "");
-        b.textContent = \`\${st.id.slice(0, 2)} · \${zh ? st.titleZh : st.titleEn}\`;
-        b.onclick = () => { state.station = st.id; state.medium = "all"; render(); };
-        tabs.appendChild(b);
+        const meta = SCENARIO_META[st.id] || { icon: "🎬", subEn: "", subZh: "" };
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scenario-card" + (state.station === st.id ? " active" : "");
+        btn.innerHTML = \`
+          <div class="sc-top"><span>\${meta.icon} \${zh ? st.titleZh : st.titleEn}</span><span class="card-slug">\${st.styles.length}</span></div>
+          <div class="sc-sub">\${zh ? meta.subZh : meta.subEn}</div>
+        \`;
+        btn.onclick = () => { state.station = st.id; render(); };
+        scGrid.appendChild(btn);
       });
 
-      const activeMedium = MEDIUM_FILTERS.find((m) => m.id === state.medium) || MEDIUM_FILTERS[0];
       const q = state.query.trim().toLowerCase();
       const root = document.getElementById("catalog");
       root.innerHTML = "";
@@ -601,7 +624,6 @@ function buildGalleryHtml(styleCount, worldCount) {
         if (state.station !== "all" && state.station !== st.id) return;
         const matched = DATA.styles.filter((s) => {
           if (s.station !== st.id) return false;
-          if (!activeMedium.match(s)) return false;
           if (!q) return true;
           return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, ...(s.tech || []), ...(s.bestForEn || []), ...(s.bestForZh || [])]
             .join(" ")
@@ -610,12 +632,13 @@ function buildGalleryHtml(styleCount, worldCount) {
         });
         if (!matched.length) return;
 
+        const meta = SCENARIO_META[st.id] || { icon: "🎬", subEn: "", subZh: "" };
         const sec = document.createElement("section");
         sec.className = "station-section";
         sec.innerHTML = \`
           <div class="station-head">
-            <h2>\${st.id.slice(0, 2)} · \${zh ? st.titleZh : st.titleEn}</h2>
-            <span class="card-slug">\${matched.length} styles</span>
+            <h2>\${meta.icon} \${st.id.slice(0, 2)} · \${zh ? st.titleZh : st.titleEn}</h2>
+            <span class="card-slug">\${zh ? meta.subZh : meta.subEn} · \${matched.length} 套</span>
           </div>
           <div class="grid"></div>
         \`;
@@ -628,6 +651,7 @@ function buildGalleryHtml(styleCount, worldCount) {
             ? \`<img src="./cards/\${s.id}.webp" alt="\${s.titleEn}" loading="lazy" />\`
             : \`<div style="width:100%;height:100%;background:\${(s.palette && s.palette[0]) || '#0f172a'}"></div>\`;
           const techTag = (s.tech && s.tech[0]) || "Pure Code";
+          const useCases = (zh ? s.bestForZh : s.bestForEn) || [];
           card.innerHTML = \`
             <div class="thumb-wrap">
               \${imgHtml}
@@ -640,6 +664,9 @@ function buildGalleryHtml(styleCount, worldCount) {
                 <span class="card-slug">\${s.id}</span>
               </div>
               <div class="card-desc">\${zh ? s.taglineZh : s.taglineEn}</div>
+              <div class="usecase-row">
+                \${useCases.slice(0, 2).map((u) => \`<span class="usecase-chip">🎯 \${u}</span>\`).join("")}
+              </div>
               <div class="card-footer">
                 <div class="swatches">
                   \${(s.palette || []).map((c) => \`<span class="swatch-dot" style="background:\${c}"></span>\`).join("")}
@@ -663,11 +690,32 @@ function buildGalleryHtml(styleCount, worldCount) {
       });
     }
 
-    function openModal(style) {
+    async function detectLocalMp4(styleId) {
+      for (const suffix of ["16x9", "9x16"]) {
+        const candidate = \`../out/showcase/\${styleId}-\${suffix}.mp4\`;
+        try {
+          const r = await fetch(candidate, { method: "HEAD" });
+          if (r.ok) return candidate;
+        } catch {}
+      }
+      return null;
+    }
+
+    async function openModal(style) {
       state.activeStyle = style;
-      state.modalAspect = "16:9";
+      state.modalMode = "16:9";
+      state.mp4Url = null;
+      document.getElementById("m-mp4").style.display = "none";
       updateModal();
       document.getElementById("modal-bg").classList.add("open");
+
+      const foundMp4 = await detectLocalMp4(style.id);
+      if (foundMp4 && state.activeStyle && state.activeStyle.id === style.id) {
+        state.mp4Url = foundMp4;
+        const btn = document.getElementById("m-mp4");
+        btn.textContent = state.lang === "zh" ? "🔊 播放有声成片 MP4" : "🔊 Play Voiced MP4";
+        btn.style.display = "inline-block";
+      }
     }
 
     function updateModal() {
@@ -676,21 +724,43 @@ function buildGalleryHtml(styleCount, worldCount) {
       const zh = state.lang === "zh";
       document.getElementById("m-title").textContent = \`\${String(s.order).padStart(2, "0")} · \${zh ? s.titleZh : s.titleEn}\`;
       document.getElementById("m-slug").textContent = s.id;
-      document.getElementById("m-16").classList.toggle("active", state.modalAspect === "16:9");
-      document.getElementById("m-9").classList.toggle("active", state.modalAspect === "9:16");
-      document.getElementById("m-frame").src = \`./demos/\${s.id}/index.html?aspect=\${encodeURIComponent(state.modalAspect)}\`;
-      document.getElementById("m-prompt").textContent = promptFor(s, state.modalAspect);
+      document.getElementById("m-16").classList.toggle("active", state.modalMode === "16:9");
+      document.getElementById("m-9").classList.toggle("active", state.modalMode === "9:16");
+      document.getElementById("m-mp4").classList.toggle("active", state.modalMode === "mp4");
+
+      const frame = document.getElementById("m-frame");
+      const video = document.getElementById("m-video");
+      if (state.modalMode === "mp4" && state.mp4Url) {
+        frame.style.display = "none";
+        frame.src = "about:blank";
+        video.style.display = "block";
+        video.src = state.mp4Url;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+        video.removeAttribute("src");
+        video.style.display = "none";
+        frame.style.display = "block";
+        const asp = state.modalMode === "9:16" ? "9:16" : "16:9";
+        frame.src = \`./demos/\${s.id}/index.html?aspect=\${encodeURIComponent(asp)}\`;
+      }
+      const promptAspect = state.modalMode === "9:16" ? "9:16" : "16:9";
+      document.getElementById("m-prompt").textContent = promptFor(s, promptAspect);
     }
 
     document.getElementById("m-close").onclick = () => {
       document.getElementById("modal-bg").classList.remove("open");
       document.getElementById("m-frame").src = "about:blank";
+      const v = document.getElementById("m-video");
+      v.pause();
+      v.removeAttribute("src");
     };
     document.getElementById("modal-bg").onclick = (e) => {
       if (e.target.id === "modal-bg") document.getElementById("m-close").click();
     };
-    document.getElementById("m-16").onclick = () => { state.modalAspect = "16:9"; updateModal(); };
-    document.getElementById("m-9").onclick = () => { state.modalAspect = "9:16"; updateModal(); };
+    document.getElementById("m-16").onclick = () => { state.modalMode = "16:9"; updateModal(); };
+    document.getElementById("m-9").onclick = () => { state.modalMode = "9:16"; updateModal(); };
+    document.getElementById("m-mp4").onclick = () => { state.modalMode = "mp4"; updateModal(); };
     document.getElementById("m-copy").onclick = (e) => {
       navigator.clipboard.writeText(document.getElementById("m-prompt").textContent);
       e.target.textContent = "✓ Copied!";

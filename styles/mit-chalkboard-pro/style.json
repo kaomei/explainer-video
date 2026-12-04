@@ -1,0 +1,42 @@
+{
+  "id": "mit-chalkboard-pro",
+  "station": "07-courses-books",
+  "stationTitleEn": "Courses, Chalkboards, 3D Books & Mindmaps",
+  "stationTitleZh": "知识课程、满版板书、3D 拆书与思维导图",
+  "order": 39,
+  "titleEn": "MIT Full-Board Multi-Color Chalk Lecture",
+  "titleZh": "MIT 满版多色粉笔板书推导大师课",
+  "taglineEn": "Dusty green university slate framed by a warm oak chalk ledge, 3-column multi-color equations, a 320px chalk-hatched Earth, orbital vectors, and energy-well physics.",
+  "taglineZh": "MIT 阶梯教室满版墨绿黑板与橡木粉笔槽、四色粉笔三栏公式推导、320px 手绘地球阴影、轨道速度矢量分解与势能阱教授板书。",
+  "palette": [
+    "#132A1F",
+    "#F8FAFC",
+    "#FDE047",
+    "#FDA4AF",
+    "#7DD3FC"
+  ],
+  "bgm": "minimal_zen",
+  "bestForEn": [
+    "Physics, math & computer science masterclasses",
+    "First-principles engineering & AI derivations",
+    "Deep-dive YouTube educational lectures"
+  ],
+  "bestForZh": [
+    "物理、数学与计算机硬核原理推导课",
+    "第一性原理与 AI 算法公式拆解视频",
+    "高完播知识科普与名校公开课长视频"
+  ],
+  "demoTitleEn": "Newton's Cannon & The Physics of Orbital Escape",
+  "demoTitleZh": "牛顿大炮与第一宇宙速度：MIT 满版板书硬核推导",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Multi-Bristle Chalk",
+    "3-Column Slate Board",
+    "Orbital Vector Math",
+    "Oak Chalk Ledge"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "macro-cycle-clock",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Finance, Earnings & Geopolitical Maps",
+  "stationTitleZh": "商业财经、财报桑基图与全球沙盘",
+  "order": 32,
+  "titleEn": "Dalio Economic Machine & Brass Gears",
+  "titleZh": "达利欧经济机器五齿轮咬合与周期巨钟",
+  "taglineEn": "Five interlocking burnished-brass macroeconomic gears with exact inverse tooth physics, rate-cut torque surges, inflation brake reversal, and a 4-quadrant cycle clock.",
+  "taglineZh": "达利欧《经济机器》精密黄铜五齿轮物理咬合传动、降息宽松扭矩加速、通胀过热刹车反转与四象限宏观周期罗盘巨钟。",
+  "palette": [
+    "#08101E",
+    "#F59E0B",
+    "#D97706",
+    "#38BDF8",
+    "#10B981"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Macroeconomic cycle & central bank explainers",
+    "Interest rate, inflation & liquidity breakdowns",
+    "Asset allocation & market regime deep dives"
+  ],
+  "bestForZh": [
+    "宏观经济周期与央行货币政策深度科普",
+    "利率、通胀传导与流动性宽松拆解",
+    "大类资产轮动与美林投资时钟解读"
+  ],
+  "demoTitleEn": "How Central Bank Rates Drive the Economic Machine",
+  "demoTitleZh": "五枚咬合齿轮看懂达利欧经济机器与周期轮动",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Procedural Brass Gears",
+    "Inverse Tooth Physics",
+    "Torque Flow Arrows",
+    "4-Quad Cycle Clock"
+  ]
+}

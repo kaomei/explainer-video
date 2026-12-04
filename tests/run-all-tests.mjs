@@ -73,7 +73,7 @@ async function testStylesCatalogAndDeterminism() {
     assert.ok(!/Math\.random\s*\(/.test(htmlSrc), `Forbidden Math.random() found in ${s.id}/demo/index.html`);
     assert.ok(!/Date\.now\s*\(/.test(htmlSrc), `Forbidden Date.now() found in ${s.id}/demo/index.html`);
   }
-  assert.equal(stations.size, 10, `Expected 10 visual stations, found ${stations.size}`);
+  assert.equal(stations.size, 8, `Expected 8 scenario stations, found ${stations.size}`);
   pass(`Verified ${styles.length} styles across ${stations.size} stations (zero Math.random/Date.now violations)`);
   return styles;
 }

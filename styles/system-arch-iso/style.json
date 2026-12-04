@@ -1,20 +1,42 @@
 {
   "id": "system-arch-iso",
-  "station": "07-ai-code",
-  "stationTitleEn": "AI Agent Swarms, Code Diffs & 3B1B Math",
-  "stationTitleZh": "多智能体编排、代码重构与 3B1B 数学直觉",
-  "order": 35,
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Models, Agent Swarms & Code Tutorials",
+  "stationTitleZh": "AI 大模型、Agent 编排与代码教程",
+  "order": 18,
   "titleEn": "2.5D Cloud Microservices Architecture",
   "titleZh": "2.5D 云原生高并发架构沙盘",
   "taglineEn": "Clean light-slate isometric drafting grid, 100K RPS Edge CDN shield, autoscaling worker cubes, Redis + async queue, and DB cylinders.",
   "taglineZh": "清爽浅灰建筑级 2.5D 轴测沙盘：10 万并发边缘 CDN 吸收、自动扩缩容计算节点、Redis 与异步削峰队列。",
-  "palette": ["#F1F5F9", "#0F172A", "#0284C7", "#10B981", "#F59E0B"],
+  "palette": [
+    "#F1F5F9",
+    "#0F172A",
+    "#0284C7",
+    "#10B981",
+    "#F59E0B"
+  ],
   "bgm": "bento_warm",
-  "bestForEn": ["System design & ByteByteGo-style explainers", "Cloud infrastructure & SRE postmortems", "Enterprise SaaS scalability & SLA decks"],
-  "bestForZh": ["高并发系统设计与架构师科普视频", "云原生基础设施与 SRE 稳定性复盘", "企业级 SaaS 高可用与 SLA 技术宣讲"],
+  "bestForEn": [
+    "System design & ByteByteGo-style explainers",
+    "Cloud infrastructure & SRE postmortems",
+    "Enterprise SaaS scalability & SLA decks"
+  ],
+  "bestForZh": [
+    "高并发系统设计与架构师科普视频",
+    "云原生基础设施与 SRE 稳定性复盘",
+    "企业级 SaaS 高可用与 SLA 技术宣讲"
+  ],
   "demoTitleEn": "How a Cloud Architecture Absorbs 100,000 Requests Per Second",
   "demoTitleZh": "单秒 10 万并发如何稳如泰山：云原生架构全链路拆解",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["2.5D IsoPrisms", "Light Blueprint Grid", "Packet Flow Graph", "DB Iso-Cylinders"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "2.5D IsoPrisms",
+    "Light Blueprint Grid",
+    "Packet Flow Graph",
+    "DB Iso-Cylinders"
+  ]
 }

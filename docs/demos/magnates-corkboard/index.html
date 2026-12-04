@@ -2,490 +2,413 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>07 · Crime & Money Corkboard Thriller — explainer-video</title>
+  <title>22 · True-Crime Corkboard & Polaroid Trail — explainer-video</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "../../runtime/stage.js";
-  import { TAU, clamp, lerp, spring, springStagger, Easing, createRng, noise2D, withAlpha } from "../../runtime/motion.js";
+  import { TAU, clamp, lerp, Easing, createRng, noise2D, withAlpha, formatNumber } from "../../runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
-  import { drawRippedPaperCard, drawStamp } from "../../runtime/primitives.js";
-  import { drawPolaroidCard, drawRedYarn } from "../../runtime/sketch-fx.js";
+  import { drawRippedPaperCard, drawHighlighter, drawStamp } from "../../runtime/primitives.js";
+  import { drawPolaroidCard, drawRedYarn, drawSketchCircle } from "../../runtime/sketch-fx.js";
 
   const DURATION = 20;
   const SCENES = [
-    { id: "founder-polaroid", start: 0.0, end: 5.0 },
-    { id: "yarn-follow", start: 5.0, end: 10.0 },
-    { id: "conspiracy-web", start: 10.0, end: 15.0 },
-    { id: "indictment-slam", start: 15.0, end: 20.0 },
+    { id: "flashlight-board", start: 0.0, end: 5.0 },
+    { id: "crimson-trail", start: 5.0, end: 10.0 },
+    { id: "cassette-ledger", start: 10.0, end: 15.0 },
+    { id: "doj-seized", start: 15.0, end: 20.0 },
   ];
 
   const CAPTIONS = [
-    { start: 0.35, end: 4.75, text: "On paper, the founder ran an eight-billion-dollar financial empire." },
-    { start: 5.25, end: 9.75, text: "Follow the red thread—midnight wires drained customer deposits offshore." },
-    { start: 10.25, end: 14.75, text: "Four shell vaults cycled loans until three point four billion vanished." },
-    { start: 15.25, end: 19.65, text: "When the ledger cracked at dawn, federal prosecutors unsealed the trap." },
+    { start: 0.35, end: 4.75, text: "To Wall Street he was the nine-billion-dollar golden boy—until auditors looked closer." },
+    { start: 5.2, end: 9.75, text: "Follow the crimson string: midnight jets routed deposits into Cayman Vault 409." },
+    { start: 10.2, end: 14.75, text: "A leaked 2:14 AM tape exposed three point four two billion vanished offshore." },
+    { start: 15.2, end: 19.65, text: "At dawn, federal agents connected every shell and seized the entire empire." },
   ];
 
   const EVENTS = [
-    { t: 0.18, sfx: "click" }, { t: 0.65, sfx: "sub_hit" },
-    { t: 3.4, sfx: "whoosh" }, { t: 5.0, sfx: "shutter" },
-    { t: 6.1, sfx: "paper" }, { t: 7.4, sfx: "type_tick" },
-    { t: 10.0, sfx: "shutter" }, { t: 11.2, sfx: "riser" },
-    { t: 15.0, sfx: "sub_hit" }, { t: 15.75, sfx: "stamp" },
+    { t: 0.2, sfx: "click" }, { t: 0.95, sfx: "whoosh" },
+    { t: 5.0, sfx: "shutter" }, { t: 6.2, sfx: "paper" }, { t: 7.4, sfx: "ping" },
+    { t: 10.0, sfx: "shutter" }, { t: 10.8, sfx: "type_tick" },
+    { t: 15.0, sfx: "sub_hit" }, { t: 15.7, sfx: "stamp" },
   ];
 
-  const PALETTE = { mahogany: "#231710", amber: "#D97706", crimson: "#DC2626", cream: "#FAF7F0", canary: "#FDE047" };
-
+  const P = { mahogany: "#2A1A11", amber: "#D97706", crimson: "#DC2626", cream: "#FAF7F0", canary: "#FDE047" };
   const MONO = 'ui-monospace, "Courier New", Menlo, monospace';
   const SERIF = 'Georgia, "Times New Roman", serif';
-  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, sans-serif';
 
   const stage = new ExplainerStage({
-    id: "magnates-corkboard", title: "Anatomy of a $3.4B Offshore Vanishing Act", duration: DURATION, fps: 30,
-    bg: PALETTE.mahogany, captions: CAPTIONS, events: EVENTS
+    id: "magnates-corkboard", title: "Inside the $3.42 Billion Midnight Vanishing Act",
+    duration: DURATION, fps: 30, bg: P.mahogany, captions: CAPTIONS, events: EVENTS,
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "docu_drone";
 
-  // Precompute deterministic corkboard grain & floating dust motes
-  const corkSpecks = (() => {
-    const rng = createRng(707);
-    const arr = [];
-    for (let i = 0; i < 520; i++) {
-      arr.push({
-        u: rng(), v: rng(), r: 1.0 + rng() * 3.2,
-        tone: rng() > 0.55 ? PALETTE.amber : rng() > 0.25 ? "#5C3A21" : "#120A06", a: 0.12 + rng() * 0.22
-      });
-    }
-    return arr;
+  const corkGrains = (() => {
+    const rng = createRng(409);
+    return Array.from({ length: 560 }, () => ({
+      u: rng(), v: rng(), r: 1.2 + rng() * 3.6,
+      col: rng() > 0.52 ? P.amber : rng() > 0.24 ? "#6B4226" : "#1A0F09", a: 0.14 + rng() * 0.24,
+    }));
   })();
 
-  function drawCorkboardSurface(ctx, W, H) {
+  function drawCorkSurface(ctx, W, H, isPortrait) {
     ctx.save();
-    // Mahogany outer frame
-    ctx.fillStyle = "#160D08";
+    ctx.fillStyle = "#170D08";
     ctx.fillRect(0, 0, W, H);
-
-    const frame = stage.isPortrait ? 24 : 30;
-    const grd = ctx.createRadialGradient(W * 0.5, H * 0.48, 80, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
-    grd.addColorStop(0, "#3B2618");
-    grd.addColorStop(0.65, PALETTE.mahogany);
-    grd.addColorStop(1, "#180F0A");
+    const pad = isPortrait ? 22 : 28;
+    const grd = ctx.createRadialGradient(W * 0.5, H * 0.48, 90, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.65);
+    grd.addColorStop(0, "#4F3320");
+    grd.addColorStop(0.62, "#382316");
+    grd.addColorStop(1, P.mahogany);
     ctx.fillStyle = grd;
-    ctx.fillRect(frame, frame, W - frame * 2, H - frame * 2);
+    ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+    ctx.strokeStyle = withAlpha(P.amber, 0.48);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
-    ctx.strokeStyle = withAlpha(PALETTE.amber, 0.34);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(frame, frame, W - frame * 2, H - frame * 2);
+    corkGrains.forEach((g) => {
+      ctx.fillStyle = withAlpha(g.col, g.a);
+      ctx.fillRect(pad + g.u * (W - pad * 2), pad + g.v * (H - pad * 2), g.r, g.r * 0.85);
+    });
 
-    // Cork texture flecks
-    for (let i = 0; i < corkSpecks.length; i++) {
-      const sp = corkSpecks[i];
-      ctx.fillStyle = withAlpha(sp.tone, sp.a);
-      ctx.fillRect(frame + sp.u * (W - frame * 2), frame + sp.v * (H - frame * 2), sp.r, sp.r * 0.85);
-    }
-
-    // Subtle forensic chalk grid lines on cork
-    ctx.strokeStyle = "rgba(250, 247, 240, 0.045)";
+    ctx.strokeStyle = "rgba(250,247,240,0.055)";
     ctx.lineWidth = 1;
-    const step = 90;
-    for (let x = frame + step; x < W - frame; x += step) { ctx.beginPath();
-      ctx.moveTo(x, frame);
-      ctx.lineTo(x, H - frame);
-      ctx.stroke(); }
-    for (let y = frame + step; y < H - frame; y += step) { ctx.beginPath();
-      ctx.moveTo(frame, y);
-      ctx.lineTo(W - frame, y);
-      ctx.stroke(); }
+    for (let x = pad + 96; x < W - pad; x += 96) { ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke(); }
+    for (let y = pad + 96; y < H - pad; y += 96) { ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke(); }
     ctx.restore();
   }
 
-  function drawFlashlightCone(ctx, W, H, spotX, spotY, radius, beamPower, t) {
+  // 5 Distinct Procedural Polaroid Photo Renderers
+  const PHOTOS = {
+    founder(g, x, y, w, h) {
+      g.fillStyle = "#1C1917"; g.fillRect(x, y, w, h);
+      g.fillStyle = "rgba(217,119,6,0.28)";
+      for (let i = 0; i < 6; i++) { const bh = h * (0.32 + (i % 3) * 0.16); g.fillRect(x + 10 + i * (w * 0.155), y + h - bh, w * 0.12, bh); }
+      const cx = x + w * 0.5, bot = y + h;
+      g.fillStyle = "#070707";
+      g.beginPath(); g.moveTo(x + w * 0.14, bot); g.quadraticCurveTo(cx, bot - h * 0.44, x + w * 0.86, bot); g.fill();
+      g.fillStyle = P.crimson;
+      g.beginPath(); g.moveTo(cx, bot - h * 0.34); g.lineTo(cx - 7, bot - h * 0.08); g.lineTo(cx + 7, bot - h * 0.08); g.fill();
+      g.fillStyle = "#0B0B0B"; g.beginPath(); g.ellipse(cx, bot - h * 0.57, w * 0.16, h * 0.19, 0, 0, TAU); g.fill();
+      g.fillStyle = P.crimson; g.fillRect(cx - w * 0.2, bot - h * 0.62, w * 0.4, h * 0.08);
+    },
+    jet(g, x, y, w, h) {
+      const sky = g.createLinearGradient(x, y, x, y + h);
+      sky.addColorStop(0, "#0F172A"); sky.addColorStop(1, "#1E293B");
+      g.fillStyle = sky; g.fillRect(x, y, w, h);
+      for (let i = 0; i < 7; i++) { g.fillStyle = P.canary; g.fillRect(x + 16 + i * (w * 0.13), y + h - 18, 10, 4); }
+      const cx = x + w * 0.5, cy = y + h * 0.48;
+      g.fillStyle = P.cream;
+      g.beginPath(); g.moveTo(x + w * 0.12, cy + 12); g.lineTo(x + w * 0.88, cy - 14); g.lineTo(x + w * 0.72, cy + 8); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(cx - 10, cy + 2); g.lineTo(cx - 34, cy + 32); g.lineTo(cx + 18, cy + 6); g.fill();
+      g.fillStyle = P.crimson; g.beginPath(); g.moveTo(x + w * 0.14, cy + 10); g.lineTo(x + w * 0.22, cy - 22); g.lineTo(x + w * 0.28, cy + 6); g.fill();
+    },
+    cayman(g, x, y, w, h) {
+      g.fillStyle = "#111827"; g.fillRect(x, y, w, h);
+      const cx = x + w * 0.5, cy = y + h * 0.52;
+      g.fillStyle = "#E7E5E4";
+      g.beginPath(); g.moveTo(x + w * 0.14, cy - h * 0.12); g.lineTo(cx, y + h * 0.15); g.lineTo(x + w * 0.86, cy - h * 0.12); g.fill();
+      for (let c = -2; c <= 2; c++) g.fillRect(cx + c * (w * 0.14) - 5, cy - h * 0.1, 10, h * 0.4);
+      g.fillStyle = P.amber; g.fillRect(x + w * 0.12, cy + h * 0.3, w * 0.76, 9);
+    },
+    shredded(g, x, y, w, h) {
+      g.fillStyle = "#18181B"; g.fillRect(x, y, w, h);
+      g.fillStyle = P.cream; g.fillRect(x + w * 0.18, y + 14, w * 0.64, h * 0.36);
+      g.fillStyle = P.crimson; g.fillRect(x + w * 0.24, y + 28, w * 0.46, 5); g.fillRect(x + w * 0.24, y + 42, w * 0.34, 5);
+      g.fillStyle = "#3F3F46"; g.fillRect(x + 10, y + h * 0.48, w - 20, 14);
+      g.fillStyle = P.cream;
+      for (let s = 0; s < 8; s++) g.fillRect(x + w * 0.18 + s * (w * 0.082), y + h * 0.56, w * 0.055, h * (0.3 + (s % 2) * 0.08));
+    },
+    courthouse(g, x, y, w, h) {
+      g.fillStyle = "#0F131D"; g.fillRect(x, y, w, h);
+      const cx = x + w * 0.5, bot = y + h;
+      g.fillStyle = "#D6D3D1";
+      g.beginPath(); g.arc(cx, y + h * 0.38, w * 0.22, Math.PI, 0); g.fill();
+      g.fillRect(x + w * 0.18, y + h * 0.38, w * 0.64, h * 0.38);
+      g.fillStyle = "#1E293B";
+      for (let i = -2; i <= 2; i++) g.fillRect(cx + i * (w * 0.11) - 4, y + h * 0.44, 8, h * 0.28);
+      g.fillStyle = "rgba(220,38,38,0.55)"; g.fillRect(x, bot - 16, w * 0.5, 16);
+      g.fillStyle = "rgba(56,189,248,0.55)"; g.fillRect(cx, bot - 16, w * 0.5, 16);
+    },
+  };
+
+  function drawCassetteGraphic(ctx, x, y, w, h, t) {
     ctx.save();
-    // Angled volumetric flashlight ray cone from bottom-left detective hand
-    const srcX = -W * 0.08;
-    const srcY = H * 1.08;
-    const ang = Math.atan2(spotY - srcY, spotX - srcX);
-    const perpX = -Math.sin(ang) * radius * 0.88;
-    const perpY = Math.cos(ang) * radius * 0.88;
+    ctx.fillStyle = "#18181B";
+    ctx.strokeStyle = "#52525B";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = P.canary;
+    ctx.fillRect(x + 14, y + 12, w - 28, 26);
 
-    ctx.globalCompositeOperation = "screen";
-    const rayGrad = ctx.createLinearGradient(srcX, srcY, spotX, spotY);
-    rayGrad.addColorStop(0, withAlpha(PALETTE.canary, 0.02 * beamPower));
-    rayGrad.addColorStop(0.7, withAlpha(PALETTE.amber, 0.09 * beamPower));
-    rayGrad.addColorStop(1, withAlpha(PALETTE.canary, 0.16 * beamPower));
-    ctx.fillStyle = rayGrad;
-    ctx.beginPath();
-    ctx.moveTo(srcX, srcY);
-    ctx.lineTo(spotX + perpX, spotY + perpY);
-    ctx.lineTo(spotX - perpX, spotY - perpY);
-    ctx.closePath();
-    ctx.fill();
-
-    // Warm hotspot glow
-    const hot = ctx.createRadialGradient(spotX, spotY, 10, spotX, spotY, radius);
-    hot.addColorStop(0, withAlpha(PALETTE.canary, 0.2 * beamPower));
-    hot.addColorStop(0.55, withAlpha(PALETTE.amber, 0.08 * beamPower));
-    hot.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = hot;
-    ctx.beginPath();
-    ctx.arc(spotX, spotY, radius, 0, TAU);
-    ctx.fill();
-
-    // Floating dust motes illuminated inside beam
-    for (let m = 0; m < 18; m++) {
-      const mx = spotX + noise2D(m * 3.1, t * 0.35, 51) * radius * 0.75;
-      const my = spotY + noise2D(t * 0.32, m * 4.7, 83) * radius * 0.75;
-      ctx.fillStyle = withAlpha(PALETTE.cream, 0.28 * beamPower);
-      ctx.beginPath();
-      ctx.arc(mx, my, 1.8 + (m % 3), 0, TAU);
-      ctx.fill();
-    }
-
-    // Surrounding darkness outside spotlight cone
-    ctx.globalCompositeOperation = "source-over";
-    const darkMask = ctx.createRadialGradient(spotX, spotY, radius * 0.42, spotX, spotY, Math.hypot(W, H) * 0.72);
-    const surroundAlpha = lerp(0.88, 0.62, beamPower);
-    darkMask.addColorStop(0, "rgba(10, 6, 4, 0)");
-    darkMask.addColorStop(0.55, `rgba(10, 6, 4, ${0.34 * surroundAlpha})`);
-    darkMask.addColorStop(1, `rgba(8, 5, 3, ${surroundAlpha})`);
-    ctx.fillStyle = darkMask;
-    ctx.fillRect(0, 0, W, H);
+    const wy = y + 48, wh = h - 72;
+    ctx.fillStyle = "#09090B";
+    ctx.fillRect(x + 22, wy, w - 44, wh);
+    const r = Math.min(28, wh * 0.38);
+    [x + w * 0.33, x + w * 0.67].forEach((rx, idx) => {
+      const cy = wy + wh * 0.5;
+      ctx.strokeStyle = P.cream; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(rx, cy, r, 0, TAU); ctx.stroke();
+      for (let k = 0; k < 3; k++) {
+        const a = t * 5.2 + idx + (k * TAU) / 3;
+        ctx.beginPath(); ctx.moveTo(rx, cy); ctx.lineTo(rx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke();
+      }
+    });
     ctx.restore();
   }
 
-  function drawFounderPhoto(g, px, py, pw, ph) {
-    // Noir skyscraper dusk backdrop
-    const sky = g.createLinearGradient(px, py, px, py + ph);
-    sky.addColorStop(0, "#1E1B18");
-    sky.addColorStop(1, "#090807");
-    g.fillStyle = sky;
-    g.fillRect(px, py, pw, ph);
-
-    g.fillStyle = "rgba(217, 119, 6, 0.22)";
-    for (let b = 0; b < 6; b++) {
-      const bw = pw * 0.14;
-      const bh = ph * (0.28 + (b % 3) * 0.16);
-      g.fillRect(px + 14 + b * (bw + 8), py + ph - bh, bw, bh);
+  function getBoardLayout(W, H, isPortrait) {
+    if (!isPortrait) {
+      return {
+        pw: 266, ph: 282,
+        polaroids: [
+          { x: 235, y: 340, rot: -0.04, label: "THE $9B GOLDEN BOY", kind: "founder" },
+          { x: 785, y: 330, rot: 0.03, label: "JET · N409X", kind: "jet" },
+          { x: 1445, y: 335, rot: -0.03, label: "CAYMAN VAULT #409", kind: "cayman" },
+          { x: 295, y: 742, rot: 0.035, label: "SHREDDED LEDGER", kind: "shredded" },
+          { x: 1435, y: 742, rot: -0.03, label: "FEDERAL COURT", kind: "courthouse" },
+        ],
+        sticky1: { x: 405, y: 215, w: 222, h: 154 },
+        news: { x: 955, y: 200, w: 318, h: 192 },
+        panama: { x: 1612, y: 212, w: 222, h: 192 },
+        center: { x: 505, y: 565, w: 710, h: 332 },
+        sticky2: { x: 1605, y: 650, w: 225, h: 152 },
+      };
     }
-
-    // Executive suit & head silhouette
-    const cx = px + pw * 0.5;
-    const bottom = py + ph;
-    g.fillStyle = "#050505";
-    g.beginPath();
-    g.moveTo(cx - pw * 0.36, bottom);
-    g.quadraticCurveTo(cx - pw * 0.32, bottom - ph * 0.34, cx, bottom - ph * 0.36);
-    g.quadraticCurveTo(cx + pw * 0.32, bottom - ph * 0.34, cx + pw * 0.36, bottom);
-    g.closePath();
-    g.fill();
-
-    // Tie highlight
-    g.fillStyle = PALETTE.crimson;
-    g.beginPath();
-    g.moveTo(cx, bottom - ph * 0.34);
-    g.lineTo(cx - 8, bottom - ph * 0.1);
-    g.lineTo(cx, bottom - ph * 0.03);
-    g.lineTo(cx + 8, bottom - ph * 0.1);
-    g.closePath();
-    g.fill();
-
-    // Head + redacted bar across eyes
-    g.fillStyle = "#0A0A0A";
-    g.beginPath();
-    g.ellipse(cx, bottom - ph * 0.56, pw * 0.15, ph * 0.18, 0, 0, TAU);
-    g.fill();
-
-    g.fillStyle = PALETTE.crimson;
-    g.fillRect(cx - pw * 0.19, bottom - ph * 0.61, pw * 0.38, ph * 0.075);
-  }
-
-  function drawOffshorePhoto(kind) {
-    return (g, px, py, pw, ph) => {
-      g.fillStyle = "#121316";
-      g.fillRect(px, py, pw, ph);
-      const cx = px + pw * 0.5;
-      const cy = py + ph * 0.52;
-      if (kind === "cayman") {
-        // Neoclassical offshore bank columns
-        g.fillStyle = "#D6D3D1";
-        g.beginPath();
-        g.moveTo(cx - pw * 0.34, cy - ph * 0.12);
-        g.lineTo(cx, cy - ph * 0.34);
-        g.lineTo(cx + pw * 0.34, cy - ph * 0.12);
-        g.closePath();
-        g.fill();
-        for (let c = -2; c <= 2; c++) {
-          g.fillRect(cx + c * (pw * 0.13) - 5, cy - ph * 0.1, 10, ph * 0.38);
-        }
-        g.fillStyle = PALETTE.amber;
-        g.fillRect(cx - pw * 0.36, cy + ph * 0.28, pw * 0.72, 8);
-      } else if (kind === "panama") {
-        // Cargo vessel / port shell silhouette
-        g.strokeStyle = PALETTE.canary;
-        g.lineWidth = 2.5;
-        g.strokeRect(px + 18, py + 22, pw - 36, ph - 44);
-        g.fillStyle = PALETTE.crimson;
-        g.fillRect(px + 30, cy - 8, pw - 60, 22);
-      } else {
-        // Swiss vault dial
-        g.strokeStyle = PALETTE.cream;
-        g.lineWidth = 4;
-        g.beginPath();
-        g.arc(cx, cy, Math.min(pw, ph) * 0.28, 0, TAU);
-        g.stroke();
-        for (let a = 0; a < 8; a++) {
-          const rad = (a / 8) * TAU;
-      g.beginPath();
-      g.moveTo(cx, cy);
-      g.lineTo(cx + Math.cos(rad) * pw * 0.22, cy + Math.sin(rad) * pw * 0.22);
-      g.stroke();
-        }
-      }
+    return {
+      pw: 248, ph: 262,
+      polaroids: [
+        { x: 212, y: 412, rot: -0.035, label: "THE $9B GOLDEN BOY", kind: "founder" },
+        { x: 855, y: 412, rot: 0.03, label: "JET · N409X", kind: "jet" },
+        { x: 532, y: 730, rot: -0.025, label: "CAYMAN VAULT #409", kind: "cayman" },
+        { x: 248, y: 1395, rot: 0.03, label: "SHREDDED LEDGER", kind: "shredded" },
+        { x: 822, y: 1395, rot: -0.03, label: "FEDERAL COURT", kind: "courthouse" },
+      ],
+      sticky1: { x: 378, y: 300, w: 305, h: 185 },
+      news: { x: 76, y: 608, w: 292, h: 212 },
+      panama: { x: 696, y: 608, w: 308, h: 212 },
+      center: { x: 78, y: 908, w: 924, h: 288 },
+      sticky2: { x: 418, y: 1315, w: 236, h: 155 },
     };
   }
 
-  function drawEvidenceHeader(tag, title) {
-    const { W, isPortrait, safe } = stage;
-    const chipY = safe.top + 4;
-    stage.drawChip(tag, W * 0.5, chipY, {
-      align: "center", bg: "rgba(220, 38, 38, 0.92)", border: PALETTE.canary, color: PALETTE.cream,
-      size: isPortrait ? 18 : 18, weight: 800, family: MONO, radius: 4
+  function drawFullBoard(ctx, L, t, showLabels, yarnProgress, circleAudit) {
+    // 1. Torn Newspaper Clipping
+    drawRippedPaperCard(ctx, L.news.x, L.news.y, L.news.w, L.news.h, { fill: "#F3ECE0", seed: 12, jag: 5 });
+    drawHighlighter(ctx, L.news.x + 18, L.news.y + 62, L.news.w - 36, 28, 1, P.canary, 0.75);
+    if (showLabels) {
+      stage.drawText("WALL ST. CHRONICLE", L.news.x + L.news.w * 0.5, L.news.y + 38, { size: 17, weight: 900, family: SERIF, color: P.mahogany, align: "center" });
+      stage.drawText("$9B TECH TITAN!", L.news.x + L.news.w * 0.5, L.news.y + 84, { size: 22, weight: 900, family: SERIF, color: P.crimson, align: "center" });
+    }
+    ctx.fillStyle = "rgba(42,26,17,0.22)";
+    for (let r = 0; r < 4; r++) ctx.fillRect(L.news.x + 22, L.news.y + 110 + r * 16, L.news.w - 44, 6);
+
+    // 2. Sticky Note #1 ("Audit Missing?")
+    drawRippedPaperCard(ctx, L.sticky1.x, L.sticky1.y, L.sticky1.w, L.sticky1.h, { fill: P.canary, seed: 31, jag: 4 });
+    if (showLabels) {
+      stage.drawText("Audit Missing?", L.sticky1.x + L.sticky1.w * 0.5, L.sticky1.y + 66, { size: 24, weight: 900, family: SERIF, color: P.crimson, align: "center" });
+      stage.drawText("Zero CPA Sign-off", L.sticky1.x + L.sticky1.w * 0.5, L.sticky1.y + 116, { size: 17, weight: 800, family: MONO, color: P.mahogany, align: "center" });
+    }
+    if (circleAudit > 0) {
+      drawSketchCircle(ctx, L.sticky1.x + L.sticky1.w * 0.5, L.sticky1.y + 62, L.sticky1.w * 0.44, 32, circleAudit, { color: P.crimson, width: 4 });
+    }
+
+    // 3. Panama Shell Memo & Sticky Note #2
+    drawRippedPaperCard(ctx, L.panama.x, L.panama.y, L.panama.w, L.panama.h, { fill: P.cream, seed: 52, jag: 5 });
+    if (showLabels) {
+      stage.drawText("PANAMA MEMO", L.panama.x + L.panama.w * 0.5, L.panama.y + 58, { size: 20, weight: 900, family: MONO, color: P.crimson, align: "center" });
+      stage.drawText("SHELL #409-B", L.panama.x + L.panama.w * 0.5, L.panama.y + 108, { size: 19, weight: 800, family: MONO, color: P.mahogany, align: "center" });
+      stage.drawText("$920M ROUTED", L.panama.x + L.panama.w * 0.5, L.panama.y + 154, { size: 19, weight: 900, family: MONO, color: P.amber, align: "center" });
+    }
+
+    drawRippedPaperCard(ctx, L.sticky2.x, L.sticky2.y, L.sticky2.w, L.sticky2.h, { fill: P.canary, seed: 77, jag: 4 });
+    if (showLabels) {
+      stage.drawText("DOJ SUBPOENA", L.sticky2.x + L.sticky2.w * 0.5, L.sticky2.y + 62, { size: 20, weight: 900, family: MONO, color: P.mahogany, align: "center" });
+      stage.drawText("KEYS SEIZED", L.sticky2.x + L.sticky2.w * 0.5, L.sticky2.y + 108, { size: 21, weight: 900, family: MONO, color: P.crimson, align: "center" });
+    }
+
+    // 4. Center Pinned Wire-Transfer Ledger + Micro-Cassette Tape Prop
+    const c = L.center;
+    drawRippedPaperCard(ctx, c.x, c.y, c.w, c.h, { fill: P.cream, seed: 99, jag: 6 });
+    const casW = Math.min(285, c.w * 0.4);
+    drawCassetteGraphic(ctx, c.x + c.w - casW - 22, c.y + 38, casW, c.h - 76, t);
+    if (showLabels) {
+      stage.drawText("WIRE LEDGER #8841", c.x + 26, c.y + 52, { size: 22, weight: 900, family: MONO, color: P.mahogany });
+      stage.drawText("$3.42B VANISHED", c.x + 26, c.y + 112, { size: 32, weight: 900, family: MONO, color: P.crimson });
+      stage.drawText("02:14 AM WIRETAP", c.x + 26, c.y + 172, { size: 20, weight: 800, family: MONO, color: P.amber });
+      stage.drawText("LEAKED CALL", c.x + c.w - casW * 0.5 - 22, c.y + 63, { size: 15, weight: 900, family: MONO, color: P.mahogany, align: "center", baseline: "middle", decorative: true });
+    }
+
+    // 5. Draw 5 Polaroid Evidence Photos
+    L.polaroids.forEach((p) => {
+      drawPolaroidCard(stage, p.x, p.y, L.pw, L.ph, p.rot, showLabels ? p.label : "", PHOTOS[p.kind], {
+        paperColor: P.cream, pinColor: P.crimson, labelSize: 18,
+      });
     });
-    const headY = chipY + (isPortrait ? 94 : 96);
-    stage.drawText(title, W * 0.5, headY, {
-      size: isPortrait ? 46 : 54, weight: 900, family: SERIF, color: PALETTE.cream, align: "center",
-      maxWidth: safe.w - 30, shadowBlur: 16, shadowColor: "rgba(0,0,0,0.85)", role: "headline"
+
+    // 6. Taut Crimson Red Yarn Trail across pins
+    const pin = (p) => ({ x: p.x, y: p.y - L.ph * 0.5 + 10 });
+    const p0 = pin(L.polaroids[0]), p1 = pin(L.polaroids[1]), p2 = pin(L.polaroids[2]);
+    const p3 = pin(L.polaroids[3]), p4 = pin(L.polaroids[4]);
+    const panPin = { x: L.panama.x + L.panama.w * 0.5, y: L.panama.y + 14 };
+    const cenPin = { x: c.x + c.w * 0.35, y: c.y + 16 };
+    const segments = [
+      [p0, p1], [p1, p2], [p2, panPin], [panPin, cenPin], [cenPin, p3], [cenPin, p4], [p0, p3],
+    ];
+    segments.forEach(([a, b], idx) => {
+      const segP = clamp(yarnProgress * segments.length - idx, 0, 1);
+      drawRedYarn(ctx, a.x, a.y, b.x, b.y, segP, { color: P.crimson, width: 4.5, sag: 20 });
     });
-    return headY;
+  }
+
+  function drawFlashlight(ctx, W, H, spotX, spotY, radius, darkAlpha) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const hot = ctx.createRadialGradient(spotX, spotY, 16, spotX, spotY, radius);
+    hot.addColorStop(0, withAlpha(P.canary, 0.28));
+    hot.addColorStop(0.55, withAlpha(P.amber, 0.12));
+    hot.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = hot;
+    ctx.beginPath(); ctx.arc(spotX, spotY, radius, 0, TAU); ctx.fill();
+
+    ctx.globalCompositeOperation = "source-over";
+    const mask = ctx.createRadialGradient(spotX, spotY, radius * 0.45, spotX, spotY, Math.hypot(W, H) * 0.72);
+    mask.addColorStop(0, "rgba(12, 7, 4, 0)");
+    mask.addColorStop(1, `rgba(10, 6, 3, ${darkAlpha})`);
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   }
 
   stage.start((t) => {
     const { ctx, W, H, isPortrait, safe } = stage;
     const { index: act, localT, progress: p } = resolveScene(t, SCENES);
 
-    drawCorkboardSurface(ctx, W, H);
+    drawCorkSurface(ctx, W, H, isPortrait);
+    const L = getBoardLayout(W, H, isPortrait);
 
-    let spotX = W * 0.5;
-    let spotY = H * 0.52;
-    let spotR = isPortrait ? 460 : 540;
-    let beamPower = 1;
+    // Top Forensic Case Header helper (drawn above any Act 2 dim veil)
+    const HEADS = [
+      ["CASE FILE #26-409 · FULL EVIDENCE BOARD", "The $9B Golden Boy Facade"],
+      ["FORENSIC MONEY TRAIL · CAYMAN #409", "Following The Crimson Thread Offshore"],
+      ["WIRETAP EXHIBIT C · 02:14 AM CALL", "$3,420,000,000 Vanished Before Dawn"],
+      ["FEDERAL TASK FORCE · CASE UNSEALED", "Every Offshore Shell Seized"],
+    ];
+    const drawCaseHeader = () => {
+      const chipY = isPortrait ? safe.top - 6 : 26;
+      stage.drawChip(HEADS[act][0], W * 0.5, chipY, {
+        align: "center", bg: "rgba(220, 38, 38, 0.92)", border: P.canary, color: P.cream, size: 17, family: MONO, radius: 6,
+      });
+      stage.drawText(HEADS[act][1], W * 0.5, chipY + (isPortrait ? 86 : 78), {
+        size: isPortrait ? 50 : 56, weight: 900, family: SERIF, color: P.cream,
+        align: "center", maxWidth: safe.w - 20, shadowBlur: 18, shadowColor: "rgba(0,0,0,0.88)", role: "headline",
+      });
+    };
 
     if (act === 0) {
-      // Tungsten flashlight click-on flicker
-      beamPower =
-        localT < 0.16 ? 0.08 : localT < 0.28 ? 0.95 : localT < 0.36 ? 0.25 : clamp((localT - 0.3) * 3.5, 0.5, 1);
-
-      const headY = drawEvidenceHeader("CASE FILE #26-409 · EXHIBIT A", "The $8B Golden Boy Facade", localT);
-      const cardW = isPortrait ? 420 : 390;
-      const cardH = isPortrait ? 470 : 430;
-      const cx = isPortrait ? W * 0.5 : W * 0.44;
-      const cy = isPortrait ? headY + 340 : headY + 268;
-
-      spotX = cx + Math.sin(localT * 1.4) * 28;
-      spotY = cy - 10;
-
-      stage.useCamera(
-        { x: lerp(-16, 18, p), y: lerp(8, -6, p), zoom: lerp(0.98, 1.05, Easing.easeOutCubic(p)), t },
-        () => {
-          // Outgoing red yarn shooting right in second half of Act 0
-          const yarnProg = clamp((localT - 2.6) / 1.4, 0, 1);
-          drawRedYarn(ctx, cx, cy - cardH * 0.5 + 10, W - 40, cy - 40, yarnProg, { color: PALETTE.crimson, width: 5, sag: 28 });
-
-          drawPolaroidCard(stage, cx, cy, cardW, cardH, -0.035, "THE FOUNDER · $8B VALUATION", drawFounderPhoto, { paperColor: PALETTE.cream, pinColor: PALETTE.crimson, labelSize: isPortrait ? 21 : 20 });
-
-          // Pinned canary sticky note beside/below Polaroid
-          const noteW = isPortrait ? 440 : 330;
-          const noteH = isPortrait ? 130 : 165;
-          const nx = isPortrait ? W * 0.5 - noteW * 0.5 : cx + cardW * 0.5 + 48;
-          const ny = isPortrait ? cy + cardH * 0.5 + 36 : cy - 70;
-
-          drawRippedPaperCard(ctx, nx, ny, noteW, noteH, { fill: PALETTE.canary, stroke: "rgba(35, 23, 16, 0.35)", seed: 31, jag: 5 });
-          stage.drawText("PUBLIC AUDIT: CLEAN", nx + noteW * 0.5, ny + 54, { size: 22, weight: 900, family: MONO, color: PALETTE.mahogany, align: "center", maxWidth: noteW - 28 });
-          stage.drawText("SECRET BACKDOOR: ACTIVE", nx + noteW * 0.5, ny + 98, { size: 21, weight: 800, family: MONO, color: PALETTE.crimson, align: "center", maxWidth: noteW - 28 });
-        }
-      );
+      drawCaseHeader();
+      const sweep = Easing.easeOutCubic(clamp(localT / 1.1, 0, 1));
+      const spotX = lerp(W * 0.72, L.polaroids[0].x + 90, sweep);
+      const spotY = lerp(H * 0.62, L.polaroids[0].y, sweep);
+      stage.useCamera({ x: lerp(14, -12, p), zoom: lerp(1.0, 1.035, p), t }, () => {
+        drawFullBoard(ctx, L, t, true, 0.14, clamp((localT - 0.9) / 0.7, 0, 1));
+      });
+      drawFlashlight(ctx, W, H, spotX, spotY, isPortrait ? 470 : 540, 0.44);
     } else if (act === 1) {
-      // Detective camera follows crimson yarn right into Polaroid #2 + Wire Memo
-      const headY = drawEvidenceHeader("EXHIBIT B · MIDNIGHT WIRE TRAIL", "Following The Crimson String Offshore", localT);
-      const follow = Easing.easeOutCubic(clamp(localT / 2.2, 0, 1));
-
-      const anchorX = isPortrait ? safe.left + 64 : safe.left + 110;
-      const anchorY = isPortrait ? headY + 235 : headY + 250;
-      const p2W = isPortrait ? 370 : 350;
-      const p2H = isPortrait ? 390 : 380;
-      const p2X = isPortrait ? W * 0.54 : W * 0.45;
-      const p2Y = isPortrait ? headY + 280 : headY + 275;
-
-      const memoW = isPortrait ? safe.w - 90 : 410;
-      const memoH = isPortrait ? 250 : 280;
-      const memoX = isPortrait ? W * 0.5 - memoW * 0.5 : p2X + p2W * 0.5 + 56;
-      const memoY = isPortrait ? p2Y + p2H * 0.5 + 48 : p2Y - 125;
-
-      spotX = lerp(anchorX + 60, isPortrait ? W * 0.52 : p2X + 140, follow);
-      spotY = lerp(anchorY, isPortrait ? p2Y + 120 : p2Y, follow);
-
-      stage.useCamera(
-        { x: lerp(isPortrait ? -30 : -75, isPortrait ? 8 : 22, follow), y: lerp(-8, 6, p), zoom: lerp(1.04, 1.0, follow), t },
-        () => {
-          // Left origin push-pin from Exhibit A
-          ctx.fillStyle = PALETTE.crimson;
-          ctx.beginPath();
-          ctx.arc(anchorX, anchorY, 11, 0, TAU);
-          ctx.fill();
-
-          const yarn1 = clamp(localT / 1.1, 0, 1);
-          const yarn2 = clamp((localT - 0.95) / 1.0, 0, 1);
-          drawRedYarn(ctx, anchorX, anchorY, p2X, p2Y - p2H * 0.5 + 10, yarn1, { color: PALETTE.crimson, width: 5, sag: 32 });
-          drawRedYarn(ctx, p2X, p2Y - p2H * 0.5 + 10, memoX + memoW * 0.5, memoY + 14, yarn2, { color: PALETTE.crimson, width: 4.5, sag: 22 });
-
-          drawPolaroidCard(stage, p2X, p2Y, p2W, p2H, 0.03, "CAYMAN SHELL #409", drawOffshorePhoto("cayman"), { paperColor: PALETTE.cream, pinColor: PALETTE.crimson, labelSize: 20 });
-
-          // Pinned SWIFT Wire Memo
-          const memoEnter = clamp((localT - 0.8) * 2.2, 0, 1);
-          drawRippedPaperCard(ctx, memoX, memoY, memoW, memoH, { fill: PALETTE.cream, stroke: "rgba(35, 23, 16, 0.35)", seed: 88, jag: 6, alpha: memoEnter });
-          ctx.save();
-          ctx.globalAlpha = memoEnter;
-          ctx.fillStyle = PALETTE.crimson;
-          ctx.beginPath();
-          ctx.arc(memoX + memoW * 0.5, memoY + 14, 9, 0, TAU);
-          ctx.fill();
-          ctx.restore();
-
-          const lines = [
-            ["SWIFT WIRE #8841-KY", PALETTE.crimson],
-            ["AMOUNT: $920,000,000", PALETTE.mahogany],
-            ["SOURCE: CLIENT CUSTODY", PALETTE.mahogany],
-            ["AUTH: SHADOW KEY 09", PALETTE.amber],
-          ];
-          lines.forEach((ln, idx) => {
-            stage.drawText(ln[0], memoX + 26, memoY + 66 + idx * 48, { size: isPortrait ? 23 : 21, weight: 800, family: MONO, color: ln[1], maxWidth: memoW - 52, alpha: memoEnter });
-          });
-        }
-      );
+      drawCaseHeader();
+      const trail = clamp(localT / 2.2, 0, 1);
+      const spotX = lerp(L.polaroids[0].x, L.panama.x, Easing.easeInOutCubic(trail));
+      const spotY = lerp(L.polaroids[0].y, L.polaroids[2].y, Easing.easeInOutCubic(trail));
+      stage.useCamera({ x: lerp(-20, 22, p), zoom: 1.04, t }, () => {
+        drawFullBoard(ctx, L, t, true, lerp(0.15, 0.72, trail), 1);
+      });
+      drawFlashlight(ctx, W, H, spotX, spotY, isPortrait ? 520 : 600, 0.38);
     } else if (act === 2) {
-      // Zoom out to 4-Polaroid conspiracy network + ticking $3.4B MISSING counter
-      const headY = drawEvidenceHeader("FORENSIC RECONSTRUCTION · 4 SHELLS", "The $3.4 Billion Offshore Triangle", localT);
-      const zoomOut = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
+      // Dimmed full corkboard behind Macro Wire-Transfer Ledger + Spinning Cassette Inspection!
+      drawFullBoard(ctx, L, t, false, 0.75, 0);
+      ctx.fillStyle = "rgba(15, 9, 5, 0.78)";
+      ctx.fillRect(0, 0, W, H);
+      drawCaseHeader();
 
-      const pw = isPortrait ? 270 : 255;
-      const ph = isPortrait ? 275 : 265;
-      const nodes = isPortrait
-        ? [
-            { x: W * 0.27, y: headY + 205, rot: -0.04, label: "FOUNDER HQ", kind: "founder" },
-            { x: W * 0.73, y: headY + 205, rot: 0.04, label: "CAYMAN #409", kind: "cayman" },
-            { x: W * 0.27, y: headY + 860, rot: 0.03, label: "PANAMA TRUST", kind: "panama" },
-            { x: W * 0.73, y: headY + 860, rot: -0.03, label: "ZURICH VAULT", kind: "zurich" },
-          ]
-        : [
-            { x: safe.left + 215, y: headY + 175, rot: -0.04, label: "FOUNDER HQ", kind: "founder" },
-            { x: safe.right - 215, y: headY + 175, rot: 0.04, label: "CAYMAN #409", kind: "cayman" },
-            { x: safe.left + 245, y: headY + 505, rot: 0.03, label: "PANAMA TRUST", kind: "panama" },
-            { x: safe.right - 245, y: headY + 505, rot: -0.03, label: "ZURICH VAULT", kind: "zurich" },
-          ];
+      const topY = isPortrait ? 280 : 165;
+      const botY = isPortrait ? H - 310 : H - 140;
+      const boxH = botY - topY;
+      const gap = 28;
+      const ledgerBox = isPortrait
+        ? { x: 68, y: topY, w: W - 136, h: boxH * 0.5 - gap * 0.5 }
+        : { x: 88, y: topY, w: (W - 176 - gap) * 0.52, h: boxH };
+      const tapeBox = isPortrait
+        ? { x: 68, y: topY + boxH * 0.5 + gap * 0.5, w: W - 136, h: boxH * 0.5 - gap * 0.5 }
+        : { x: 88 + (W - 176 - gap) * 0.52 + gap, y: topY, w: (W - 176 - gap) * 0.48, h: boxH };
 
-      const hubX = W * 0.5;
-      const hubY = isPortrait ? headY + 535 : headY + 345;
-      spotX = hubX + Math.cos(localT * 1.6) * (isPortrait ? 120 : 240);
-      spotY = hubY + Math.sin(localT * 1.6) * 90;
-      spotR = isPortrait ? 580 : 680;
+      // Macro Card 1: Wire-Transfer Forensic Ledger + Ticking $3,420,000,000 VANISHED
+      drawRippedPaperCard(ctx, ledgerBox.x, ledgerBox.y, ledgerBox.w, ledgerBox.h, { fill: P.cream, seed: 202, jag: 6 });
+      stage.drawText("SWIFT CLEARING LEDGER · EXHIBIT C", ledgerBox.x + 34, ledgerBox.y + 56, { size: 22, weight: 900, family: MONO, color: P.crimson });
+      const wires = [
+        "01:12 AM  WIRE -> CAYMAN #409    $1,180,000,000",
+        "01:48 AM  WIRE -> PANAMA SHELL   $1,340,000,000",
+        "02:09 AM  WIRE -> N409X ESCROW     $900,000,000",
+      ];
+      wires.forEach((wStr, i) => {
+        stage.drawText(wStr, ledgerBox.x + 34, ledgerBox.y + (isPortrait ? 122 : 148) + i * (isPortrait ? 62 : 78), {
+          size: isPortrait ? 23 : 24, weight: 800, family: MONO, color: P.mahogany, maxWidth: ledgerBox.w - 68,
+        });
+      });
+      const vanished = Math.round(lerp(620000000, 3420000000, Easing.easeOutQuart(clamp(localT / 1.8, 0, 1))));
+      drawHighlighter(ctx, ledgerBox.x + 28, ledgerBox.y + ledgerBox.h - (isPortrait ? 155 : 190), ledgerBox.w - 56, 86, 1, P.canary, 0.85);
+      stage.drawText(`$${formatNumber(vanished)}`, ledgerBox.x + ledgerBox.w * 0.5, ledgerBox.y + ledgerBox.h - (isPortrait ? 102 : 134), {
+        size: isPortrait ? 56 : 58, weight: 900, family: MONO, color: P.crimson, align: "center", maxWidth: ledgerBox.w - 48,
+      });
+      stage.drawText("CUSTOMER FUNDS VANISHED OFFSHORE", ledgerBox.x + ledgerBox.w * 0.5, ledgerBox.y + ledgerBox.h - (isPortrait ? 44 : 62), {
+        size: 21, weight: 900, family: MONO, color: P.mahogany, align: "center",
+      });
 
-      stage.useCamera(
-        { zoom: lerp(1.06, 1.0, zoomOut), t },
-        () => {
-          // Conspiracy triangle yarn web connecting nodes & central hub
-          const links = [
-            [0, 1],
-            [0, 2],
-            [1, 3],
-            [2, 3],
-          ];
-          links.forEach(([a, b], idx) => {
-            const lp = clamp((localT - idx * 0.2) / 0.9, 0, 1);
-            drawRedYarn(
-              ctx,
-              nodes[a].x,
-              nodes[a].y - ph * 0.5 + 10,
-              nodes[b].x,
-              nodes[b].y - ph * 0.5 + 10,
-              lp,
-              { color: PALETTE.crimson, width: 4, sag: 18 }
-            );
-          });
-          nodes.forEach((nd, idx) => {
-            drawRedYarn(ctx, nd.x, nd.y - ph * 0.5 + 10, hubX, hubY, clamp((localT - 0.3 - idx * 0.15) / 0.8, 0, 1), { color: PALETTE.crimson, width: 4.5, sag: 14 });
-          });
+      // Macro Card 2: Spinning Micro-Cassette Tape + Live Yellow Waveform
+      drawRippedPaperCard(ctx, tapeBox.x, tapeBox.y, tapeBox.w, tapeBox.h, { fill: "#241914", stroke: P.amber, seed: 303, jag: 5 });
+      stage.drawText("● LEAKED CALL · 02:14 AM", tapeBox.x + tapeBox.w * 0.5, tapeBox.y + 54, {
+        size: 25, weight: 900, family: MONO, color: P.canary, align: "center",
+      });
+      const cw = tapeBox.w - 84, ch = isPortrait ? 210 : 270;
+      drawCassetteGraphic(ctx, tapeBox.x + 42, tapeBox.y + (isPortrait ? 86 : 96), cw, ch, t);
 
-          // Draw 4 Polaroids
-          nodes.forEach((nd, idx) => {
-            const enter = springStagger(localT, idx, 0.05, 0.16, { stiffness: 190, damping: 18 });
-            if (enter <= 0.05) return;
-            const fn = nd.kind === "founder" ? drawFounderPhoto : drawOffshorePhoto(nd.kind);
-            drawPolaroidCard(stage, nd.x, nd.y, pw, ph, nd.rot, nd.label, fn, { paperColor: PALETTE.cream, pinColor: PALETTE.crimson, labelSize: 18 });
-          });
-
-          // Central canary missing-money dossier card
-          const cw = isPortrait ? 520 : 470;
-          const ch = isPortrait ? 215 : 210;
-          drawRippedPaperCard(ctx, hubX - cw * 0.5, hubY - ch * 0.5, cw, ch, { fill: PALETTE.canary, stroke: PALETTE.mahogany, seed: 303, jag: 5 });
-          const amt = (lerp(0.4, 3.4, Easing.easeOutQuart(clamp(localT / 2.8, 0, 1)))).toFixed(1);
-          stage.drawText("CUSTOMER DEFICIT LEDGER", hubX, hubY - 46, { size: 20, weight: 900, family: MONO, color: PALETTE.mahogany, align: "center", maxWidth: cw - 32 });
-          stage.drawText(`$${amt}B MISSING`, hubX, hubY + 34, { size: isPortrait ? 60 : 62, weight: 900, family: SANS, color: PALETTE.crimson, align: "center", maxWidth: cw - 28 });
-        }
-      );
+      // Live 28-bar yellow audio waveform
+      const wy = tapeBox.y + (isPortrait ? 395 : 470);
+      const bars = 28, bw = (tapeBox.w - 96) / bars;
+      for (let b = 0; b < bars; b++) {
+        const amp = 14 + 58 * Math.abs(Math.sin(t * 7.5 + b * 0.45) * (0.55 + 0.45 * noise2D(b * 0.4, t * 3, 9)));
+        ctx.fillStyle = b % 4 === 0 ? P.crimson : P.canary;
+        ctx.fillRect(tapeBox.x + 48 + b * bw, wy - amp * 0.5, bw * 0.68, amp);
+      }
+      stage.drawText('"Move all reserves to Vault 409 before dawn."', tapeBox.x + tapeBox.w * 0.5, tapeBox.y + tapeBox.h - (isPortrait ? 46 : 66), {
+        size: isPortrait ? 23 : 24, weight: 700, style: "italic", family: SERIF, color: P.cream, align: "center", maxWidth: tapeBox.w - 64,
+      });
     } else {
-      // Act 3: Federal Indictment Dossier & Stamp Slam with Camera Shake
-      const headY = drawEvidenceHeader("U.S. DISTRICT COURT · UNSEALED", "The House of Cards Collapses", localT);
-      const slamT = localT - 0.72;
-      const shakeAmt = slamT > 0 && slamT < 0.38 ? (1 - slamT / 0.38) * 18 : 0;
-
-      const dw = isPortrait ? safe.w - 60 : 880;
-      const dh = isPortrait ? 620 : 450;
-      const dx = W * 0.5 - dw * 0.5;
-      const dy = isPortrait ? headY + 135 : headY + 70;
-
-      spotX = W * 0.5;
-      spotY = dy + dh * 0.5;
-      spotR = isPortrait ? 560 : 650;
-
-      stage.useCamera(
-        { zoom: lerp(1.03, 1.0, clamp(localT / 1.5, 0, 1)), shake: shakeAmt, t },
-        () => {
-          // Decorative framing crimson threads
-          drawRedYarn(ctx, safe.left + 40, dy + 24, dx + dw * 0.5, dy + 16, 1, { color: PALETTE.crimson, width: 4 });
-          drawRedYarn(ctx, safe.right - 40, dy + 24, dx + dw * 0.5, dy + 16, 1, { color: PALETTE.crimson, width: 4 });
-
-          // Manila / cream indictment folder
-          drawRippedPaperCard(ctx, dx, dy, dw, dh, { fill: PALETTE.cream, stroke: PALETTE.amber, seed: 409, jag: 5 });
-
-          ctx.fillStyle = PALETTE.mahogany;
-          ctx.fillRect(dx + 24, dy + 28, dw - 48, 54);
-          stage.drawText("DOJ FORENSIC TASK FORCE · CASE #26-CR-409", W * 0.5, dy + 63, { size: isPortrait ? 21 : 23, weight: 800, family: MONO, color: PALETTE.canary, align: "center", maxWidth: dw - 72 });
-
-          const counts = [
-            "COUNT I  · WIRE FRAUD ACROSS 4 SHELLS",
-            "COUNT II · $3.4B COMMINGLED DEPOSITS",
-            "STATUS   · ALL OFFSHORE ASSETS FROZEN",
-          ];
-          counts.forEach((line, idx) => {
-            stage.drawText(line, dx + 48, dy + (isPortrait ? 168 : 154) + idx * (isPortrait ? 86 : 72), {
-              size: isPortrait ? 28 : 30, weight: 800, family: MONO,
-              color: idx === 2 ? PALETTE.crimson : PALETTE.mahogany, maxWidth: dw - 96
-            });
-          });
-
-          // Giant crimson FEDERAL INDICTMENT stamp slam
-          const stampProg = clamp(slamT / 0.52, 0, 1);
-          drawStamp(ctx, stage, W * 0.5, dy + dh - (isPortrait ? 135 : 95), "FEDERAL INDICTMENT", stampProg, { color: PALETTE.crimson, angle: -0.1, size: isPortrait ? 31 : 40 });
+      drawCaseHeader();
+      // Act 3: Full-Board Conspiracy Web Illuminated + Giant Red SEIZED BY DOJ Stamp Slam!
+      const slamT = localT - 0.65;
+      const shake = slamT > 0 && slamT < 0.42 ? (1 - slamT / 0.42) * 22 : 0;
+      stage.useCamera({ zoom: lerp(1.04, 1.0, clamp(localT / 1.2, 0, 1)), shake, t }, () => {
+        drawFullBoard(ctx, L, t, true, 1.0, 1);
+        if (slamT > 0) {
+          ctx.save();
+          ctx.translate(W * 0.5, H * 0.52);
+          ctx.rotate(-0.11);
+          ctx.fillStyle = "rgba(23, 13, 8, 0.84)";
+          ctx.fillRect(-395, -66, 790, 132);
+          ctx.restore();
         }
-      );
+        drawStamp(ctx, stage, W * 0.5, H * 0.52, "SEIZED BY DOJ", clamp(slamT / 0.45, 0, 1), {
+          color: P.crimson, angle: -0.11, size: isPortrait ? 58 : 76,
+        });
+      });
+      drawFlashlight(ctx, W, H, W * 0.5, H * 0.52, isPortrait ? 780 : 920, 0.24);
     }
 
-    drawFlashlightCone(ctx, W, H, spotX, spotY, spotR, beamPower, t);
-    drawCinemaAtmosphere(stage, t, { vignette: 0.42, grain: 0.32 });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", { color: PALETTE.canary });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: PALETTE.canary, window: 0.16 });
+    drawCinemaAtmosphere(stage, t, { vignette: 0.34, grain: 0.28 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", { color: P.canary });
+    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: P.canary, window: 0.16 });
   });
 </script>
 </body>

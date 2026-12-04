@@ -82,7 +82,18 @@ export class ExplainerStage {
     this.glContainer.style.pointerEvents = "none";
     this.wrapper.appendChild(this.glContainer);
 
-    // Primary 2D HiDPI Canvas
+    // Optional Deterministic CSS3 / SVG / Glassmorphism / 3D Perspective DOM Layer (1:1 logical W x H)
+    this.domLayer = document.createElement("div");
+    this.domLayer.id = "explainer-dom-layer";
+    this.domLayer.style.position = "absolute";
+    this.domLayer.style.left = "0";
+    this.domLayer.style.top = "0";
+    this.domLayer.style.transformOrigin = "0 0";
+    this.domLayer.style.overflow = "hidden";
+    this.domLayer.style.pointerEvents = "none";
+    this.wrapper.appendChild(this.domLayer);
+
+    // Primary 2D HiDPI Canvas (sits above domLayer for captions, particles & transitions)
     this.canvas = document.createElement("canvas");
     this.canvas.id = "explainer-canvas";
     this.canvas.style.position = "absolute";
@@ -90,6 +101,7 @@ export class ExplainerStage {
     this.canvas.style.width = "100%";
     this.canvas.style.height = "100%";
     this.canvas.style.display = "block";
+    this.canvas.style.pointerEvents = "none";
     this.wrapper.appendChild(this.canvas);
     this.ctx = this.canvas.getContext("2d");
 
@@ -115,6 +127,8 @@ export class ExplainerStage {
     // Render crisp 1:1 logical video buffer (1920x1080 or 1080x1920)
     this.canvas.width = this.W;
     this.canvas.height = this.H;
+    this.domLayer.style.width = `${this.W}px`;
+    this.domLayer.style.height = `${this.H}px`;
     this._fitViewport();
     if (this._onResizeHook) {
       this._onResizeHook(this.W, this.H, this.isPortrait);
@@ -123,8 +137,10 @@ export class ExplainerStage {
 
   _fitViewport() {
     if (this.captureMode) {
+      this._viewScale = 1;
       this.wrapper.style.width = `${this.W}px`;
       this.wrapper.style.height = `${this.H}px`;
+      this.domLayer.style.transform = "scale(1)";
       document.body.style.width = `${this.W}px`;
       document.body.style.height = `${this.H}px`;
       return;
@@ -132,8 +148,10 @@ export class ExplainerStage {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const scale = Math.min(vw / this.W, vh / this.H);
+    this._viewScale = scale;
     this.wrapper.style.width = `${Math.round(this.W * scale)}px`;
     this.wrapper.style.height = `${Math.round(this.H * scale)}px`;
+    this.domLayer.style.transform = `scale(${scale})`;
   }
 
   setAspect(aspect) {
@@ -157,6 +175,30 @@ export class ExplainerStage {
     window.render = (t) => this.seekTo(t);
     window.__EXPLAINER_READCHECK__ = (t) => {
       if (typeof t === "number") this.seekTo(t);
+      const allTexts = this.frameTexts.slice();
+      if (this.domLayer && this.domLayer.children.length > 0) {
+        const wrapRect = this.wrapper.getBoundingClientRect();
+        const invScale = wrapRect.width > 0 ? this.W / wrapRect.width : 1;
+        const nodes = this.domLayer.querySelectorAll("[data-rc]");
+        nodes.forEach((el) => {
+          const st = window.getComputedStyle(el);
+          const op = parseFloat(st.opacity || "1");
+          if (st.display === "none" || st.visibility === "hidden" || op < 0.25) return;
+          const txt = (el.textContent || "").trim();
+          if (!txt) return;
+          const r = el.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) return;
+          allTexts.push({
+            text: txt.slice(0, 80),
+            role: el.getAttribute("data-rc") || "dom",
+            x0: Math.round((r.left - wrapRect.left) * invScale),
+            y0: Math.round((r.top - wrapRect.top) * invScale),
+            x1: Math.round((r.right - wrapRect.left) * invScale),
+            y1: Math.round((r.bottom - wrapRect.top) * invScale),
+            alpha: Number(op.toFixed(2)),
+          });
+        });
+      }
       return {
         id: this.meta.id,
         time: this.currentTime,
@@ -164,7 +206,7 @@ export class ExplainerStage {
         width: this.W,
         height: this.H,
         safe: this.safe,
-        texts: this.frameTexts.slice(),
+        texts: allTexts,
       };
     };
   }

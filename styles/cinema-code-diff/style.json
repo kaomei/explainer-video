@@ -1,20 +1,42 @@
 {
   "id": "cinema-code-diff",
-  "station": "07-ai-code",
-  "stationTitleEn": "AI Agent Swarms, Code Diffs & 3B1B Math",
-  "stationTitleZh": "多智能体编排、代码重构与 3B1B 数学直觉",
-  "order": 32,
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Models, Agent Swarms & Code Tutorials",
+  "stationTitleZh": "AI 大模型、Agent 编排与代码教程",
+  "order": 16,
   "titleEn": "Cinema IDE Refactor & Flamegraph",
   "titleZh": "高颜值代码重构对比与性能暴涨",
   "taglineEn": "GitHub Dark pro IDE hotspot reveal, animated git-diff sweep, CPU flamegraph drop from 840ms to 3.8ms, and 148/148 green benchmarks.",
   "taglineZh": "GitHub Dark 专业编辑器热点定位、动态 Git Diff 行级重构、CPU 火焰图 220 倍性能飙升与 148 项全绿基准验证。",
-  "palette": ["#0D1117", "#F85149", "#3FB950", "#58A6FF", "#D2A8FF"],
+  "palette": [
+    "#0D1117",
+    "#F85149",
+    "#3FB950",
+    "#58A6FF",
+    "#D2A8FF"
+  ],
   "bgm": "editorial_pulse",
-  "bestForEn": ["Developer tool & compiler release notes", "Performance optimization case studies", "AI coding assistant PR & refactor demos"],
-  "bestForZh": ["开发者工具与编译器更新发布", "后端性能调优与重构实战复盘", "AI 编程助手 PR 自动优化演示"],
+  "bestForEn": [
+    "Developer tool & compiler release notes",
+    "Performance optimization case studies",
+    "AI coding assistant PR & refactor demos"
+  ],
+  "bestForZh": [
+    "开发者工具与编译器更新发布",
+    "后端性能调优与重构实战复盘",
+    "AI 编程助手 PR 自动优化演示"
+  ],
   "demoTitleEn": "From O(n²) Bottleneck to 220x Speedup in 4 Lines",
   "demoTitleZh": "四行代码干掉 O(n²) 瓶颈：延迟从 840ms 暴降至 3.8ms",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Live Git Diff", "Syntax Highlight", "CPU Flamegraph", "220x Telemetry"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Live Git Diff",
+    "Syntax Highlight",
+    "CPU Flamegraph",
+    "220x Telemetry"
+  ]
 }

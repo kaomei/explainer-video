@@ -1,20 +1,42 @@
 {
   "id": "bio-cellular-micro",
-  "station": "04-shaders",
-  "stationTitleEn": "GPU GLSL Shaders & Cosmic Science",
-  "stationTitleZh": "WebGL 着色器光影、天体物理与硬核科普",
-  "order": 19,
+  "station": "06-science-3d",
+  "stationTitleEn": "Space, Chip Teardowns & Bio-Science",
+  "stationTitleZh": "宇宙奇观、硬件芯片拆解与微观科学",
+  "order": 37,
   "titleEn": "Fluorescent Confocal Microscope",
   "titleZh": "荧光共聚焦显微镜细胞与基因编辑",
   "taglineEn": "Bioluminescent confocal microscopy with wobbling living cells, phospholipid LNP docking, 3D unzipping CRISPR helix, and antibody cascades.",
   "taglineZh": "深青荧光共聚焦显微视场、活体细胞核脉动、磷脂双分子层纳米颗粒递送、3D 解旋基因编辑与抗体级联。",
-  "palette": ["#021B1D", "#2DD4BF", "#A3E635", "#F472B6", "#38BDF8"],
+  "palette": [
+    "#021B1D",
+    "#2DD4BF",
+    "#A3E635",
+    "#F472B6",
+    "#38BDF8"
+  ],
   "bgm": "docu_drone",
-  "bestForEn": ["Biotech, mRNA & CRISPR therapeutics", "Medical & life-science explainers", "Longevity & pharma investor films"],
-  "bestForZh": ["生物医药、mRNA 与基因编辑科普", "生命科学机制与医学突破解读", "创新药企与医疗科技路演大片"],
+  "bestForEn": [
+    "Biotech, mRNA & CRISPR therapeutics",
+    "Medical & life-science explainers",
+    "Longevity & pharma investor films"
+  ],
+  "bestForZh": [
+    "生物医药、mRNA 与基因编辑科普",
+    "生命科学机制与医学突破解读",
+    "创新药企与医疗科技路演大片"
+  ],
   "demoTitleEn": "Programmable Biology Inside the Living Cell",
   "demoTitleZh": "纳米级生命编程：从脂质递送到 CRISPR 精准编辑",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Confocal Bioluminescence", "Membrane Physics", "3D CRISPR Helix", "Optical Reticle HUD"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Confocal Bioluminescence",
+    "Membrane Physics",
+    "3D CRISPR Helix",
+    "Optical Reticle HUD"
+  ]
 }

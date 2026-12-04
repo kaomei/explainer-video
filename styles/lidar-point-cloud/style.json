@@ -1,20 +1,42 @@
 {
   "id": "lidar-point-cloud",
-  "station": "03-three-worlds",
-  "stationTitleEn": "3D WebGL Dioramas, Globes & Point Clouds",
-  "stationTitleZh": "Three.js 3D 微缩城市、地球与激光点云",
-  "order": 13,
+  "station": "06-science-3d",
+  "stationTitleEn": "Space, Chip Teardowns & Bio-Science",
+  "stationTitleZh": "宇宙奇观、硬件芯片拆解与微观科学",
+  "order": 35,
   "titleEn": "Three.js 20,000-Point LiDAR Laser Scan",
   "titleZh": "3D 激光雷达两万点云地形扫描",
   "taglineEn": "18,000-point deterministic 3D canyon, riverbed & catenary suspension bridge revealed by an expanding LiDAR laser wave.",
   "taglineZh": "1.8 万点确定性三维峡谷、河床与悬索桥点云：青色激光脉冲波扫描显影、高程热力图与结构应力异常框选。",
-  "palette": ["#02060B", "#06B6D4", "#10B981", "#FACC15", "#F43F5E"],
+  "palette": [
+    "#02060B",
+    "#06B6D4",
+    "#10B981",
+    "#FACC15",
+    "#F43F5E"
+  ],
   "bgm": "cyber_grid",
-  "bestForEn": ["Autonomous driving, robotics & spatial AI", "Civil engineering, BIM & digital-twin surveys", "Defense, geospatial & industrial inspection"],
-  "bestForZh": ["自动驾驶、具身智能与空间感知技术拆解", "土木桥梁、测绘建模与数字孪生巡检", "工业视觉检测、安防与地理信息科普"],
+  "bestForEn": [
+    "Autonomous driving, robotics & spatial AI",
+    "Civil engineering, BIM & digital-twin surveys",
+    "Defense, geospatial & industrial inspection"
+  ],
+  "bestForZh": [
+    "自动驾驶、具身智能与空间感知技术拆解",
+    "土木桥梁、测绘建模与数字孪生巡检",
+    "工业视觉检测、安防与地理信息科普"
+  ],
   "demoTitleEn": "Sub-Millimeter Digital Twin: Inside a 3D LiDAR Bridge Inspection",
   "demoTitleZh": "毫米级三维数字孪生：1.8 万点激光雷达重现峡谷悬索桥巡检",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["18,000 THREE.Points", "Catenary Geometry", "Elevation Heatmap", "Dynamic Scan Wave"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "18,000 THREE.Points",
+    "Catenary Geometry",
+    "Elevation Heatmap",
+    "Dynamic Scan Wave"
+  ]
 }

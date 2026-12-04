@@ -1,0 +1,42 @@
+{
+  "id": "cli-terminal-launch",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Models, Agent Swarms & Code Tutorials",
+  "stationTitleZh": "AI 大模型、Agent 编排与代码教程",
+  "order": 19,
+  "titleEn": "Neon Glass CLI & DevTool Launch",
+  "titleZh": "极客霓虹毛玻璃 CLI 终端超燃发布片",
+  "taglineEn": "Warp/Ghostty frosted glass terminal over macOS aurora mesh, blazing emerald/cyan progress bars, split-screen preview player, and npm install hero card.",
+  "taglineZh": "macOS 极光网格壁纸上的霓虹毛玻璃终端、毫秒级并发进度条、分屏 3D 成片预览器弹出与一行 npm 安装收尾。",
+  "palette": [
+    "#0B1021",
+    "#22D3EE",
+    "#A855F7",
+    "#4ADE80",
+    "#FACC15"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Open-source CLI & developer SDK launches",
+    "GitHub README & Product Hunt release trailers",
+    "AI coding agent & build-tool announcements"
+  ],
+  "bestForZh": [
+    "开源 CLI 工具与开发者 SDK 首发大片",
+    "GitHub 高星项目与 Product Hunt 宣传视频",
+    "AI 编程工具与极速构建引擎发布"
+  ],
+  "demoTitleEn": "Zero to 1080p Launch Video in One npx Command",
+  "demoTitleZh": "一行 npx 命令：285 毫秒并发直出 1080p 发布大片",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "CSS3 Backdrop Blur",
+    "3D DOM Perspective",
+    "Live SVG Sparklines",
+    "Split-Screen Player"
+  ]
+}

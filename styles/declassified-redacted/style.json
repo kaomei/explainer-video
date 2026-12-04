@@ -1,0 +1,42 @@
+{
+  "id": "declassified-redacted",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, True Crime & Biographies",
+  "stationTitleZh": "深度商业调查、罪案悬疑与传记纪实",
+  "order": 25,
+  "titleEn": "CIA Declassified Dossier & UV Scanner",
+  "titleZh": "绝密档案袋与紫外线黑条解密纪实",
+  "taglineEn": "Heavy Kraft manila intelligence dossier on dark brushed steel, clipped clearance badge, crimson declassification stamps, and a glowing cyan forensic UV laser dissolving black redaction bars.",
+  "taglineZh": "暗黑拉丝钢桌面上的牛皮纸绝密档案袋、曲别针证件剪影、解密红章，以及逐行溶解黑条显影真相的青紫紫外线扫描光束。",
+  "palette": [
+    "#12161F",
+    "#E5CE9F",
+    "#00F5D4",
+    "#EF4444",
+    "#18181B"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Investigative journalism & leaked cable explainers",
+    "Cold-war history & intelligence agency documentaries",
+    "Corporate whistleblower & black-budget deep dives"
+  ],
+  "bestForZh": [
+    "深度调查报道与泄密电报拆解",
+    "冷战情报史与机密档案纪录片",
+    "商业吹哨人与黑金账本揭秘"
+  ],
+  "demoTitleEn": "Inside Project Nightfall: Declassifying the $640M Cable",
+  "demoTitleZh": "夜幕计划解密：紫外线透视 6.4 亿美元绝密电报",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Forensic UV Sweep",
+    "Redaction Dissolve",
+    "Manila Dossier Rig",
+    "Voiceprint Recon"
+  ]
+}

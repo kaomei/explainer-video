@@ -1,20 +1,42 @@
 {
   "id": "versus-head2head",
-  "station": "06-finance",
-  "stationTitleEn": "Wall Street Quant, Geopolitics & Empires",
-  "stationTitleZh": "华尔街多屏量化、地缘海峡与商业帝国",
-  "order": 30,
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts, X Threads & Rankings",
+  "stationTitleZh": "爆款竖屏短视频、热帖与竞赛榜",
+  "order": 12,
   "titleEn": "Split-Screen Contender Clash Arena",
   "titleZh": "商业与科技巨头正面对决竞技场",
   "taglineEn": "Diagonal cobalt-vs-blaze split-screen arena, contender slam with camera shake, 4-round tug-of-war battle bars, live 5-axis radar pentagon, and verdict crown.",
   "taglineZh": "电光蓝与烈焰橙斜切分屏竞技场、双雄对撞震屏开场、四回合拔河拉锯条、实时变形五维雷达图与冠军加冕终局裁决。",
-  "palette": ["#0B0F19", "#2563EB", "#F97316", "#FACC15", "#FFFFFF"],
+  "palette": [
+    "#0B0F19",
+    "#2563EB",
+    "#F97316",
+    "#FACC15",
+    "#FFFFFF"
+  ],
   "bgm": "kinetic_drums",
-  "bestForEn": ["Tech giant & AI model head-to-head comparisons", "Product benchmarks, pricing & architecture showdowns", "Business wars & competitive strategy explainers"],
-  "bestForZh": ["科技巨头与大模型正面对决测评", "产品跑分、成本架构与竞品横评对比", "商业双雄争霸与高燃对比解说片"],
+  "bestForEn": [
+    "Tech giant & AI model head-to-head comparisons",
+    "Product benchmarks, pricing & architecture showdowns",
+    "Business wars & competitive strategy explainers"
+  ],
+  "bestForZh": [
+    "科技巨头与大模型正面对决测评",
+    "产品跑分、成本架构与竞品横评对比",
+    "商业双雄争霸与高燃对比解说片"
+  ],
   "demoTitleEn": "Open Weights vs Closed API: The Production Showdown",
   "demoTitleZh": "开源权重 vs 闭源 API：企业级 AI 终极正面对决",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Diagonal Split Arena", "Tug-of-War Physics", "5-Axis Morphing Radar", "Championship Lockup"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Diagonal Split Arena",
+    "Tug-of-War Physics",
+    "5-Axis Morphing Radar",
+    "Championship Lockup"
+  ]
 }

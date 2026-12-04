@@ -1,14 +1,20 @@
 {
   "id": "swiss-kinetic",
-  "station": "09-minimal",
-  "stationTitleEn": "Master Kinetic Typography & Minimalist Philosophy",
-  "stationTitleZh": "大师级满版动态字卡、包豪斯与极简认知",
-  "order": 42,
+  "station": "08-creative-brand",
+  "stationTitleEn": "Brand Manifestos, Stop-Motion & Gamified Reels",
+  "stationTitleZh": "品牌宣言、剪纸定格与游戏化破圈大片",
+  "order": 48,
   "titleEn": "Müller-Brockmann Brutalist Type Poster",
   "titleZh": "瑞士国际主义满版网格动态海报",
   "taglineEn": "Warm Swiss museum paper, visible hairline modular columns, International Orange slabs, counter-sliding grotesk bands, and diagonal rhythm posters.",
   "taglineZh": "温暖瑞士美术馆纸张质感、可见模块化网格细线、国际主义橙色块、反向滑移无衬线字带与对角线韵律海报。",
-  "palette": ["#F4F1EA", "#0D0D0D", "#FF3B00", "#2563EB", "#78716C"],
+  "palette": [
+    "#F4F1EA",
+    "#0D0D0D",
+    "#FF3B00",
+    "#2563EB",
+    "#78716C"
+  ],
   "bgm": "editorial_pulse",
   "bestForEn": [
     "Design system & typography manifestos",
@@ -23,6 +29,14 @@
   "demoTitleEn": "The Grid Is Not a Cage. It Is Clarity.",
   "demoTitleZh": "瑞士国际主义设计法则：网格不是牢笼，而是绝对秩序",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Modular Column Grid", "Counter-Sliding Type", "Signal-to-Ink Matrix", "Diagonal Rhythm"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Modular Column Grid",
+    "Counter-Sliding Type",
+    "Signal-to-Ink Matrix",
+    "Diagonal Rhythm"
+  ]
 }

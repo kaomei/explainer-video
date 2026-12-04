@@ -1,14 +1,20 @@
 {
   "id": "sports-telestrator",
-  "station": "10-viral",
-  "stationTitleEn": "Viral Social Threads, Telestrator & Crowd Sims",
-  "stationTitleZh": "爆款推文实锤、战术定格画笔、千人模拟与竞赛榜",
-  "order": 47,
+  "station": "08-creative-brand",
+  "stationTitleEn": "Brand Manifestos, Stop-Motion & Gamified Reels",
+  "stationTitleZh": "品牌宣言、剪纸定格与游戏化破圈大片",
+  "order": 50,
   "titleEn": "Freeze-Frame Tactical Pitch Breakdown",
   "titleZh": "绿茵战术板定格画笔复盘",
   "taglineEn": "Striped emerald turf pitch, 5v5 attacking sprint, freeze-frame neon-yellow telestrator cone & triangle, and live xG goal payoff.",
   "taglineZh": "双色修剪绿茵球场、5v5 跑位推进、定格荧光黄战术光锥与三角空当画笔、实时 xG 破门复盘。",
-  "palette": ["#0E4D2D", "#15683E", "#FACC15", "#EF4444", "#FFFFFF"],
+  "palette": [
+    "#0E4D2D",
+    "#15683E",
+    "#FACC15",
+    "#EF4444",
+    "#FFFFFF"
+  ],
   "bgm": "kinetic_drums",
   "bestForEn": [
     "Football & basketball tactical breakdowns",
@@ -23,6 +29,14 @@
   "demoTitleEn": "How One Bait Run Opens a 0.89 xG Scoring Triangle",
   "demoTitleZh": "一次佯攻牵制如何撕开 0.89 xG 黄金破门三角",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Striped Turf Canvas", "Freeze-Frame Telestrator", "Spotlight Cone FX", "Live xG Telemetry"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Striped Turf Canvas",
+    "Freeze-Frame Telestrator",
+    "Spotlight Cone FX",
+    "Live xG Telemetry"
+  ]
 }

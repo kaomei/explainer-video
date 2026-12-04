@@ -1,20 +1,42 @@
 {
   "id": "macbook-3d-showcase",
-  "station": "01-launch",
-  "stationTitleEn": "3D Product & SaaS Launch Reels",
-  "stationTitleZh": "3D 硬件实机与 SaaS 产品发布大片",
+  "station": "01-product-launch",
+  "stationTitleEn": "Product, App & Open-Source Launches",
+  "stationTitleZh": "产品、App 与开源项目首发大片",
   "order": 1,
   "titleEn": "Three.js Titanium Laptop Launch",
   "titleZh": "3D 钛金属笔记本实机发布大片",
   "taglineEn": "Anodized 3D laptop lid-open reveal, live CanvasTexture app screen, floating 3D glass layers, and studio rim lighting.",
   "taglineZh": "Three.js 金属质感笔记本开盖特写、屏幕实时动态 UI 贴图、3D 悬浮卡片拆解与发布会级轮廓光运镜。",
-  "palette": ["#070B16", "#1E293B", "#38BDF8", "#A855F7", "#F8FAFC"],
+  "palette": [
+    "#070B16",
+    "#1E293B",
+    "#38BDF8",
+    "#A855F7",
+    "#F8FAFC"
+  ],
   "bgm": "cyber_grid",
-  "bestForEn": ["SaaS & developer tool launches", "Product Hunt & X announcement videos", "AI desktop app walkthroughs"],
-  "bestForZh": ["SaaS 与开发者工具首发视频", "Product Hunt / X 爆款官宣片", "桌面端 AI 软件实机演示"],
+  "bestForEn": [
+    "SaaS & developer tool launches",
+    "Product Hunt & X announcement videos",
+    "AI desktop app walkthroughs"
+  ],
+  "bestForZh": [
+    "SaaS 与开发者工具首发视频",
+    "Product Hunt / X 爆款官宣片",
+    "桌面端 AI 软件实机演示"
+  ],
   "demoTitleEn": "Ship Production Launch Films Straight From Code",
   "demoTitleZh": "无需 AE：纯代码直出苹果级 3D 实机发布片",
   "duration": 20,
-  "supports": ["16:9", "9:16"],
-  "tech": ["Three.js PBR", "Live CanvasTexture", "3D Camera Rig", "Spatial Glass"]
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js PBR",
+    "Live CanvasTexture",
+    "3D Camera Rig",
+    "Spatial Glass"
+  ]
 }

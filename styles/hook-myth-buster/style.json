@@ -1,0 +1,42 @@
+{
+  "id": "hook-myth-buster",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts, X Threads & Rankings",
+  "stationTitleZh": "爆款竖屏短视频、热帖与竞赛榜",
+  "order": 13,
+  "titleEn": "Viral Myth-vs-Truth Rip Reveal",
+  "titleZh": "反常识辟谣撕裂反转短视频",
+  "taglineEn": "Full-bleed crimson myth poster with slammed stamp, diagonal lightning rip into an emerald retention lab, 3 golden playbook cards, and bookmark vault.",
+  "taglineZh": "全屏红黑辟谣海报与重锤印章、斜向闪电撕裂反转翠绿留存实验室、三张黄金法则扇形卡与高收藏率公式金库。",
+  "palette": [
+    "#DC2626",
+    "#10B981",
+    "#09090B",
+    "#FACC15",
+    "#FFFFFF"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "High-retention YouTube Shorts, TikTok & Reels hooks",
+    "Creator growth & marketing myth-busting explainers",
+    "Contrarian data reveals & bookmark-bait cheat sheets"
+  ],
+  "bestForZh": [
+    "高完播率 YouTube Shorts / TikTok / 视频号爆款钩子",
+    "反常识辟谣、行业真相拆解与认知反转短视频",
+    "高收藏率增长干货清单与爆款方法论复盘"
+  ],
+  "demoTitleEn": "93% of Creators Believe This Upload Myth",
+  "demoTitleZh": "93% 创作者深信的日更谎言：1条精品钩子碾压30条水视频",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "CSS3 3D Cards",
+    "Canvas Rip FX",
+    "Retention Curves",
+    "Kinetic Captions"
+  ]
+}

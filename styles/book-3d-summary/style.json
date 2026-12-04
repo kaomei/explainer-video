@@ -1,0 +1,42 @@
+{
+  "id": "book-3d-summary",
+  "station": "07-courses-books",
+  "stationTitleEn": "Courses, Chalkboards, 3D Books & Mindmaps",
+  "stationTitleZh": "知识课程、满版板书、3D 拆书与思维导图",
+  "order": 42,
+  "titleEn": "Three.js 3D Hardcover Book & Takeaways",
+  "titleZh": "Three.js 3D 烫金精装书翻页金句拆书片",
+  "taglineEn": "Warm sunlit library studio with a gold-foil embossed 3D hardcover book, hinged cover open reveal, live highlighter sweep, and levitating takeaway cards.",
+  "taglineZh": "暖阳书房影棚质感，Three.js 皇家蓝烫金 3D 精装书铰链开合、内页实时荧光笔划重点与悬浮金句卡片总结。",
+  "palette": [
+    "#F4EDE2",
+    "#1E3A8A",
+    "#F59E0B",
+    "#0F172A",
+    "#10B981"
+  ],
+  "bgm": "bento_warm",
+  "bestForEn": [
+    "Non-fiction book summaries & reading club reels",
+    "Author book launches & newsletter trailers",
+    "Mental-model & philosophy chapter breakdowns"
+  ],
+  "bestForZh": [
+    "爆款拆书博主的精装书金句精华片",
+    "新书首发预告与读书会知识专栏",
+    "经典商业与人生哲学著作视觉化提炼"
+  ],
+  "demoTitleEn": "The Almanack of Leverage: 3 Timeless Laws Distilled",
+  "demoTitleZh": "《杠杆年鉴》3D 精装拆书：三大复利法则一镜提炼",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js PBR",
+    "Hinged 3D Book Rig",
+    "Live CanvasTexture",
+    "Levitating Cards"
+  ]
+}
