@@ -1,7 +1,7 @@
 {
   "name": "explainer-video",
   "displayName": "Explainer Video Studio",
-  "version": "2.0.0",
-  "description": "Pure-code 3D product launch, GLSL shader, hand-drawn & YouTube explainer video skill pack (50 styles across 10 visual worlds, 16:9 & 9:16, MIT).",
+  "version": "3.0.0",
+  "description": "Code-driven motion graphics & explainer video engine — 50 deterministic templates across 8 categories (16:9 & 9:16, Three.js / WebGL / Canvas / CSS3, MIT).",
   "skills": ["./skills/explainer-video"]
 }

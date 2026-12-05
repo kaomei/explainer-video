@@ -7,7 +7,7 @@
 <body>
 <script type="module">
   import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, Easing, spring, createRng, noise2D, withAlpha } from "/core/runtime/motion.js";
+  import { TAU, clamp, lerp, smoothstep, Easing, spring, createRng, noise2D, withAlpha } from "/core/runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
   import { drawCard } from "/core/runtime/primitives.js";
   import { createThreeStage, THREE } from "/core/runtime/three-helpers.js";
@@ -196,15 +196,24 @@
 
   // 5. Hubs & 8 Great-Circle Subsea Fiber / Satellite Arcs
   const HUBS = {
-    NYC: { lon: -74.0, lat: 40.7 }, LON: { lon: -0.1, lat: 51.5 },
-    FRA: { lon: 8.7, lat: 50.1 }, TYO: { lon: 139.7, lat: 35.7 },
-    SIN: { lon: 103.8, lat: 1.35 }, SFO: { lon: -122.4, lat: 37.8 },
-    SYD: { lon: 151.2, lat: -33.9 }, SAO: { lon: -46.6, lat: -23.5 },
+    NYC: { code: "NYC", lon: -74.0, lat: 40.7 },
+    LON: { code: "LON", lon: -0.1, lat: 51.5 },
+    FRA: { code: "FRA", lon: 8.7, lat: 50.1 },
+    TYO: { code: "TYO", lon: 139.7, lat: 35.7 },
+    SIN: { code: "SIN", lon: 103.8, lat: 1.35 },
+    SFO: { code: "SFO", lon: -122.4, lat: 37.8 },
+    SYD: { code: "SYD", lon: 151.2, lat: -33.9 },
+    SAO: { code: "SAO", lon: -46.6, lat: -23.5 },
   };
   Object.values(HUBS).forEach((h) => {
     h.localVec = lonLatToVec3(h.lon, h.lat, R * 1.018);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
     beacon.position.copy(h.localVec);
+    const halo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.105, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    beacon.add(halo);
     earthGroup.add(beacon);
   });
 
@@ -275,22 +284,186 @@
 
   function drawHudLeader(ctx, fromPt, toX, toY, color) {
     ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.2;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(fromPt.x, fromPt.y);
+    ctx.lineTo(lerp(fromPt.x, toX, 0.55), toY);
+    ctx.lineTo(toX, toY);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(fromPt.x, fromPt.y, 5, 0, TAU);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(fromPt.x, fromPt.y, 11, 0, TAU);
+    ctx.strokeStyle = withAlpha(color, 0.42);
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function rectGap(ax, ay, aw, ah, bx, by, bw, bh) {
+    const dx = Math.max(bx - (ax + aw), ax - (bx + bw), 0);
+    const dy = Math.max(by - (ay + ah), ay - (by + bh), 0);
+    return Math.hypot(dx, dy);
+  }
+
+  function drawCityCallouts(ctx, safe, W, H, isPortrait, reservedRects, featuredSet, globalFade = 1) {
+    if (globalFade <= 0.04) return;
+    const earthCenter = new THREE.Vector3().setFromMatrixPosition(earthGroup.matrixWorld);
+    const camPos = three.camera.position;
+    const captionCeiling = isPortrait ? H * 0.755 : H * 0.775;
+    const monoFont = 'ui-monospace, "SF Mono", Menlo, monospace';
+    const fontSize = isPortrait ? 17 : 16;
+    const pillH = isPortrait ? 30 : 28;
+    const padX = 11;
+    const dotLead = 12;
+
+    ctx.save();
+    ctx.font = `800 ${fontSize}px ${monoFont}`;
+    const visibleBeacons = [];
+    const items = [];
+
+    for (const h of Object.values(HUBS)) {
+      const worldPos = h.localVec.clone().applyMatrix4(earthGroup.matrixWorld);
+      const normal = worldPos.clone().sub(earthCenter).normalize();
+      const toCam = camPos.clone().sub(worldPos).normalize();
+      const facing = normal.dot(toCam);
+      const hemiAlpha = smoothstep(0.08, 0.30, facing);
+      if (hemiAlpha <= 0.04) continue;
+
+      const pt = three.project(worldPos);
+      if (!pt.visible) continue;
+      const edgeFade = smoothstep(18, 68, pt.x) * smoothstep(W - 18, W - 68, pt.x);
+      if (edgeFade <= 0.04) continue;
+      visibleBeacons.push(pt);
+
+      const bottomFade = smoothstep(captionCeiling + 18, captionCeiling - 28, pt.y);
+      const topFade = smoothstep(safe.top + 4, safe.top + 42, pt.y);
+      const baseAlpha = hemiAlpha * edgeFade * bottomFade * topFade * globalFade;
+      if (baseAlpha <= 0.06) continue;
+
+      const tw = ctx.measureText(h.code).width;
+      const w = Math.ceil(tw + padX * 2 + dotLead);
+      items.push({
+        code: h.code,
+        pt,
+        w,
+        h: pillH,
+        bx: pt.x + 14,
+        by: pt.y - 12 - pillH * 0.5,
+        alpha: baseAlpha,
+        featured: featuredSet.has(h.code),
+      });
+    }
+    ctx.restore();
+
+    // Smart directional offset for close European pair LON / FRA and right-edge beacons
+    const lonItem = items.find((it) => it.code === "LON");
+    const fraItem = items.find((it) => it.code === "FRA");
+    if (lonItem && fraItem && Math.hypot(lonItem.pt.x - fraItem.pt.x, lonItem.pt.y - fraItem.pt.y) < 190) {
+      lonItem.bx = lonItem.pt.x - lonItem.w * 0.55;
+      lonItem.by = lonItem.pt.y - 16 - lonItem.h;
+      fraItem.bx = fraItem.pt.x + 14;
+      fraItem.by = fraItem.pt.y + 8;
+      if (fraItem.bx + fraItem.w > safe.right - 8) {
+        fraItem.bx = fraItem.pt.x - fraItem.w * 0.5;
+        fraItem.by = fraItem.pt.y + 15;
+      }
+    }
+    for (const it of items) {
+      if (it.bx + it.w > safe.right - 8) {
+        it.bx = it.pt.x - 14 - it.w;
+      }
+    }
+
+    // Deterministic collision & beacon-clearance solver
+    for (let iter = 0; iter < 8; iter++) {
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const a = items[i];
+          const b = items[j];
+          const ox = Math.min(a.bx + a.w, b.bx + b.w) - Math.max(a.bx, b.bx) + 10;
+          const oy = Math.min(a.by + a.h, b.by + b.h) - Math.max(a.by, b.by) + 8;
+          if (ox > 0 && oy > 0) {
+            const dirY = a.by + a.h * 0.5 <= b.by + b.h * 0.5 ? -1 : 1;
+            a.by += dirY * oy * 0.52;
+            b.by -= dirY * oy * 0.52;
+          }
+        }
+      }
+      for (const it of items) {
+        for (const bp of visibleBeacons) {
+          const nearX = clamp(bp.x, it.bx, it.bx + it.w);
+          const nearY = clamp(bp.y, it.by, it.by + it.h);
+          const dist = Math.hypot(bp.x - nearX, bp.y - nearY);
+          if (dist < 11) {
+            const pushDir = it.by + it.h * 0.5 <= bp.y ? -1 : 1;
+            it.by += pushDir * (11.5 - dist);
+          }
+        }
+        it.bx = clamp(it.bx, safe.left + 4, safe.right - it.w - 4);
+        it.by = clamp(it.by, safe.top + 8, captionCeiling - it.h);
+      }
+    }
+
+    // Smoothly fade any pill encroaching on reserved HUD cards / headlines
+    for (const it of items) {
+      for (const r of reservedRects) {
+        const g = rectGap(it.bx, it.by, it.w, it.h, r.x, r.y, r.w, r.h);
+        it.alpha *= smoothstep(4, 22, g);
+      }
+      if (it.alpha < 0.12) continue;
+
+      const anchorX = clamp(it.pt.x, it.bx, it.bx + it.w);
+      const anchorY = clamp(it.pt.y, it.by, it.by + it.h);
+      const dx = anchorX - it.pt.x;
+      const dy = anchorY - it.pt.y;
+      const dLen = Math.hypot(dx, dy);
+
+      ctx.save();
+      ctx.globalAlpha = it.alpha;
+      if (dLen > 8) {
+        const startOff = 7;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(it.pt.x + (dx / dLen) * startOff, it.pt.y + (dy / dLen) * startOff);
+        ctx.lineTo(anchorX, anchorY);
+        ctx.stroke();
+      }
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.58)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 3;
       ctx.beginPath();
-      ctx.moveTo(fromPt.x, fromPt.y);
-      ctx.lineTo(lerp(fromPt.x, toX, 0.55), toY);
-      ctx.lineTo(toX, toY);
-      ctx.stroke();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(fromPt.x, fromPt.y, 5.5, 0, TAU);
+      ctx.roundRect(it.bx, it.by, it.w, it.h, 999);
+      ctx.fillStyle = "rgba(6, 11, 24, 0.90)";
       ctx.fill();
-      ctx.beginPath();
-      ctx.arc(fromPt.x, fromPt.y, 12, 0, TAU);
-      ctx.strokeStyle = withAlpha(color, 0.42);
+
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 1;
       ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(it.bx + padX + 3, it.by + it.h * 0.5, 3.2, 0, TAU);
+      ctx.fillStyle = it.featured ? "#FACC15" : "#38BDF8";
+      ctx.fill();
       ctx.restore();
+
+      stage.drawText(it.code, it.bx + padX + dotLead, it.by + it.h * 0.5 + 0.5, {
+        size: fontSize,
+        weight: 800,
+        family: monoFont,
+        color: "#F8FAFC",
+        align: "left",
+        baseline: "middle",
+        alpha: it.alpha,
+        role: "callout",
+      });
+    }
   }
 
   stage.start((t) => {
@@ -298,8 +471,8 @@
     const { index: act, localT, progress: p } = resolveScene(t, SCENES);
 
     stage.wrapper.style.background = act === 2
-      ? "radial-gradient(circle at 50% 42%, #0c1f42 0%, #050b1c 56%, #02050d 100%)"
-      : "radial-gradient(circle at 50% 36%, #0a2246 0%, #040814 60%, #02040a 100%)";
+      ? "radial-gradient(circle at 50% 44%, #0c1f42 0%, #050b1c 56%, #02050d 100%)"
+      : "radial-gradient(circle at 50% 38%, #0a2246 0%, #040814 60%, #02040a 100%)";
 
     fresnelAtmosphere.material.uniforms.uPulse.value = 0.92 + 0.12 * Math.sin(t * 2.4);
     orbitPivot.rotation.y = t * 0.24;
@@ -312,28 +485,28 @@
     const zPortrait = isPortrait ? 3.5 : 0;
     if (act === 0) {
       const rise = Easing.easeOutCubic(clamp(localT / 3.4, 0, 1));
-      earthGroup.position.y = lerp(-1.85, -0.15, rise);
-      earthGroup.rotation.set(0.16, lerp(-0.9, 0.42, p), 0);
-      three.camera.position.set(0, lerp(0.5, 1.15, p), lerp(9.8, 8.6, p) + zPortrait);
-      three.camera.lookAt(0, isPortrait ? 0.35 : 0.2, 0);
+      earthGroup.position.y = lerp(-2.1, -0.46, rise);
+      earthGroup.rotation.set(0.18, lerp(-0.85, 0.42, p), 0);
+      three.camera.position.set(0, lerp(0.55, 1.15, p), lerp(10.1, 8.9, p) + zPortrait);
+      three.camera.lookAt(0, isPortrait ? 0.22 : 0.08, 0);
     } else if (act === 1) {
-      earthGroup.position.y = -0.15;
-      const focusLon = lerp(-46, -28, Easing.easeInOutCubic(p));
-      earthGroup.rotation.set(lerp(0.42, 0.52, p), (-focusLon * Math.PI) / 180, 0);
-      three.camera.position.set(lerp(-0.4, 0.35, p), 1.65, 6.25 + zPortrait * 0.82);
-      three.camera.lookAt(0, isPortrait ? 0.55 : 0.45, 0);
+      earthGroup.position.y = isPortrait ? -0.22 : -0.18;
+      const focusLon = lerp(-44, -26, Easing.easeInOutCubic(p));
+      earthGroup.rotation.set(lerp(0.42, 0.50, p), (-focusLon * Math.PI) / 180, 0);
+      three.camera.position.set(lerp(-0.35, 0.30, p), 1.65, 6.45 + zPortrait * 0.85);
+      three.camera.lookAt(0, isPortrait ? 0.48 : 0.38, 0);
     } else if (act === 2) {
-      earthGroup.position.y = -0.15;
-      const focusLon = lerp(85, 160, Easing.easeOutCubic(clamp(localT / 1.5, 0, 1))) + localT * 2.4;
-      earthGroup.rotation.set(0.22, (-focusLon * Math.PI) / 180, 0);
-      three.camera.position.set(0, 1.05, 7.35 + zPortrait * 0.92);
-      three.camera.lookAt(0, isPortrait ? 0.3 : 0.18, 0);
+      earthGroup.position.y = isPortrait ? -0.22 : -0.18;
+      const focusLon = lerp(126, 159, Easing.easeOutCubic(clamp(localT / 1.6, 0, 1))) + localT * 2.3;
+      earthGroup.rotation.set(0.28, (-focusLon * Math.PI) / 180, 0);
+      three.camera.position.set(0, 1.15, 7.75 + zPortrait * 0.94);
+      three.camera.lookAt(0, isPortrait ? 0.28 : 0.16, 0);
     } else {
-      earthGroup.position.y = isPortrait ? -0.35 : -0.25;
+      earthGroup.position.y = isPortrait ? -0.52 : -0.44;
       earthGroup.rotation.set(0.24, -2.4 + localT * 0.38, 0);
       const pull = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
-      three.camera.position.set(0, lerp(1.1, 1.45, pull), lerp(7.4, 9.1, pull) + zPortrait);
-      three.camera.lookAt(0, isPortrait ? 0.42 : 0.22, 0);
+      three.camera.position.set(0, lerp(1.15, 1.45, pull), lerp(7.8, 9.4, pull) + zPortrait);
+      three.camera.lookAt(0, isPortrait ? 0.34 : 0.14, 0);
     }
 
     corridors.forEach((c, idx) => {
@@ -342,8 +515,8 @@
       c.line.visible = drawP > 0.02;
       if (drawP > 0.2) {
         const maxU = Math.min((t * (idx === 0 ? 0.72 : 0.52) + idx * 0.19) % 1, drawP);
-      c.packet.position.copy(c.pts[Math.min(ARC_SEGS, Math.floor(maxU * ARC_SEGS))]);
-      c.packet.visible = true;
+        c.packet.position.copy(c.pts[Math.min(ARC_SEGS, Math.floor(maxU * ARC_SEGS))]);
+        c.packet.visible = true;
       } else c.packet.visible = false;
     });
 
@@ -351,83 +524,100 @@
     three.render();
 
     // 7. 2D HUD Typography & 3D-Projected Telemetry Callouts
+    const reservedRects = [];
     if (act === 0) {
       const enter = spring(localT * 1.4, { stiffness: 165, damping: 17 });
       const chipY = safe.top + 8;
-      stage.drawChip("SUBSEA FIBER + LEO ORBITAL CONSTELLATION", W * 0.5, chipY, {
-        align: "center", bg: "rgba(14, 165, 233, 0.16)", border: "rgba(56, 189, 248, 0.5)",
+      const chipBox = stage.drawChip("SUBSEA FIBER + LEO ORBITAL CONSTELLATION", W * 0.5, chipY, {
+        align: "center", bg: "rgba(6, 11, 24, 0.86)", border: "rgba(56, 189, 248, 0.55)",
         color: "#7DD3FC", dotColor: "#FACC15", size: isPortrait ? 19 : 18, alpha: clamp(localT * 2.2, 0, 1)
       });
-      stage.drawText("99% of the Cloud Runs Under the Sea", W * 0.5, chipY + (isPortrait ? 108 : 112) + 18 * (1 - enter), {
+      reservedRects.push(chipBox);
+      const headY = chipY + (isPortrait ? 104 : 108) + 18 * (1 - enter);
+      stage.drawText("99% of the Cloud Runs Under the Sea", W * 0.5, headY, {
         size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
         align: "center", maxWidth: safe.w - 32, alpha: clamp(localT * 1.8, 0, 1), role: "headline"
       });
+      reservedRects.push({ x: safe.left, y: chipY, w: safe.w, h: headY - chipY + 26 });
+
+      drawCityCallouts(ctx, safe, W, H, isPortrait, reservedRects, new Set(["NYC", "LON"]), smoothstep(0.9, 1.8, localT));
     } else if (act === 1) {
-      stage.drawChip("CORRIDOR 01 · TRANS-ATLANTIC TRUNK", safe.left, safe.top + 8, {
-        bg: "rgba(4, 8, 20, 0.84)", border: "#0EA5E9", color: "#38BDF8", dotColor: "#FACC15", size: isPortrait ? 19 : 18,
+      const topChip = stage.drawChip("CORRIDOR 01 · TRANS-ATLANTIC TRUNK", safe.left, safe.top + 8, {
+        bg: "rgba(6, 11, 24, 0.88)", border: "#0EA5E9", color: "#38BDF8", dotColor: "#FACC15", size: isPortrait ? 19 : 18,
       });
+      reservedRects.push(topChip);
 
       const midPt = projectEarthLocal(corridors[0].midLocal);
-      const nycPt = projectEarthLocal(HUBS.NYC.localVec);
-      const lonPt = projectEarthLocal(HUBS.LON.localVec);
-      const cardW = isPortrait ? safe.w - 20 : 520;
-      const cardH = 128;
+      const cardW = isPortrait ? safe.w - 16 : 520;
+      const cardH = 126;
       const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
-      const cardY = isPortrait ? safe.top + 82 : safe.top + 18;
+      const cardY = isPortrait ? safe.top + 66 : safe.top + 14;
+      reservedRects.push({ x: cardX, y: cardY, w: cardW, h: cardH });
 
       drawHudLeader(ctx, midPt, isPortrait ? W * 0.5 : cardX, cardY + cardH * 0.5, "#FACC15");
       drawCard(ctx, cardX, cardY, cardW, cardH, {
-        radius: 18, fill: "rgba(4, 10, 24, 0.88)", stroke: "rgba(250, 204, 21, 0.55)", accentTop: "#FACC15",
+        radius: 18, fill: "rgba(6, 11, 24, 0.90)", stroke: "rgba(250, 204, 21, 0.55)", accentTop: "#FACC15",
       });
-      stage.drawText("NYC ⇄ LON · 58ms RTT", cardX + 24, cardY + 52, {
-        size: isPortrait ? 32 : 34, weight: 900, color: "#FFFFFF", maxWidth: cardW - 48,
+      stage.drawText("NYC ⇄ LON · 58ms RTT", cardX + 24, cardY + 50, {
+        size: isPortrait ? 31 : 34, weight: 900, color: "#FFFFFF", maxWidth: cardW - 48,
       });
       const rttLoad = (312 + 28 * Math.sin(t * 3.1)).toFixed(1);
-      stage.drawText(`OPTICAL CAPACITY: ${rttLoad} Tbps · GRACE HOPPER + DUNANT`, cardX + 24, cardY + 96, {
-        size: isPortrait ? 18 : 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#7DD3FC", maxWidth: cardW - 48,
+      stage.drawText(`OPTICAL CAPACITY: ${rttLoad} Tbps · GRACE HOPPER + DUNANT`, cardX + 24, cardY + 94, {
+        size: isPortrait ? 17 : 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#7DD3FC", maxWidth: cardW - 48,
       });
 
-      const nycChipX = clamp(nycPt.x - 40, safe.left + 90, W * 0.42);
-      const lonChipX = clamp(lonPt.x + 40, W * 0.58, safe.right - 90);
-      const pinBandY = isPortrait ? H * 0.68 : H * 0.74;
-      drawHudLeader(ctx, nycPt, nycChipX, pinBandY, "#38BDF8");
-      drawHudLeader(ctx, lonPt, lonChipX, pinBandY + (isPortrait ? 58 : 0), "#38BDF8");
-      stage.drawChip("NEW YORK · LD4", nycChipX, pinBandY - 18, {
-        align: "center", bg: "rgba(4, 10, 24, 0.9)", border: "#38BDF8", color: "#F8FAFC", size: 18,
+      const stripY = isPortrait ? H * 0.705 : H * 0.725;
+      const leftStation = stage.drawChip("NEW YORK · LD4 LANDING", isPortrait ? safe.left + 8 : safe.left + 16, stripY, {
+        align: "left", bg: "rgba(6, 11, 24, 0.90)", border: "#38BDF8", color: "#F8FAFC", dotColor: "#FACC15", size: isPortrait ? 17 : 18,
       });
-      stage.drawChip("LONDON · SLOUGH", lonChipX, pinBandY + (isPortrait ? 40 : -18), {
-        align: "center", bg: "rgba(4, 10, 24, 0.9)", border: "#38BDF8", color: "#F8FAFC", size: 18,
+      const rightStation = stage.drawChip("LONDON · SLOUGH CORE", isPortrait ? safe.right - 8 : safe.right - 16, stripY, {
+        align: "right", bg: "rgba(6, 11, 24, 0.90)", border: "#38BDF8", color: "#F8FAFC", dotColor: "#38BDF8", size: isPortrait ? 17 : 18,
       });
+      reservedRects.push(leftStation, rightStation);
+
+      drawCityCallouts(ctx, safe, W, H, isPortrait, reservedRects, new Set(["NYC", "LON", "FRA"]), 1);
     } else if (act === 2) {
-      stage.drawChip("CORRIDOR 02 · INDO-PACIFIC SUBSEA MESH", W * 0.5, safe.top + 8, {
-        align: "center", bg: "rgba(4, 10, 24, 0.86)", border: "#A855F7", color: "#E9D5FF", dotColor: "#38BDF8", size: isPortrait ? 19 : 18,
+      const topChip = stage.drawChip("CORRIDOR 02 · INDO-PACIFIC SUBSEA MESH", isPortrait ? W * 0.5 : safe.left, safe.top + 8, {
+        align: isPortrait ? "center" : "left", bg: "rgba(6, 11, 24, 0.88)", border: "#A855F7", color: "#E9D5FF", dotColor: "#38BDF8", size: isPortrait ? 19 : 18,
       });
-      const tyoPt = projectEarthLocal(HUBS.TYO.localVec);
-      const sinPt = projectEarthLocal(HUBS.SIN.localVec);
-      const sfoPt = projectEarthLocal(HUBS.SFO.localVec);
-      const slots = isPortrait
-        ? [
-            { pt: tyoPt, x: W * 0.5, y: safe.top + 86, label: "TYO ⇄ SFO · 108ms TRANS-PACIFIC", col: "#FACC15" },
-            { pt: sinPt, x: W * 0.5, y: H * 0.65, label: "TYO ⇄ SIN · STRAIT OF MALACCA TRUNK", col: "#38BDF8" },
-            { pt: sfoPt, x: W * 0.5, y: H * 0.71, label: "SFO GATEWAY · 420 Tbps MESH", col: "#A855F7" },
-          ]
-        : [
-            { pt: tyoPt, x: safe.left + 230, y: safe.top + 106, label: "TOKYO · CHIBA LANDING", col: "#38BDF8" },
-            { pt: sinPt, x: safe.left + 250, y: H * 0.73, label: "SINGAPORE · TUAS HUB (TYO ⇄ SIN)", col: "#0EA5E9" },
-            { pt: sfoPt, x: safe.right - 250, y: safe.top + 148, label: "SAN FRANCISCO · 420 Tbps", col: "#FACC15" },
-          ];
-      slots.forEach((s) => {
-        drawHudLeader(ctx, s.pt, s.x, s.y + 18, s.col);
-        stage.drawChip(s.label, s.x, s.y, {
-          align: "center", bg: "rgba(4, 10, 24, 0.9)", border: s.col, color: "#F8FAFC", size: isPortrait ? 19 : 18,
-        });
+      reservedRects.push(topChip);
+
+      const pacMidPt = projectEarthLocal(corridors[4].midLocal);
+      const cardW = isPortrait ? safe.w - 16 : 530;
+      const cardH = 126;
+      const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
+      const cardY = isPortrait ? safe.top + 66 : safe.top + 14;
+      reservedRects.push({ x: cardX, y: cardY, w: cardW, h: cardH });
+
+      drawHudLeader(ctx, pacMidPt, isPortrait ? W * 0.5 : cardX, cardY + cardH * 0.5, "#FACC15");
+      drawCard(ctx, cardX, cardY, cardW, cardH, {
+        radius: 18, fill: "rgba(6, 11, 24, 0.90)", stroke: "rgba(56, 189, 248, 0.55)", accentTop: "#38BDF8",
       });
+      stage.drawText("TYO ⇄ SFO ⇄ SIN · 420 Tbps", cardX + 24, cardY + 50, {
+        size: isPortrait ? 30 : 33, weight: 900, color: "#FFFFFF", maxWidth: cardW - 48,
+      });
+      stage.drawText("TRANS-PACIFIC 108ms RTT · FASTER + JUPITER + MALACCA", cardX + 24, cardY + 94, {
+        size: 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#7DD3FC", maxWidth: cardW - 48,
+      });
+
+      const stripY = isPortrait ? H * 0.705 : H * 0.725;
+      const chibaChip = stage.drawChip("CHIBA LANDING · TYO", isPortrait ? safe.left + 8 : safe.left + 16, stripY, {
+        align: "left", bg: "rgba(6, 11, 24, 0.90)", border: "#38BDF8", color: "#F8FAFC", dotColor: "#38BDF8", size: isPortrait ? 17 : 18,
+      });
+      const tuasChip = stage.drawChip("TUAS STRAIT HUB · SIN", isPortrait ? safe.right - 8 : safe.right - 16, stripY, {
+        align: "right", bg: "rgba(6, 11, 24, 0.90)", border: "#A855F7", color: "#F8FAFC", dotColor: "#FACC15", size: isPortrait ? 17 : 18,
+      });
+      reservedRects.push(chibaChip, tuasChip);
+
+      drawCityCallouts(ctx, safe, W, H, isPortrait, reservedRects, new Set(["TYO", "SIN", "SFO", "SYD"]), 1);
     } else {
-      const topY = isPortrait ? safe.top + 22 : safe.top + 14;
+      const topY = isPortrait ? safe.top + 16 : safe.top + 12;
       stage.drawText("Planetary Fiber + Orbital Mesh", W * 0.5, topY + 46, {
         size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.6, color: "#FFFFFF",
         align: "center", maxWidth: safe.w - 28, role: "headline"
       });
+      reservedRects.push({ x: safe.left, y: topY, w: safe.w, h: 66 });
+
       const stats = [
         { label: "99% GLOBAL SUBSEA TRAFFIC", border: "#38BDF8", dot: "#38BDF8" },
         { label: "58ms NYC ⇄ LON PHOTONIC RTT", border: "#FACC15", dot: "#FACC15" },
@@ -435,12 +625,15 @@
       ];
       stats.forEach((st, i) => {
         const cx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 430;
-        const cy = isPortrait ? topY + 96 + i * 56 : topY + 94;
-        stage.drawChip(st.label, cx, cy, {
-          align: "center", bg: "rgba(4, 10, 24, 0.86)", border: st.border,
-          color: "#F1F5F9", dotColor: st.dot, size: isPortrait ? 19 : 18
+        const cy = isPortrait ? topY + 86 + i * 52 : topY + 84;
+        const b = stage.drawChip(st.label, cx, cy, {
+          align: "center", bg: "rgba(6, 11, 24, 0.88)", border: st.border,
+          color: "#F1F5F9", dotColor: st.dot, size: isPortrait ? 18 : 18
         });
+        reservedRects.push(b);
       });
+
+      drawCityCallouts(ctx, safe, W, H, isPortrait, reservedRects, new Set(["NYC", "LON", "TYO", "SIN", "SFO"]), 1);
     }
 
     drawCinemaAtmosphere(stage, t, { vignette: 0.42, lightLeak: act === 3 ? 0.28 : 0.1 });

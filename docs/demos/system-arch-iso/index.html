@@ -7,9 +7,9 @@
 <body>
 <script type="module">
   import { ExplainerStage } from "../../runtime/stage.js";
-  import { TAU, clamp, lerp, spring, springStagger, Easing, formatNumber, withAlpha } from "../../runtime/motion.js";
+  import { TAU, clamp, lerp, springStagger, Easing, formatNumber, withAlpha } from "../../runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
-  import { drawCard, drawIsoPrism, drawFlowEdge } from "../../runtime/primitives.js";
+  import { drawCard, drawIsoPrism } from "../../runtime/primitives.js";
 
   const DURATION = 20;
   const SCENES = [
@@ -38,34 +38,81 @@
   ];
 
   const C = {
-    bg: "#F1F5F9",
+    bgTop: "#EBF2FA",
+    bgBot: "#F8FAFC",
     ink: "#0F172A",
+    inkSoft: "#1E293B",
     blue: "#0284C7",
+    cyan: "#38BDF8",
     emerald: "#10B981",
+    emeraldBright: "#34D399",
     amber: "#F59E0B",
-    slate: "#64748B",
+    amberBright: "#FBBF24",
+    slate: "#475569",
   };
-  const MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+  const MONO = 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
 
   const stage = new ExplainerStage({
     id: "system-arch-iso",
     title: "How a Cloud Architecture Absorbs 100,000 Requests Per Second",
     duration: DURATION,
     fps: 30,
-    bg: C.bg,
+    bg: C.bgTop,
     captions: CAPTIONS,
     events: EVENTS,
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "bento_warm";
 
-  function drawIsoDraftingGrid(ctx, W, H, step = 68) {
+  // Crisp Architectural Blueprint Surface + Orthogonal Millimeter Grid + 30-Deg Isometric Grid + Crosshairs
+  function drawArchitecturalBlueprint(ctx, stage, W, H, isPortrait) {
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#E8F0F8");
+    bgGrad.addColorStop(0.52, "#F3F7FC");
+    bgGrad.addColorStop(1, "#E9F1F9");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial architectural studio key-light
+    const keyGlow = ctx.createRadialGradient(W * 0.52, H * 0.48, 60, W * 0.52, H * 0.48, Math.max(W, H) * 0.62);
+    keyGlow.addColorStop(0, "rgba(255, 255, 255, 0.72)");
+    keyGlow.addColorStop(1, "rgba(226, 236, 248, 0)");
+    ctx.fillStyle = keyGlow;
+    ctx.fillRect(0, 0, W, H);
+
     ctx.save();
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.065)";
-    ctx.lineWidth = 1;
-    const slope = 0.577; // tan(30 deg)
+    // 1. Orthogonal blueprint engineering sub-grid
+    const orthoStep = isPortrait ? 54 : 60;
+    for (let x = orthoStep; x < W; x += orthoStep) {
+      const major = (x / orthoStep) % 4 === 0;
+      ctx.strokeStyle = major ? "rgba(2, 132, 199, 0.085)" : "rgba(15, 23, 42, 0.032)";
+      ctx.lineWidth = major ? 1.15 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, H);
+      ctx.stroke();
+    }
+    for (let y = orthoStep; y < H; y += orthoStep) {
+      const major = (y / orthoStep) % 4 === 0;
+      ctx.strokeStyle = major ? "rgba(2, 132, 199, 0.085)" : "rgba(15, 23, 42, 0.032)";
+      ctx.lineWidth = major ? 1.15 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(W, y + 0.5);
+      ctx.stroke();
+    }
+
+    // 2. True 30-degree Isometric Drafting Gridlines
+    const isoStep = isPortrait ? 76 : 86;
+    const slope = 0.57735; // tan(30 deg)
     const span = W + H * 2;
-    for (let x = -span; x < span; x += step) {
+    let idx = 0;
+    for (let x = -span; x < span; x += isoStep) {
+      const isMajor = idx % 3 === 0;
+      ctx.strokeStyle = isMajor ? "rgba(2, 132, 199, 0.115)" : "rgba(15, 23, 42, 0.052)";
+      ctx.lineWidth = isMajor ? 1.3 : 0.9;
+
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x + H / slope, H);
@@ -75,28 +122,201 @@
       ctx.moveTo(x, 0);
       ctx.lineTo(x - H / slope, H);
       ctx.stroke();
+      idx++;
+    }
+
+    // 3. Blueprint registration crosshairs (+) at major intersections
+    ctx.strokeStyle = "rgba(2, 132, 199, 0.28)";
+    ctx.lineWidth = 1.4;
+    for (let x = orthoStep * 4; x < W - 60; x += orthoStep * 4) {
+      for (let y = orthoStep * 4; y < H - 180; y += orthoStep * 4) {
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y);
+        ctx.lineTo(x + 5, y);
+        ctx.moveTo(x, y - 5);
+        ctx.lineTo(x, y + 5);
+        ctx.stroke();
+      }
+    }
+
+    // 4. Outer drafting frame hairline & corner ticks
+    const fx = isPortrait ? 28 : 34;
+    const fy = isPortrait ? 26 : 18;
+    const fw = W - fx * 2;
+    const fh = (isPortrait ? 1492 : 862) - fy;
+    ctx.strokeStyle = "rgba(2, 132, 199, 0.22)";
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(fx, fy, fw, fh);
+    ctx.restore();
+
+    if (!isPortrait) {
+      stage.drawText("SPEC // ISO-30° CLOUD TOPOLOGY  ·  SCALE 1:100", fx + 16, fy + fh - 12, {
+        size: 14, weight: 700, family: MONO, color: "rgba(30, 41, 59, 0.55)", decorative: true,
+      });
+      stage.drawText("REGION: GLOBAL-ANYCAST -> US-EAST-1", fx + fw - 16, fy + fh - 12, {
+        size: 14, weight: 700, family: MONO, color: "rgba(2, 132, 199, 0.65)", align: "right", decorative: true,
+      });
+    }
+  }
+
+  // Soft Ground Contact Shadow beneath each 2.5D Isometric Slab / Cylinder
+  function drawIsoGroundShadow(ctx, cx, cy, rx, ry, alpha = 1) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+
+    // Wide feathered ambient shadow
+    ctx.translate(cx + 8, cy + 12);
+    ctx.scale(1, ry / Math.max(1, rx));
+    const ambR = rx * 1.48;
+    const grad = ctx.createRadialGradient(0, 0, rx * 0.2, 0, 0, ambR);
+    grad.addColorStop(0, "rgba(15, 23, 42, 0.24)");
+    grad.addColorStop(0.55, "rgba(15, 23, 42, 0.10)");
+    grad.addColorStop(1, "rgba(15, 23, 42, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, ambR, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // Crisp contact occlusion isometric diamond directly under slab
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha, 0, 1) * 0.22;
+    ctx.fillStyle = "#0F172A";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - ry * 0.92 + 5);
+    ctx.lineTo(cx + rx * 1.04 + 4, cy + 5);
+    ctx.lineTo(cx, cy + ry * 1.04 + 6);
+    ctx.lineTo(cx - rx * 1.02 + 2, cy + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Thicker Luminous Animated Request / Packet Conduit Trail
+  function drawLuminousFlowTrail(ctx, p1, p2, progress, {
+    color = C.blue,
+    glowColor = C.cyan,
+    packetT = 0,
+    packets = 2,
+    lineWidth = 5.2,
+    vertical = false,
+  } = {}) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0.01) return;
+
+    const c1 = vertical ? { x: p1.x, y: lerp(p1.y, p2.y, 0.5) } : { x: lerp(p1.x, p2.x, 0.5), y: p1.y };
+    const c2 = vertical ? { x: p2.x, y: lerp(p1.y, p2.y, 0.5) } : { x: lerp(p1.x, p2.x, 0.5), y: p2.y };
+
+    const bezier = (u) => {
+      const inv = 1 - u;
+      return {
+        x: inv ** 3 * p1.x + 3 * inv ** 2 * u * c1.x + 3 * inv * u ** 2 * c2.x + u ** 3 * p2.x,
+        y: inv ** 3 * p1.y + 3 * inv ** 2 * u * c1.y + 3 * inv * u ** 2 * c2.y + u ** 3 * p2.y,
+      };
+    };
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Build path up to p
+    const steps = 40;
+    const tracePath = () => {
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const pt = bezier((i / steps) * p);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+    };
+
+    // 1. Soft outer luminous glow
+    tracePath();
+    ctx.strokeStyle = withAlpha(glowColor, 0.26);
+    ctx.lineWidth = lineWidth * 2.8;
+    ctx.stroke();
+
+    // 2. Architectural dark casing rail
+    tracePath();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.24)";
+    ctx.lineWidth = lineWidth + 3.2;
+    ctx.stroke();
+
+    // 3. Vibrant inner fiber core
+    tracePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+
+    // 4. Luminous animated request packets + comet wakes
+    if (p >= 0.92) {
+      for (let k = 0; k < packets; k++) {
+        const headU = (((packetT + k / packets) % 1) + 1) % 1;
+        // Comet tail segments
+        for (let s = 5; s >= 1; s--) {
+          const tailU = headU - s * 0.022;
+          if (tailU < 0) continue;
+          const tPt = bezier(tailU);
+          const frac = 1 - s / 6;
+          ctx.beginPath();
+          ctx.arc(tPt.x, tPt.y, lineWidth * (0.55 + 0.55 * frac), 0, TAU);
+          ctx.fillStyle = withAlpha(glowColor, 0.45 * frac);
+          ctx.fill();
+        }
+        const pkt = bezier(headU);
+        // Outer packet halo
+        ctx.beginPath();
+        ctx.arc(pkt.x, pkt.y, lineWidth * 2.3, 0, TAU);
+        ctx.fillStyle = withAlpha(glowColor, 0.38);
+        ctx.fill();
+        // Colored packet ring
+        ctx.beginPath();
+        ctx.arc(pkt.x, pkt.y, lineWidth * 1.25, 0, TAU);
+        ctx.fillStyle = color;
+        ctx.fill();
+        // Pure white hot core
+        ctx.beginPath();
+        ctx.arc(pkt.x, pkt.y, lineWidth * 0.72, 0, TAU);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+      }
     }
     ctx.restore();
   }
 
-  // Bespoke 2.5D Isometric Stacked Database Cylinder
-  function drawIsoCylinder(ctx, cx, cy, rx, ry, height, { body = "#1E293B", cap = "#0284C7", ring = "#38BDF8", alpha = 1 } = {}) {
+  // Monumental 1.68x 2.5D Isometric Stacked Postgres Cylinder
+  function drawIsoDatabaseCylinder(ctx, cx, cy, rx, ry, height, {
+    body = "#1E293B",
+    cap = C.blue,
+    ring = C.cyan,
+    alpha = 1,
+  } = {}) {
     if (height <= 1) return;
+    drawIsoGroundShadow(ctx, cx, cy + 8, rx * 1.08, ry * 1.15, alpha);
+
     ctx.save();
     ctx.globalAlpha *= clamp(alpha, 0, 1);
-    const topY = cy - height;
 
-    // Drop shadow
-    ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
+    // Base metallic plinth ring
+    ctx.fillStyle = "#64748B";
     ctx.beginPath();
-    ctx.ellipse(cx + 6, cy + 8, rx * 1.04, ry * 1.04, 0, 0, TAU);
+    ctx.ellipse(cx, cy + 8, rx * 1.08, ry * 1.08, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#CBD5E1";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 3, rx * 1.08, ry * 1.08, 0, 0, TAU);
     ctx.fill();
 
-    // Cylinder Side Wall
+    const topY = cy - height;
+
+    // Cylinder Side Wall with metallic specular band
     const grad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
-    grad.addColorStop(0, body);
-    grad.addColorStop(0.45, "#334155");
-    grad.addColorStop(1, "#0F172A");
+    grad.addColorStop(0, "#0F172A");
+    grad.addColorStop(0.28, body);
+    grad.addColorStop(0.48, "#475569");
+    grad.addColorStop(0.72, body);
+    grad.addColorStop(1, "#090E1A");
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI);
@@ -105,262 +325,452 @@
     ctx.closePath();
     ctx.fill();
 
-    // Storage Tier Rings
-    ctx.strokeStyle = withAlpha(ring, 0.55);
-    ctx.lineWidth = 1.8;
-    [0.33, 0.66].forEach((f) => {
+    // Glowing Storage Platter Seams
+    [0.28, 0.56, 0.82].forEach((f) => {
+      const py = cy - height * f;
+      ctx.strokeStyle = withAlpha(ring, 0.78);
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - height * f, rx, ry, 0, 0, Math.PI);
+      ctx.ellipse(cx, py, rx, ry, 0, 0, Math.PI);
       ctx.stroke();
     });
 
-    // Top Cap
-    ctx.fillStyle = cap;
+    // Top Cap + Inner Concentric Spindle Ring
+    const capGrad = ctx.createLinearGradient(cx - rx, topY - ry, cx + rx, topY + ry);
+    capGrad.addColorStop(0, ring);
+    capGrad.addColorStop(1, cap);
+    ctx.fillStyle = capGrad;
     ctx.beginPath();
     ctx.ellipse(cx, topY, rx, ry, 0, 0, TAU);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(cx, topY, rx * 0.54, ry * 0.54, 0, 0, TAU);
     ctx.stroke();
     ctx.restore();
   }
 
-  function drawBlueprintHeader(stage, badge, accent, title, enter = 1) {
-    const { W, isPortrait, safe } = stage;
-    const cy = safe.top + 4;
-    stage.drawChip(badge, W * 0.5, cy, {
-      align: "center", bg: "#FFFFFF", border: accent, color: C.ink, dotColor: accent, size: isPortrait ? 19 : 18, family: MONO, alpha: enter,
+  // High-Contrast 2-Tier Node Title + Latency/RPS Pill Badge (>=17px-20px, Zero Overlap)
+  function drawNodeHudBadge(stage, cx, topY, title, metric, accent, metricTextCol = "#F8FAFC", alpha = 1) {
+    const { ctx, isPortrait } = stage;
+    const titleSize = isPortrait ? 18 : 19;
+    const metricSize = 17;
+
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+    ctx.font = `900 ${titleSize}px ${SANS}`;
+    const w1 = ctx.measureText(title).width;
+    ctx.font = `800 ${metricSize}px ${MONO}`;
+    const w2 = ctx.measureText(metric).width;
+
+    const boxW = Math.ceil(Math.max(w1, w2) + 34);
+    const topH = 33;
+    const botH = 31;
+    const totalH = topH + botH;
+    const bx = Math.round(cx - boxW * 0.5);
+    const by = Math.round(topY);
+
+    // Crisp drop shadow
+    ctx.shadowColor = "rgba(15, 23, 42, 0.18)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, totalH, 11);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+
+    // Dark high-contrast telemetry footer strip
+    ctx.fillStyle = C.ink;
+    ctx.beginPath();
+    ctx.roundRect(bx, by + topH, boxW, botH, [0, 0, 10, 10]);
+    ctx.fill();
+
+    // Accent border & status dot
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, totalH, 11);
+    ctx.stroke();
+    ctx.restore();
+
+    stage.drawText(title, cx, by + topH * 0.5 + 1, {
+      size: titleSize, weight: 900, family: SANS, color: C.ink, align: "center", baseline: "middle", alpha, role: "chip",
     });
-    stage.drawText(title, W * 0.5, cy + (isPortrait ? 84 : 78), {
-      size: isPortrait ? 43 : 50, weight: 900, letterSpacing: -1.6, color: C.ink, align: "center", maxWidth: safe.w - 24, alpha: enter, role: "headline",
+    stage.drawText(metric, cx, by + topH + botH * 0.5 + 0.5, {
+      size: metricSize, weight: 800, family: MONO, color: metricTextCol, align: "center", baseline: "middle", alpha, role: "chip",
     });
   }
 
-  function getTopologyNodes(W, H, isPortrait) {
+  function drawBlueprintHeader(stage, badge, accent, title, enter = 1) {
+    const { W, isPortrait, safe } = stage;
+    const cy = isPortrait ? 52 : 24;
+    stage.drawChip(badge, W * 0.5, cy, {
+      align: "center", bg: "#FFFFFF", border: accent, color: C.ink, dotColor: accent, size: isPortrait ? 18 : 18, family: MONO, alpha: enter,
+    });
+    stage.drawText(title, W * 0.5, cy + (isPortrait ? 84 : 80), {
+      size: isPortrait ? 42 : 47, weight: 900, letterSpacing: -1.5, color: C.ink, align: "center", maxWidth: safe.w - 20, alpha: enter, role: "headline",
+    });
+  }
+
+  function drawTelemetryStrip(stage, primaryText, secondaryText, accent, darkMode = false, alpha = 1) {
+    const { ctx, W, isPortrait } = stage;
+    if (isPortrait) {
+      const boxW = 936;
+      const boxH = 78;
+      const bx = W * 0.5 - boxW * 0.5;
+      const by = 162;
+      drawCard(ctx, bx, by, boxW, boxH, {
+        radius: 14,
+        fill: darkMode ? C.ink : "#FFFFFF",
+        stroke: accent,
+        strokeWidth: 2.2,
+        shadowBlur: 18,
+        shadowY: 6,
+        shadowColor: "rgba(15,23,42,0.12)",
+        accentTop: darkMode ? null : accent,
+        alpha,
+      });
+      stage.drawText(primaryText, W * 0.5, by + 30, {
+        size: 23, weight: 900, family: MONO, color: darkMode ? "#F8FAFC" : C.ink, align: "center", baseline: "middle", maxWidth: boxW - 36, alpha,
+      });
+      stage.drawText(secondaryText, W * 0.5, by + 59, {
+        size: 17, weight: 800, family: MONO, color: darkMode ? C.emeraldBright : accent === C.amber ? "#B45309" : "#0369A1", align: "center", baseline: "middle", maxWidth: boxW - 36, alpha,
+      });
+    } else {
+      const boxW = 1380;
+      const boxH = 54;
+      const bx = W * 0.5 - boxW * 0.5;
+      const by = 124;
+      drawCard(ctx, bx, by, boxW, boxH, {
+        radius: 14,
+        fill: darkMode ? C.ink : "#FFFFFF",
+        stroke: accent,
+        strokeWidth: 2.2,
+        shadowBlur: 18,
+        shadowY: 6,
+        shadowColor: "rgba(15,23,42,0.11)",
+        alpha,
+      });
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(bx + 8, by + 8, 6, boxH - 16, 3);
+      ctx.fill();
+      ctx.restore();
+
+      stage.drawText(primaryText, bx + 28, by + boxH * 0.5 + 1, {
+        size: 21, weight: 900, family: MONO, color: darkMode ? "#F8FAFC" : C.ink, align: "left", baseline: "middle", maxWidth: boxW * 0.54, alpha,
+      });
+      stage.drawText(secondaryText, bx + boxW - 24, by + boxH * 0.5 + 1, {
+        size: 18, weight: 800, family: MONO, color: darkMode ? C.emeraldBright : accent === C.amber ? "#B45309" : "#0369A1", align: "right", baseline: "middle", maxWidth: boxW * 0.42, alpha,
+      });
+    }
+  }
+
+  function getTopologyNodes(W, isPortrait) {
     if (isPortrait) {
       return {
-        cdn: { x: W * 0.5, y: 445 },
-        gw: { x: W * 0.5, y: 690 },
-        workers: [{ x: 260, y: 925 }, { x: 540, y: 925 }, { x: 820, y: 925 }],
-        redis: { x: 320, y: 1185 },
-        queue: { x: 760, y: 1185 },
-        dbPri: { x: 355, y: 1455 },
-        dbRep: { x: 725, y: 1455 },
+        cdn: { x: 280, y: 416 },
+        gw: { x: 800, y: 416 },
+        workers: [{ x: 205, y: 718 }, { x: 540, y: 718 }, { x: 875, y: 718 }],
+        redis: { x: 280, y: 1022 },
+        queue: { x: 800, y: 1022 },
+        dbPri: { x: 280, y: 1332 },
+        dbRep: { x: 800, y: 1332 },
       };
     }
     return {
-      cdn: { x: 280, y: 580 },
-      gw: { x: 625, y: 580 },
-      workers: [{ x: 980, y: 390 }, { x: 980, y: 580 }, { x: 980, y: 770 }],
-      redis: { x: 1355, y: 430 },
-      queue: { x: 1355, y: 720 },
-      dbPri: { x: 1685, y: 475 },
-      dbRep: { x: 1685, y: 735 },
+      cdn: { x: 235, y: 558 },
+      gw: { x: 585, y: 558 },
+      workers: [{ x: 960, y: 342 }, { x: 960, y: 508 }, { x: 960, y: 674 }],
+      redis: { x: 1345, y: 372 },
+      queue: { x: 1345, y: 686 },
+      dbPri: { x: 1695, y: 392 },
+      dbRep: { x: 1695, y: 690 },
     };
+  }
+
+  // Draw crisp isometric server blade slits on tower faces
+  function drawTowerAccents(ctx, cx, cy, rx, ry, height, levels, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    levels.forEach((f) => {
+      const y = cy - height * f;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx * 0.78, y + ry * 0.22);
+      ctx.lineTo(cx - rx * 0.16, y + ry * 0.84);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx + rx * 0.16, y + ry * 0.84);
+      ctx.lineTo(cx + rx * 0.78, y + ry * 0.22);
+      ctx.stroke();
+    });
+    ctx.restore();
   }
 
   function drawFullSandTable(ctx, stage, nodes, t, opts = {}) {
     const { isPortrait } = stage;
     const {
+      act = 0,
       riseFn = () => 1,
       cdnPulse = 0,
-      packetSpeed = 1.1,
+      packetSpeed = 1.0,
       highlightQueue = false,
       verifiedAll = false,
+      rpsCount = 100000,
     } = opts;
 
-    // 1. Flow Edges (drawn underneath prisms for crisp 2.5D depth!)
-    const edgeProgress = clamp(riseFn(1) * 1.2, 0, 1);
-    drawFlowEdge(ctx, nodes.cdn, nodes.gw, edgeProgress, {
-      color: C.emerald, packetT: t * packetSpeed, packetColor: C.emerald, lineWidth: 3.6, vertical: isPortrait,
+    // 1. Thicker Luminous Request/Packet Trails (underneath 2.5D blocks)
+    const edgeProgress = clamp(riseFn(1) * 1.25, 0, 1);
+    drawLuminousFlowTrail(ctx, nodes.cdn, nodes.gw, edgeProgress, {
+      color: C.emerald, glowColor: C.emeraldBright, packetT: t * packetSpeed, packets: 3, lineWidth: 5.8, vertical: false,
     });
 
     nodes.workers.forEach((wk, i) => {
-      drawFlowEdge(ctx, nodes.gw, wk, edgeProgress, {
-        color: C.blue, packetT: t * (packetSpeed * 1.15) + i * 0.28, packetColor: C.blue, lineWidth: 3, vertical: isPortrait,
+      drawLuminousFlowTrail(ctx, nodes.gw, wk, edgeProgress, {
+        color: C.blue, glowColor: C.cyan, packetT: t * (packetSpeed * 1.12) + i * 0.31, packets: 2, lineWidth: 4.8, vertical: isPortrait,
       });
-      drawFlowEdge(ctx, wk, i === 0 ? nodes.redis : nodes.queue, edgeProgress, {
-        color: i === 0 ? C.amber : C.blue, packetT: t * packetSpeed + i * 0.21, packetColor: C.amber, lineWidth: 2.6, vertical: isPortrait,
+      drawLuminousFlowTrail(ctx, wk, i === 0 ? nodes.redis : nodes.queue, edgeProgress, {
+        color: i === 0 ? C.amber : C.blue,
+        glowColor: i === 0 ? C.amberBright : C.cyan,
+        packetT: t * packetSpeed + i * 0.23,
+        packets: 2,
+        lineWidth: 4.4,
+        vertical: isPortrait,
       });
     });
 
-    drawFlowEdge(ctx, nodes.redis, nodes.dbPri, edgeProgress, {
-      color: C.amber, packetT: t * 0.9, packetColor: C.amber, lineWidth: 2.8, vertical: isPortrait,
+    drawLuminousFlowTrail(ctx, nodes.redis, nodes.dbPri, edgeProgress, {
+      color: C.amber, glowColor: C.amberBright, packetT: t * 0.88, packets: 2, lineWidth: 4.6, vertical: isPortrait,
     });
-    drawFlowEdge(ctx, nodes.queue, nodes.dbPri, edgeProgress, {
-      color: C.amber, packetT: t * 0.75, packetColor: C.emerald, lineWidth: 3.2, vertical: isPortrait,
+    drawLuminousFlowTrail(ctx, nodes.queue, nodes.dbPri, edgeProgress, {
+      color: C.emerald, glowColor: C.emeraldBright, packetT: t * 0.78, packets: 2, lineWidth: 5.0, vertical: isPortrait,
     });
-    drawFlowEdge(ctx, nodes.dbPri, nodes.dbRep, edgeProgress, {
-      color: C.ink, packetT: t * 0.85, packetColor: C.blue, lineWidth: 2.8, vertical: !isPortrait,
+    drawLuminousFlowTrail(ctx, nodes.dbPri, nodes.dbRep, edgeProgress, {
+      color: C.blue, glowColor: C.cyan, packetT: t * 0.92, packets: 2, lineWidth: 4.6, vertical: !isPortrait,
     });
 
-    // 2. Edge CDN Shield Prism
+    const scale = isPortrait ? 0.94 : 1.0;
+
+    // 2. EDGE CDN SHIELD BLOCK (~1.68x scaled)
     const r0 = riseFn(0);
     if (cdnPulse > 0) {
       ctx.save();
-      const ringR = 54 + ((t * 1.4) % 1) * 65;
-      ctx.strokeStyle = withAlpha(C.emerald, (1 - ((t * 1.4) % 1)) * 0.65 * cdnPulse);
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.ellipse(nodes.cdn.x, nodes.cdn.y - 24, ringR * 1.25, ringR * 0.7, 0, 0, TAU);
-      ctx.stroke();
+      for (let ring = 0; ring < 2; ring++) {
+        const phase = (t * 1.15 + ring * 0.5) % 1;
+        const ringR = 82 + phase * 96;
+        ctx.strokeStyle = withAlpha(C.emerald, (1 - phase) * 0.65 * cdnPulse);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(nodes.cdn.x, nodes.cdn.y - 38, ringR * 1.25 * scale, ringR * 0.68 * scale, 0, 0, TAU);
+        ctx.stroke();
+      }
       ctx.restore();
     }
-    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y + 12, 74, 40, 18 * r0, {
-      topColor: "#CBD5E1", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.18)",
+    drawIsoGroundShadow(ctx, nodes.cdn.x, nodes.cdn.y + 18, 124 * scale, 64 * scale, r0);
+    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y + 16, 124 * scale, 64 * scale, 24 * r0, {
+      topColor: "#DCE6F2", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.24)",
     });
-    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y, 58, 32, 68 * r0, {
+    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y, 98 * scale, 52 * scale, 112 * scale * r0, {
       topColor: "#34D399", leftColor: C.emerald, rightColor: "#047857", stroke: "#FFFFFF",
     });
-
-    // 3. API Gateway Router Tower
-    const r1 = riseFn(1);
-    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y + 10, 66, 36, 16 * r1, {
-      topColor: "#CBD5E1", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.18)",
+    drawIsoPrism(ctx, nodes.cdn.x, nodes.cdn.y - 112 * scale * r0, 68 * scale, 36 * scale, 14 * r0, {
+      topColor: "#A7F3D0", leftColor: "#34D399", rightColor: "#059669", stroke: "#FFFFFF",
     });
-    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y, 50, 28, 82 * r1, {
+    drawTowerAccents(ctx, nodes.cdn.x, nodes.cdn.y, 98 * scale, 52 * scale, 112 * scale * r0, [0.35, 0.68], "rgba(236,253,245,0.65)");
+
+    // 3. API GATEWAY ROUTER TOWER (~1.68x scaled)
+    const r1 = riseFn(1);
+    drawIsoGroundShadow(ctx, nodes.gw.x, nodes.gw.y + 16, 110 * scale, 58 * scale, r1);
+    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y + 14, 110 * scale, 58 * scale, 22 * r1, {
+      topColor: "#DCE6F2", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.24)",
+    });
+    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y, 84 * scale, 45 * scale, 134 * scale * r1, {
       topColor: "#38BDF8", leftColor: C.blue, rightColor: "#0369A1", stroke: "#FFFFFF",
     });
+    drawIsoPrism(ctx, nodes.gw.x, nodes.gw.y - 134 * scale * r1, 54 * scale, 29 * scale, 14 * r1, {
+      topColor: "#BAE6FD", leftColor: "#38BDF8", rightColor: "#0284C7", stroke: "#FFFFFF",
+    });
+    drawTowerAccents(ctx, nodes.gw.x, nodes.gw.y, 84 * scale, 45 * scale, 134 * scale * r1, [0.26, 0.52, 0.78], "rgba(224,242,254,0.72)");
 
-    // 4. 3 Autoscaling Worker Cubes
+    // 4. 3 AUTOSCALING WORKER PODS (~1.66x scaled)
     nodes.workers.forEach((wk, idx) => {
-      const rw = riseFn(2 + idx * 0.3);
-      const bob = Math.sin(t * 2.6 + idx * 1.1) * 3;
-      drawIsoPrism(ctx, wk.x, wk.y + 8, 54, 30, 14 * rw, {
-        topColor: "#E2E8F0", leftColor: "#CBD5E1", rightColor: "#94A3B8", stroke: "rgba(15,23,42,0.16)",
+      const rw = riseFn(2 + idx * 0.28);
+      const bob = Math.sin(t * 2.6 + idx * 1.15) * 3.5;
+      drawIsoGroundShadow(ctx, wk.x, wk.y + 14, 88 * scale, 46 * scale, rw);
+      drawIsoPrism(ctx, wk.x, wk.y + 12, 88 * scale, 46 * scale, 18 * rw, {
+        topColor: "#E2E8F0", leftColor: "#CBD5E1", rightColor: "#94A3B8", stroke: "rgba(15,23,42,0.20)",
       });
-      drawIsoPrism(ctx, wk.x, wk.y + bob, 42, 24, 52 * rw, {
+      drawIsoPrism(ctx, wk.x, wk.y + bob, 70 * scale, 37 * scale, 84 * scale * rw, {
         topColor: "#7DD3FC", leftColor: C.blue, rightColor: "#075985", stroke: "#FFFFFF",
       });
+      drawIsoPrism(ctx, wk.x, wk.y + bob - 84 * scale * rw, 42 * scale, 22 * scale, 9 * rw, {
+        topColor: "#E0F2FE", leftColor: "#38BDF8", rightColor: "#0284C7", stroke: "#FFFFFF",
+      });
+      drawTowerAccents(ctx, wk.x, wk.y + bob, 70 * scale, 37 * scale, 84 * scale * rw, [0.45], "rgba(255,255,255,0.65)");
     });
 
-    // 5. Redis In-Memory Cache Cube
+    // 5. REDIS IN-MEMORY HOT CACHE (~1.68x scaled, dual stacked memory wafers)
     const r3 = riseFn(3);
-    drawIsoPrism(ctx, nodes.redis.x, nodes.redis.y, 48, 27, 58 * r3, {
-      topColor: "#FDE68A", leftColor: C.amber, rightColor: "#B45309", stroke: "#FFFFFF",
+    drawIsoGroundShadow(ctx, nodes.redis.x, nodes.redis.y + 14, 98 * scale, 52 * scale, r3);
+    drawIsoPrism(ctx, nodes.redis.x, nodes.redis.y + 12, 98 * scale, 52 * scale, 20 * r3, {
+      topColor: "#DCE6F2", leftColor: "#94A3B8", rightColor: "#64748B", stroke: "rgba(15,23,42,0.22)",
+    });
+    drawIsoPrism(ctx, nodes.redis.x, nodes.redis.y, 80 * scale, 43 * scale, 46 * scale * r3, {
+      topColor: "#FDE68A", leftColor: "#D97706", rightColor: "#92400E", stroke: "#FFFFFF",
+    });
+    drawIsoPrism(ctx, nodes.redis.x, nodes.redis.y - 52 * scale * r3, 80 * scale, 43 * scale, 44 * scale * r3, {
+      topColor: "#FEF08A", leftColor: C.amber, rightColor: "#B45309", stroke: "#FFFFFF",
     });
 
-    // 6. Async Message Queue Trough + 4 Buffered Amber Micro-Prisms
+    // 6. ASYNC MESSAGE QUEUE TROUGH + 3 SLIDING MESSAGE PRISMS (~1.66x scaled)
     const r4 = riseFn(3.4);
-    drawIsoPrism(ctx, nodes.queue.x, nodes.queue.y + 8, 68, 36, 20 * r4, {
-      topColor: "#1E293B", leftColor: C.ink, rightColor: "#020617", stroke: "rgba(255,255,255,0.3)",
+    drawIsoGroundShadow(ctx, nodes.queue.x, nodes.queue.y + 16, 112 * scale, 58 * scale, r4);
+    drawIsoPrism(ctx, nodes.queue.x, nodes.queue.y + 12, 112 * scale, 58 * scale, 32 * scale * r4, {
+      topColor: "#1E293B", leftColor: C.ink, rightColor: "#020617", stroke: "rgba(148,163,184,0.45)",
     });
     for (let q = 0; q < 3; q++) {
-      const slide = ((t * 1.3 + q / 3) % 1);
-      const qx = nodes.queue.x + lerp(-28, 28, slide);
-      const qy = nodes.queue.y - 6 + (highlightQueue ? Math.sin(t * 6 + q) * 3 : 0);
-      drawIsoPrism(ctx, qx, qy, 14, 9, 22 * r4, {
-        topColor: "#FDE047", leftColor: C.amber, rightColor: "#D97706", stroke: "#FFFFFF",
+      const slide = (t * 1.25 + q / 3) % 1;
+      const qx = nodes.queue.x + lerp(-46 * scale, 46 * scale, slide);
+      const qy = nodes.queue.y - 14 * scale + (highlightQueue ? Math.sin(t * 6 + q * 1.4) * 4 : 0);
+      drawIsoPrism(ctx, qx, qy, 24 * scale, 14 * scale, 36 * scale * r4, {
+        topColor: "#FEF08A", leftColor: C.amber, rightColor: "#D97706", stroke: "#FFFFFF",
       });
     }
 
-    // 7. Primary & Replica DB Cylinders
+    // 7. POSTGRES PRIMARY & REPLICA CYLINDERS (~1.68x scaled)
     const r5 = riseFn(4);
-    drawIsoCylinder(ctx, nodes.dbPri.x, nodes.dbPri.y, 48, 22, 74 * r5, { body: "#1E293B", cap: C.blue, ring: "#38BDF8" });
-    drawIsoCylinder(ctx, nodes.dbRep.x, nodes.dbRep.y, 44, 20, 62 * r5, { body: "#334155", cap: C.emerald, ring: "#34D399" });
-
-    // Crisp Non-Overlapping Architectural Node Labels
-    const prefix = verifiedAll ? "✓ " : "";
-    const tagOpts = (borderCol) => ({
-      align: "center", bg: "rgba(255,255,255,0.94)", border: borderCol, color: C.ink, size: isPortrait ? 17 : 16, family: MONO, padX: 12, padY: 6,
+    drawIsoDatabaseCylinder(ctx, nodes.dbPri.x, nodes.dbPri.y, 80 * scale, 38 * scale, 120 * scale * r5, {
+      body: "#1E293B", cap: C.blue, ring: C.cyan, alpha: r5,
+    });
+    drawIsoDatabaseCylinder(ctx, nodes.dbRep.x, nodes.dbRep.y, 74 * scale, 35 * scale, 102 * scale * r5, {
+      body: "#334155", cap: C.emerald, ring: C.emeraldBright, alpha: r5,
     });
 
-    stage.drawChip(`${prefix}EDGE CDN`, nodes.cdn.x, nodes.cdn.y + 26, tagOpts(C.emerald));
-    stage.drawChip(`${prefix}API GW`, nodes.gw.x, nodes.gw.y + 24, tagOpts(C.blue));
-    stage.drawChip(`${prefix}POD POOL ×3`, nodes.workers[1].x, nodes.workers[isPortrait ? 1 : 2].y + 24, tagOpts(C.blue));
-    stage.drawChip(`${prefix}REDIS`, nodes.redis.x, nodes.redis.y + 22, tagOpts(C.amber));
-    stage.drawChip(`${prefix}ASYNC QUEUE`, nodes.queue.x, nodes.queue.y + 24, tagOpts(C.amber));
-    stage.drawChip(`${prefix}PRIMARY DB`, nodes.dbPri.x, nodes.dbPri.y + 24, tagOpts(C.ink));
-    stage.drawChip(`${prefix}REPLICA DB`, nodes.dbRep.x, nodes.dbRep.y + 24, tagOpts(C.emerald));
+    // 8. High-Contrast Node Title + Latency/RPS Pills (>=17px-20px, Zero Overlap)
+    const ok = verifiedAll ? "✓ " : "";
+    const cdnRpsK = Math.round(rpsCount / 1000);
+    const origRpsK = Math.max(1, Math.round(rpsCount * 0.12 / 1000));
+
+    drawNodeHudBadge(
+      stage, nodes.cdn.x, nodes.cdn.y + (isPortrait ? 78 : 86),
+      `${ok}EDGE CDN`,
+      act === 1 ? `${cdnRpsK}K RPS · 4ms` : "88% HIT · 4ms",
+      C.emerald, C.emeraldBright
+    );
+    drawNodeHudBadge(
+      stage, nodes.gw.x, nodes.gw.y + (isPortrait ? 78 : 86),
+      `${ok}API GW`,
+      act === 1 ? `${origRpsK}K RPS · 1.2ms` : "12K RPS · 1.2ms",
+      C.blue, C.cyan
+    );
+    drawNodeHudBadge(
+      stage, nodes.workers[1].x, nodes.workers[isPortrait ? 1 : 2].y + (isPortrait ? 66 : 70),
+      `${ok}WORKERS ×3`,
+      "12K RPS · 2.4ms",
+      C.blue, C.cyan
+    );
+    drawNodeHudBadge(
+      stage, nodes.redis.x, nodes.redis.y + (isPortrait ? 70 : 72),
+      `${ok}REDIS`,
+      highlightQueue ? "0.4ms · 99.4% HIT" : "0.4ms · HOT CACHE",
+      C.amber, C.amberBright
+    );
+    drawNodeHudBadge(
+      stage, nodes.queue.x, nodes.queue.y + (isPortrait ? 70 : 76),
+      `${ok}ASYNC QUEUE`,
+      highlightQueue ? "48K/s · SMOOTHED" : "KAFKA · BUFFER",
+      C.amber, C.amberBright
+    );
+    drawNodeHudBadge(
+      stage, nodes.dbPri.x, nodes.dbPri.y + (isPortrait ? 52 : 56),
+      `${ok}POSTGRES`,
+      "1.8ms · ACID R/W",
+      C.blue, C.cyan
+    );
+    drawNodeHudBadge(
+      stage, nodes.dbRep.x, nodes.dbRep.y + (isPortrait ? 52 : 54),
+      `${ok}PG REPLICA`,
+      "0.9ms · SYNC RO",
+      C.emerald, C.emeraldBright
+    );
   }
 
   stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
+    const { ctx, W, H, isPortrait } = stage;
     const { index: act, localT } = resolveScene(t, SCENES);
 
-    // Clean Architectural Light Slate #F1F5F9 Canvas
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, W, H);
-    drawIsoDraftingGrid(ctx, W, H, isPortrait ? 62 : 70);
+    drawArchitecturalBlueprint(ctx, stage, W, H, isPortrait);
 
-    const nodes = getTopologyNodes(W, H, isPortrait);
-    const camZoom = 1 + 0.016 * Math.sin(t * 0.45);
+    const nodes = getTopologyNodes(W, isPortrait);
+    const camZoom = 1 + 0.011 * Math.sin(t * 0.5);
 
     stage.useCamera({ x: 0, y: 0, zoom: camZoom, t }, () => {
       if (act === 0) {
-        const enter = clamp(localT * 2.4, 0, 1);
+        const enter = clamp(localT * 2.5, 0, 1);
         drawBlueprintHeader(stage, "ACT I · CLOUD-NATIVE TOPOLOGY BLUEPRINT", C.blue, "Decoupled 2.5D Microservices Architecture", enter);
+        drawTelemetryStrip(stage, "TOPOLOGY: 6 ISOLATED FAULT DOMAINS", "ANYCAST CDN -> API GW -> WORKERS -> REDIS & POSTGRES", C.blue, false, enter);
         drawFullSandTable(ctx, stage, nodes, t, {
-          riseFn: (tier) => clamp(springStagger(localT, tier, 0.2, 0.22, { stiffness: 175, damping: 17 }), 0, 1.05),
-          packetSpeed: 0.9,
+          act: 0,
+          riseFn: (tier) => clamp(springStagger(localT, tier, 0.16, 0.18, { stiffness: 180, damping: 18 }), 0, 1.03),
+          packetSpeed: 0.95,
         });
       } else if (act === 1) {
+        const rps = Math.round(lerp(14000, 100000, Easing.easeOutQuart(clamp(localT / 1.6, 0, 1))));
         drawBlueprintHeader(stage, "ACT II · 100,000 RPS TRAFFIC SURGE", C.emerald, "Edge CDN Shield Absorbs 88% Cache Hits");
+        drawTelemetryStrip(
+          stage,
+          `${formatNumber(rps)} RPS INBOUND SURGE`,
+          "88% EDGE CACHE HIT (4ms)  ·  ONLY 12K RPS HITS ORIGIN",
+          C.emerald
+        );
         drawFullSandTable(ctx, stage, nodes, t, {
+          act: 1,
           cdnPulse: 1,
-          packetSpeed: 2.2,
-        });
-
-        // Live Surge Telemetry Callout Card (Tucked in clean open space!)
-        const rps = Math.round(lerp(8000, 100000, Easing.easeOutQuart(clamp(localT / 1.8, 0, 1))));
-        const boxW = isPortrait ? 860 : 540;
-        const boxH = isPortrait ? 116 : 132;
-        const bx = isPortrait ? W * 0.5 - boxW * 0.5 : safe.left + 12;
-        const by = isPortrait ? 275 : 225;
-
-        drawCard(ctx, bx, by, boxW, boxH, {
-          radius: 18, fill: "#FFFFFF", stroke: C.emerald, strokeWidth: 2.4, shadowColor: "rgba(15,23,42,0.1)", accentTop: C.emerald,
-        });
-        stage.drawText(`${formatNumber(rps)} RPS INBOUND`, bx + boxW * 0.5, by + (isPortrait ? 50 : 56), {
-          size: isPortrait ? 32 : 34, weight: 900, family: MONO, color: C.ink, align: "center", maxWidth: boxW - 40,
-        });
-        stage.drawText("88% EDGE HIT (4ms)  ·  ONLY 12K RPS HITS ORIGIN", bx + boxW * 0.5, by + (isPortrait ? 92 : 102), {
-          size: 18, weight: 800, family: MONO, color: "#047857", align: "center", maxWidth: boxW - 40,
+          packetSpeed: 2.15,
+          rpsCount: rps,
         });
       } else if (act === 2) {
         drawBlueprintHeader(stage, "ACT III · CACHE FALLBACK & QUEUE SMOOTHING", C.amber, "Redis 0.4ms Reads + Async Write Buffering");
+        drawTelemetryStrip(
+          stage,
+          "REDIS HOT CACHE: 0.4ms  ·  KAFKA WRITE BUFFER",
+          "ZERO POSTGRES LOCK CONTENTION UNDER BURSTS",
+          C.amber
+        );
         drawFullSandTable(ctx, stage, nodes, t, {
-          packetSpeed: 1.5,
+          act: 2,
+          packetSpeed: 1.55,
           highlightQueue: true,
-        });
-
-        const boxW = isPortrait ? 860 : 620;
-        const boxH = isPortrait ? 116 : 132;
-        const bx = isPortrait ? W * 0.5 - boxW * 0.5 : safe.left + 12;
-        const by = isPortrait ? 275 : 225;
-
-        drawCard(ctx, bx, by, boxW, boxH, {
-          radius: 18, fill: "#FFFFFF", stroke: C.amber, strokeWidth: 2.4, shadowColor: "rgba(15,23,42,0.1)", accentTop: C.amber,
-        });
-        stage.drawText("REDIS HOT CACHE: 0.4ms  ·  KAFKA BUFFER", bx + boxW * 0.5, by + (isPortrait ? 50 : 56), {
-          size: isPortrait ? 26 : 28, weight: 900, family: MONO, color: C.ink, align: "center", maxWidth: boxW - 40,
-        });
-        stage.drawText("Zero Database Lock Contention Under Write Spikes", bx + boxW * 0.5, by + (isPortrait ? 92 : 102), {
-          size: 19, weight: 700, color: "#B45309", align: "center", maxWidth: boxW - 40,
         });
       } else {
         drawBlueprintHeader(stage, "ACT IV · PRODUCTION SLA ARCHITECTURE LOCKUP", C.ink, "99.999% Uptime · 11ms P99 at 100K RPS");
+        drawTelemetryStrip(
+          stage,
+          "✓ FIVE-NINES SLA (99.999%)  ·  11ms P99 END-TO-END",
+          "ZERO SINGLE POINTS OF FAILURE",
+          C.emerald,
+          true
+        );
         drawFullSandTable(ctx, stage, nodes, t, {
-          cdnPulse: 0.5,
-          packetSpeed: 1.25,
+          act: 3,
+          cdnPulse: 0.6,
+          packetSpeed: 1.3,
           verifiedAll: true,
-        });
-
-        const bannerW = isPortrait ? 880 : 1180;
-        const bannerH = isPortrait ? 108 : 96;
-        const bx = W * 0.5 - bannerW * 0.5;
-        const by = isPortrait ? 278 : 222;
-
-        drawCard(ctx, bx, by, bannerW, bannerH, {
-          radius: 18, fill: C.ink, stroke: C.emerald, strokeWidth: 2.4, shadowColor: "rgba(15,23,42,0.18)",
-        });
-        stage.drawText("✓ FIVE-NINES SLA   ·   11ms P99   ·   ZERO SINGLE POINTS OF FAILURE", W * 0.5, by + bannerH * 0.58, {
-          size: isPortrait ? 22 : 25, weight: 800, family: MONO, color: "#ECFDF5", align: "center", maxWidth: bannerW - 48,
         });
       }
     });
 
-    drawCinemaAtmosphere(stage, t, { vignette: 0.07 });
+    drawCinemaAtmosphere(stage, t, { vignette: 0.06 });
     drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", {
       bg: C.ink, accent: C.blue, color: "#F8FAFC",
     });

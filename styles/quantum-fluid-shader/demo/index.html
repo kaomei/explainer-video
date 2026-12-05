@@ -97,11 +97,12 @@
       float spec = pow(max(dot(normal, halfVec), 0.0), 34.0);
       float diff = max(dot(normal, lightDir), 0.0);
 
-      // Deep void #050816 base blended with thin-film iridescent cyan, violet & magenta
+      // Deep void #050816 base blended with seamless cyclic thin-film iridescent cyan, violet & magenta
       vec3 voidCol = vec3(0.020, 0.031, 0.086);
       float phase = fract(h * 1.85 + fresnel * 0.85 - u_time * 0.06);
-      vec3 irid = mix(u_c1, u_c2, smoothstep(0.08, 0.52, phase));
-      irid = mix(irid, u_c3, smoothstep(0.52, 0.90, phase));
+      vec3 irid = mix(u_c1, u_c2, smoothstep(0.0, 0.36, phase));
+      irid = mix(irid, u_c3, smoothstep(0.36, 0.70, phase));
+      irid = mix(irid, u_c1, smoothstep(0.70, 1.0, phase));
 
       vec3 col = mix(voidCol, irid * (0.55 + 0.65 * diff), clamp(h * 0.95 + fresnel * 0.65, 0.0, 1.0));
       col += mix(u_c1, u_c3, fresnel) * fresnel * 0.58 * energy;
@@ -110,8 +111,8 @@
       // Subtle glowing core around dual emitters during interference act
       if (morph > 0.15) {
         float g1 = exp(-length(uv - vec2(-sep, 0.0)) * 8.5);
-      float g2 = exp(-length(uv - vec2(sep, 0.0)) * 8.5);
-      col += (u_c1 * g1 + u_c3 * g2) * morph * 0.55;
+        float g2 = exp(-length(uv - vec2(sep, 0.0)) * 8.5);
+        col += (u_c1 * g1 + u_c3 * g2) * morph * 0.55;
       }
 
       col = col / (1.0 + col * 0.36);
@@ -121,13 +122,97 @@
 
   const shader = createShaderBackdrop(stage, QUANTUM_FRAG, { c1: "#00F5D4", c2: "#7B2CBF", c3: "#FF007F", renderScale: 0.78 });
 
+  // Studio-grade readability scrim behind hero & act headlines
+  function drawHeadlineScrim(ctx, W, centerY, rx, ry, topBandH, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = clamp(alpha, 0, 1);
+    if (topBandH > 0) {
+      const lg = ctx.createLinearGradient(0, 0, 0, topBandH);
+      lg.addColorStop(0, "rgba(5, 8, 20, 0.88)");
+      lg.addColorStop(0.62, "rgba(5, 8, 20, 0.54)");
+      lg.addColorStop(1, "rgba(5, 8, 20, 0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, W, topBandH);
+    }
+    ctx.translate(W * 0.5, centerY);
+    ctx.scale(rx, ry);
+    const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    rg.addColorStop(0, "rgba(5, 8, 20, 0.78)");
+    rg.addColorStop(0.55, "rgba(5, 8, 20, 0.42)");
+    rg.addColorStop(1, "rgba(5, 8, 20, 0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // High-opacity studio card (rgba(8, 10, 20, 0.88)) with crisp 1px iridescent border & subtle inner shadow
+  function drawIridescentCard(ctx, x, y, w, h, { radius = 22, alpha = 1, accentTop = null } = {}) {
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+
+    // Outer studio drop shadow + high-contrast rgba(8, 10, 20, 0.88) surface
+    ctx.shadowColor = "rgba(2, 4, 14, 0.72)";
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = "rgba(8, 10, 20, 0.88)";
+    ctx.fill();
+
+    // Clipped subtle inner shadow + top inner specular glass sheen + optional accentTop
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.save();
+    ctx.clip();
+
+    const innerTop = ctx.createLinearGradient(x, y, x, y + 36);
+    innerTop.addColorStop(0, "rgba(255, 255, 255, 0.065)");
+    innerTop.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = innerTop;
+    ctx.fillRect(x, y, w, 36);
+
+    const innerBot = ctx.createLinearGradient(x, y + h - 28, x, y + h);
+    innerBot.addColorStop(0, "rgba(0, 0, 0, 0)");
+    innerBot.addColorStop(1, "rgba(0, 0, 0, 0.42)");
+    ctx.fillStyle = innerBot;
+    ctx.fillRect(x, y + h - 28, w, 28);
+
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.52)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(x - 1, y + 1, w + 2, h, radius);
+    ctx.stroke();
+
+    if (accentTop) {
+      ctx.fillStyle = accentTop;
+      ctx.fillRect(x, y, w, 3.5);
+    }
+    ctx.restore();
+
+    // Crisp 1px iridescent border (#00F5D4 -> #A855F7 -> #FF007F)
+    const iridBorder = ctx.createLinearGradient(x, y, x + w, y + h);
+    iridBorder.addColorStop(0, "rgba(0, 245, 212, 0.82)");
+    iridBorder.addColorStop(0.5, "rgba(168, 85, 247, 0.72)");
+    iridBorder.addColorStop(1, "rgba(255, 0, 127, 0.82)");
+    ctx.strokeStyle = iridBorder;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, radius);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawEmitterNode(ctx, stage, x, y, title, sub, color, t, alpha) {
     ctx.save();
     ctx.globalAlpha = alpha;
     for (let r = 0; r < 3; r++) {
       const pulse = ((t * 0.85 + r / 3) % 1);
       const rad = 18 + pulse * 74;
-      ctx.strokeStyle = withAlpha(color, (1 - pulse) * 0.72);
+      ctx.strokeStyle = withAlpha(color, (1 - pulse) * 0.75);
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(x, y, rad, 0, TAU);
@@ -135,56 +220,58 @@
     }
     ctx.fillStyle = "#F8FAFC";
     ctx.beginPath();
-    ctx.arc(x, y, 7, 0, TAU);
+    ctx.arc(x, y, 7.5, 0, TAU);
     ctx.fill();
     ctx.strokeStyle = color;
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
 
-    const cardW = 240, cardH = 74;
-    const cy = y + 66;
-    drawCard(ctx, x - cardW * 0.5, cy, cardW, cardH, { radius: 16, fill: "rgba(5, 8, 22, 0.76)", stroke: withAlpha(color, 0.65), alpha });
-    stage.drawText(title, x, cy + 29, {
+    const cardW = 248, cardH = 78;
+    const cy = y + 62;
+    drawIridescentCard(ctx, x - cardW * 0.5, cy, cardW, cardH, { radius: 16, accentTop: color, alpha });
+    stage.drawText(title, x, cy + 31, {
       size: 18, weight: 800, color, align: "center", maxWidth: cardW - 24, alpha,
     });
-    stage.drawText(sub, x, cy + 56, {
-      size: 16, weight: 600, family: "ui-monospace, Menlo, monospace",
-      color: "#F8FAFC", align: "center", maxWidth: cardW - 24, alpha
+    stage.drawText(sub, x, cy + 58, {
+      size: 16, weight: 700, family: "ui-monospace, Menlo, monospace",
+      color: "#FFFFFF", align: "center", maxWidth: cardW - 24, alpha
     });
   }
 
   function drawGlassBenchmarkCard(ctx, stage, x, y, w, h, item, prog, alpha) {
-    drawCard(ctx, x, y, w, h, { radius: 22, fill: "rgba(5, 8, 22, 0.72)", stroke: "rgba(248, 250, 252, 0.28)", accentTop: item.color, alpha });
+    drawIridescentCard(ctx, x, y, w, h, { radius: 22, accentTop: item.color, alpha });
 
+    const tall = h > 220;
     const pad = 26;
-    stage.drawText(item.tag, x + pad, y + 40, {
-      size: 17, weight: 800, letterSpacing: 1.2, color: item.color, maxWidth: w - pad * 2, alpha,
+    stage.drawText(item.tag, x + pad, y + (tall ? 42 : 34), {
+      size: tall ? 17 : 16, weight: 800, letterSpacing: 1.2, color: item.color, maxWidth: w - pad * 2, alpha,
     });
 
     const val = (item.score * prog).toFixed(1);
-    stage.drawText(`${val}%`, x + pad, y + (h > 190 ? 112 : 94), {
-      size: h > 190 ? 58 : 44, weight: 900, letterSpacing: -1.8, color: "#F8FAFC", maxWidth: w * 0.58, alpha,
+    stage.drawText(`${val}%`, x + pad, y + (tall ? 116 : 96), {
+      size: tall ? 60 : 50, weight: 900, letterSpacing: -1.8, color: "#FFFFFF",
+      shadowBlur: 16, shadowColor: "rgba(0, 0, 0, 0.55)", maxWidth: w * 0.56, alpha,
     });
 
-    stage.drawChip(item.delta, x + w - pad, y + (h > 190 ? 72 : 56), {
-      align: "right", bg: withAlpha(item.color, 0.16), border: withAlpha(item.color, 0.55),
-      color: "#F8FAFC", size: 17, alpha
+    stage.drawChip(item.delta, x + w - pad, y + (tall ? 74 : 56), {
+      align: "right", bg: "rgba(5, 8, 18, 0.92)", border: withAlpha(item.color, 0.72),
+      color: "#FFFFFF", size: 17, alpha
     });
 
     // Iridescent progress bar
-    const barY = y + h - (h > 190 ? 56 : 36);
+    const barY = y + h - (tall ? 58 : 50);
     const barW = w - pad * 2;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = "rgba(248, 250, 252, 0.12)";
+    ctx.fillStyle = "rgba(248, 250, 252, 0.14)";
     ctx.beginPath();
     ctx.roundRect(x + pad, barY, barW, 10, 5);
     ctx.fill();
 
     const grad = ctx.createLinearGradient(x + pad, barY, x + pad + barW, barY);
     grad.addColorStop(0, "#00F5D4");
-    grad.addColorStop(0.55, "#7B2CBF");
+    grad.addColorStop(0.55, "#A855F7");
     grad.addColorStop(1, "#FF007F");
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -192,11 +279,9 @@
     ctx.fill();
     ctx.restore();
 
-    if (h > 190) {
-      stage.drawText(item.desc, x + pad, y + h - 18, {
-        size: 17, weight: 500, color: "rgba(248, 250, 252, 0.76)", maxWidth: barW, alpha,
-      });
-    }
+    stage.drawText(item.desc, x + pad, y + h - (tall ? 20 : 17), {
+      size: tall ? 17 : 16, weight: 600, color: "#E2E8F0", maxWidth: barW, alpha,
+    });
   }
 
   stage.start((t) => {
@@ -204,13 +289,18 @@
     const { index: act, localT, progress: p } = resolveScene(t, SCENES);
     const minDim = Math.min(W, H);
     const sep = isPortrait ? 0.23 : 0.34;
-    const floorY = isPortrait ? H - 335 : H - 165;
 
     let morph = 0.0, energy = 1.0, horizon = 0.0;
-    if (act === 0) { morph = lerp(0.0, 0.14, Easing.easeInOutCubic(p));
-      energy = lerp(0.85, 1.12, Easing.easeOutCubic(p)); } else if (act === 1) { morph = lerp(0.22, 0.96, Easing.easeOutCubic(clamp(localT / 1.2, 0, 1)));
-      energy = 1.18; } else if (act === 2) { morph = 0.72;
-      energy = 1.24; } else {
+    if (act === 0) {
+      morph = lerp(0.0, 0.14, Easing.easeInOutCubic(p));
+      energy = lerp(0.85, 1.12, Easing.easeOutCubic(p));
+    } else if (act === 1) {
+      morph = lerp(0.22, 0.96, Easing.easeOutCubic(clamp(localT / 1.2, 0, 1)));
+      energy = 1.18;
+    } else if (act === 2) {
+      morph = 0.72;
+      energy = 1.24;
+    } else {
       morph = lerp(0.65, 0.22, Easing.easeOutCubic(p));
       energy = 1.05;
       horizon = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
@@ -218,66 +308,79 @@
 
     shader.render(t, { params: [morph, energy, sep, horizon] });
 
-    // Subtle dark scrim along top & bottom for ultra-crisp keynote typography & whisper captions
+    // Bottom readability scrim for whisper captions
     ctx.save();
-    const botScrim = ctx.createLinearGradient(0, H - (isPortrait ? 380 : 210), 0, H);
+    const botScrimH = isPortrait ? 410 : 220;
+    const botScrim = ctx.createLinearGradient(0, H - botScrimH, 0, H);
     botScrim.addColorStop(0, "rgba(5, 8, 22, 0)");
-    botScrim.addColorStop(1, "rgba(5, 8, 22, 0.84)");
+    botScrim.addColorStop(0.55, "rgba(5, 8, 22, 0.65)");
+    botScrim.addColorStop(1, "rgba(5, 8, 22, 0.92)");
     ctx.fillStyle = botScrim;
-    ctx.fillRect(0, H - (isPortrait ? 380 : 210), W, isPortrait ? 380 : 210);
+    ctx.fillRect(0, H - botScrimH, W, botScrimH);
     ctx.restore();
 
     if (act === 0) {
       const enter = spring(localT * 1.35, { stiffness: 150, damping: 17 });
       const fade = clamp(localT * 2.2, 0, 1);
       const centerCardW = isPortrait ? safe.w - 20 : 940;
-      const centerCardH = isPortrait ? 280 : 260;
+      const centerCardH = isPortrait ? 282 : 264;
       const cy = H * 0.45 - centerCardH * 0.5;
 
-      drawCard(ctx, W * 0.5 - centerCardW * 0.5, cy, centerCardW, centerCardH, { radius: 28, fill: "rgba(5, 8, 22, 0.58)", stroke: "rgba(248, 250, 252, 0.26)", alpha: fade });
+      drawHeadlineScrim(ctx, W, H * 0.45, centerCardW * 0.72, centerCardH * 0.95, 0, fade);
+      drawIridescentCard(ctx, W * 0.5 - centerCardW * 0.5, cy, centerCardW, centerCardH, { radius: 28, alpha: fade });
 
       stage.drawChip("QUANTUM WAVE ARCHITECTURE · RELEASE 4.0", W * 0.5, cy + 28, {
-        align: "center", bg: "rgba(0, 245, 212, 0.14)", border: "rgba(0, 245, 212, 0.55)",
+        align: "center", bg: "rgba(5, 8, 20, 0.90)", border: "rgba(0, 245, 212, 0.68)",
         color: "#00F5D4", dotColor: "#FF007F", size: isPortrait ? 18 : 19, alpha: fade
       });
 
       stage.drawText("FRONTIER MODEL v4", W * 0.5, cy + (isPortrait ? 154 : 152) + (1 - enter) * 18, {
-        size: isPortrait ? 64 : 84, weight: 900, letterSpacing: -2.4, color: "#F8FAFC", shadowBlur: 28, shadowColor: "rgba(0, 245, 212, 0.35)",
+        size: isPortrait ? 64 : 84, weight: 900, letterSpacing: -2.4, color: "#FFFFFF",
+        shadowBlur: 24, shadowColor: "rgba(0, 0, 0, 0.65)",
         align: "center", maxWidth: centerCardW - 48, alpha: fade, role: "headline"
       });
 
-      stage.drawText("Unified Test-Time Reasoning & Native Multimodal Synthesis", W * 0.5, cy + (isPortrait ? 222 : 218), {
-        size: isPortrait ? 22 : 25, weight: 500, color: "rgba(248, 250, 252, 0.86)",
+      stage.drawText("Unified Test-Time Reasoning & Native Multimodal Synthesis", W * 0.5, cy + (isPortrait ? 224 : 220), {
+        size: isPortrait ? 22 : 25, weight: 600, color: "#E2E8F0",
         align: "center", maxWidth: centerCardW - 48, alpha: fade
       });
     } else if (act === 1) {
       const fade = Easing.easeOutCubic(clamp(localT / 0.65, 0, 1));
-      stage.drawChip("COHERENT DUAL-STREAM INFERENCE ENGINE", W * 0.5, safe.top + 12, {
-        align: "center", bg: "rgba(5, 8, 22, 0.78)", border: "#00F5D4", color: "#00F5D4", size: 19, alpha: fade,
+      const headY = safe.top + (isPortrait ? 108 : 102);
+
+      drawHeadlineScrim(ctx, W, headY - 18, W * 0.46, isPortrait ? 138 : 118, headY + 92, fade);
+
+      stage.drawChip("COHERENT DUAL-STREAM INFERENCE ENGINE", W * 0.5, safe.top + 10, {
+        align: "center", bg: "rgba(8, 10, 20, 0.90)", border: "#00F5D4", color: "#00F5D4", size: 19, alpha: fade,
       });
-      stage.drawText("128K Context · 340 tok/s", W * 0.5, safe.top + (isPortrait ? 110 : 104), {
-        size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
-        shadowBlur: 20, shadowColor: "rgba(5, 8, 22, 0.9)", align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
+      stage.drawText("128K Context · 340 tok/s", W * 0.5, headY, {
+        size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.8, color: "#FFFFFF",
+        shadowBlur: 22, shadowColor: "rgba(5, 8, 22, 0.95)", align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
       });
 
       const s1x = W * 0.5 - sep * minDim;
       const s2x = W * 0.5 + sep * minDim;
-      const sy = H * 0.5;
+      const sy = isPortrait ? H * 0.48 : H * 0.47;
       drawEmitterNode(ctx, stage, s1x, sy, "Ψ₁ · REASONING", "18ms TTFT", "#00F5D4", t, fade);
       drawEmitterNode(ctx, stage, s2x, sy, "Ψ₂ · MULTIMODAL", "99.4% Recall", "#FF007F", t + 0.4, fade);
 
-      stage.drawChip("PHASE-LOCKED ATTENTION · ZERO LATENCY DRIFT", W * 0.5, floorY - 52, {
-        align: "center", bg: "rgba(5, 8, 22, 0.80)", border: "rgba(248, 250, 252, 0.32)",
-        color: "#F8FAFC", dotColor: "#00F5D4", size: 19, alpha: smoothstep(0.5, 1.2, localT)
+      const chipY = isPortrait ? 1412 : 796;
+      stage.drawChip("PHASE-LOCKED ATTENTION · ZERO LATENCY DRIFT", W * 0.5, chipY, {
+        align: "center", bg: "rgba(8, 10, 20, 0.90)", border: "rgba(0, 245, 212, 0.58)",
+        color: "#FFFFFF", dotColor: "#00F5D4", size: 19, alpha: smoothstep(0.5, 1.2, localT)
       });
     } else if (act === 2) {
       const fade = Easing.easeOutCubic(clamp(localT / 0.6, 0, 1));
-      stage.drawChip("FRONTIER BENCHMARK VERIFICATION · PASS@1", W * 0.5, safe.top + 10, {
-        align: "center", bg: "rgba(5, 8, 22, 0.80)", border: "#FF007F", color: "#F8FAFC", dotColor: "#FF007F", size: 19, alpha: fade,
+      const headY = safe.top + (isPortrait ? 104 : 100);
+
+      drawHeadlineScrim(ctx, W, headY - 18, W * 0.48, isPortrait ? 142 : 122, headY + 96, fade);
+
+      stage.drawChip("FRONTIER BENCHMARK VERIFICATION · PASS@1", W * 0.5, safe.top + 8, {
+        align: "center", bg: "rgba(8, 10, 20, 0.90)", border: "#FF007F", color: "#FFFFFF", dotColor: "#FF007F", size: 19, alpha: fade,
       });
-      stage.drawText("Harmonic Reasoning Peak", W * 0.5, safe.top + (isPortrait ? 106 : 102), {
-        size: isPortrait ? 52 : 60, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
-        align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
+      stage.drawText("Harmonic Reasoning Peak", W * 0.5, headY, {
+        size: isPortrait ? 52 : 60, weight: 900, letterSpacing: -1.8, color: "#FFFFFF",
+        shadowBlur: 22, shadowColor: "rgba(5, 8, 22, 0.95)", align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
       });
 
       const benchmarks = [
@@ -287,7 +390,7 @@
       ];
 
       if (isPortrait) {
-        const cardH = 156, gap = 22, startY = safe.top + 158;
+        const cardH = 194, gap = 20, startY = safe.top + 156;
         benchmarks.forEach((bm, idx) => {
           const pop = clamp(springStagger(localT, idx, 0.1, 0.14, { stiffness: 160, damping: 17 }), 0, 1);
           drawGlassBenchmarkCard(ctx, stage, safe.left, startY + idx * (cardH + gap), safe.w, cardH, bm, pop, pop);
@@ -295,8 +398,8 @@
       } else {
         const gap = 28;
         const cardW = (safe.w - gap * 2) / 3;
-        const cardH = 265;
-        const startY = H * 0.52 - cardH * 0.35;
+        const cardH = 266;
+        const startY = H * 0.52 - cardH * 0.36;
         benchmarks.forEach((bm, idx) => {
           const pop = clamp(springStagger(localT, idx, 0.1, 0.14, { stiffness: 160, damping: 17 }), 0, 1);
           drawGlassBenchmarkCard(ctx, stage, safe.left + idx * (cardW + gap), startY + (1 - pop) * 24, cardW, cardH, bm, pop, pop);
@@ -304,32 +407,38 @@
       }
     } else {
       const fade = Easing.easeOutCubic(clamp(localT / 0.8, 0, 1));
-      const headY = isPortrait ? safe.top + 88 : safe.top + 72;
+      const headY = isPortrait ? safe.top + 104 : safe.top + 96;
 
-      stage.drawChip("GENERAL AVAILABILITY · API & WEIGHTS", W * 0.5, headY - 68, {
-        align: "center", bg: "rgba(5, 8, 22, 0.76)", border: "#00F5D4", color: "#00F5D4", size: 19, alpha: fade,
+      drawHeadlineScrim(ctx, W, headY - 18, W * 0.48, isPortrait ? 142 : 122, headY + 96, fade);
+
+      stage.drawChip("GENERAL AVAILABILITY · API & WEIGHTS", W * 0.5, safe.top + 8, {
+        align: "center", bg: "rgba(8, 10, 20, 0.90)", border: "#00F5D4", color: "#00F5D4", size: 19, alpha: fade,
       });
 
-      stage.drawText("Intelligence at Phase Velocity.", W * 0.5, headY + 24, {
-        size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -2.0, color: "#F8FAFC",
-        shadowBlur: 24, shadowColor: "rgba(5, 8, 22, 0.85)", align: "center", maxWidth: safe.w - 28, alpha: fade, role: "headline"
+      stage.drawText("Intelligence at Phase Velocity.", W * 0.5, headY, {
+        size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -2.0, color: "#FFFFFF",
+        shadowBlur: 24, shadowColor: "rgba(5, 8, 22, 0.95)", align: "center", maxWidth: safe.w - 28, alpha: fade, role: "headline"
       });
 
-      const apiBoxW = isPortrait ? safe.w : 680;
-      const apiBoxY = isPortrait ? floorY - 210 : floorY - 140;
-      drawCard(ctx, W * 0.5 - apiBoxW * 0.5, apiBoxY, apiBoxW, 64, {
-        radius: 999, fill: "rgba(5, 8, 22, 0.82)", stroke: "rgba(0, 245, 212, 0.55)", alpha: fade,
+      const apiBoxW = isPortrait ? safe.w : 690;
+      const apiBoxY = isPortrait ? 1212 : 706;
+      drawIridescentCard(ctx, W * 0.5 - apiBoxW * 0.5, apiBoxY, apiBoxW, 64, {
+        radius: 999, alpha: fade,
       });
       stage.drawText('model: "frontier-v4-quantum"  ·  $0.40 / 1M tokens', W * 0.5, apiBoxY + 39, {
         size: isPortrait ? 20 : 21, weight: 700, family: "ui-monospace, Menlo, monospace",
         color: "#00F5D4", align: "center", maxWidth: apiBoxW - 44, alpha: fade
       });
 
-      const pills = ["128K Native Context", "340 tok/s Streaming", "99.99% SLA"];
-      pills.forEach((label, idx) => {
-        stage.drawChip(label, isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 285, isPortrait ? floorY - 122 + idx * 48 : floorY - 52, {
-          align: "center", bg: "rgba(248, 250, 252, 0.10)", border: "rgba(248, 250, 252, 0.28)",
-          color: "#F8FAFC", size: 18, alpha: fade
+      const pills = [
+        { label: "128K Native Context", border: "rgba(0, 245, 212, 0.55)" },
+        { label: "340 tok/s Streaming", border: "rgba(168, 85, 247, 0.58)" },
+        { label: "99.99% SLA", border: "rgba(255, 0, 127, 0.55)" },
+      ];
+      pills.forEach((pl, idx) => {
+        stage.drawChip(pl.label, isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 285, isPortrait ? 1302 + idx * 50 : 792, {
+          align: "center", bg: "rgba(8, 10, 20, 0.88)", border: pl.border,
+          color: "#FFFFFF", size: 18, alpha: fade
         });
       });
     }

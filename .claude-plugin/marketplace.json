@@ -8,7 +8,7 @@
     {
       "name": "explainer-video",
       "source": "./",
-      "description": "Turn any script or topic into pure-code motion graphics & YouTube explainer videos across 32 styles (16:9 & 9:16, $0 image API cost)."
+      "description": "Code-driven motion graphics & explainer video engine for AI agents — 50 deterministic templates across 8 categories (16:9 & 9:16, Three.js / WebGL / Canvas / CSS3, MIT)."
     }
   ]
 }

@@ -39,136 +39,360 @@
   ];
 
   const stage = new ExplainerStage({
-    id: "bio-cellular-micro", title: "Programmable Biology Inside the Living Cell", duration: DURATION, fps: 30,
-    bg: "#021B1D", captions: CAPTIONS, events: EVENTS
+    id: "bio-cellular-micro",
+    title: "Programmable Biology Inside the Living Cell",
+    duration: DURATION,
+    fps: 30,
+    bg: "#021B1D",
+    captions: CAPTIONS,
+    events: EVENTS,
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "docu_drone";
 
   const rng = createRng(1909);
-  const SPORES = Array.from({ length: 46 }, () => ({
-    u: rng(), v: rng(), r: 4 + rng() * 24, speed: 0.12 + rng() * 0.28, seed: Math.floor(rng() * 900),
-    col: ["#2DD4BF", "#A3E635", "#F472B6", "#38BDF8"][Math.floor(rng() * 4)]
+  const FLUORO_COLS = ["#2DD4BF", "#A3E635", "#F472B6", "#38BDF8"];
+
+  // 3-Tier Depth-of-Field Confocal Bokeh Particle System
+  const BOKEH_FAR = Array.from({ length: 16 }, () => ({
+    u: rng(),
+    v: rng(),
+    r: 36 + rng() * 54,
+    speed: 0.06 + rng() * 0.10,
+    seed: Math.floor(rng() * 900),
+    col: FLUORO_COLS[Math.floor(rng() * 4)],
   }));
 
-  function drawMicroscopeField(ctx, stage, W, H, safe, t, scaleLabel) {
-    const grad = ctx.createRadialGradient(W * 0.5, H * 0.48, 30, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.56);
-    grad.addColorStop(0, "#06373A");
-    grad.addColorStop(0.6, "#032225");
-    grad.addColorStop(1, "#011113");
+  const SPORES_MID = Array.from({ length: 34 }, () => ({
+    u: rng(),
+    v: rng(),
+    r: 9 + rng() * 22,
+    speed: 0.12 + rng() * 0.22,
+    seed: Math.floor(rng() * 900),
+    col: FLUORO_COLS[Math.floor(rng() * 4)],
+  }));
+
+  const VESICLES_NEAR = Array.from({ length: 30 }, () => ({
+    u: rng(),
+    v: rng(),
+    r: 2.5 + rng() * 4.5,
+    speed: 0.20 + rng() * 0.28,
+    phase: rng() * TAU,
+    seed: Math.floor(rng() * 900),
+    col: FLUORO_COLS[Math.floor(rng() * 4)],
+  }));
+
+  // Crisp 18px Dark-Teal Scientific HUD Chip (`rgba(4, 22, 28, 0.88)` + `#2DD4BF` border)
+  function drawBioHudChip(stage, label, x, y, opts = {}) {
+    const {
+      size = 18,
+      weight = 700,
+      padX = 18,
+      padY = 10,
+      bg = "rgba(4, 22, 28, 0.88)",
+      border = "#2DD4BF",
+      color = "#ECFDF5",
+      align = "center",
+      alpha = 1,
+      dotColor = "#2DD4BF",
+      targetX = null,
+      targetY = null,
+    } = opts;
+
+    const ctx = stage.ctx;
+    const family = '"JetBrains Mono", ui-monospace, "SF Pro Text", Menlo, sans-serif';
+    ctx.save();
+    ctx.globalAlpha *= clamp(alpha, 0, 1);
+    ctx.font = `${weight} ${Math.round(size)}px ${family}`;
+    const tw = ctx.measureText(label).width;
+    const dotSpace = dotColor ? size * 1.0 : 0;
+    const w = tw + padX * 2 + dotSpace;
+    const h = size + padY * 2;
+    let bx = x;
+    if (align === "center") bx = x - w * 0.5;
+    else if (align === "right") bx = x - w;
+
+    // Optional clean pointer leader to periphery of biological structure
+    if (targetX !== null && targetY !== null) {
+      const anchorX = targetX > bx + w * 0.5 ? bx + w : bx;
+      const anchorY = y + h * 0.5;
+      const elbowX = lerp(anchorX, targetX, 0.55);
+      ctx.strokeStyle = withAlpha("#2DD4BF", 0.58);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(anchorX, anchorY);
+      ctx.lineTo(elbowX, anchorY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(4, 22, 28, 0.9)";
+      ctx.beginPath();
+      ctx.arc(targetX, targetY, 4.5, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = "#2DD4BF";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Soft dark elevation shadow + subtle teal rim bloom
+    ctx.shadowColor = "rgba(0, 8, 10, 0.72)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(bx, y, w, h, 9);
+    ctx.fill();
+
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Crisp corner micro-tick accent
+    ctx.fillStyle = border;
+    ctx.fillRect(bx, y + 7, 3, h - 14);
+
+    if (dotColor) {
+      const dx = bx + padX + size * 0.28;
+      const dy = y + h * 0.5;
+      ctx.fillStyle = withAlpha(dotColor, 0.28);
+      ctx.beginPath();
+      ctx.arc(dx, dy, size * 0.38, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = dotColor;
+      ctx.beginPath();
+      ctx.arc(dx, dy, size * 0.21, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    stage.drawText(label, bx + padX + dotSpace, y + h * 0.5 + 0.5, {
+      size,
+      weight,
+      family,
+      color,
+      align: "left",
+      baseline: "middle",
+      alpha,
+      role: "chip",
+    });
+
+    return { x: bx, y, width: w, height: h };
+  }
+
+  function drawMicroscopeField(ctx, stage, W, H, safe, hudBottomY, t, scaleLabel) {
+    const grad = ctx.createRadialGradient(W * 0.5, H * 0.47, 40, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.58);
+    grad.addColorStop(0, "#084246");
+    grad.addColorStop(0.55, "#04262A");
+    grad.addColorStop(1, "#011012");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Drifting bioluminescent bokeh spores
     ctx.save();
-    for (const sp of SPORES) {
+    // Layer 1: Deep out-of-focus confocal bokeh rings
+    for (const bk of BOKEH_FAR) {
+      const bx = ((bk.u * W + noise2D(t * bk.speed, 0.8, bk.seed) * 75) + W) % W;
+      const by = ((bk.v * H + noise2D(1.9, t * bk.speed, bk.seed) * 75) + H) % H;
+      drawRadialGlow(ctx, bx, by, bk.r * 1.45, bk.col, 0.12);
+      ctx.fillStyle = withAlpha(bk.col, 0.06);
+      ctx.strokeStyle = withAlpha(bk.col, 0.15);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, bk.r, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Layer 2: Mid-plane bioluminescent bokeh spores
+    for (const sp of SPORES_MID) {
       const sx = ((sp.u * W + noise2D(t * sp.speed, 1.4, sp.seed) * 65) + W) % W;
       const sy = ((sp.v * H + noise2D(2.7, t * sp.speed, sp.seed) * 65) + H) % H;
-      drawRadialGlow(ctx, sx, sy, sp.r * 2.1, sp.col, 0.16);
-      ctx.fillStyle = withAlpha(sp.col, 0.22);
+      drawRadialGlow(ctx, sx, sy, sp.r * 2.4, sp.col, 0.20);
+      ctx.fillStyle = withAlpha(sp.col, 0.28);
       ctx.beginPath();
-      ctx.arc(sx, sy, sp.r * 0.35, 0, TAU);
+      ctx.arc(sx, sy, sp.r * 0.38, 0, TAU);
+      ctx.fill();
+    }
+
+    // Layer 3: Near-plane glowing fluorophore micro-vesicles
+    for (const vs of VESICLES_NEAR) {
+      const vx = ((vs.u * W + noise2D(t * vs.speed, 3.1, vs.seed) * 85) + W) % W;
+      const vy = ((vs.v * H + noise2D(4.2, t * vs.speed, vs.seed) * 85) + H) % H;
+      const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3.1 + vs.phase));
+      drawRadialGlow(ctx, vx, vy, vs.r * 4.2, vs.col, 0.26 * tw);
+      ctx.fillStyle = withAlpha("#FFFFFF", 0.72 * tw);
+      ctx.beginPath();
+      ctx.arc(vx, vy, vs.r * 0.55, 0, TAU);
       ctx.fill();
     }
 
     // Calibrated Confocal Optical Reticle Ring
-    const lensR = Math.min(W, H) * (stage.isPortrait ? 0.43 : 0.41);
-    const cx = W * 0.5, cy = H * 0.49;
-    ctx.strokeStyle = "rgba(45, 212, 191, 0.26)";
-    ctx.lineWidth = 1.6;
+    const lensR = Math.min(W, H) * (stage.isPortrait ? 0.45 : 0.44);
+    const cx = W * 0.5;
+    const cy = H * 0.48;
+    ctx.strokeStyle = "rgba(45, 212, 191, 0.24)";
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(cx, cy, lensR, 0, TAU);
     ctx.stroke();
 
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * TAU;
-      const inner = i % 3 === 0 ? lensR - 12 : lensR - 6;
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * TAU;
+      const inner = i % 4 === 0 ? lensR - 14 : lensR - 7;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
       ctx.lineTo(cx + Math.cos(a) * lensR, cy + Math.sin(a) * lensR);
-      ctx.strokeStyle = i % 9 === 0 ? "rgba(163, 230, 53, 0.55)" : "rgba(56, 189, 248, 0.25)";
+      ctx.strokeStyle = i % 12 === 0 ? "rgba(163, 230, 53, 0.58)" : "rgba(56, 189, 248, 0.26)";
+      ctx.lineWidth = i % 12 === 0 ? 2 : 1.3;
       ctx.stroke();
     }
 
-    // Micrometer scale bar in upper-right corner
-    const bx = safe.right - 130, by = safe.top + 26;
-    ctx.strokeStyle = "#2DD4BF";
-    ctx.lineWidth = 2.5;
+    // Crisp Micrometer Scale Bar (>= 16px, cleanly tucked away from headlines & center chips)
+    const bx = safe.right - 122;
+    const by = stage.isPortrait ? hudBottomY - 210 : safe.top + 28;
+    ctx.fillStyle = "rgba(4, 22, 28, 0.82)";
+    ctx.strokeStyle = "rgba(45, 212, 191, 0.48)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(bx, by - 5);
-    ctx.lineTo(bx, by + 5);
-    ctx.moveTo(bx, by);
-    ctx.lineTo(bx + 92, by);
-    ctx.moveTo(bx + 92, by - 5);
-    ctx.lineTo(bx + 92, by + 5);
+    ctx.roundRect(bx - 14, by - 28, 128, 44, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#2DD4BF";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(bx, by + 2);
+    ctx.lineTo(bx, by + 10);
+    ctx.moveTo(bx, by + 6);
+    ctx.lineTo(bx + 100, by + 6);
+    ctx.moveTo(bx + 100, by + 2);
+    ctx.lineTo(bx + 100, by + 10);
     ctx.stroke();
     ctx.restore();
 
-    stage.drawText(scaleLabel, bx + 46, by - 10, {
-      size: 15, weight: 700, family: "ui-monospace, Menlo, monospace",
-      color: "#2DD4BF", align: "center", decorative: true
+    stage.drawText(scaleLabel, bx + 50, by - 6, {
+      size: 16,
+      weight: 700,
+      family: '"JetBrains Mono", ui-monospace, Menlo, monospace',
+      color: "#2DD4BF",
+      align: "center",
+      decorative: true,
     });
   }
 
   function drawLivingCell(ctx, cx, cy, r, t, seed, memCol, nucCol) {
-    drawRadialGlow(ctx, cx, cy, r * 1.65, memCol, 0.26);
+    drawRadialGlow(ctx, cx, cy, r * 1.9, memCol, 0.34);
     ctx.save();
-    ctx.beginPath();
-    const pts = 52;
+
+    const pts = 60;
+    const poly = [];
     for (let i = 0; i <= pts; i++) {
       const a = (i / pts) * TAU;
-      const wob = 1 + 0.11 * noise2D(Math.cos(a) * 1.9 + t * 0.65, Math.sin(a) * 1.9 - t * 0.55, seed);
-      const px = cx + Math.cos(a) * r * wob;
-      const py = cy + Math.sin(a) * r * wob;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+      const wob = 1 + 0.10 * noise2D(Math.cos(a) * 1.9 + t * 0.65, Math.sin(a) * 1.9 - t * 0.55, seed);
+      poly.push([cx + Math.cos(a) * r * wob, cy + Math.sin(a) * r * wob]);
     }
-    ctx.closePath();
+
+    const traceCell = () => {
+      ctx.beginPath();
+      poly.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+      ctx.closePath();
+    };
+
+    // Rich multi-layered bioluminescent rim glow
+    traceCell();
     ctx.fillStyle = withAlpha(memCol, 0.16);
     ctx.fill();
-    ctx.strokeStyle = memCol;
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = withAlpha(memCol, 0.32);
+    ctx.lineWidth = 14;
     ctx.stroke();
 
+    ctx.strokeStyle = memCol;
+    ctx.lineWidth = 4.6;
+    ctx.stroke();
+
+    ctx.strokeStyle = "#CCFBF1";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Clip interior organelles
+    traceCell();
+    ctx.clip();
+
+    // Inner cortical rim glow
+    const rimGrad = ctx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r * 1.05);
+    rimGrad.addColorStop(0, "rgba(45, 212, 191, 0)");
+    rimGrad.addColorStop(1, withAlpha(memCol, 0.26));
+    ctx.fillStyle = rimGrad;
+    ctx.fillRect(cx - r * 1.2, cy - r * 1.2, r * 2.4, r * 2.4);
+
     // Cytoskeleton actin filaments
-    ctx.strokeStyle = withAlpha("#38BDF8", 0.22);
-    ctx.lineWidth = 1.4;
-    for (let f = 0; f < 7; f++) {
-      const a = (f / 7) * TAU + t * 0.12;
+    ctx.strokeStyle = withAlpha("#38BDF8", 0.30);
+    ctx.lineWidth = 1.8;
+    for (let f = 0; f < 9; f++) {
+      const a = (f / 9) * TAU + t * 0.12;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * r * 0.28, cy + Math.sin(a) * r * 0.28);
-      ctx.quadraticCurveTo(cx + Math.cos(a + 0.4) * r * 0.55, cy + Math.sin(a + 0.4) * r * 0.55, cx + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.85);
+      ctx.quadraticCurveTo(
+        cx + Math.cos(a + 0.42) * r * 0.58,
+        cy + Math.sin(a + 0.42) * r * 0.58,
+        cx + Math.cos(a) * r * 0.88,
+        cy + Math.sin(a) * r * 0.88
+      );
       ctx.stroke();
     }
 
-    // Organelle mitochondria capsules
-    for (let m = 0; m < 5; m++) {
-      const ma = (m / 5) * TAU - t * 0.25 + seed;
-      const mx = cx + Math.cos(ma) * r * 0.58, my = cy + Math.sin(ma) * r * 0.58;
+    // Glowing mitochondria capsules with cristae folds
+    for (let m = 0; m < 6; m++) {
+      const ma = (m / 6) * TAU - t * 0.24 + seed;
+      const mx = cx + Math.cos(ma) * r * 0.60;
+      const my = cy + Math.sin(ma) * r * 0.60;
+      const mw = r * 0.15;
+      const mh = r * 0.068;
+      drawRadialGlow(ctx, mx, my, mw * 1.8, "#A3E635", 0.35);
       ctx.save();
       ctx.translate(mx, my);
       ctx.rotate(ma + 0.8);
-      ctx.fillStyle = withAlpha("#A3E635", 0.78);
+      ctx.fillStyle = withAlpha("#A3E635", 0.38);
+      ctx.strokeStyle = "#A3E635";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.roundRect(-10, -4.5, 20, 9, 4.5);
+      ctx.roundRect(-mw, -mh, mw * 2, mh * 2, mh);
       ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#ECFCCB";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-mw * 0.55, 0);
+      ctx.lineTo(-mw * 0.25, -mh * 0.5);
+      ctx.lineTo(0, mh * 0.5);
+      ctx.lineTo(mw * 0.3, -mh * 0.5);
+      ctx.lineTo(mw * 0.55, 0);
+      ctx.stroke();
       ctx.restore();
     }
 
-    // Pulsing bioluminescent nucleus
-    const pulse = 1 + 0.08 * Math.sin(t * 3.8 + seed);
-    const nr = r * 0.34 * pulse;
-    drawRadialGlow(ctx, cx, cy, nr * 2.1, nucCol, 0.55);
-    ctx.fillStyle = withAlpha(nucCol, 0.42);
+    // Pulsing bioluminescent nucleus + nucleolus
+    const pulse = 1 + 0.07 * Math.sin(t * 3.6 + seed);
+    const nr = r * 0.35 * pulse;
+    drawRadialGlow(ctx, cx, cy, nr * 2.4, nucCol, 0.62);
+    ctx.fillStyle = withAlpha(nucCol, 0.38);
     ctx.strokeStyle = nucCol;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.arc(cx, cy, nr, 0, TAU);
     ctx.fill();
     ctx.stroke();
+
+    ctx.strokeStyle = "#FBCFE8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, nr * 0.88, -0.8, 1.4);
+    ctx.stroke();
+
     ctx.fillStyle = "#A3E635";
     ctx.beginPath();
-    ctx.arc(cx - nr * 0.22, cy - nr * 0.15, nr * 0.28, 0, TAU);
+    ctx.arc(cx - nr * 0.22, cy - nr * 0.16, nr * 0.28, 0, TAU);
     ctx.fill();
     ctx.restore();
   }
@@ -181,268 +405,606 @@
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    // Fc stem + Fab arms
-    ctx.strokeStyle = colMain;
-    ctx.lineWidth = 6.5;
+    // Bioluminescent outer rim glow
+    ctx.strokeStyle = withAlpha(colMain, 0.34);
+    ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.moveTo(0, 28);
+    ctx.moveTo(0, 30);
     ctx.lineTo(0, 2);
-    ctx.lineTo(-20, -20);
+    ctx.lineTo(-22, -22);
     ctx.moveTo(0, 2);
-    ctx.lineTo(20, -20);
+    ctx.lineTo(22, -22);
     ctx.stroke();
 
-    // Antigen-binding light-chain tips
-    ctx.strokeStyle = colTip;
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.moveTo(-13, -6);
-    ctx.lineTo(-27, -15);
-    ctx.moveTo(13, -6);
-    ctx.lineTo(27, -15);
+    // Fc heavy-chain stem + Fab arms
+    ctx.strokeStyle = colMain;
+    ctx.lineWidth = 6.8;
     ctx.stroke();
+
+    // Specular core filament
+    ctx.strokeStyle = "#CCFBF1";
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    // Antigen-binding light-chain paratope tips
+    ctx.strokeStyle = colTip;
+    ctx.lineWidth = 5.2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -6);
+    ctx.lineTo(-29, -16);
+    ctx.moveTo(14, -6);
+    ctx.lineTo(29, -16);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ECFCCB";
+    ctx.beginPath();
+    ctx.arc(-22, -22, 3.2, 0, TAU);
+    ctx.arc(22, -22, 3.2, 0, TAU);
+    ctx.fill();
     ctx.restore();
   }
 
   stage.start((t) => {
     const { ctx, W, H, isPortrait, safe } = stage;
     const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-    const floorY = isPortrait ? H - 335 : H - 165;
+    // Strict caption clearance (y <= 842 on 16:9, y <= 1472 on 9:16)
+    const hudBottomY = isPortrait ? 1472 : 842;
 
     const scales = ["10 μm", "25 nm", "3.4 nm", "120 nm"];
-    drawMicroscopeField(ctx, stage, W, H, safe, t, scales[act]);
+    drawMicroscopeField(ctx, stage, W, H, safe, hudBottomY, t, scales[act]);
 
     if (act === 0) {
-      stage.useCamera({ x: Math.sin(t * 0.45) * 28, y: Math.cos(t * 0.35) * 18, zoom: lerp(1.08, 1.0, Easing.easeOutCubic(p)), t }, () => {
-        const cx = W * 0.5, cy = isPortrait ? H * 0.51 : H * 0.54;
-      drawLivingCell(ctx, cx - (isPortrait ? 130 : 270), cy + 55, isPortrait ? 95 : 118, t, 11, "#38BDF8", "#A3E635");
-      drawLivingCell(ctx, cx + (isPortrait ? 145 : 285), cy - 45, isPortrait ? 88 : 108, t, 29, "#2DD4BF", "#F472B6");
-      drawLivingCell(ctx, cx, cy, isPortrait ? 140 : 162, t, 7, "#2DD4BF", "#F472B6");
-      });
+      // ACT 0: Scaled-Up Bioluminescent Living Cells (~1.55x larger with rich rim glow)
+      stage.useCamera(
+        { x: Math.sin(t * 0.45) * 28, y: Math.cos(t * 0.35) * 18, zoom: lerp(1.07, 1.0, Easing.easeOutCubic(p)), t },
+        () => {
+          const cx = W * 0.5;
+          const cy = isPortrait ? H * 0.49 : H * 0.52;
+          drawLivingCell(ctx, cx - (isPortrait ? 185 : 370), cy + 68, isPortrait ? 142 : 178, t, 11, "#38BDF8", "#A3E635");
+          drawLivingCell(ctx, cx + (isPortrait ? 195 : 385), cy - 55, isPortrait ? 132 : 165, t, 29, "#2DD4BF", "#F472B6");
+          drawLivingCell(ctx, cx, cy, isPortrait ? 212 : 246, t, 7, "#2DD4BF", "#F472B6");
+        }
+      );
 
       const fade = clamp(localT * 2.2, 0, 1);
-      stage.drawChip("CONFOCAL FLUORESCENCE · 63x OIL · λ 488nm", W * 0.5, safe.top + 8, {
-        align: "center", bg: "rgba(2, 27, 29, 0.84)", border: "#2DD4BF", color: "#2DD4BF", dotColor: "#A3E635", size: 19, alpha: fade,
+      drawBioHudChip(stage, "CONFOCAL FLUORESCENCE · 63x OIL · λ 488nm", W * 0.5, safe.top + 6, {
+        align: "center",
+        dotColor: "#A3E635",
+        alpha: fade,
       });
-      stage.drawText("Inside Living Cellular Machinery", W * 0.5, safe.top + (isPortrait ? 108 : 104), {
-        size: isPortrait ? 52 : 66, weight: 900, letterSpacing: -1.7, color: "#FFFFFF",
-        shadowBlur: 20, shadowColor: "rgba(0,0,0,0.8)", align: "center", maxWidth: safe.w - 32, alpha: fade, role: "headline"
+      stage.drawText("Inside Living Cellular Machinery", W * 0.5, safe.top + (isPortrait ? 104 : 100), {
+        size: isPortrait ? 52 : 68,
+        weight: 900,
+        letterSpacing: -1.7,
+        color: "#FFFFFF",
+        shadowBlur: 24,
+        shadowColor: "rgba(0, 8, 10, 0.9)",
+        align: "center",
+        maxWidth: safe.w - 32,
+        alpha: fade,
+        role: "headline",
       });
-      stage.drawChip("LIVE SPECIMEN · NUCLEUS + ACTIN CYTOSKELETON", W * 0.5, floorY - 50, {
-        align: "center", bg: "rgba(2, 27, 29, 0.84)", border: "#F472B6", color: "#F472B6", size: 19, alpha: fade,
+      drawBioHudChip(stage, "LIVE SPECIMEN · NUCLEUS + ACTIN CYTOSKELETON", W * 0.5, hudBottomY - 42, {
+        align: "center",
+        dotColor: "#F472B6",
+        alpha: fade,
       });
     } else if (act === 1) {
-      const memY = isPortrait ? H * 0.56 : H * 0.60;
-      const count = isPortrait ? 24 : 38;
-      const spanW = safe.w;
+      // ACT 1 (~6.8s): ~1.62x Scaled-Up Phospholipid Bilayer & LNP Docking Sphere + Offset 18px HUD Chips
+      const memY = isPortrait ? H * 0.58 : H * 0.63;
+      const count = isPortrait ? 30 : 50;
+      const xStart = -24;
+      const spanW = W + 48;
+      const halfGap = isPortrait ? 58 : 62; // ~1.62x scaled up from 38px!
+      const dockProgress = smoothstep(0.12, 0.72, p);
 
-      // Undulating dual-layer phospholipid cell membrane
       ctx.save();
+      // Continuous bioluminescent intramembrane rim glow ribbon
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.22)";
+      ctx.lineWidth = halfGap * 2.35;
+      ctx.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const u = s / 40;
+        const x = xStart + u * spanW;
+        const dip = Math.exp(-Math.pow((u - 0.5) * 6.2, 2)) * dockProgress * 46;
+        const wy = memY + Math.sin(u * 9 + t * 2.8) * 16 + dip;
+        if (s === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+
+      // Undulating dual-leaflet phospholipid membrane (~1.6x scaled heads & fatty-acid tails)
       for (let i = 0; i <= count; i++) {
         const u = i / count;
-        const x = safe.left + u * spanW;
-        const dockDip = Math.exp(-Math.pow((u - 0.5) * 6.5, 2)) * smoothstep(0.35, 0.9, p) * 34;
-        const wave = Math.sin(u * 9 + t * 2.8) * 12 + dockDip;
-        const yTop = memY - 38 + wave;
-        const yBot = memY + 38 + wave;
+        const x = xStart + u * spanW;
+        // Leave central receptor pore gap
+        if (Math.abs(x - W * 0.5) < 52) continue;
 
-        // Hydrophobic fatty-acid tails
-        ctx.strokeStyle = "rgba(163, 230, 53, 0.55)";
-        ctx.lineWidth = 2.2;
-        for (const dx of [-3.5, 3.5]) {
+        const dockDip = Math.exp(-Math.pow((u - 0.5) * 6.2, 2)) * dockProgress * 46;
+        const wave = Math.sin(u * 9 + t * 2.8) * 16 + dockDip;
+        const yTop = memY - halfGap + wave;
+        const yBot = memY + halfGap + wave;
+
+        // Twin hydrophobic fatty-acid tails
+        ctx.strokeStyle = "rgba(163, 230, 53, 0.64)";
+        ctx.lineWidth = 3.2;
+        for (const dx of [-5.5, 5.5]) {
           ctx.beginPath();
-      ctx.moveTo(x + dx, yTop + 8);
-      ctx.quadraticCurveTo(x + dx + Math.sin(t * 5 + i) * 3, memY + wave, x + dx, yBot - 8);
-      ctx.stroke();
+          ctx.moveTo(x + dx, yTop + 13);
+          ctx.quadraticCurveTo(x + dx + Math.sin(t * 5 + i) * 5, memY + wave, x + dx, yBot - 13);
+          ctx.stroke();
         }
-        // Hydrophilic head spheres
-        ctx.fillStyle = i % 2 === 0 ? "#2DD4BF" : "#38BDF8";
+
+        // Bioluminescent hydrophilic head spheres (r = 13.8px, ~1.62x larger + specular rim!)
+        const hCol = i % 2 === 0 ? "#2DD4BF" : "#38BDF8";
+        for (const hy of [yTop, yBot]) {
+          ctx.fillStyle = withAlpha(hCol, 0.30);
+          ctx.beginPath();
+          ctx.arc(x, hy, 18.5, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = hCol;
+          ctx.beginPath();
+          ctx.arc(x, hy, 13.6, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = "#E0F2FE";
+          ctx.beginPath();
+          ctx.arc(x - 4, hy - 4, 4.2, 0, TAU);
+          ctx.fill();
+        }
+      }
+
+      // Scaled-up Transmembrane Receptor Channel (~1.6x larger: 174px tall sculpted subunits)
+      const recY = memY + Math.sin(0.5 * 9 + t * 2.8) * 16 + dockProgress * 46;
+      const poreHalf = lerp(18, 30, dockProgress);
+      drawRadialGlow(ctx, W * 0.5, recY, 150, "#38BDF8", 0.38);
+      for (const side of [-1, 1]) {
+        const rx = side < 0 ? W * 0.5 - poreHalf - 34 : W * 0.5 + poreHalf;
+        ctx.fillStyle = "rgba(14, 165, 233, 0.35)";
         ctx.beginPath();
-        ctx.arc(x, yTop, 8.5, 0, TAU);
-        ctx.arc(x, yBot, 8.5, 0, TAU);
+        ctx.roundRect(rx - 5, recY - 92, 44, 184, 22);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(56, 189, 248, 0.88)";
+        ctx.strokeStyle = "#E0F2FE";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(rx, recY - 86, 34, 172, 17);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Scaled-Up Docking Lipid Nanoparticle (LNP) Sphere (~1.62x larger: 108px / 118px radius)
+      const lnpR = isPortrait ? 108 : 118;
+      const dockEase = Easing.easeOutCubic(clamp(p * 1.65, 0, 1));
+      const lnpY = lerp(isPortrait ? safe.top + 310 : safe.top + 195, recY - lnpR - 16, dockEase);
+
+      // Multi-fluorophore rim bloom around LNP
+      drawRadialGlow(ctx, W * 0.5, lnpY, lnpR * 2.35, "#F472B6", 0.50);
+      drawRadialGlow(ctx, W * 0.5, lnpY, lnpR * 1.55, "#2DD4BF", 0.34);
+
+      // LNP inner cross-section cavity + glowing rim shell
+      ctx.fillStyle = "rgba(4, 20, 26, 0.76)";
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.42)";
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.arc(W * 0.5, lnpY, lnpR, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+
+      // Outer 32-unit PEG-lipid & ionizable lipid corona + radial acyl tails
+      const outerCount = 32;
+      for (let k = 0; k < outerCount; k++) {
+        const a = (k / outerCount) * TAU + t * 0.35;
+        const cosA = Math.cos(a);
+        const sinA = Math.sin(a);
+
+        // PEG brush whisker
+        if (k % 2 === 0) {
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.52)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 + cosA * (lnpR + 10), lnpY + sinA * (lnpR + 10));
+          ctx.lineTo(
+            W * 0.5 + cosA * (lnpR + 24) + Math.sin(t * 4 + k) * 3,
+            lnpY + sinA * (lnpR + 24) + Math.cos(t * 4 + k) * 3
+          );
+          ctx.stroke();
+        }
+
+        // Inward hydrophobic tail
+        ctx.strokeStyle = "rgba(244, 114, 182, 0.48)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 + cosA * (lnpR - 8), lnpY + sinA * (lnpR - 8));
+        ctx.lineTo(W * 0.5 + cosA * (lnpR * 0.78), lnpY + sinA * (lnpR * 0.78));
+        ctx.stroke();
+
+        // Lipid head sphere with rim highlight
+        const headCol = k % 2 === 0 ? "#F472B6" : "#2DD4BF";
+        const hx = W * 0.5 + cosA * lnpR;
+        const hy = lnpY + sinA * lnpR;
+        ctx.fillStyle = headCol;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 11.2, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = "#FDF2F8";
+        ctx.beginPath();
+        ctx.arc(hx - 3, hy - 3, 3.2, 0, TAU);
         ctx.fill();
       }
 
-      // Transmembrane receptor protein channel at center
-      const recY = memY + Math.sin(0.5 * 9 + t * 2.8) * 12 + smoothstep(0.35, 0.9, p) * 34;
-      ctx.fillStyle = "rgba(56, 189, 248, 0.86)";
+      // Inner micelle ring
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.42)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
       ctx.beginPath();
-      ctx.roundRect(W * 0.5 - 26, recY - 54, 20, 108, 10);
-      ctx.roundRect(W * 0.5 + 6, recY - 54, 20, 108, 10);
-      ctx.fill();
-
-      // Docking Lipid Nanoparticle (LNP) with coiled mRNA payload
-      const lnpR = isPortrait ? 66 : 74;
-      const lnpY = lerp(safe.top + 205, recY - lnpR - 18, Easing.easeOutCubic(clamp(p * 1.25, 0, 1)));
-      drawRadialGlow(ctx, W * 0.5, lnpY, lnpR * 2.0, "#F472B6", 0.45);
-      for (let k = 0; k < 20; k++) {
-        const a = (k / 20) * TAU + t * 0.4;
-      ctx.fillStyle = k % 2 === 0 ? "#F472B6" : "#2DD4BF";
-      ctx.beginPath();
-      ctx.arc(W * 0.5 + Math.cos(a) * lnpR, lnpY + Math.sin(a) * lnpR, 7.5, 0, TAU);
-      ctx.fill();
-      }
-      // Coiled glowing lime mRNA strand inside LNP & releasing downward
-      ctx.strokeStyle = "#A3E635";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      for (let s = 0; s <= 36; s++) {
-        const su = s / 36;
-      const sx = W * 0.5 + Math.sin(su * TAU * 3 + t * 4) * (lnpR * 0.48 * (1 - su * 0.25));
-      const release = smoothstep(0.55, 1.0, p) * 145 * su;
-      const sy = lnpY - lnpR * 0.42 + su * (lnpR * 0.84) + release;
-      if (s === 0) ctx.moveTo(sx, sy);
-      else ctx.lineTo(sx, sy);
-      }
+      ctx.arc(W * 0.5, lnpY, lnpR * 0.72, 0, TAU);
       ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rich glowing coiled lime mRNA payload inside LNP & threading through receptor pore
+      const mRnaPts = [];
+      for (let s = 0; s <= 48; s++) {
+        const su = s / 48;
+        const sx = W * 0.5 + Math.sin(su * TAU * 3.5 + t * 4.2) * (lnpR * 0.48 * (1 - su * 0.55));
+        const release = smoothstep(0.18, 0.82, p) * 245 * Math.pow(su, 1.35);
+        const sy = lnpY - lnpR * 0.46 + su * (lnpR * 0.92) + release;
+        mRnaPts.push([sx, sy]);
+      }
+
+      // Outer bioluminescent lime halo + crisp bright core
+      for (const [lw, col] of [
+        [13, "rgba(163, 230, 53, 0.34)"],
+        [5.8, "#A3E635"],
+        [2.2, "#ECFCCB"],
+      ]) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        mRnaPts.forEach(([sx, sy], idx) => (idx === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy)));
+        ctx.stroke();
+      }
       ctx.restore();
 
+      // Cleanly offset 18px Dark-Teal HUD Chips (ZERO overlap with bright LNP or membrane!)
       const fade = clamp(localT * 2.2, 0, 1);
-      stage.drawChip("NANOSCALE DELIVERY · PHOSPHOLIPID BILAYER", W * 0.5, safe.top + 10, {
-        align: "center", bg: "rgba(2, 27, 29, 0.86)", border: "#2DD4BF", color: "#2DD4BF", size: 19, alpha: fade,
+      drawBioHudChip(stage, "NANOSCALE DELIVERY · PHOSPHOLIPID BILAYER", W * 0.5, safe.top + 6, {
+        align: "center",
+        dotColor: "#2DD4BF",
+        alpha: fade,
       });
-      stage.drawChip("LIPID NANOPARTICLE · mRNA CARGO", W * 0.5, safe.top + 72, {
-        align: "center", bg: "rgba(2, 27, 29, 0.86)", border: "#F472B6", color: "#FFFFFF", dotColor: "#A3E635", size: 20, alpha: fade,
-      });
-      stage.drawChip("RECEPTOR-MEDIATED ENDOCYTOSIS", W * 0.5, floorY - 52, {
-        align: "center", bg: "rgba(2, 27, 29, 0.86)", border: "#38BDF8", color: "#38BDF8", size: 19, alpha: fade,
-      });
-    } else if (act === 2) {
-      const cx = W * 0.5, cy = isPortrait ? H * 0.49 : H * 0.52;
-      const unzip = Easing.easeOutCubic(clamp((localT - 0.3) / 1.4, 0, 1));
 
-      // CRISPR-Cas9 bioluminescent enzyme complex halo around central locus
-      drawRadialGlow(ctx, cx, cy, isPortrait ? 210 : 250, "#F472B6", 0.38 * unzip);
+      if (isPortrait) {
+        drawBioHudChip(stage, "LIPID NANOPARTICLE · Ø 80 nm", W * 0.5, safe.top + 66, {
+          align: "center",
+          dotColor: "#F472B6",
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "COILED mRNA CYTOPLASMIC RELEASE", W * 0.5, hudBottomY - 98, {
+          align: "center",
+          dotColor: "#A3E635",
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "RECEPTOR-MEDIATED ENDOCYTOSIS", W * 0.5, hudBottomY - 42, {
+          align: "center",
+          dotColor: "#38BDF8",
+          alpha: fade,
+        });
+      } else {
+        drawBioHudChip(stage, "LIPID NANOPARTICLE · Ø 80 nm", safe.left + 20, lnpY - 36, {
+          align: "left",
+          dotColor: "#F472B6",
+          targetX: W * 0.5 - lnpR - 22,
+          targetY: lnpY - 12,
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "mRNA PAYLOAD STRAND", safe.right - 20, lnpY + 4, {
+          align: "right",
+          dotColor: "#A3E635",
+          targetX: W * 0.5 + lnpR + 22,
+          targetY: lnpY + 18,
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "RECEPTOR-MEDIATED ENDOCYTOSIS · BILAYER PORE", W * 0.5, hudBottomY - 42, {
+          align: "center",
+          dotColor: "#38BDF8",
+          alpha: fade,
+        });
+      }
+    } else if (act === 2) {
+      // ACT 2 (~12.8s): ~1.62x Scaled-Up 3D-Projected CRISPR/mRNA Double-Helix + Offset 18px HUD Chips
+      const cx = W * 0.5;
+      const cy = isPortrait ? H * 0.46 : H * 0.47;
+      const unzip = Easing.easeOutCubic(clamp((localT - 0.25) / 1.35, 0, 1));
+
+      drawRadialGlow(ctx, cx, cy, isPortrait ? 330 : 390, "#F472B6", 0.42 * unzip);
+      drawRadialGlow(ctx, cx, cy, isPortrait ? 220 : 270, "#2DD4BF", 0.28);
+
       ctx.save();
       ctx.translate(cx, cy);
-      if (isPortrait) ctx.rotate(-1.02);
+      if (isPortrait) ctx.rotate(-0.98);
 
+      // Scaled-up bilobed CRISPR-Cas9 bioluminescent enzyme complex (~1.6x larger: 292 x 186)
+      const casW = isPortrait ? 268 : 296;
+      const casH = isPortrait ? 174 : 188;
       ctx.fillStyle = withAlpha("#F472B6", 0.16 * unzip);
-      ctx.strokeStyle = withAlpha("#F472B6", 0.68 * unzip);
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = withAlpha("#F472B6", 0.32 * unzip);
+      ctx.lineWidth = 12;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 185, 118, 0, 0, TAU);
+      ctx.ellipse(-28, -14, casW * 0.72, casH * 0.88, -0.14, 0, TAU);
+      ctx.ellipse(32, 16, casW * 0.74, casH * 0.84, 0.12, 0, TAU);
       ctx.fill();
       ctx.stroke();
 
-      // 3D-projected double helix with central CRISPR unzipping bubble
-      const pairs = 26;
-      const helixLen = isPortrait ? 720 : 1080;
-      const baseR = isPortrait ? 54 : 64;
-      const strandA = [], strandB = [];
+      ctx.strokeStyle = withAlpha("#F9A8D4", 0.78 * unzip);
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, casW, casH, 0, 0, TAU);
+      ctx.stroke();
+
+      // 3D-projected double helix (~1.62x larger: baseR 88/106, helixLen 1040/1560, split 86)
+      const pairs = 30;
+      const helixLen = isPortrait ? 1040 : 1560;
+      const baseR = isPortrait ? 86 : 104;
+      const strandA = [];
+      const strandB = [];
+      const rungs = [];
 
       for (let i = 0; i <= pairs; i++) {
         const u = i / pairs;
         const x = (u - 0.5) * helixLen;
-        const bubble = Math.exp(-Math.pow((u - 0.5) * 5.2, 2)) * unzip;
-        const phase = u * TAU * 2.6 - t * 2.2;
-        const rad = baseR * (1 - bubble * 0.35);
-        const split = bubble * 56;
+        const bubble = Math.exp(-Math.pow((u - 0.5) * 5.0, 2)) * unzip;
+        const phase = u * TAU * 2.8 - t * 2.1;
+        const rad = baseR * (1 - bubble * 0.34);
+        const split = bubble * 86;
 
         const y1 = Math.sin(phase) * rad - split;
         const y2 = Math.sin(phase + Math.PI) * rad + split;
         const z1 = Math.cos(phase);
-        strandA.push({ x, y: y1, z: z1 });
-        strandB.push({ x, y: y2, z: -z1 });
+        strandA.push({ x, y: y1, z: z1, bubble });
+        strandB.push({ x, y: y2, z: -z1, bubble });
+        rungs.push({ i, x, y1, y2, z: z1, bubble });
+      }
 
-        // Base-pair rungs (A-U lime/pink, G-C teal/sky)
-        const cLeft = i % 2 === 0 ? "#A3E635" : "#2DD4BF";
-        const cRight = i % 2 === 0 ? "#F472B6" : "#38BDF8";
-        const gap = bubble * 18;
-        const midY = (y1 + y2) * 0.5;
-        ctx.lineWidth = 5;
+      // Draw depth-sorted base-pair rungs (A-U lime/pink, G-C teal/sky)
+      const drawRung = (rg) => {
+        const depthAlpha = 0.55 + 0.45 * (0.5 + 0.5 * rg.z);
+        const cLeft = rg.i % 2 === 0 ? "#A3E635" : "#2DD4BF";
+        const cRight = rg.i % 2 === 0 ? "#F472B6" : "#38BDF8";
+        const gap = rg.bubble * 28;
+        const midY = (rg.y1 + rg.y2) * 0.5;
+        const dir = rg.y1 < rg.y2 ? 1 : -1;
+
         ctx.lineCap = "round";
-        ctx.strokeStyle = cLeft;
+        ctx.lineWidth = 7.5;
+        ctx.strokeStyle = withAlpha(cLeft, depthAlpha);
         ctx.beginPath();
-        ctx.moveTo(x, y1);
-        ctx.lineTo(x, midY - (y1 < y2 ? gap : -gap));
+        ctx.moveTo(rg.x, rg.y1);
+        ctx.lineTo(rg.x, midY - dir * gap);
         ctx.stroke();
-        ctx.strokeStyle = cRight;
+
+        ctx.strokeStyle = withAlpha(cRight, depthAlpha);
         ctx.beginPath();
-        ctx.moveTo(x, y2);
-        ctx.lineTo(x, midY + (y1 < y2 ? gap : -gap));
+        ctx.moveTo(rg.x, rg.y2);
+        ctx.lineTo(rg.x, midY + dir * gap);
         ctx.stroke();
+      };
+
+      rungs.filter((r) => r.z < 0).forEach(drawRung);
+
+      // Glowing CRISPR sgRNA guide strand hybridizing inside cleavage bubble
+      if (unzip > 0.08) {
+        const gPts = [];
+        for (let i = 9; i <= 21; i++) {
+          const pt = strandA[i];
+          gPts.push([pt.x, pt.y + 28 * unzip]);
+        }
+        // Hydrogen bond lock ticks between sgRNA and target DNA strand
+        ctx.strokeStyle = withAlpha("#FEF08A", 0.72 * unzip);
+        ctx.lineWidth = 2.6;
+        for (let i = 10; i <= 20; i++) {
+          const pt = strandA[i];
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y + 4);
+          ctx.lineTo(pt.x, pt.y + 26 * unzip);
+          ctx.stroke();
+        }
+        for (const [lw, col] of [
+          [14, withAlpha("#A3E635", 0.34 * unzip)],
+          [6.5, withAlpha("#A3E635", unzip)],
+          [2.4, withAlpha("#ECFCCB", unzip)],
+        ]) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          gPts.forEach(([gx, gy], idx) => (idx === 0 ? ctx.moveTo(gx, gy) : ctx.lineTo(gx, gy)));
+          ctx.stroke();
+        }
       }
 
-      // Guide-RNA locking strand inside Cas9 bubble
-      if (unzip > 0.1) {
-        ctx.strokeStyle = "#A3E635";
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        for (let i = 8; i <= 18; i++) { const pt = strandA[i];
-      if (i === 8) ctx.moveTo(pt.x, pt.y + 18);
-      else ctx.lineTo(pt.x, pt.y + 18); }
-        ctx.stroke();
-      }
+      rungs.filter((r) => r.z >= 0).forEach(drawRung);
 
-      for (const [pts, col] of [[strandA, "#2DD4BF"], [strandB, "#38BDF8"]]) {
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 6.5;
-        ctx.beginPath();
-        pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-        ctx.stroke();
+      // 3D Sugar-Phosphate Backbones with rich bioluminescent rim glow & node spheres
+      for (const [pts, col, hiCol] of [
+        [strandA, "#2DD4BF", "#CCFBF1"],
+        [strandB, "#38BDF8", "#E0F2FE"],
+      ]) {
+        for (const [lw, sCol] of [
+          [16, withAlpha(col, 0.30)],
+          [8.2, col],
+          [2.6, hiCol],
+        ]) {
+          ctx.strokeStyle = sCol;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+          ctx.stroke();
+        }
+
+        // 3D depth-scaled phosphate backbone nodes
+        for (let i = 0; i < pts.length; i += 2) {
+          const pt = pts[i];
+          const nr = 5.5 + 3.2 * (0.5 + 0.5 * pt.z);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, nr, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(pt.x - nr * 0.28, pt.y - nr * 0.28, nr * 0.34, 0, TAU);
+          ctx.fill();
+        }
       }
       ctx.restore();
 
+      // Cleanly offset 18px Dark-Teal HUD Chips (ZERO overlap on Cas9 / 3D helix!)
       const fade = clamp(localT * 2.2, 0, 1);
-      stage.drawChip("CRISPR-Cas9 + sgRNA · TARGETED HELIX UNZIP", W * 0.5, safe.top + 10, {
-        align: "center", bg: "rgba(2, 27, 29, 0.88)", border: "#F472B6", color: "#F472B6", dotColor: "#A3E635", size: 19, alpha: fade,
+      drawBioHudChip(stage, "CRISPR-Cas9 + sgRNA · 3D HELIX CLEAVAGE", W * 0.5, safe.top + 6, {
+        align: "center",
+        dotColor: "#F472B6",
+        alpha: fade,
       });
-      stage.drawChip("COMPLEMENTARY LOCK:  A–U  ·  G–C  ·  PAM 5'-NGG-3'", W * 0.5, floorY - 52, {
-        align: "center", bg: "rgba(2, 27, 29, 0.88)", border: "#A3E635", color: "#FFFFFF", size: isPortrait ? 18 : 19, alpha: fade,
-      });
-    } else {
-      // Act 3: Bioluminescent Y-shaped antibody cascade + clinical thesis lockup
-      const targetX = W * 0.5, targetY = isPortrait ? H * 0.52 : H * 0.55;
-      drawRadialGlow(ctx, targetX, targetY, 170, "#F472B6", 0.32);
 
-      // Spiked viral antigen core being neutralized
+      if (isPortrait) {
+        drawBioHudChip(stage, "sgRNA 20-nt GUIDE LOCK", safe.left + 8, safe.top + 70, {
+          align: "left",
+          dotColor: "#A3E635",
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "Cas9 ENDONUCLEASE COMPLEX", W * 0.5, hudBottomY - 98, {
+          align: "center",
+          dotColor: "#F472B6",
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "COMPLEMENTARY LOCK: A–U · G–C · PAM 5'-NGG-3'", W * 0.5, hudBottomY - 42, {
+          align: "center",
+          dotColor: "#2DD4BF",
+          alpha: fade,
+        });
+      } else {
+        drawBioHudChip(stage, "Cas9 ENDONUCLEASE LOBE", safe.left + 24, safe.top + 70, {
+          align: "left",
+          dotColor: "#F472B6",
+          targetX: cx - 185,
+          targetY: cy - 132,
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "sgRNA 20-nt GUIDE LOCK", safe.right - 24, safe.top + 70, {
+          align: "right",
+          dotColor: "#A3E635",
+          targetX: cx + 175,
+          targetY: cy - 128,
+          alpha: fade,
+        });
+        drawBioHudChip(stage, "COMPLEMENTARY LOCK:  A–U  ·  G–C  ·  PAM 5'-NGG-3'", W * 0.5, hudBottomY - 42, {
+          align: "center",
+          dotColor: "#A3E635",
+          alpha: fade,
+        });
+      }
+    } else {
+      // ACT 3: Scaled-Up Bioluminescent Y-Antibody Cascade + 18px Dark-Teal HUD Chips
+      const targetX = W * 0.5;
+      const targetY = isPortrait ? H * 0.49 : H * 0.51;
+      const agR = isPortrait ? 64 : 72;
+      drawRadialGlow(ctx, targetX, targetY, agR * 3.4, "#F472B6", 0.40);
+
+      // Spiked viral antigen core with bioluminescent rim glow
       ctx.save();
-      ctx.fillStyle = "rgba(244, 114, 182, 0.35)";
-      ctx.strokeStyle = "#F472B6";
-      ctx.lineWidth = 3;
+      ctx.fillStyle = "rgba(244, 114, 182, 0.32)";
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.35)";
+      ctx.lineWidth = 12;
       ctx.beginPath();
-      ctx.arc(targetX, targetY, 44, 0, TAU);
+      ctx.arc(targetX, targetY, agR, 0, TAU);
       ctx.fill();
       ctx.stroke();
-      for (let s = 0; s < 12; s++) {
-        const a = (s / 12) * TAU + t * 0.5;
-      ctx.beginPath();
-      ctx.moveTo(targetX + Math.cos(a) * 44, targetY + Math.sin(a) * 44);
-      ctx.lineTo(targetX + Math.cos(a) * 62, targetY + Math.sin(a) * 62);
+
+      ctx.strokeStyle = "#F472B6";
+      ctx.lineWidth = 3.8;
       ctx.stroke();
+
+      for (let s = 0; s < 14; s++) {
+        const a = (s / 14) * TAU + t * 0.45;
+        const sx1 = targetX + Math.cos(a) * agR;
+        const sy1 = targetY + Math.sin(a) * agR;
+        const sx2 = targetX + Math.cos(a) * (agR + 28);
+        const sy2 = targetY + Math.sin(a) * (agR + 28);
+        ctx.strokeStyle = "#F472B6";
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(sx1, sy1);
+        ctx.lineTo(sx2, sy2);
+        ctx.stroke();
+        ctx.fillStyle = "#FBCFE8";
+        ctx.beginPath();
+        ctx.arc(sx2, sy2, 5.5, 0, TAU);
+        ctx.fill();
       }
       ctx.restore();
 
-      // Swarming Y-shaped IgG antibodies converging onto spikes
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * TAU + t * 0.32;
-      const dist = lerp(240, 92, Easing.easeOutCubic(clamp((localT - (k % 4) * 0.12) / 1.3, 0, 1))) + Math.sin(t * 3 + k) * 6;
-      const ax = targetX + Math.cos(a) * dist;
-      const ay = targetY + Math.sin(a) * dist;
-      drawAntibodyY(ctx, ax, ay, a - Math.PI * 0.5, isPortrait ? 0.95 : 1.1, "#2DD4BF", "#A3E635");
+      // Swarming Y-shaped IgG antibodies (~1.55x scaled up)
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * TAU + t * 0.30;
+        const dist =
+          lerp(isPortrait ? 310 : 355, agR + 68, Easing.easeOutCubic(clamp((localT - (k % 4) * 0.12) / 1.3, 0, 1))) +
+          Math.sin(t * 3 + k) * 7;
+        const ax = targetX + Math.cos(a) * dist;
+        const ay = targetY + Math.sin(a) * dist;
+        drawAntibodyY(ctx, ax, ay, a - Math.PI * 0.5, isPortrait ? 1.42 : 1.62, "#2DD4BF", "#A3E635");
       }
 
       const fade = Easing.easeOutCubic(clamp(localT / 0.75, 0, 1));
-      const headY = isPortrait ? safe.top + 68 : safe.top + 56;
+      const headY = isPortrait ? safe.top + 54 : safe.top + 46;
       stage.drawText("Programmable Medicine at Nanoscale.", W * 0.5, headY, {
-        size: isPortrait ? 50 : 64, weight: 900, letterSpacing: -1.7, color: "#FFFFFF",
-        shadowBlur: 20, shadowColor: "rgba(0,0,0,0.85)", align: "center", maxWidth: safe.w - 28, alpha: fade, role: "headline"
+        size: isPortrait ? 50 : 66,
+        weight: 900,
+        letterSpacing: -1.7,
+        color: "#FFFFFF",
+        shadowBlur: 22,
+        shadowColor: "rgba(0, 8, 10, 0.9)",
+        align: "center",
+        maxWidth: safe.w - 28,
+        alpha: fade,
+        role: "headline",
       });
-      stage.drawText("Confocal Molecular Visualization · 100% Deterministic Canvas", W * 0.5, headY + 62, {
-        size: isPortrait ? 21 : 24, weight: 600, color: "#2DD4BF", align: "center", maxWidth: safe.w - 36, alpha: fade,
+      stage.drawText("Confocal Molecular Visualization · 100% Deterministic Canvas", W * 0.5, headY + 58, {
+        size: isPortrait ? 21 : 24,
+        weight: 600,
+        color: "#2DD4BF",
+        align: "center",
+        maxWidth: safe.w - 36,
+        alpha: fade,
       });
 
-      const pills = ["99.4% On-Target Edit", "LNP Diameter 72 nm", "IgG Neutralizing Cascade"];
-      pills.forEach((lbl, idx) => {
-        stage.drawChip(lbl, isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 320, isPortrait ? floorY - 168 + idx * 54 : floorY - 54, {
-          align: "center", bg: "rgba(2, 27, 29, 0.88)", border: idx === 0 ? "#A3E635" : "#2DD4BF",
-          color: "#FFFFFF", size: 19, alpha: fade
-        });
+      const pills = [
+        { lbl: "99.4% ON-TARGET EDIT", dot: "#A3E635" },
+        { lbl: "LNP DIAMETER · 80 nm", dot: "#F472B6" },
+        { lbl: "IgG NEUTRALIZING CASCADE", dot: "#2DD4BF" },
+      ];
+      pills.forEach((item, idx) => {
+        drawBioHudChip(
+          stage,
+          item.lbl,
+          isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 435,
+          isPortrait ? hudBottomY - 156 + idx * 57 : hudBottomY - 42,
+          {
+            align: "center",
+            dotColor: item.dot,
+            alpha: fade,
+          }
+        );
       });
     }
 
-    drawCinemaAtmosphere(stage, t, { vignette: 0.46 });
+    drawCinemaAtmosphere(stage, t, { vignette: 0.44 });
     drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow");
     drawCutTransition(stage, t, [5.0, 10.0, 15.0], "iris", { color: "#010E10", window: 0.24 });
   });

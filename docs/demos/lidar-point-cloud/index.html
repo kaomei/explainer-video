@@ -60,7 +60,7 @@
   const ptAnomaly = new Uint8Array(TOTAL_POINTS);
 
   const rng = createRng(1307);
-  const ANOMALY_POS = new THREE.Vector3(2.1, 2.32, 0.62);
+  const ANOMALY_POS = new THREE.Vector3(2.1, 2.02, 0.62);
 
   function riverCenterX(z) {
     return Math.sin(z * 0.22) * 1.35 + Math.cos(z * 0.11) * 0.42;
@@ -102,49 +102,49 @@
     cursor++;
   }
 
-  // 1. Canyon Cliff & Rim Terrain (11,200 pts)
-  while (cursor < 11200) {
+  // 1. Canyon Cliff & Rim Terrain (9,400 pts)
+  while (cursor < 9400) {
     const x = (rng() * 2 - 1) * 11.6;
-      const z = (rng() * 2 - 1) * 13.2;
-      const y = canyonHeight(x, z) + (rng() - 0.5) * 0.06;
-      pushPoint(x, y, z, 0.95);
-  }
-
-  // 2. Winding Riverbed LiDAR Returns (1,800 pts -> 13,000)
-  while (cursor < 13000) {
     const z = (rng() * 2 - 1) * 13.2;
-      const x = riverCenterX(z) + (rng() * 2 - 1) * 1.18;
-      const y = -2.2 + noise2D(x * 2.1, z * 1.4, 55) * 0.05;
-      pushPoint(x, y, z, 1.12);
+    const y = canyonHeight(x, z) + (rng() - 0.5) * 0.06;
+    pushPoint(x, y, z, 0.92);
   }
 
-  // 3. Suspension Bridge Deck, Stiffening Truss & Twin H-Towers (2,800 pts -> 15,800)
-  const deckY = (x) => 1.32 + 0.18 * Math.cos((x / 7.8) * Math.PI * 0.5);
-  while (cursor < 14500) {
-    const x = (rng() * 2 - 1) * 7.6;
-      const side = rng() > 0.35;
-      const z = side ? (rng() > 0.5 ? 0.62 : -0.62) + (rng() - 0.5) * 0.04 : (rng() * 2 - 1) * 0.62;
-      const y = deckY(x) + (side ? (rng() - 0.4) * 0.32 : (rng() - 0.5) * 0.04);
-      pushPoint(x, y, z, 1.18);
+  // 2. Winding Riverbed LiDAR Returns (1,600 pts -> 11,000)
+  while (cursor < 11000) {
+    const z = (rng() * 2 - 1) * 13.2;
+    const x = riverCenterX(z) + (rng() * 2 - 1) * 1.18;
+    const y = -2.2 + noise2D(x * 2.1, z * 1.4, 55) * 0.05;
+    pushPoint(x, y, z, 1.12);
   }
-  while (cursor < 15800) {
+
+  // 3. Suspension Bridge Deck, Stiffening Truss & Twin H-Towers (4,000 pts -> 15,000)
+  const deckY = (x) => 1.32 + 0.18 * Math.cos((x / 7.8) * Math.PI * 0.5);
+  while (cursor < 13200) {
+    const x = (rng() * 2 - 1) * 7.6;
+    const side = rng() > 0.32;
+    const z = side ? (rng() > 0.5 ? 0.62 : -0.62) + (rng() - 0.5) * 0.04 : (rng() * 2 - 1) * 0.62;
+    const y = deckY(x) + (side ? (rng() - 0.4) * 0.32 : (rng() - 0.5) * 0.04);
+    pushPoint(x, y, z, 1.24);
+  }
+  while (cursor < 15000) {
     const tx = rng() > 0.5 ? 4.2 : -4.2;
-    const isBrace = rng() < 0.22;
+    const isBrace = rng() < 0.24;
     if (isBrace) {
       const by = [0.55, 2.25, 4.05][Math.floor(rng() * 3)];
-      pushPoint(tx + (rng() - 0.5) * 0.16, by + (rng() - 0.5) * 0.12, (rng() * 2 - 1) * 0.64, 1.22);
+      pushPoint(tx + (rng() - 0.5) * 0.15, by + (rng() - 0.5) * 0.10, (rng() * 2 - 1) * 0.64, 1.28);
     } else {
       const tz = rng() > 0.5 ? 0.62 : -0.62;
       const ty = lerp(-0.95, 4.38, rng());
-      pushPoint(tx + (rng() - 0.5) * 0.18, ty, tz + (rng() - 0.5) * 0.18, 1.22);
+      pushPoint(tx + (rng() - 0.5) * 0.16, ty, tz + (rng() - 0.5) * 0.16, 1.28);
     }
   }
 
-  // 4. Parabolic Catenary Main Cables & Vertical Suspender Hangers (2,200 pts -> 18,000)
+  // 4. Parabolic Catenary Main Cables & Vertical Suspender Hangers (3,000 pts -> 18,000)
   function cableY(x) {
     const ax = Math.abs(x);
-      if (ax <= 4.2) return 1.66 + (4.36 - 1.66) * (ax / 4.2) ** 2;
-      return lerp(4.36, 1.5, clamp((ax - 4.2) / 3.4, 0, 1));
+    if (ax <= 4.2) return 1.66 + (4.36 - 1.66) * (ax / 4.2) ** 2;
+    return lerp(4.36, 1.5, clamp((ax - 4.2) / 3.4, 0, 1));
   }
   const hangerXs = [];
   for (let hx = -7.14; hx <= 7.15; hx += 0.42) {
@@ -152,13 +152,13 @@
   }
   while (cursor < TOTAL_POINTS) {
     const zSide = rng() > 0.5 ? 0.62 : -0.62;
-    if (rng() < 0.56) {
+    if (rng() < 0.58) {
       const x = (rng() * 2 - 1) * 7.6;
-      pushPoint(x, cableY(x) + (rng() - 0.5) * 0.04, zSide + (rng() - 0.5) * 0.04, 1.28);
+      pushPoint(x, cableY(x) + (rng() - 0.5) * 0.035, zSide + (rng() - 0.5) * 0.035, 1.32);
     } else {
       const hx = hangerXs[Math.floor(rng() * hangerXs.length)];
       const y = lerp(deckY(hx), cableY(hx), rng());
-      pushPoint(hx + (rng() - 0.5) * 0.025, y, zSide + (rng() - 0.5) * 0.025, 1.15);
+      pushPoint(hx + (rng() - 0.5) * 0.022, y, zSide + (rng() - 0.5) * 0.022, 1.20);
     }
   }
 
@@ -188,25 +188,53 @@
   three.scene.add(scanRing);
 
   // Act 2/3 Structural Anomaly 3D Wireframe Bounding Box (#F43F5E)
-  const anomalyBox = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.38, 1.65, 0.92)),
+  const anomalyBox = new THREE.Group();
+  const anomalyEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(1.26, 1.42, 0.78)),
     new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0 })
   );
+  const anomalyVolume = new THREE.Mesh(
+    new THREE.BoxGeometry(1.26, 1.42, 0.78),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  anomalyBox.add(anomalyEdges, anomalyVolume);
   anomalyBox.position.copy(ANOMALY_POS);
   three.scene.add(anomalyBox);
 
-  function drawTargetReticle(ctx, pt, toX, toY, color) {
+  function drawTargetReticle(ctx, pt, toX, toY, color, fromTop = false) {
     ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.2;
-      const s = 18;
-      ctx.strokeRect(pt.x - s, pt.y - s, s * 2, s * 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.0;
+    const s = 18;
+    const cLen = 8;
+    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const cx = pt.x + dx * s;
+      const cy = pt.y + dy * s;
       ctx.beginPath();
-      ctx.moveTo(pt.x + s, pt.y);
-      ctx.lineTo(lerp(pt.x + s, toX, 0.45), toY);
-      ctx.lineTo(toX, toY);
+      ctx.moveTo(cx - dx * cLen, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy - dy * cLen);
       ctx.stroke();
-      ctx.restore();
+    }
+    ctx.strokeStyle = withAlpha(color, 0.35);
+    ctx.lineWidth = 1.1;
+    ctx.strokeRect(pt.x - s, pt.y - s, s * 2, s * 2);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    if (fromTop) {
+      ctx.moveTo(pt.x, pt.y - s);
+      ctx.lineTo(lerp(pt.x, toX, 0.35), lerp(pt.y - s, toY, 0.65));
+      ctx.lineTo(toX, toY);
+    } else {
+      const startX = toX >= pt.x ? pt.x + s : pt.x - s;
+      ctx.moveTo(startX, pt.y - 4);
+      ctx.lineTo(lerp(startX, toX, 0.48), toY);
+      ctx.lineTo(toX, toY);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   stage.start((t) => {
@@ -215,6 +243,33 @@
 
     stage.wrapper.style.background =
       "radial-gradient(circle at 50% 45%, #061523 0%, #02060B 68%, #010306 100%)";
+
+    // 4-Act Camera Choreography
+    const zPull = isPortrait ? 3.8 : 0;
+    if (act === 0) {
+      three.camera.position.set(lerp(-5.8, -3.2, p), lerp(5.4, 3.8, p), lerp(11.5, 9.2, p) + zPull);
+      three.camera.lookAt(0, 0.85, 0);
+    } else if (act === 1) {
+      const e = Easing.easeInOutCubic(p);
+      const camX = lerp(-2.4, 1.1, e);
+      const camY = lerp(3.25, 2.65, p) + Math.sin(t * 2.2) * 0.05;
+      three.camera.position.set(camX, camY, isPortrait ? 15.2 : 6.2);
+      three.camera.lookAt(lerp(0.2, 1.6, e), 1.85, 0);
+    } else if (act === 2) {
+      const e = Easing.easeInOutCubic(p);
+      if (isPortrait) {
+        three.camera.position.set(lerp(-7.6, -5.6, e), lerp(4.1, 4.5, e), lerp(18.2, 17.0, e));
+        three.camera.lookAt(lerp(-0.35, -0.10, e), 1.85, 0);
+      } else {
+        three.camera.position.set(lerp(-1.4, 1.2, e), lerp(2.75, 3.25, e), lerp(9.4, 8.5, e));
+        three.camera.lookAt(lerp(0.35, 0.85, e), 1.95, 0);
+      }
+    } else {
+      const orbit = -0.35 + localT * 0.22;
+      const rad = 11.4 + zPull;
+      three.camera.position.set(Math.sin(orbit) * rad, lerp(4.8, 6.2, clamp(localT / 1.5, 0, 1)), Math.cos(orbit) * rad);
+      three.camera.lookAt(0, 0.9, 0);
+    }
 
     // Update 18,000-point dynamic LiDAR scan wave & anomaly highlight
     const revealR = act === 0 ? lerp(0.3, 17.5, Easing.easeOutQuad(clamp(localT / 4.25, 0, 1))) : 99;
@@ -225,19 +280,23 @@
     for (let i = 0; i < TOTAL_POINTS; i++) {
       const r = ptRadial[i];
       const i3 = i * 3;
-      if (r > revealR + 0.55) { colors[i3] = 0;
-      colors[i3 + 1] = 0;
-      colors[i3 + 2] = 0;
-      continue; }
+      if (r > revealR + 0.55) {
+        colors[i3] = 0;
+        colors[i3 + 1] = 0;
+        colors[i3 + 2] = 0;
+        continue;
+      }
       const waveGlow = Math.max(0, 1 - Math.abs(r - pulseR) / 0.95);
       let cr = baseColors[i3] + waveGlow * 0.55;
       let cg = baseColors[i3 + 1] + waveGlow * 0.85;
       let cb = baseColors[i3 + 2] + waveGlow * 0.95;
 
-      if (showAnomaly > 0 && ptAnomaly[i] === 1) { const k = showAnomaly * anomPulse;
-      cr = lerp(cr, 1.0, k);
-      cg = lerp(cg, 0.22, k);
-      cb = lerp(cb, 0.36, k); }
+      if (showAnomaly > 0 && ptAnomaly[i] === 1) {
+        const k = showAnomaly * anomPulse;
+        cr = lerp(cr, 1.0, k);
+        cg = lerp(cg, 0.22, k);
+        cb = lerp(cb, 0.36, k);
+      }
       colors[i3] = Math.min(1, cr);
       colors[i3 + 1] = Math.min(1, cg);
       colors[i3 + 2] = Math.min(1, cb);
@@ -245,98 +304,90 @@
     colorAttr.needsUpdate = true;
 
     scanRing.scale.setScalar(Math.max(0.2, pulseR));
-    scanRing.material.opacity = act === 1 ? 0.22 : 0.62;
-    anomalyBox.material.opacity = showAnomaly * (0.65 + 0.35 * Math.sin(t * 8));
-    anomalyBox.scale.setScalar(1 + 0.04 * Math.sin(t * 6));
-
-    // 4-Act Camera Choreography
-    const zPull = isPortrait ? 3.2 : 0;
-    if (act === 0) {
-      // Dramatic canyon scan reveal
-      three.camera.position.set(lerp(-5.8, -3.2, p), lerp(5.4, 3.8, p), lerp(11.5, 9.2, p) + zPull);
-      three.camera.lookAt(0, 0.8, 0);
-    } else if (act === 1) {
-      // Low helicopter fly-through skimming alongside suspension bridge & catenary cables
-      const camX = lerp(-6.2, 1.8, Easing.easeInOutCubic(p));
-      const camY = lerp(2.65, 2.2, p) + Math.sin(t * 2.2) * 0.06;
-      three.camera.position.set(camX, camY, (isPortrait ? 4.1 : 2.35));
-      three.camera.lookAt(camX + 4.8, 2.05, 0);
-    } else if (act === 2) {
-      // Orbit lock onto East suspender cable anomaly (#F43F5E)
-      const ang = lerp(-0.35, 0.38, Easing.easeInOutCubic(p));
-      const dist = (isPortrait ? 5.6 : 3.85);
-      three.camera.position.set(
-        ANOMALY_POS.x + Math.sin(ang) * dist,
-        ANOMALY_POS.y + 0.55,
-        ANOMALY_POS.z + Math.cos(ang) * dist
-      );
-      three.camera.lookAt(ANOMALY_POS.x, ANOMALY_POS.y + 0.15, ANOMALY_POS.z);
-    } else {
-      // High-altitude orbital digital-twin survey overview
-      const orbit = -0.35 + localT * 0.22;
-      const rad = 11.4 + zPull;
-      three.camera.position.set(Math.sin(orbit) * rad, lerp(4.8, 6.2, clamp(localT / 1.5, 0, 1)), Math.cos(orbit) * rad);
-      three.camera.lookAt(0, 0.9, 0);
-    }
+    scanRing.material.opacity = act === 1 ? 0.24 : 0.58;
+    anomalyEdges.material.opacity = showAnomaly * (0.75 + 0.25 * Math.sin(t * 8));
+    anomalyVolume.material.opacity = showAnomaly * (0.10 + 0.05 * Math.sin(t * 8));
+    anomalyBox.scale.setScalar(1 + 0.035 * Math.sin(t * 6));
 
     three.render();
 
     // 2D LiDAR Sensor HUD, Elevation Heatmap Scale & Anomaly Callouts
     if (act === 0) {
       const scannedPts = Math.min(18000, Math.round(clamp(localT / 3.8, 0.08, 1) * 18000));
-      const chipY = safe.top + 8;
+      const chipY = safe.top + 18;
       stage.drawChip(`LIDAR PULSE ACTIVE · ${scannedPts.toLocaleString()} / 18,000 PTS`, W * 0.5, chipY, {
-        align: "center", bg: "rgba(2, 6, 11, 0.88)", border: "#06B6D4", color: "#67E8F9", dotColor: "#10B981", size: isPortrait ? 19 : 18,
+        align: "center", bg: "rgba(2, 8, 16, 0.90)", border: "#06B6D4", color: "#67E8F9", dotColor: "#10B981", size: isPortrait ? 19 : 18,
         family: "ui-monospace, Menlo, monospace"
       });
-      stage.drawText("3D LiDAR Point-Cloud Survey", W * 0.5, chipY + (isPortrait ? 108 : 112), {
+      stage.drawText("3D LiDAR Point-Cloud Survey", W * 0.5, chipY + (isPortrait ? 104 : 108), {
         size: isPortrait ? 54 : 66, weight: 900, letterSpacing: -1.8, color: "#F8FAFC",
         align: "center", maxWidth: safe.w - 28, alpha: clamp(localT * 2.0, 0, 1), role: "headline"
       });
     } else if (act === 1) {
-      // Elevation Heatmap Legend Bar (-40m teal -> +120m gold)
-      const barW = isPortrait ? safe.w - 24 : 520;
-      const barH = 98;
-      const barX = isPortrait ? W * 0.5 - barW * 0.5 : safe.left;
-      const barY = safe.top + 12;
+      // Elevation Heatmap Legend Bar comfortably inside safe.top + 16 with zero top-edge crowding
+      const barW = isPortrait ? safe.w - 16 : 540;
+      const barH = 108;
+      const barX = isPortrait ? W * 0.5 - barW * 0.5 : safe.left + 8;
+      const barY = safe.top + 22;
       drawCard(ctx, barX, barY, barW, barH, {
-        radius: 12, fill: "rgba(2, 8, 16, 0.88)", stroke: "rgba(6, 182, 212, 0.5)",
+        radius: 14, fill: "rgba(2, 8, 16, 0.90)", stroke: "rgba(6, 182, 212, 0.55)", accentTop: "#06B6D4",
       });
-      stage.drawText("ELEVATION HEATMAP · HELICOPTER PASS", barX + 20, barY + 32, {
-        size: 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#67E8F9", maxWidth: barW - 40,
+      stage.drawText("ELEVATION HEATMAP · HELICOPTER PASS", barX + 22, barY + 36, {
+        size: 17, weight: 800, family: "ui-monospace, Menlo, monospace", color: "#67E8F9", maxWidth: barW - 44,
       });
-      const grad = ctx.createLinearGradient(barX + 20, 0, barX + barW - 20, 0);
+      const grad = ctx.createLinearGradient(barX + 22, 0, barX + barW - 22, 0);
       grad.addColorStop(0, "#06B6D4");
       grad.addColorStop(0.5, "#10B981");
       grad.addColorStop(1, "#FACC15");
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(barX + 22, barY + 50, barW - 44, 14, 7);
       ctx.fillStyle = grad;
-      ctx.fillRect(barX + 20, barY + 46, barW - 40, 14);
-      stage.drawText("-40m RIVERBED", barX + 20, barY + 84, {
+      ctx.fill();
+      ctx.restore();
+      stage.drawText("-40m RIVERBED", barX + 22, barY + 90, {
         size: 16, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#06B6D4",
       });
-      stage.drawText("+120m TOWER CREST", barX + barW - 20, barY + 84, {
+      stage.drawText("+35m DECK", barX + barW * 0.5, barY + 90, {
+        size: 16, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#10B981", align: "center",
+      });
+      stage.drawText("+120m TOWER CREST", barX + barW - 22, barY + 90, {
         size: 16, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#FACC15", align: "right",
       });
     } else if (act === 2) {
-      const pt = three.project(ANOMALY_POS);
-      const cardW = isPortrait ? safe.w - 20 : 500;
-      const cardH = 128;
-      const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
-      const cardY = safe.top + 16;
+      if (!isPortrait) {
+        stage.drawChip("STRUCTURAL DIFF LOCK · SUSPENSION SPAN", safe.left + 8, safe.top + 22, {
+          bg: "rgba(12, 5, 12, 0.90)", border: "#F43F5E", color: "#FDA4AF", dotColor: "#F43F5E", size: 18,
+          family: "ui-monospace, Menlo, monospace",
+        });
+      }
 
-      drawTargetReticle(ctx, pt, isPortrait ? W * 0.5 : cardX, cardY + cardH * 0.5, "#F43F5E");
+      const pt = three.project(ANOMALY_POS);
+      const cardW = isPortrait ? safe.w - 16 : 515;
+      const cardH = 132;
+      const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
+      const cardY = safe.top + 20;
+
+      drawTargetReticle(
+        ctx,
+        pt,
+        isPortrait ? clamp(pt.x, cardX + 60, cardX + cardW - 60) : cardX,
+        isPortrait ? cardY + cardH : cardY + cardH * 0.55,
+        "#F43F5E",
+        isPortrait
+      );
       drawCard(ctx, cardX, cardY, cardW, cardH, {
-        radius: 12, fill: "rgba(15, 4, 10, 0.9)", stroke: "#F43F5E", strokeWidth: 2, accentTop: "#F43F5E",
+        radius: 14, fill: "rgba(14, 4, 11, 0.92)", stroke: "#F43F5E", strokeWidth: 2, accentTop: "#F43F5E",
       });
-      stage.drawText("STRESS DELTA +0.4mm", cardX + 22, cardY + 52, {
+      stage.drawText("STRESS DELTA +0.4mm", cardX + 24, cardY + 54, {
         size: isPortrait ? 30 : 32, weight: 900, family: "ui-monospace, Menlo, monospace",
-        color: "#FDA4AF", maxWidth: cardW - 44
+        color: "#FDA4AF", maxWidth: cardW - 48
       });
-      stage.drawText("HANGER NODE E-05 · TENSION VARIANCE FLAGGED", cardX + 22, cardY + 95, {
-        size: 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#F8FAFC", maxWidth: cardW - 44,
+      stage.drawText("HANGER NODE E-05 · TENSION VARIANCE FLAGGED", cardX + 24, cardY + 98, {
+        size: 17, weight: 700, family: "ui-monospace, Menlo, monospace", color: "#F8FAFC", maxWidth: cardW - 48,
       });
     } else {
-      const topY = safe.top + 12;
+      const topY = safe.top + 18;
       stage.drawText("Sub-Millimeter 3D Digital Twin.", W * 0.5, topY + 46, {
         size: isPortrait ? 50 : 62, weight: 900, letterSpacing: -1.6, color: "#F8FAFC",
         align: "center", maxWidth: safe.w - 28, role: "headline"
@@ -348,9 +399,9 @@
       ];
       summary.forEach((it, idx) => {
         const cx = isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 430;
-        const cy = isPortrait ? topY + 94 + idx * 56 : topY + 92;
+        const cy = isPortrait ? topY + 92 + idx * 54 : topY + 92;
         stage.drawChip(it.label, cx, cy, {
-          align: "center", bg: "rgba(2, 8, 16, 0.9)", border: it.border, color: "#F8FAFC", dotColor: it.dot, size: isPortrait ? 18 : 17,
+          align: "center", bg: "rgba(2, 8, 16, 0.90)", border: it.border, color: "#F8FAFC", dotColor: it.dot, size: isPortrait ? 18 : 17,
           family: "ui-monospace, Menlo, monospace"
         });
       });

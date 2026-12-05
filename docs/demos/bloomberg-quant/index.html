@@ -32,12 +32,32 @@
     { t: 10.5, sfx: "riser" }, { t: 12.2, sfx: "impact" }, { t: 15.0, sfx: "shutter" }, { t: 16.2, sfx: "chime" },
   ];
 
-  const PAL = { bg: "#05080D", amber: "#F59E0B", emerald: "#10B981", red: "#EF4444", cyan: "#38BDF8", muted: "#94A3B8", white: "#F8FAFC" };
-  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
+  // High-luminance institutional quant palette (#E2E8F0 / #38BDF8 / #34D399 / #FB7185 / #FBBF24)
+  const PAL = {
+    bg: "#050911",
+    pane: "rgba(9, 16, 28, 0.94)",
+    amber: "#FBBF24",
+    amberPale: "#FEF08A",
+    emerald: "#34D399",
+    emeraldPale: "#A7F3D0",
+    red: "#FB7185",
+    redPale: "#FECDD3",
+    cyan: "#38BDF8",
+    cyanPale: "#BAE6FD",
+    silver: "#E2E8F0",
+    white: "#F8FAFC",
+  };
+  const MONO = 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, monospace';
+  const SANS = 'Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
 
   const stage = new ExplainerStage({
-    id: "bloomberg-quant", title: "Inside a Multi-Billion Quantitative Gamma Squeeze",
-    duration: DURATION, fps: 30, bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+    id: "bloomberg-quant",
+    title: "Inside a Multi-Billion Quantitative Gamma Squeeze",
+    duration: DURATION,
+    fps: 30,
+    bg: PAL.bg,
+    captions: CAPTIONS,
+    events: EVENTS,
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "cyber_grid";
@@ -61,43 +81,68 @@
   const EQUITY_CURVE = [100, 102.4, 104.1, 103.6, 107.2, 110.5, 112.9, 112.1, 116.8, 120.4, 124.2, 128.4];
 
   const TICKERS = [
-    { sym: "NVDA", px: "142.86", chg: "+4.82%", up: true }, { sym: "SPX", px: "5,942.10", chg: "+1.14%", up: true },
-    { sym: "US10Y", px: "4.184%", chg: "-6.2bp", up: false }, { sym: "DXY", px: "103.42", chg: "-0.38%", up: false },
-    { sym: "VIX", px: "13.85", chg: "-8.40%", up: false }, { sym: "NDX", px: "21,180", chg: "+1.68%", up: true },
-    { sym: "XAU", px: "2,748.5", chg: "+0.92%", up: true }, { sym: "BTC", px: "96,420", chg: "+3.45%", up: true },
+    { sym: "NVDA", px: "142.86", chg: "+4.82%", up: true },
+    { sym: "SPX", px: "5,942.10", chg: "+1.14%", up: true },
+    { sym: "US10Y", px: "4.184%", chg: "-6.2bp", up: false },
+    { sym: "DXY", px: "103.42", chg: "-0.38%", up: false },
+    { sym: "VIX", px: "13.85", chg: "-8.40%", up: false },
+    { sym: "NDX", px: "21,180", chg: "+1.68%", up: true },
+    { sym: "XAU", px: "2,748.5", chg: "+0.92%", up: true },
+    { sym: "BTC", px: "96,420", chg: "+3.45%", up: true },
   ];
 
   function drawTerminalPane(ctx, x, y, w, h, code, title, accent = PAL.amber, alpha = 1) {
-    const hh = 34;
+    const hh = 40;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = "rgba(9, 15, 24, 0.92)";
+    ctx.fillStyle = PAL.pane;
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = withAlpha(accent, 0.48);
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = withAlpha(accent, 0.58);
+    ctx.lineWidth = 1.6;
     ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = withAlpha(accent, 0.16);
+    ctx.fillStyle = withAlpha(accent, 0.20);
     ctx.fillRect(x, y, w, hh);
     ctx.fillStyle = accent;
-    ctx.fillRect(x, y, 54, hh);
+    ctx.fillRect(x, y, 60, hh);
     ctx.restore();
 
-    stage.drawText(code, x + 27, y + hh * 0.5, {
-      size: 16, weight: 900, family: MONO, color: PAL.bg, align: "center", baseline: "middle", alpha, decorative: true,
+    stage.drawText(code, x + 30, y + hh * 0.5, {
+      size: 17, weight: 900, family: MONO, color: PAL.bg, align: "center", baseline: "middle", alpha, decorative: true,
     });
-    stage.drawText(title, x + 66, y + hh * 0.5, {
-      size: 16, weight: 800, family: MONO, color: accent, baseline: "middle", maxWidth: w - 80, alpha,
+    stage.drawText(title, x + 74, y + hh * 0.5, {
+      size: stage.isPortrait ? 17 : 18, weight: 800, family: SANS, color: PAL.white, baseline: "middle", maxWidth: w - 90, alpha,
     });
-    return { cx: x + 16, cy: y + hh + 14, cw: w - 32, ch: h - hh - 26 };
+    return { cx: x + 18, cy: y + hh + 14, cw: w - 36, ch: h - hh - 26 };
+  }
+
+  // Right-side price / yield / vol axis ticks with high-contrast #E2E8F0 labels
+  function drawRightAxisTicks(ctx, stage, plotBox, axisX, ticks, alpha = 1) {
+    ticks.forEach((tk) => {
+      const gy = plotBox.y + (1 - tk.f) * plotBox.h;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.14)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(plotBox.x, gy);
+      ctx.lineTo(plotBox.x + plotBox.w, gy);
+      ctx.stroke();
+      ctx.restore();
+
+      stage.drawText(tk.lbl, axisX, gy, {
+        size: 15.5, weight: 800, family: MONO, color: tk.col || PAL.silver, align: "right", baseline: "middle", alpha,
+      });
+    });
   }
 
   function drawTopChrome(ctx, W, isPortrait, safe, t, act) {
-    const tapeY = isPortrait ? 68 : 14;
-    const tapeH = 34;
+    const tapeY = isPortrait ? 38 : 14;
+    const tapeH = 38;
     ctx.save();
-    ctx.fillStyle = "#0A101A";
+    ctx.fillStyle = "#0A1322";
     ctx.fillRect(0, tapeY, W, tapeH);
-    ctx.strokeStyle = withAlpha(PAL.amber, 0.42);
+    ctx.strokeStyle = withAlpha(PAL.amber, 0.55);
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(0, tapeY + tapeH);
     ctx.lineTo(W, tapeY + tapeH);
@@ -106,26 +151,31 @@
     ctx.rect(0, tapeY, W, tapeH);
     ctx.clip();
 
-    const slotW = 245;
+    const slotW = 282;
     const cycleW = slotW * TICKERS.length;
-    const scrollX = -((t * 115) % cycleW);
+    const scrollX = -((t * 112) % cycleW);
     for (let rep = 0; rep < 3; rep++) {
       TICKERS.forEach((tk, i) => {
-        const tx = scrollX + rep * cycleW + i * slotW + 18;
+        const tx = scrollX + rep * cycleW + i * slotW + 20;
         if (tx < -slotW || tx > W + 40) return;
-        stage.drawText(`${tk.sym} ${tk.px} ${tk.chg}`, tx, tapeY + tapeH * 0.5, {
-          size: 16, weight: 700, family: MONO, color: tk.up ? PAL.emerald : PAL.red, baseline: "middle", decorative: true,
+        const symStr = `${tk.sym} ${tk.px} `;
+        const m = stage.drawText(symStr, tx, tapeY + tapeH * 0.5 + 0.5, {
+          size: 17, weight: 800, family: MONO, color: PAL.silver, baseline: "middle", decorative: true,
+        });
+        stage.drawText(tk.chg, tx + m.width + 4, tapeY + tapeH * 0.5 + 0.5, {
+          size: 17, weight: 900, family: MONO, color: tk.up ? PAL.emerald : PAL.red, baseline: "middle", decorative: true,
         });
       });
     }
     ctx.restore();
 
-    const cmdY = isPortrait ? safe.top + 8 : 62;
-    const cmdH = 38;
+    const cmdY = isPortrait ? 88 : 62;
+    const cmdH = 42;
     ctx.save();
-    ctx.fillStyle = "rgba(245, 158, 11, 0.12)";
+    ctx.fillStyle = "rgba(251, 191, 36, 0.14)";
     ctx.fillRect(safe.left, cmdY, safe.w, cmdH);
-    ctx.strokeStyle = withAlpha(PAL.amber, 0.55);
+    ctx.strokeStyle = withAlpha(PAL.amber, 0.65);
+    ctx.lineWidth = 1.5;
     ctx.strokeRect(safe.left, cmdY, safe.w, cmdH);
     ctx.restore();
 
@@ -135,17 +185,17 @@
       "GEX<GO> · DEALER GAMMA",
       "PORT<GO> · ALPHA ATTRIBUTION",
     ];
-    stage.drawText(cmds[act], safe.left + 14, cmdY + cmdH * 0.5, {
-      size: isPortrait ? 18 : 17, weight: 800, family: MONO, color: PAL.amber, baseline: "middle", maxWidth: safe.w * 0.65,
+    stage.drawText(cmds[act], safe.left + 16, cmdY + cmdH * 0.5 + 0.5, {
+      size: isPortrait ? 18 : 18.5, weight: 900, family: MONO, color: PAL.amber, baseline: "middle", maxWidth: safe.w * 0.62,
     });
     const utcSec = (14 * 3600 + 30 * 60 + Math.floor(t * 17)) % 86400;
     const hh = String(Math.floor(utcSec / 3600)).padStart(2, "0");
     const mm = String(Math.floor((utcSec % 3600) / 60)).padStart(2, "0");
     const ss = String(utcSec % 60).padStart(2, "0");
-    stage.drawText(`NY4 · ${hh}:${mm}:${ss}`, safe.right - 14, cmdY + cmdH * 0.5, {
-      size: isPortrait ? 17 : 16, weight: 700, family: MONO, color: PAL.cyan, align: "right", baseline: "middle", maxWidth: safe.w * 0.3,
+    stage.drawText(`NY4 · ${hh}:${mm}:${ss}`, safe.right - 16, cmdY + cmdH * 0.5 + 0.5, {
+      size: isPortrait ? 17.5 : 18, weight: 800, family: MONO, color: PAL.cyan, align: "right", baseline: "middle", maxWidth: safe.w * 0.34,
     });
-    return cmdY + cmdH + 18;
+    return cmdY + cmdH + 16;
   }
 
   stage.start((t) => {
@@ -155,95 +205,148 @@
     ctx.fillStyle = PAL.bg;
     ctx.fillRect(0, 0, W, H);
     drawTechGrid(ctx, W, H, {
-      spacing: 48, minor: "rgba(245, 158, 11, 0.03)", major: "rgba(56, 189, 248, 0.07)", offsetX: -t * 8,
+      spacing: 48, minor: "rgba(251, 191, 36, 0.035)", major: "rgba(56, 189, 248, 0.08)", offsetX: -t * 8,
     });
 
     const workTop = drawTopChrome(ctx, W, isPortrait, safe, t, act);
-    const workBot = isPortrait ? H - 310 : H - 134;
+    // Strictly above bottom caption safe zone (854 < 864 on 16:9, 1484 < 1497 on 9:16)
+    const workBot = isPortrait ? 1484 : 854;
     const workH = workBot - workTop;
 
-    // ACT 0: 4-QUADRANT INSTITUTIONAL TERMINAL BOOT
+    // ACT 0: 4-QUADRANT INSTITUTIONAL TERMINAL BOOT + CRISP PRICE AXIS LABELS
     if (act === 0) {
-      const zoom = 1 + 0.04 * Easing.easeInOutCubic(clamp((localT - 3.2) / 1.8, 0, 1));
-      stage.useCamera({ zoom, x: isPortrait ? 0 : -18 * (zoom - 1) * 10, t }, () => {
+      const zoom = 1 + 0.016 * Easing.easeInOutCubic(clamp((localT - 3.1) / 1.9, 0, 1));
+      stage.useCamera({ zoom, t }, () => {
         const gap = 16;
         const pw = (safe.w - gap) * 0.5;
         const ph = (workH - gap) * 0.5;
 
-        const a0 = stagger(localT, 0, 0.05, 0.14, 0.45);
+        // Pane F1: NVDA OHLC + Price Axis
+        const a0 = stagger(localT, 0, 0.04, 0.12, 0.4);
         const p1 = drawTerminalPane(ctx, safe.left, workTop, pw, ph, "F1", "NVDA US · OHLC BREAKOUT", PAL.amber, a0);
-        const liveNvda = (138.4 + 4.46 * Easing.easeOutCubic(clamp(localT / 3.6, 0, 1))).toFixed(2);
-        stage.drawText(`$${liveNvda}  +4.82%`, p1.cx, p1.cy + 22, {
-          size: isPortrait ? 25 : 28, weight: 900, family: MONO, color: PAL.emerald, maxWidth: p1.cw, alpha: a0,
+        const liveNvda = (138.4 + 4.46 * Easing.easeOutCubic(clamp(localT / 3.2, 0, 1))).toFixed(2);
+        stage.drawText(`$${liveNvda}  +4.82%`, p1.cx, p1.cy + 20, {
+          size: isPortrait ? 23 : 26, weight: 900, family: MONO, color: PAL.emerald, maxWidth: p1.cw, alpha: a0,
         });
-        const cBox = { x: p1.cx, y: p1.cy + 42, w: p1.cw, h: p1.ch - 88 };
-        drawCandlestickChart(ctx, cBox, CANDLES, clamp(localT / 3.4, 0.15, 1), {
+        const axisW1 = 78;
+        const cBox = { x: p1.cx, y: p1.cy + 42, w: p1.cw - axisW1, h: p1.ch - 82 };
+        drawRightAxisTicks(ctx, stage, cBox, p1.cx + p1.cw, [
+          { lbl: "$145.0", f: 0.92, col: PAL.emerald },
+          { lbl: "$139.5", f: 0.50, col: PAL.silver },
+          { lbl: "$134.0", f: 0.08, col: PAL.silver },
+        ], a0);
+        drawCandlestickChart(ctx, cBox, CANDLES, clamp(localT / 3.2, 0.18, 1), {
           upColor: PAL.emerald, downColor: PAL.red, maColor: PAL.cyan,
         });
-        const vCount = Math.ceil(clamp(localT / 3.4, 0.15, 1) * CANDLES.length);
+        const vCount = Math.ceil(clamp(localT / 3.2, 0.18, 1) * CANDLES.length);
         const slotW = cBox.w / CANDLES.length;
         for (let i = 0; i < vCount; i++) {
           const cd = CANDLES[i];
-          const vh = clamp(cd.vol / 2.6, 0.08, 1) * 34;
-          ctx.fillStyle = cd.close >= cd.open ? withAlpha(PAL.emerald, 0.65) : withAlpha(PAL.red, 0.55);
+          const vh = clamp(cd.vol / 2.6, 0.1, 1) * 28;
+          ctx.fillStyle = cd.close >= cd.open ? withAlpha(PAL.emerald, 0.72) : withAlpha(PAL.red, 0.65);
           ctx.fillRect(cBox.x + i * slotW + 2, p1.cy + p1.ch - vh, Math.max(3, slotW - 4), vh);
         }
 
-        const a1 = stagger(localT, 1, 0.05, 0.14, 0.45);
+        // Pane F2: US10Y Treasury Yield + Yield Axis
+        const a1 = stagger(localT, 1, 0.04, 0.12, 0.4);
         const p2 = drawTerminalPane(ctx, safe.left + pw + gap, workTop, pw, ph, "F2", "US10Y · TREASURY YIELD", PAL.cyan, a1);
-        stage.drawText("4.184%  -6.2 bps", p2.cx, p2.cy + 22, {
-          size: isPortrait ? 24 : 27, weight: 800, family: MONO, color: PAL.cyan, maxWidth: p2.cw, alpha: a1,
+        stage.drawText("4.184%  -6.2 bps", p2.cx, p2.cy + 20, {
+          size: isPortrait ? 23 : 26, weight: 900, family: MONO, color: PAL.cyan, maxWidth: p2.cw, alpha: a1,
         });
-        drawLineChart(ctx, stage, { x: p2.cx, y: p2.cy + 48, w: p2.cw, h: p2.ch - 62 }, US10Y_SERIES, clamp((localT - 0.2) / 3.2, 0, 1), {
-          color: PAL.cyan, fillTopAlpha: 0.24, lineWidth: 3.5,
+        const yBox = { x: p2.cx, y: p2.cy + 46, w: p2.cw - 76, h: p2.ch - 60 };
+        drawRightAxisTicks(ctx, stage, yBox, p2.cx + p2.cw, [
+          { lbl: "4.32%", f: 0.90, col: PAL.silver },
+          { lbl: "4.24%", f: 0.50, col: PAL.cyan },
+          { lbl: "4.16%", f: 0.10, col: PAL.silver },
+        ], a1);
+        drawLineChart(ctx, stage, yBox, US10Y_SERIES, clamp((localT - 0.15) / 3.0, 0.12, 1), {
+          color: PAL.cyan, fillTopAlpha: 0.26, lineWidth: 3.6,
         });
 
-        const a2 = stagger(localT, 2, 0.05, 0.14, 0.45);
+        // Pane F3: DXY FX Flow Matrix
+        const a2 = stagger(localT, 2, 0.04, 0.12, 0.4);
         const p3 = drawTerminalPane(ctx, safe.left, workTop + ph + gap, pw, ph, "F3", "DXY · FX FLOW MATRIX", PAL.amber, a2);
-        stage.drawText("103.42  RISK-ON FLOW", p3.cx, p3.cy + 22, {
-          size: isPortrait ? 23 : 26, weight: 800, family: MONO, color: PAL.amber, maxWidth: p3.cw, alpha: a2,
+        stage.drawText("103.42  RISK-ON FLOW", p3.cx, p3.cy + 20, {
+          size: isPortrait ? 22 : 25, weight: 900, family: MONO, color: PAL.amber, maxWidth: p3.cw, alpha: a2,
         });
         const fxPairs = [
-          { pair: "USD/JPY  151.24", ratio: 0.76, col: PAL.emerald },
-          { pair: "EUR/USD  1.0862", ratio: 0.62, col: PAL.cyan },
-          { pair: "GBP/USD  1.2740", ratio: 0.54, col: PAL.amber },
-          { pair: "AUD/USD  0.6618", ratio: 0.82, col: PAL.emerald },
+          { pair: "USD/JPY  151.24", delta: "+44bp", ratio: 0.78, col: PAL.emerald },
+          { pair: "EUR/USD  1.0862", delta: "+28bp", ratio: 0.64, col: PAL.cyan },
+          { pair: "GBP/USD  1.2740", delta: "-12bp", ratio: 0.52, col: PAL.amber },
+          { pair: "AUD/USD  0.6618", delta: "+56bp", ratio: 0.84, col: PAL.emerald },
+          ...(isPortrait ? [{ pair: "USD/CHF  0.8842", delta: "+19bp", ratio: 0.60, col: PAL.cyan }] : []),
         ];
-        const rowStep = Math.min(58, (p3.ch - 52) / fxPairs.length);
+        const rowStep = Math.min(isPortrait ? 98 : 62, (p3.ch - 52) / fxPairs.length);
+        const fxBarH = isPortrait ? 16 : 10;
         fxPairs.forEach((fx, idx) => {
-          const ry = p3.cy + 58 + idx * rowStep;
-          const barGrow = Easing.easeOutCubic(clamp((localT - 0.5 - idx * 0.15) / 1.6, 0, 1));
-          ctx.fillStyle = "rgba(255,255,255,0.06)";
-          ctx.fillRect(p3.cx, ry + 8, p3.cw, 10);
+          const ry = p3.cy + (isPortrait ? 62 : 54) + idx * rowStep;
+          const barGrow = Easing.easeOutCubic(clamp((localT - 0.35 - idx * 0.12) / 1.5, 0.15, 1));
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.fillRect(p3.cx, ry + 10, p3.cw, fxBarH);
           ctx.fillStyle = fx.col;
-          ctx.fillRect(p3.cx, ry + 8, p3.cw * fx.ratio * barGrow, 10);
+          ctx.fillRect(p3.cx, ry + 10, p3.cw * fx.ratio * barGrow, fxBarH);
           stage.drawText(fx.pair, p3.cx, ry, {
-            size: isPortrait ? 17 : 18, weight: 700, family: MONO, color: PAL.white, maxWidth: p3.cw, alpha: a2,
+            size: isPortrait ? 17 : 18, weight: 800, family: MONO, color: PAL.white, maxWidth: p3.cw * 0.68, alpha: a2,
+          });
+          stage.drawText(fx.delta, p3.cx + p3.cw, ry, {
+            size: isPortrait ? 16.5 : 17, weight: 800, family: MONO, color: fx.col, align: "right", maxWidth: p3.cw * 0.28, alpha: a2,
           });
         });
 
-        const a3 = stagger(localT, 3, 0.05, 0.14, 0.45);
+        // Pane F4: VIX Volatility Regime + Axis
+        const a3 = stagger(localT, 3, 0.04, 0.12, 0.4);
         const p4 = drawTerminalPane(ctx, safe.left + pw + gap, workTop + ph + gap, pw, ph, "F4", "VIX · VOLATILITY REGIME", PAL.emerald, a3);
-        stage.drawText("13.85  -8.4% CRUSH", p4.cx, p4.cy + 22, {
-          size: isPortrait ? 23 : 26, weight: 800, family: MONO, color: PAL.emerald, maxWidth: p4.cw, alpha: a3,
+        stage.drawText("13.85  -8.4% CRUSH", p4.cx, p4.cy + 20, {
+          size: isPortrait ? 22 : 25, weight: 900, family: MONO, color: PAL.emerald, maxWidth: p4.cw, alpha: a3,
         });
-        drawLineChart(ctx, stage, { x: p4.cx, y: p4.cy + 48, w: p4.cw, h: p4.ch - 62 }, VIX_SERIES, clamp((localT - 0.35) / 3.2, 0, 1), {
-          color: PAL.emerald, fillTopAlpha: 0.22, lineWidth: 3.5,
+        const vBox = { x: p4.cx, y: p4.cy + 46, w: p4.cw - 66, h: p4.ch - 60 };
+        drawRightAxisTicks(ctx, stage, vBox, p4.cx + p4.cw, [
+          { lbl: "17.0", f: 0.90, col: PAL.red },
+          { lbl: "15.4", f: 0.50, col: PAL.silver },
+          { lbl: "13.8", f: 0.10, col: PAL.emerald },
+        ], a3);
+        drawLineChart(ctx, stage, vBox, VIX_SERIES, clamp((localT - 0.25) / 3.0, 0.12, 1), {
+          color: PAL.emerald, fillTopAlpha: 0.24, lineWidth: 3.6,
         });
       });
     }
 
-    // ACT 1: LEVEL-2 BID / ASK LIQUIDITY DEPTH WALL
+    // ACT 1: LEVEL-2 BID / ASK LIQUIDITY DEPTH WALL + PRICE AXIS & HIGH-CONTRAST L2 ROWS
     if (act === 1) {
       const box = drawTerminalPane(ctx, safe.left, workTop, safe.w, workH, "L2", "NVDA · TOTALVIEW ORDER BOOK & LIQUIDITY WALL", PAL.emerald, 1);
-      const imb = Math.round(lerp(52, 74, p));
-      stage.drawText(`MID $142.86 · SPREAD $0.01 · BUY ABSORPTION ${imb}%`, box.cx + box.cw * 0.5, box.cy + 20, {
-        size: isPortrait ? 20 : 23, weight: 800, family: MONO, color: PAL.amber, align: "center", maxWidth: box.cw - 16,
+      const imb = Math.round(lerp(56, 74, p));
+      stage.drawText(`MID $142.86  ·  SPREAD $0.01  ·  BUY ABSORPTION ${imb}%`, box.cx + box.cw * 0.5, box.cy + 18, {
+        size: isPortrait ? 20 : 22, weight: 900, family: MONO, color: PAL.amber, align: "center", maxWidth: box.cw - 16,
       });
 
-      const depthY = box.cy + 46;
-      const depthH = isPortrait ? box.ch * 0.40 : box.ch * 0.46;
-      const midX = box.cx + box.cw * 0.5 + lerp(0, box.cw * 0.08, Easing.easeInOutCubic(p));
+      const depthGutter = 78;
+      const depthX = box.cx + depthGutter;
+      const depthW = box.cw - depthGutter * 2;
+      const depthY = box.cy + 42;
+      const depthH = isPortrait ? Math.round(box.ch * 0.34) : Math.round(box.ch * 0.34);
+      const midX = depthX + depthW * 0.5 + lerp(0, depthW * 0.07, Easing.easeInOutCubic(p));
+
+      // Depth Y-axis labels (Left Bid Cumulative / Right Ask Cumulative)
+      [
+        { lbl: "500K", f: 0.88 },
+        { lbl: "250K", f: 0.44 },
+      ].forEach((yt) => {
+        const gy = depthY + depthH * (1 - yt.f);
+        ctx.save();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.12)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(depthX, gy);
+        ctx.lineTo(depthX + depthW, gy);
+        ctx.stroke();
+        ctx.restore();
+        stage.drawText(yt.lbl, depthX - 12, gy, {
+          size: 15.5, weight: 800, family: MONO, color: PAL.emerald, align: "right", baseline: "middle",
+        });
+        stage.drawText(yt.lbl, depthX + depthW + 12, gy, {
+          size: 15.5, weight: 800, family: MONO, color: PAL.red, align: "left", baseline: "middle",
+        });
+      });
 
       ctx.save();
       const steps = 8;
@@ -251,36 +354,37 @@
       ctx.moveTo(midX - 6, depthY + depthH);
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
-        const sx = lerp(midX - 6, box.cx, u);
-        const sy = depthY + depthH - Math.pow(u, 0.72) * depthH * (0.82 + 0.14 * Math.sin(t * 3 + i));
+        const sx = lerp(midX - 6, depthX, u);
+        const sy = depthY + depthH - Math.pow(u, 0.72) * depthH * (0.82 + 0.12 * Math.sin(t * 3 + i));
         ctx.lineTo(sx, sy);
       }
-      ctx.lineTo(box.cx, depthY + depthH);
+      ctx.lineTo(depthX, depthY + depthH);
       ctx.closePath();
-      ctx.fillStyle = withAlpha(PAL.emerald, 0.26);
+      ctx.fillStyle = withAlpha(PAL.emerald, 0.28);
       ctx.fill();
       ctx.strokeStyle = PAL.emerald;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.stroke();
 
       ctx.beginPath();
       ctx.moveTo(midX + 6, depthY + depthH);
-      const askShrink = lerp(0.88, 0.46, p);
+      const askShrink = lerp(0.86, 0.46, p);
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
-        const sx = lerp(midX + 6, box.cx + box.cw, u);
+        const sx = lerp(midX + 6, depthX + depthW, u);
         const sy = depthY + depthH - Math.pow(u, 0.85) * depthH * askShrink;
         ctx.lineTo(sx, sy);
       }
-      ctx.lineTo(box.cx + box.cw, depthY + depthH);
+      ctx.lineTo(depthX + depthW, depthY + depthH);
       ctx.closePath();
-      ctx.fillStyle = withAlpha(PAL.red, 0.22);
+      ctx.fillStyle = withAlpha(PAL.red, 0.24);
       ctx.fill();
       ctx.strokeStyle = PAL.red;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.stroke();
 
       ctx.strokeStyle = PAL.amber;
+      ctx.lineWidth = 2;
       ctx.setLineDash([6, 5]);
       ctx.beginPath();
       ctx.moveTo(midX, depthY);
@@ -296,83 +400,156 @@
       }
       ctx.restore();
 
-      const ladderTop = depthY + depthH + 26;
-      const rows = 5;
-      const rowH = Math.min(isPortrait ? 86 : 54, (box.cy + box.ch - ladderTop) / rows);
+      // Depth Price Axis Labels
+      const pxAxisY = depthY + depthH + 22;
+      stage.drawText("$142.75 BID", depthX, pxAxisY, {
+        size: 16, weight: 800, family: MONO, color: PAL.emerald, align: "left",
+      });
+      stage.drawText("MID $142.86", midX, pxAxisY, {
+        size: 16, weight: 900, family: MONO, color: PAL.amber, align: "center",
+      });
+      stage.drawText("$143.00 ASK", depthX + depthW, pxAxisY, {
+        size: 16, weight: 800, family: MONO, color: PAL.red, align: "right",
+      });
+
+      // L2 Order-Book Column Header Bar
+      const hdrY = pxAxisY + 18;
+      const hdrH = 32;
       const halfW = (box.cw - 24) * 0.5;
-      const bids = [["64,200", "$142.85", 0.72], ["92,800", "$142.84", 0.88], ["148,500", "$142.82", 1.0], ["81,400", "$142.80", 0.64], ["112,000", "$142.78", 0.82]];
-      const asks = [["$142.86", "18,400", 0.28], ["$142.88", "24,100", 0.36], ["$142.90", "31,900", 0.45], ["$142.95", "42,600", 0.58], ["$143.00", "68,000", 0.76]];
+      ctx.save();
+      ctx.fillStyle = "rgba(30, 41, 59, 0.78)";
+      ctx.fillRect(box.cx, hdrY, box.cw, hdrH);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.strokeRect(box.cx, hdrY, box.cw, hdrH);
+      ctx.restore();
+      stage.drawText("BID LIQUIDITY (SHARES @ PX)", box.cx + halfW - 14, hdrY + hdrH * 0.5 + 0.5, {
+        size: 15.5, weight: 800, family: MONO, color: PAL.emeraldPale, align: "right", baseline: "middle", maxWidth: halfW - 20,
+      });
+      stage.drawText("ASK LIQUIDITY (PX × SHARES)", box.cx + halfW + 38, hdrY + hdrH * 0.5 + 0.5, {
+        size: 15.5, weight: 800, family: MONO, color: PAL.redPale, align: "left", baseline: "middle", maxWidth: halfW - 20,
+      });
+
+      const ladderTop = hdrY + hdrH + 8;
+      const rows = 5;
+      const rowH = Math.min(isPortrait ? 92 : 56, (box.cy + box.ch - ladderTop) / rows);
+      const bids = [
+        ["64,200", "$142.85", 0.72],
+        ["92,800", "$142.84", 0.88],
+        ["148,500", "$142.82", 1.0],
+        ["81,400", "$142.80", 0.64],
+        ["112,000", "$142.78", 0.82],
+      ];
+      const asks = [
+        ["$142.86", "18,400", 0.28],
+        ["$142.88", "24,100", 0.36],
+        ["$142.90", "31,900", 0.45],
+        ["$142.95", "42,600", 0.58],
+        ["$143.00", "68,000", 0.76],
+      ];
 
       for (let r = 0; r < rows; r++) {
         const ry = ladderTop + r * rowH;
         const bw = halfW * bids[r][2] * (0.92 + 0.08 * Math.sin(t * 6 + r * 1.7));
         const aw = halfW * asks[r][2] * lerp(1, 0.58, p);
-        ctx.fillStyle = withAlpha(PAL.emerald, r === 2 ? 0.34 : 0.18);
-        ctx.fillRect(box.cx + halfW - bw, ry + 4, bw, rowH - 10);
-        ctx.fillStyle = withAlpha(PAL.red, 0.18);
-        ctx.fillRect(box.cx + halfW + 24, ry + 4, aw, rowH - 10);
-        stage.drawText(`${bids[r][0]} SH  @  ${bids[r][1]}`, box.cx + halfW - 14, ry + rowH * 0.5, { size: isPortrait ? 21 : 20, weight: 800, family: MONO, color: r === 2 ? "#A7F3D0" : PAL.emerald, align: "right", baseline: "middle", maxWidth: halfW - 24 });
-        stage.drawText(`${asks[r][0]}  ×  ${asks[r][1]} SH`, box.cx + halfW + 38, ry + rowH * 0.5, { size: isPortrait ? 21 : 20, weight: 700, family: MONO, color: "#FCA5A5", align: "left", baseline: "middle", maxWidth: halfW - 24 });
+        ctx.fillStyle = withAlpha(PAL.emerald, r === 2 ? 0.36 : 0.20);
+        ctx.fillRect(box.cx + halfW - bw, ry + 4, bw, rowH - 8);
+        ctx.fillStyle = withAlpha(PAL.red, 0.22);
+        ctx.fillRect(box.cx + halfW + 24, ry + 4, aw, rowH - 8);
+
+        stage.drawText(`${bids[r][0]} SH  @  ${bids[r][1]}`, box.cx + halfW - 14, ry + rowH * 0.5, {
+          size: isPortrait ? 20 : 19.5, weight: 800, family: MONO, color: r === 2 ? PAL.white : PAL.emerald, align: "right", baseline: "middle", maxWidth: halfW - 24,
+        });
+        stage.drawText(`${asks[r][0]}  ×  ${asks[r][1]} SH`, box.cx + halfW + 38, ry + rowH * 0.5, {
+          size: isPortrait ? 20 : 19.5, weight: 800, family: MONO, color: PAL.red, align: "left", baseline: "middle", maxWidth: halfW - 24,
+        });
       }
     }
 
-    // ACT 2: OPTIONS GAMMA SQUEEZE SURGE + FLASHING AMBER ALERT BANNER
+    // ACT 2: OPTIONS GAMMA SQUEEZE SURGE + HIGH-CONTRAST GEX AXIS & KEY METRICS
     if (act === 2) {
-      const shake = localT > 1.2 ? 5.5 * Math.sin(clamp((localT - 1.2) / 2.2, 0, 1) * Math.PI) : 0;
+      const shake = localT > 1.1 ? 3.5 * Math.sin(clamp((localT - 1.1) / 2.2, 0, 1) * Math.PI) : 0;
       stage.useCamera({ shake, t }, () => {
         const flash = 0.65 + 0.35 * Math.sin(t * 14);
-        const banH = isPortrait ? 68 : 58;
+        const banH = isPortrait ? 64 : 56;
         ctx.save();
-        ctx.fillStyle = withAlpha(PAL.amber, 0.18 + 0.14 * flash);
+        ctx.fillStyle = withAlpha(PAL.amber, 0.20 + 0.12 * flash);
         ctx.fillRect(safe.left, workTop, safe.w, banH);
         ctx.strokeStyle = PAL.amber;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.4;
         ctx.strokeRect(safe.left, workTop, safe.w, banH);
         ctx.restore();
-        stage.drawText("▲ GAMMA SQUEEZE TRIGGERED · DEALER HEDGE +$4.2B", W * 0.5, workTop + banH * 0.5, { size: isPortrait ? 23 : 26, weight: 900, family: MONO, color: "#FDE68A", align: "center", baseline: "middle", maxWidth: safe.w - 32 });
+        stage.drawText("▲ GAMMA SQUEEZE TRIGGERED · DEALER HEDGE +$4.2B", W * 0.5, workTop + banH * 0.5, {
+          size: isPortrait ? 21 : 25, weight: 900, family: MONO, color: PAL.amberPale, align: "center", baseline: "middle", maxWidth: safe.w - 32,
+        });
 
-        const bodyY = workTop + banH + 18;
+        const bodyY = workTop + banH + 16;
         const bodyH = workBot - bodyY;
-        const chartW = isPortrait ? safe.w : safe.w * 0.68;
-        const chartH = isPortrait ? bodyH * 0.64 : bodyH;
-        const gBox = drawTerminalPane(ctx, safe.left, bodyY, chartW, chartH, "GEX", "CONVEX GAMMA EXPOSURE & CALL WALLS", PAL.amber, 1);
+        const chartW = isPortrait ? safe.w : Math.round(safe.w * 0.67);
+        const chartH = isPortrait ? Math.round(bodyH * 0.64) : bodyH;
+        const gBox = drawTerminalPane(ctx, safe.left, bodyY, chartW, chartH, "GEX", "CONVEX GAMMA EXPOSURE ($B) & CALL WALLS", PAL.amber, 1);
 
-        const strikes = [{ k: "$135P", gex: -0.32 }, { k: "$140 FLIP", gex: 0.08 }, { k: "$145C", gex: 0.52 }, { k: "$150C", gex: 0.86 }, { k: "$155C", gex: 1.0 }];
-        const plotY = gBox.cy + 16;
-        const plotH = gBox.ch - 56;
-        const zeroY = plotY + plotH * 0.78;
+        const strikes = [
+          { k: "$135P", gex: -0.32 },
+          { k: "$140 FLIP", gex: 0.08 },
+          { k: "$145C", gex: 0.52 },
+          { k: "$150C", gex: 0.86 },
+          { k: "$155C", gex: 1.0 },
+        ];
+        const leftAxisW = 82;
+        const plotX = gBox.cx + leftAxisW;
+        const plotW = gBox.cw - leftAxisW - 10;
+        const plotY = gBox.cy + 14;
+        const plotH = gBox.ch - 54;
+        const zeroY = plotY + plotH * 0.76;
 
-        ctx.save();
-        ctx.strokeStyle = "rgba(148,163,184,0.28)";
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(gBox.cx, zeroY);
-        ctx.lineTo(gBox.cx + gBox.cw, zeroY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const colSlot = gBox.cw / strikes.length;
-        strikes.forEach((st, idx) => {
-          const sx = gBox.cx + (idx + 0.5) * colSlot;
-          const grow = Easing.easeOutCubic(clamp((localT - idx * 0.12) / 1.5, 0, 1));
-          const bh = Math.abs(st.gex) * (plotH * 0.68) * grow;
-          ctx.fillStyle = st.gex >= 0 ? withAlpha(PAL.emerald, 0.34) : withAlpha(PAL.red, 0.34);
-          ctx.fillRect(sx - colSlot * 0.24, st.gex >= 0 ? zeroY - bh : zeroY, colSlot * 0.48, bh);
-
-          stage.drawText(st.k, sx, plotY + plotH + 26, {
-            size: isPortrait ? 17 : 18, weight: 700, family: MONO, color: idx === 1 ? PAL.cyan : PAL.muted, align: "center", maxWidth: colSlot - 8,
+        // Crisp Y-Axis GEX ($B) Labels
+        [
+          { lbl: "+$4.0B", y: plotY + plotH * 0.08, col: PAL.emerald },
+          { lbl: "+$2.0B", y: plotY + plotH * 0.42, col: PAL.silver },
+          { lbl: "$0 FLIP", y: zeroY, col: PAL.cyan },
+          { lbl: "-$1.5B", y: plotY + plotH * 0.94, col: PAL.red },
+        ].forEach((ax) => {
+          ctx.save();
+          ctx.strokeStyle = ax.y === zeroY ? "rgba(56, 189, 248, 0.42)" : "rgba(226, 232, 240, 0.12)";
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(plotX, ax.y);
+          ctx.lineTo(plotX + plotW, ax.y);
+          ctx.stroke();
+          ctx.restore();
+          stage.drawText(ax.lbl, plotX - 14, ax.y, {
+            size: 15.5, weight: 800, family: MONO, color: ax.col, align: "right", baseline: "middle",
           });
         });
 
-        const curveP = Easing.easeOutQuart(clamp(localT / 3.4, 0.05, 1));
+        ctx.save();
+        const colSlot = plotW / strikes.length;
+        strikes.forEach((st, idx) => {
+          const sx = plotX + (idx + 0.5) * colSlot;
+          const grow = Easing.easeOutCubic(clamp((localT - idx * 0.10) / 1.4, 0.2, 1));
+          const bh = Math.abs(st.gex) * (plotH * 0.66) * grow;
+          ctx.fillStyle = st.gex >= 0 ? withAlpha(PAL.emerald, 0.38) : withAlpha(PAL.red, 0.38);
+          ctx.fillRect(sx - colSlot * 0.24, st.gex >= 0 ? zeroY - bh : zeroY, colSlot * 0.48, bh);
+
+          stage.drawText(st.k, sx, plotY + plotH + 26, {
+            size: isPortrait ? 16.5 : 18,
+            weight: 800,
+            family: MONO,
+            color: idx === 1 ? PAL.cyan : idx === 4 ? PAL.amber : PAL.silver,
+            align: "center",
+            maxWidth: colSlot - 6,
+          });
+        });
+
+        const curveP = Easing.easeOutQuart(clamp(localT / 2.6, 0.15, 1));
         const segs = 48;
         ctx.beginPath();
-        let tipX = gBox.cx;
+        let tipX = plotX;
         let tipY = zeroY;
         for (let i = 0; i <= segs; i++) {
           const u = (i / segs) * curveP;
-          tipX = gBox.cx + u * gBox.cw;
-          tipY = zeroY + 28 * (1 - u) - Math.pow(u, 3.1) * (plotH * 0.86);
+          tipX = plotX + u * plotW;
+          tipY = zeroY + 22 * (1 - u) - Math.pow(u, 2.9) * (plotH * 0.70);
           if (i === 0) ctx.moveTo(tipX, tipY);
           else ctx.lineTo(tipX, tipY);
         }
@@ -391,7 +568,7 @@
 
         const stats = [
           { k: "DEALER GAMMA", v: "-$3.8B SHORT", c: PAL.red },
-          { k: "FORCED BUYING", v: `+${(29.4 * p).toFixed(1)}M SH`, c: PAL.emerald },
+          { k: "FORCED BUYING", v: `+${lerp(14.2, 29.4, p).toFixed(1)}M SH`, c: PAL.emerald },
           { k: "CALL IV SKEW", v: "+18.6 VOL PTS", c: PAL.cyan },
         ];
         stats.forEach((st, idx) => {
@@ -399,38 +576,52 @@
           const sh = isPortrait ? bodyH - chartH - 16 : (bodyH - 28) / 3;
           const sx = isPortrait ? safe.left + idx * (sw + 12) : safe.left + chartW + 18;
           const sy = isPortrait ? bodyY + chartH + 16 : bodyY + idx * (sh + 14);
-          ctx.fillStyle = "rgba(9,15,24,0.92)";
+          ctx.fillStyle = PAL.pane;
           ctx.fillRect(sx, sy, sw, sh);
-          ctx.strokeStyle = withAlpha(st.c, 0.55);
+          ctx.strokeStyle = withAlpha(st.c, 0.62);
+          ctx.lineWidth = 1.6;
           ctx.strokeRect(sx, sy, sw, sh);
+          ctx.fillStyle = st.c;
+          ctx.fillRect(sx, sy, isPortrait ? sw : 5, isPortrait ? 4 : sh);
+
           const tx = isPortrait ? sx + sw * 0.5 : sx + 22;
           const align = isPortrait ? "center" : "left";
-          stage.drawText(st.k, tx, sy + sh * 0.35, { size: isPortrait ? 16 : 18, weight: 700, family: MONO, color: PAL.muted, align, maxWidth: sw - 24 });
-          stage.drawText(st.v, tx, sy + sh * 0.74, { size: isPortrait ? 22 : 32, weight: 900, family: MONO, color: st.c, align, maxWidth: sw - 24 });
+          stage.drawText(st.k, tx, sy + sh * 0.35, {
+            size: isPortrait ? 16 : 18, weight: 800, family: MONO, color: PAL.silver, align, maxWidth: sw - 24,
+          });
+          stage.drawText(st.v, tx, sy + sh * 0.74, {
+            size: isPortrait ? 22 : 31, weight: 900, family: MONO, color: st.c, align, maxWidth: sw - 24,
+          });
         });
       });
     }
 
     // ACT 3: PORTFOLIO SHARPE 3.14 & ALPHA ATTRIBUTION MATRIX
     if (act === 3) {
-      const enter = spring(localT * 1.4, { stiffness: 150, damping: 18 });
-      const leftW = isPortrait ? safe.w : safe.w * 0.44;
-      const leftH = isPortrait ? workH * 0.46 : workH;
+      const enter = spring(localT * 1.45, { stiffness: 155, damping: 18 });
+      const leftW = isPortrait ? safe.w : Math.round(safe.w * 0.44);
+      const leftH = isPortrait ? Math.round(workH * 0.46) : workH;
       const sBox = drawTerminalPane(ctx, safe.left, workTop, leftW, leftH, "PORT", "RISK-ADJUSTED TEAR SHEET", PAL.emerald, 1);
 
-      stage.drawText("NET SHARPE RATIO (FY)", sBox.cx, sBox.cy + 22, {
-        size: 19, weight: 800, family: MONO, color: PAL.amber, maxWidth: sBox.cw,
+      stage.drawText("NET SHARPE RATIO (FY)", sBox.cx, sBox.cy + 20, {
+        size: 18.5, weight: 800, family: MONO, color: PAL.amber, maxWidth: sBox.cw,
       });
-      stage.drawText((3.14 * clamp(enter, 0, 1)).toFixed(2), sBox.cx, sBox.cy + (isPortrait ? 132 : 148), {
-        size: isPortrait ? 92 : 108, weight: 900, letterSpacing: -3, color: PAL.white, maxWidth: sBox.cw, role: "headline",
+      stage.drawText((3.14 * clamp(enter, 0, 1)).toFixed(2), sBox.cx, sBox.cy + (isPortrait ? 124 : 138), {
+        size: isPortrait ? 88 : 102, weight: 900, letterSpacing: -3, color: PAL.white, maxWidth: sBox.cw, role: "headline",
       });
-      stage.drawText("NET ALPHA +28.4%  ·  MAX DD -3.8%", sBox.cx, sBox.cy + (isPortrait ? 186 : 206), {
-        size: isPortrait ? 21 : 22, weight: 800, family: MONO, color: PAL.emerald, maxWidth: sBox.cw,
+      stage.drawText("NET ALPHA +28.4%  ·  MAX DD -3.8%", sBox.cx, sBox.cy + (isPortrait ? 176 : 194), {
+        size: isPortrait ? 20 : 21, weight: 800, family: MONO, color: PAL.emerald, maxWidth: sBox.cw,
       });
 
-      const eqY = sBox.cy + (isPortrait ? 214 : 238);
-      const eqH = Math.max(80, sBox.cy + sBox.ch - eqY - 8);
-      drawLineChart(ctx, stage, { x: sBox.cx, y: eqY, w: sBox.cw, h: eqH }, EQUITY_CURVE, clamp(localT / 2.2, 0.2, 1), {
+      const eqY = sBox.cy + (isPortrait ? 204 : 226);
+      const eqH = Math.max(76, sBox.cy + sBox.ch - eqY - 8);
+      const eqBox = { x: sBox.cx, y: eqY, w: sBox.cw - 68, h: eqH };
+      drawRightAxisTicks(ctx, stage, eqBox, sBox.cx + sBox.cw, [
+        { lbl: "+28%", f: 0.90, col: PAL.emerald },
+        { lbl: "+14%", f: 0.50, col: PAL.silver },
+        { lbl: "0.0%", f: 0.10, col: PAL.silver },
+      ], 1);
+      drawLineChart(ctx, stage, eqBox, EQUITY_CURVE, clamp(localT / 2.2, 0.2, 1), {
         color: PAL.emerald, fillTopAlpha: 0.28, lineWidth: 4,
       });
 
@@ -449,23 +640,26 @@
       const slotH = (mBox.ch - 12) / pods.length;
       pods.forEach((pod, idx) => {
         const py = mBox.cy + 8 + idx * slotH;
-        const grow = Easing.easeOutCubic(clamp((localT - 0.18 * idx) / 1.4, 0, 1));
-        stage.drawText(`${pod.name}   ${pod.bps}`, mBox.cx, py + 24, {
-          size: isPortrait ? 20 : 21, weight: 800, family: MONO, color: PAL.white, maxWidth: mBox.cw,
+        const grow = Easing.easeOutCubic(clamp((localT - 0.16 * idx) / 1.4, 0.15, 1));
+        stage.drawText(pod.name, mBox.cx, py + 22, {
+          size: isPortrait ? 18.5 : 19.5, weight: 800, family: MONO, color: PAL.silver, maxWidth: mBox.cw * 0.72,
         });
-        const barY = py + 38;
-        const barH = Math.min(26, slotH - 48);
-        ctx.fillStyle = "rgba(255,255,255,0.07)";
+        stage.drawText(pod.bps, mBox.cx + mBox.cw, py + 22, {
+          size: isPortrait ? 19 : 20, weight: 900, family: MONO, color: pod.col, align: "right", maxWidth: mBox.cw * 0.26,
+        });
+        const barY = py + 36;
+        const barH = Math.min(24, slotH - 46);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
         ctx.fillRect(mBox.cx, barY, mBox.cw, barH);
         ctx.fillStyle = pod.col;
         ctx.fillRect(mBox.cx, barY, mBox.cw * pod.frac * grow, barH);
       });
     }
 
-    drawScanlines(ctx, W, H, 0.05, 4);
-    drawCinemaAtmosphere(stage, t, { vignette: 0.36, lightLeak: 0.08 });
+    drawScanlines(ctx, W, H, 0.04, 4);
+    drawCinemaAtmosphere(stage, t, { vignette: 0.32, lightLeak: 0.07 });
     drawStyledCaptions(stage, t, CAPTIONS, "terminal_cli", {
-      bg: "rgba(5, 8, 13, 0.94)", accent: PAL.amber, color: "#FDE68A",
+      bg: "rgba(5, 9, 17, 0.94)", accent: PAL.amber, color: PAL.amberPale,
     });
     drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", {
       color: PAL.amber, secondary: PAL.bg, window: 0.18,

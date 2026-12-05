@@ -79,7 +79,8 @@
       float camPitch = u_params.y;
       float camRoll = u_params.z;
       float lensStrength = u_params.w;
-      if (u_aspect < 0.8) uv.y += 0.04;
+      if (u_aspect < 0.8) uv.y += 0.06;
+      else uv.y -= 0.025;
 
       vec2 ruv = rot2(camRoll) * uv;
       float yaw = u_time * 0.14;
@@ -152,13 +153,13 @@
 
   const shader = createShaderBackdrop(stage, BLACKHOLE_FRAG, { c1: "#FF6B00", c2: "#FDE047", c3: "#38BDF8", renderScale: 0.78 });
 
-  function drawObservatoryFrame(ctx, W, H, safe) {
+  function drawObservatoryFrame(ctx, W, H, safe, floorY) {
     ctx.save();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.34)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.30)";
+    ctx.lineWidth = 1.25;
     const len = 26;
     const x0 = safe.left - 18, x1 = safe.right + 18;
-    const y0 = safe.top - 12, y1 = stage.isPortrait ? H - 315 : H - 150;
+    const y0 = safe.top - 12, y1 = floorY + 8;
     for (const [cx, cy, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
       ctx.beginPath();
       ctx.moveTo(cx + dx * len, cy);
@@ -169,35 +170,105 @@
     ctx.restore();
   }
 
-  function drawCalloutPin(ctx, ax, ay, bx, by, color, alpha) {
+  function drawHudSciencePill(ctx, label, x, y, opts = {}) {
+    const {
+      align = "left",
+      size = 18,
+      accent = "#38BDF8",
+      border = "rgba(56, 189, 248, 0.58)",
+      textColor = "#F8FAFC",
+      alpha = 1,
+      targetX = null,
+      targetY = null,
+    } = opts;
+    if (alpha <= 0.04) return null;
+
+    const family = 'ui-monospace, "SF Mono", Menlo, monospace';
+    const padX = 16;
+    const padY = 10;
+    const dotSpace = 14;
+
     ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
+    ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.font = `700 ${size}px ${family}`;
+    const tw = ctx.measureText(label).width;
+    const w = Math.ceil(tw + padX * 2 + dotSpace);
+    const h = size + padY * 2;
+    let bx = x;
+    if (align === "center") bx = x - w * 0.5;
+    else if (align === "right") bx = x - w;
+
+    // Thin hairline pointer line from pill edge to physical feature target
+    if (targetX !== null && targetY !== null) {
+      const attachX = clamp(targetX, bx + 16, bx + w - 16);
+      const attachY = targetY < y + h * 0.5 ? y : y + h;
+      const kneeX = lerp(attachX, targetX, 0.38);
+      const kneeY = lerp(attachY, targetY, 0.22);
+
+      ctx.strokeStyle = withAlpha(accent, 0.72);
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(ax, ay, 5, 0, TAU);
+      ctx.moveTo(attachX, attachY);
+      ctx.lineTo(kneeX, kneeY);
+      ctx.lineTo(targetX, targetY);
       ctx.stroke();
+
       ctx.beginPath();
-      ctx.arc(ax, ay, 12, 0, TAU);
-      ctx.strokeStyle = withAlpha(color, 0.35);
-      ctx.stroke();
-      ctx.strokeStyle = withAlpha(color, 0.85);
+      ctx.arc(targetX, targetY, 4, 0, TAU);
+      ctx.fillStyle = accent;
+      ctx.fill();
       ctx.beginPath();
-      ctx.moveTo(ax, ay);
-      ctx.lineTo(bx, by);
+      ctx.arc(targetX, targetY, 9.5, 0, TAU);
+      ctx.strokeStyle = withAlpha(accent, 0.42);
+      ctx.lineWidth = 1.1;
       ctx.stroke();
-      ctx.restore();
+    }
+
+    // Crisp dark frosted HUD pill (rgba(5, 8, 18, 0.86) + 1px hairline border)
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    ctx.roundRect(bx, y, w, h, 999);
+    ctx.fillStyle = "rgba(5, 8, 18, 0.86)";
+    ctx.fill();
+
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(bx + padX + 3.5, y + h * 0.5, 3.6, 0, TAU);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.restore();
+
+    stage.drawText(label, bx + padX + dotSpace, y + h * 0.5 + 0.5, {
+      size,
+      weight: 700,
+      family,
+      color: textColor,
+      align: "left",
+      baseline: "middle",
+      alpha,
+      role: "chip",
+    });
+
+    return { x: bx, y, w, h };
   }
 
   function drawPotentialCurve(ctx, x, y, w, h, t) {
     ctx.save();
     ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
     ctx.lineWidth = 1;
-    for (let i = 0; i <= 3; i++) { const gy = y + (i / 3) * h;
+    for (let i = 0; i <= 3; i++) {
+      const gy = y + (i / 3) * h;
       ctx.beginPath();
       ctx.moveTo(x, gy);
       ctx.lineTo(x + w, gy);
-      ctx.stroke(); }
+      ctx.stroke();
+    }
     ctx.beginPath();
     for (let i = 0; i <= 48; i++) {
       const u = i / 48;
@@ -251,102 +322,123 @@
     const { ctx, W, H, isPortrait, safe } = stage;
     const { index: act, localT, progress: p } = resolveScene(t, SCENES);
 
-    let camDist = 9.0, camPitch = 0.2, camRoll = -0.16, lensStrength = 1.0;
+    let camDist = 11.5, camPitch = 0.2, camRoll = -0.16, lensStrength = 1.0;
     if (act === 0) {
       const e = Easing.easeOutCubic(p);
-      camDist = lerp(11.6, 7.5, e);
-      camPitch = lerp(0.11, 0.20, e);
-      camRoll = lerp(-0.22, -0.14, e);
-      lensStrength = lerp(0.92, 1.05, e);
+      camDist = lerp(13.6, 10.8, e);
+      camPitch = lerp(0.12, 0.20, e);
+      camRoll = lerp(-0.18, -0.10, e);
+      lensStrength = lerp(0.94, 1.04, e);
     } else if (act === 1) {
       const e = Easing.easeInOutCubic(p);
-      camDist = lerp(6.8, 5.75, e);
-      camPitch = lerp(0.24, 0.42, e);
-      camRoll = lerp(-0.12, 0.18, e);
-      lensStrength = lerp(1.08, 1.24, e);
+      camDist = lerp(12.9, 11.9, e);
+      camPitch = lerp(0.20, 0.29, e);
+      camRoll = lerp(-0.07, 0.06, e);
+      lensStrength = lerp(1.04, 1.14, e);
     } else if (act === 2) {
       const e = Easing.easeInOutCubic(p);
-      camDist = lerp(7.4, 8.2, e);
-      camPitch = lerp(0.32, 0.22, e);
-      camRoll = lerp(0.10, -0.08, e);
-      lensStrength = 1.14;
+      camDist = lerp(12.2, 13.0, e);
+      camPitch = lerp(0.26, 0.19, e);
+      camRoll = lerp(0.05, -0.07, e);
+      lensStrength = 1.08;
     } else {
       const e = Easing.easeOutCubic(p);
-      camDist = lerp(7.2, 11.8, e);
+      camDist = lerp(11.4, 13.8, e);
       camPitch = lerp(0.22, 0.16, e);
       camRoll = lerp(-0.08, -0.18, e);
-      lensStrength = lerp(1.12, 1.0, e);
+      lensStrength = lerp(1.08, 1.0, e);
     }
-    if (isPortrait) camDist += 1.35;
+    if (isPortrait) camDist += 1.55;
 
+    const floorY = isPortrait ? Math.round(H * 0.77) : Math.round(H * 0.794);
     shader.render(t, { params: [camDist, camPitch, camRoll, lensStrength] });
-    drawObservatoryFrame(ctx, W, H, safe);
-    const floorY = isPortrait ? H - 335 : H - 165;
+    drawObservatoryFrame(ctx, W, H, safe, floorY);
 
     if (act === 0) {
       const enter = spring(localT * 1.4, { stiffness: 150, damping: 17 });
       const fade = clamp(localT * 2.2, 0, 1);
       const chipY = safe.top + 8;
-      stage.drawChip("SCHWARZSCHILD GEODESICS · REAL-TIME GLSL", W * 0.5, chipY, {
-        align: "center", bg: "rgba(3, 7, 18, 0.76)", border: "rgba(56, 189, 248, 0.55)",
-        color: "#38BDF8", dotColor: "#FDE047", size: isPortrait ? 20 : 19, alpha: fade
+      drawHudSciencePill(ctx, "SCHWARZSCHILD GEODESICS · REAL-TIME GLSL", W * 0.5, chipY, {
+        align: "center", size: isPortrait ? 19 : 18, accent: "#FDE047", border: "rgba(56, 189, 248, 0.58)", textColor: "#7DD3FC", alpha: fade,
       });
-      stage.drawText("Bending Spacetime in Real Time", W * 0.5, chipY + (isPortrait ? 106 : 102) + (1 - enter) * 20, {
+      stage.drawText("Bending Spacetime in Real Time", W * 0.5, chipY + (isPortrait ? 104 : 100) + (1 - enter) * 20, {
         size: isPortrait ? 56 : 68, weight: 900, letterSpacing: -1.8, color: "#FFFFFF",
-        shadowBlur: 24, shadowColor: "rgba(0,0,0,0.85)", align: "center", maxWidth: safe.w - 36, alpha: fade, role: "headline"
+        shadowBlur: 24, shadowColor: "rgba(0,0,0,0.88)", align: "center", maxWidth: safe.w - 36, alpha: fade, role: "headline"
       });
-      stage.drawChip(`OBSERVER RANGE: ${camDist.toFixed(2)} Rs  ·  INCLINATION ${(camPitch * 57.3).toFixed(1)}°`, W * 0.5, floorY - 46, {
-        align: "center", bg: "rgba(3, 3, 8, 0.74)", border: "rgba(253, 224, 71, 0.42)",
-        color: "#FDE047", size: isPortrait ? 19 : 18, alpha: smoothstep(0.6, 1.4, localT)
-      });
+      drawHudSciencePill(
+        ctx,
+        `OBSERVER RANGE: ${camDist.toFixed(2)} Rs  ·  INCLINATION ${(camPitch * 57.3).toFixed(1)}°`,
+        isPortrait ? W * 0.5 : safe.left,
+        floorY - 46,
+        {
+          align: isPortrait ? "center" : "left",
+          size: 18,
+          accent: "#FDE047",
+          border: "rgba(253, 224, 71, 0.52)",
+          textColor: "#FDE047",
+          alpha: smoothstep(0.5, 1.2, localT),
+        }
+      );
     } else if (act === 1) {
-      const a1 = smoothstep(0.2, 0.9, localT), a2 = smoothstep(0.9, 1.6, localT), a3 = smoothstep(1.6, 2.3, localT);
-      stage.drawChip("GRAVITATIONAL LENSING · PHOTON SPHERE GRAZE", W * 0.5, safe.top + 8, {
-        align: "center", bg: "rgba(3, 7, 18, 0.78)", border: "rgba(253, 224, 71, 0.55)", color: "#FDE047", size: isPortrait ? 20 : 19, alpha: a1,
+      const a1 = smoothstep(0.1, 0.6, localT);
+      const a2 = smoothstep(0.3, 0.85, localT);
+      const a3 = smoothstep(0.55, 1.15, localT);
+      const a4 = smoothstep(0.8, 1.4, localT);
+
+      drawHudSciencePill(ctx, "GRAVITATIONAL LENSING · PHOTON SPHERE GRAZE", W * 0.5, safe.top + 8, {
+        align: "center", size: isPortrait ? 19 : 18, accent: "#FDE047", border: "rgba(253, 224, 71, 0.58)", textColor: "#FDE047", alpha: a1,
       });
-      const cx = W * 0.5, cy = isPortrait ? H * 0.46 : H * 0.50;
-      const ringR = Math.min(W, H) * (isPortrait ? 0.16 : 0.14);
+
+      const cx = W * 0.5;
+      const cy = isPortrait ? H * 0.5 - 0.06 * W : H * 0.5 - 0.025 * H;
 
       if (isPortrait) {
-        const topBadgeY = safe.top + 84;
-        drawCalloutPin(ctx, cx, cy - ringR * 0.95, cx, topBadgeY + 42, "#FDE047", a1);
-        stage.drawChip("EINSTEIN PHOTON RING · 1.5 Rs", cx, topBadgeY, {
-          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FDE047", color: "#FFFFFF", dotColor: "#FDE047", size: 20, alpha: a1,
+        // Placed in pure upper & lower dark space corners away from central accretion glare
+        drawHudSciencePill(ctx, "SCHWARZSCHILD RADIUS · 1.0 Rs", safe.left, safe.top + 74, {
+          align: "left", size: 18, accent: "#38BDF8", border: "rgba(56, 189, 248, 0.58)", textColor: "#F8FAFC",
+          alpha: a1, targetX: cx - 135, targetY: cy - 125,
         });
-        const lowBadge1 = floorY - 122;
-        drawCalloutPin(ctx, cx - ringR * 1.45, cy + 16, cx - 120, lowBadge1, "#38BDF8", a2);
-        stage.drawChip("DOPPLER BLUESHIFT (+0.58c)", cx, lowBadge1, {
-          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#38BDF8", color: "#38BDF8", size: 20, alpha: a2,
+        drawHudSciencePill(ctx, "EINSTEIN PHOTON RING · 1.5 Rs", safe.right, safe.top + 138, {
+          align: "right", size: 18, accent: "#FDE047", border: "rgba(253, 224, 71, 0.62)", textColor: "#F8FAFC",
+          alpha: a2, targetX: cx + 92, targetY: cy - 238,
         });
-        const lowBadge2 = floorY - 54;
-        drawCalloutPin(ctx, cx + ringR * 1.45, cy - 12, cx + 120, lowBadge2, "#FF6B00", a3);
-        stage.drawChip("GRAVITATIONAL REDSHIFT LIMB", cx, lowBadge2, {
-          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FF6B00", color: "#FF6B00", size: 20, alpha: a3,
+        drawHudSciencePill(ctx, "DOPPLER BLUESHIFT · +0.58c", safe.left, floorY - 114, {
+          align: "left", size: 18, accent: "#38BDF8", border: "rgba(56, 189, 248, 0.62)", textColor: "#7DD3FC",
+          alpha: a3, targetX: cx - 365, targetY: cy + 38,
+        });
+        drawHudSciencePill(ctx, "GRAVITATIONAL REDSHIFT · -0.44c", safe.right, floorY - 50, {
+          align: "right", size: 18, accent: "#FB923C", border: "rgba(251, 146, 60, 0.58)", textColor: "#FED7AA",
+          alpha: a4, targetX: cx + 355, targetY: cy + 28,
         });
       } else {
-        drawCalloutPin(ctx, cx, cy - ringR * 0.98, cx + 290, safe.top + 118, "#FDE047", a1);
-        stage.drawChip("EINSTEIN PHOTON RING · 1.5 Rs", cx + 290, safe.top + 80, {
-          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FDE047", color: "#FFFFFF", dotColor: "#FDE047", size: 19, alpha: a1,
+        // 4 clean outer dark-space corners on 16:9 away from blinding white accretion core
+        drawHudSciencePill(ctx, "DOPPLER BLUESHIFT · +0.58c", safe.left, safe.top + 76, {
+          align: "left", size: 18, accent: "#38BDF8", border: "rgba(56, 189, 248, 0.62)", textColor: "#7DD3FC",
+          alpha: a1, targetX: cx - 445, targetY: cy + 22,
         });
-        drawCalloutPin(ctx, cx - ringR * 1.7, cy + 24, safe.left + 250, floorY - 82, "#38BDF8", a2);
-        stage.drawChip("DOPPLER BLUESHIFT (+0.58c)", safe.left + 250, floorY - 82, {
-          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#38BDF8", color: "#38BDF8", size: 19, alpha: a2,
+        drawHudSciencePill(ctx, "EINSTEIN PHOTON RING · 1.5 Rs", safe.right, safe.top + 76, {
+          align: "right", size: 18, accent: "#FDE047", border: "rgba(253, 224, 71, 0.62)", textColor: "#F8FAFC",
+          alpha: a2, targetX: cx + 132, targetY: cy - 274,
         });
-        drawCalloutPin(ctx, cx + ringR * 1.7, cy - 10, safe.right - 250, floorY - 82, "#FF6B00", a3);
-        stage.drawChip("RELATIVISTIC REDSHIFT LIMB", safe.right - 250, floorY - 82, {
-          align: "center", bg: "rgba(3, 5, 14, 0.86)", border: "#FF6B00", color: "#FF6B00", size: 19, alpha: a3,
+        drawHudSciencePill(ctx, "SCHWARZSCHILD RADIUS · 1.0 Rs", safe.left, floorY - 52, {
+          align: "left", size: 18, accent: "#FDE047", border: "rgba(253, 224, 71, 0.56)", textColor: "#FEF08A",
+          alpha: a3, targetX: cx - 195, targetY: cy + 92,
+        });
+        drawHudSciencePill(ctx, "RELATIVISTIC REDSHIFT · -0.44c", safe.right, floorY - 52, {
+          align: "right", size: 18, accent: "#FB923C", border: "rgba(251, 146, 60, 0.60)", textColor: "#FED7AA",
+          alpha: a4, targetX: cx + 415, targetY: cy + 36,
         });
       }
     } else if (act === 2) {
       const cardIn = Easing.easeOutCubic(clamp(localT / 0.65, 0, 1));
-      stage.drawChip("ASTROPHYSICS METRIC HUD · KERR-SCHWARZSCHILD", W * 0.5, safe.top + 8, {
-        align: "center", bg: "rgba(3, 7, 18, 0.80)", border: "rgba(56, 189, 248, 0.5)", color: "#38BDF8", size: isPortrait ? 20 : 19, alpha: cardIn,
+      drawHudSciencePill(ctx, "ASTROPHYSICS METRIC HUD · KERR-SCHWARZSCHILD", W * 0.5, safe.top + 8, {
+        align: "center", size: isPortrait ? 19 : 18, accent: "#38BDF8", border: "rgba(56, 189, 248, 0.58)", textColor: "#7DD3FC", alpha: cardIn,
       });
 
-      const leftX = safe.left, leftW = isPortrait ? safe.w : 440;
-      const leftY = isPortrait ? safe.top + 74 : safe.top + 96, leftH = isPortrait ? 275 : 390;
+      const leftX = safe.left, leftW = isPortrait ? safe.w : 445;
+      const leftY = isPortrait ? safe.top + 72 : safe.top + 88, leftH = isPortrait ? 280 : 400;
       drawCard(ctx, leftX, leftY, leftW, leftH, {
-        radius: 18, fill: "rgba(3, 6, 15, 0.78)", stroke: "rgba(253, 224, 71, 0.42)", accentTop: "#FDE047", alpha: cardIn,
+        radius: 18, fill: "rgba(5, 8, 18, 0.86)", stroke: "rgba(253, 224, 71, 0.50)", strokeWidth: 1.2, accentTop: "#FDE047", alpha: cardIn,
       });
       stage.drawText("EVENT HORIZON INVARIANTS", leftX + 24, leftY + 42, {
         size: 18, weight: 800, letterSpacing: 1.2, color: "#FDE047", maxWidth: leftW - 48, alpha: cardIn,
@@ -354,15 +446,18 @@
       stage.drawText("Rs = 2GM / c²", leftX + 24, leftY + 94, {
         size: isPortrait ? 38 : 42, weight: 900, family: 'Georgia, "Times New Roman", serif', color: "#FFFFFF", maxWidth: leftW - 48, alpha: cardIn,
       });
-      stage.drawText("Photon Sphere: 1.5 Rs  ·  ISCO: 3.0 Rs", leftX + 24, leftY + 138, {
-        size: 19, weight: 600, color: "#38BDF8", maxWidth: leftW - 48, alpha: cardIn,
+      stage.drawText("Photon Sphere: 1.5 Rs  ·  ISCO: 3.0 Rs", leftX + 24, leftY + 136, {
+        size: 18, weight: 600, color: "#38BDF8", maxWidth: leftW - 48, alpha: cardIn,
       });
-      drawPotentialCurve(ctx, leftX + 24, leftY + 162, leftW - 48, isPortrait ? 86 : 184, t);
+      drawPotentialCurve(ctx, leftX + 24, leftY + 160, leftW - 48, isPortrait ? 78 : 178, t);
+      stage.drawText("PEAK PHOTON BARRIER · 1.5 Rs", leftX + 24, leftY + leftH - 18, {
+        size: 17, weight: 700, family: 'ui-monospace, "SF Mono", Menlo, monospace', color: "#FEF08A", maxWidth: leftW - 48, alpha: cardIn,
+      });
 
-      const rightW = isPortrait ? safe.w : 440, rightX = isPortrait ? safe.left : safe.right - rightW;
-      const rightH = isPortrait ? 235 : 390, rightY = isPortrait ? floorY - rightH - 8 : safe.top + 96;
+      const rightW = isPortrait ? safe.w : 445, rightX = isPortrait ? safe.left : safe.right - rightW;
+      const rightH = isPortrait ? 242 : 400, rightY = isPortrait ? floorY - rightH - 6 : safe.top + 88;
       drawCard(ctx, rightX, rightY, rightW, rightH, {
-        radius: 18, fill: "rgba(3, 6, 15, 0.78)", stroke: "rgba(56, 189, 248, 0.45)", accentTop: "#38BDF8", alpha: cardIn,
+        radius: 18, fill: "rgba(5, 8, 18, 0.86)", stroke: "rgba(56, 189, 248, 0.52)", strokeWidth: 1.2, accentTop: "#38BDF8", alpha: cardIn,
       });
       stage.drawText("GRAVITATIONAL TIME DILATION", rightX + 24, rightY + 42, {
         size: 18, weight: 800, letterSpacing: 1.2, color: "#38BDF8", maxWidth: rightW - 48, alpha: cardIn,
@@ -371,33 +466,42 @@
         size: isPortrait ? 36 : 40, weight: 900, color: "#FFFFFF", maxWidth: rightW - 48, alpha: cardIn,
       });
 
-      const clkY = isPortrait ? rightY + 166 : rightY + 225, clkR = isPortrait ? 32 : 48;
+      const clkY = isPortrait ? rightY + 162 : rightY + 228, clkR = isPortrait ? 32 : 48;
       drawRelativityClock(ctx, rightX + rightW * 0.26, clkY, clkR, -Math.PI / 2 + t * 5.2, "#38BDF8");
       drawRelativityClock(ctx, rightX + rightW * 0.74, clkY, clkR, -Math.PI / 2 + (t * 5.2) / 64, "#FF6B00");
-      const lblY = clkY + clkR + (isPortrait ? 26 : 36);
+      const lblY = clkY + clkR + (isPortrait ? 28 : 36);
       stage.drawText("DISTANT 1.0x", rightX + rightW * 0.26, lblY, {
         size: 17, weight: 700, color: "#38BDF8", align: "center", maxWidth: rightW * 0.44, alpha: cardIn,
       });
       stage.drawText("HORIZON 0.015x", rightX + rightW * 0.74, lblY, {
         size: 17, weight: 700, color: "#FF6B00", align: "center", maxWidth: rightW * 0.44, alpha: cardIn,
       });
+
+      if (!isPortrait) {
+        drawHudSciencePill(ctx, "GEODESIC TELEMETRY · 58 RAYMARCH STEPS · 60 FPS", safe.left, floorY - 50, {
+          align: "left", size: 17, accent: "#FDE047", border: "rgba(253, 224, 71, 0.52)", textColor: "#F8FAFC", alpha: cardIn,
+        });
+      }
     } else {
       const fade = Easing.easeOutCubic(clamp(localT / 0.8, 0, 1));
-      const headY = isPortrait ? safe.top + 68 : safe.top + 56;
+      const headY = isPortrait ? safe.top + 62 : safe.top + 52;
       stage.drawText("Where Gravity Outruns Light.", W * 0.5, headY, {
         size: isPortrait ? 54 : 66, weight: 900, letterSpacing: -1.6, color: "#FFFFFF",
-        shadowBlur: 24, shadowColor: "rgba(0,0,0,0.88)", align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
+        shadowBlur: 24, shadowColor: "rgba(0,0,0,0.92)", align: "center", maxWidth: safe.w - 30, alpha: fade, role: "headline"
       });
-      stage.drawText("Pure GLSL Geodesic Integration · Zero Pre-Rendered Video", W * 0.5, headY + (isPortrait ? 68 : 66), {
-        size: isPortrait ? 23 : 25, weight: 600, color: "#FDE047", align: "center", maxWidth: safe.w - 40, alpha: fade,
+      drawHudSciencePill(ctx, "PURE GLSL GEODESIC INTEGRATION · ZERO PRE-RENDERED VIDEO", W * 0.5, headY + (isPortrait ? 28 : 26), {
+        align: "center", size: isPortrait ? 18 : 19, accent: "#FDE047", border: "rgba(253, 224, 71, 0.56)", textColor: "#FEF08A", alpha: fade,
       });
-      const badges = ["Rs = 2GM / c²", "Photon Sphere 1.5 Rs", "Doppler Beaming 60fps"];
+      const badges = [
+        { text: "SCHWARZSCHILD Rs = 2GM/c²", accent: "#38BDF8", border: "rgba(56, 189, 248, 0.58)" },
+        { text: "EINSTEIN RING · 1.5 Rs", accent: "#FDE047", border: "rgba(253, 224, 71, 0.62)" },
+        { text: "DOPPLER BEAMING · 60 FPS", accent: "#38BDF8", border: "rgba(56, 189, 248, 0.58)" },
+      ];
       badges.forEach((b, i) => {
-        const bx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 320;
-        const by = isPortrait ? floorY - 178 + i * 56 : floorY - 56;
-        stage.drawChip(b, bx, by, {
-          align: "center", bg: "rgba(3, 6, 15, 0.82)", border: i === 1 ? "#FDE047" : "#38BDF8",
-          color: "#FFFFFF", size: isPortrait ? 20 : 19, alpha: fade
+        const bx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 410;
+        const by = isPortrait ? floorY - 172 + i * 56 : floorY - 52;
+        drawHudSciencePill(ctx, b.text, bx, by, {
+          align: "center", size: 18, accent: b.accent, border: b.border, textColor: "#F8FAFC", alpha: fade,
         });
       });
     }

@@ -269,11 +269,24 @@ export class ExplainerStage {
     const ctx = this.ctx;
     ctx.save();
     ctx.globalAlpha *= clamp(alpha, 0, 1);
-    ctx.font = `${style} ${weight} ${Math.round(size)}px ${family}`;
+    let effectiveSize = size;
+    ctx.font = `${style} ${weight} ${effectiveSize.toFixed(1)}px ${family}`;
     ctx.textAlign = align;
     ctx.textBaseline = baseline;
     if ("letterSpacing" in ctx) {
       ctx.letterSpacing = `${letterSpacing}px`;
+    }
+
+    // Proportional font-size fit when maxWidth is set — NEVER horizontally squash glyphs!
+    let m = ctx.measureText(str);
+    if (maxWidth && maxWidth > 10 && m.width > maxWidth) {
+      const ratio = maxWidth / m.width;
+      effectiveSize = Math.max(11, size * ratio);
+      ctx.font = `${style} ${weight} ${effectiveSize.toFixed(1)}px ${family}`;
+      if ("letterSpacing" in ctx && letterSpacing !== 0) {
+        ctx.letterSpacing = `${(letterSpacing * ratio).toFixed(2)}px`;
+      }
+      m = ctx.measureText(str);
     }
 
     if (shadowBlur > 0) {
@@ -283,21 +296,18 @@ export class ExplainerStage {
 
     if (strokeColor && strokeWidth > 0) {
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = strokeWidth;
+      ctx.lineWidth = strokeWidth * (effectiveSize / size);
       ctx.lineJoin = "round";
-      if (maxWidth) ctx.strokeText(str, x, y, maxWidth);
-      else ctx.strokeText(str, x, y);
+      ctx.strokeText(str, x, y);
     }
 
     ctx.fillStyle = color;
-    if (maxWidth) ctx.fillText(str, x, y, maxWidth);
-    else ctx.fillText(str, x, y);
+    ctx.fillText(str, x, y);
 
     // Measure local box & project through current CTM into canvas pixels
-    const m = ctx.measureText(str);
-    const rawW = maxWidth ? Math.min(m.width, maxWidth) : m.width;
-    const ascent = m.actualBoundingBoxAscent || size * 0.78;
-    const descent = m.actualBoundingBoxDescent || size * 0.22;
+    const rawW = m.width;
+    const ascent = m.actualBoundingBoxAscent || effectiveSize * 0.78;
+    const descent = m.actualBoundingBoxDescent || effectiveSize * 0.22;
 
     let lx0 = x;
     if (align === "center") lx0 = x - rawW / 2;
@@ -308,12 +318,12 @@ export class ExplainerStage {
     let ly1 = y + descent;
     if (baseline === "top" || baseline === "hanging") {
       ly0 = y;
-      ly1 = y + size;
+      ly1 = y + effectiveSize;
     } else if (baseline === "middle") {
       ly0 = y - (ascent + descent) * 0.5;
       ly1 = y + (ascent + descent) * 0.5;
     } else if (baseline === "bottom" || baseline === "ideographic") {
-      ly0 = y - size;
+      ly0 = y - effectiveSize;
       ly1 = y;
     }
 

@@ -7,7 +7,7 @@
 <body>
 <script type="module">
   import { ExplainerStage } from "../../runtime/stage.js";
-  import { TAU, clamp, lerp, spring, stagger, Easing, withAlpha } from "../../runtime/motion.js";
+  import { TAU, clamp, lerp, smoothstep, spring, stagger, Easing, withAlpha } from "../../runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
   import { drawDotGrid, drawRadialGlow, drawCard } from "../../runtime/primitives.js";
 
@@ -99,7 +99,7 @@
     drawDotGrid(ctx, W, H, { spacing: 46, radius: 1.3, color: "rgba(251, 191, 36, 0.10)" });
     drawRadialGlow(ctx, W * 0.5, H * 0.38, Math.max(W, H) * 0.42, PAL.gold, 0.12);
 
-    const botLimit = isPortrait ? H - 315 : H - 140;
+    const botLimit = isPortrait ? Math.round(H * 0.77) : Math.round(H * 0.794);
 
     // ACT 0: LIQUID-GOLD BEZIER SANKEY CASHFLOW PIPES
     if (act === 0) {
@@ -274,36 +274,112 @@
       stage.drawChip("THE WEALTH INFLECTION · PASSIVE INCOME > EXPENSES", W * 0.5, topY, {
         align: "center", bg: "rgba(6, 95, 70, 0.6)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
       });
-      stage.drawText("Financial Escape Velocity", W * 0.5, topY + (isPortrait ? 96 : 92), {
-        size: isPortrait ? 52 : 62, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
+      stage.drawText("Financial Escape Velocity", W * 0.5, topY + (isPortrait ? 94 : 88), {
+        size: isPortrait ? 52 : 60, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
       });
 
-      const cBox = { x: safe.left, y: topY + (isPortrait ? 148 : 132), w: safe.w, h: botLimit - (topY + (isPortrait ? 164 : 146)) };
-      drawCard(ctx, cBox.x, cBox.y, cBox.w, cBox.h, { fill: "rgba(6, 42, 31, 0.86)", stroke: "rgba(52, 211, 153, 0.4)", strokeWidth: 2 });
+      const chartTopY = topY + (isPortrait ? 138 : 124);
+      const cBox = { x: safe.left, y: chartTopY, w: safe.w, h: botLimit - chartTopY };
+      drawCard(ctx, cBox.x, cBox.y, cBox.w, cBox.h, {
+        radius: 20, fill: "rgba(5, 34, 25, 0.90)", stroke: "rgba(52, 211, 153, 0.42)", strokeWidth: 2,
+      });
 
-      const px0 = cBox.x + 48;
-      const px1 = cBox.x + cBox.w - 48;
-      const pyBot = cBox.y + cBox.h - 48;
-      const pyTop = cBox.y + 58;
+      const px0 = cBox.x + (isPortrait ? 50 : 66);
+      const px1 = cBox.x + cBox.w - (isPortrait ? 50 : 66);
+      const pyTop = cBox.y + (isPortrait ? 52 : 44);
+      const pyBot = cBox.y + cBox.h - 56;
       const ph = pyBot - pyTop;
-      const expY = pyBot - ph * 0.42;
 
-      // Living Expense flat dashed line
+      const burnNorm = 0.38;
+      const expY = pyBot - ph * burnNorm;
+      const curveP = Easing.easeOutCubic(clamp(localT / 2.45, 0.08, 1));
+      const linearNorm = (u) => 0.05 + 0.25 * u;
+      const compNorm = (u) => 0.05 + 0.87 * Math.pow(u, 2.22);
+      const linearAt = (u) => pyBot - linearNorm(u) * ph;
+      const yieldAt = (u) => pyBot - compNorm(u) * ph;
+
+      // Upper-left Live Metric Card geometry (used to cleanly clip vertical milestone guides behind it)
+      const mCard = {
+        x: cBox.x + 28,
+        y: cBox.y + 24,
+        w: isPortrait ? 510 : 548,
+        h: isPortrait ? 164 : 156,
+      };
+
+      // Subtle horizontal chart grid & X-axis baseline
       ctx.save();
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.55)";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([9, 7]);
+      for (let g = 0; g <= 4; g++) {
+        const gy = lerp(pyTop, pyBot, g / 4);
+        ctx.strokeStyle = g === 4 ? "rgba(52, 211, 153, 0.38)" : "rgba(248, 250, 252, 0.06)";
+        ctx.lineWidth = g === 4 ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(px0, gy);
+        ctx.lineTo(px1, gy);
+        ctx.stroke();
+      }
+
+      // Vertical Year Milestone Guides (YR 5, YR 10, YR 20, YR 30)
+      const milestones = [
+        { label: "YR 5", u: 5 / 30 },
+        { label: "YR 10", u: 10 / 30 },
+        { label: "YR 20", u: 20 / 30 },
+        { label: "YR 30", u: 0.985 },
+      ];
+      for (const ms of milestones) {
+        const mx = lerp(px0, px1, ms.u);
+        const reached = curveP >= ms.u - 0.02;
+        const guideTop = mx < mCard.x + mCard.w + 14 ? mCard.y + mCard.h + 12 : pyTop + 4;
+        ctx.strokeStyle = reached ? "rgba(52, 211, 153, 0.24)" : "rgba(248, 250, 252, 0.09)";
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(mx, guideTop);
+        ctx.lineTo(mx, pyBot);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = reached ? PAL.emerald : "rgba(248, 250, 252, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mx, pyBot);
+        ctx.lineTo(mx, pyBot + 7);
+        ctx.stroke();
+      }
+
+      // 1. Rich Luminous Gradient Area Fill & Stroke under Linear Savings Line
+      const segs = 64;
       ctx.beginPath();
-      ctx.moveTo(px0, expY);
-      ctx.lineTo(px1, expY);
+      ctx.moveTo(px0, pyBot);
+      for (let i = 0; i <= segs; i++) {
+        const u = (i / segs) * curveP;
+        ctx.lineTo(lerp(px0, px1, u), linearAt(u));
+      }
+      ctx.lineTo(lerp(px0, px1, curveP), pyBot);
+      ctx.closePath();
+      const linGrad = ctx.createLinearGradient(0, linearAt(1), 0, pyBot);
+      linGrad.addColorStop(0, "rgba(52, 211, 153, 0.34)");
+      linGrad.addColorStop(0.55, "rgba(16, 185, 129, 0.14)");
+      linGrad.addColorStop(1, "rgba(5, 27, 20, 0.02)");
+      ctx.fillStyle = linGrad;
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const u = (i / segs) * curveP;
+        const x = lerp(px0, px1, u);
+        const y = linearAt(u);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.24)";
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.strokeStyle = PAL.emerald;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
 
-      // Exponential Passive Yield Curve
-      const curveP = Easing.easeOutCubic(clamp(localT / 3.2, 0.06, 1));
-      const segs = 56;
-      const yieldAt = (u) => pyBot - (0.06 + Math.pow(u, 2.35) * 0.88) * ph;
-
+      // 2. Rich Luminous Gradient Area Fill & Stroke under Exponential Compounding Curve
       ctx.beginPath();
       ctx.moveTo(px0, pyBot);
       for (let i = 0; i <= segs; i++) {
@@ -312,12 +388,25 @@
       }
       ctx.lineTo(lerp(px0, px1, curveP), pyBot);
       ctx.closePath();
-      const yg = ctx.createLinearGradient(0, pyTop, 0, pyBot);
-      yg.addColorStop(0, withAlpha(PAL.gold, 0.36));
-      yg.addColorStop(1, withAlpha(PAL.emerald, 0.02));
-      ctx.fillStyle = yg;
+      const compGrad = ctx.createLinearGradient(0, pyTop, 0, pyBot);
+      compGrad.addColorStop(0, "rgba(251, 191, 36, 0.50)");
+      compGrad.addColorStop(0.38, "rgba(245, 158, 11, 0.26)");
+      compGrad.addColorStop(0.75, "rgba(16, 185, 129, 0.10)");
+      compGrad.addColorStop(1, "rgba(5, 27, 20, 0.01)");
+      ctx.fillStyle = compGrad;
       ctx.fill();
 
+      // Living Expense Burn Rate Threshold Line
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.58)";
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([9, 7]);
+      ctx.beginPath();
+      ctx.moveTo(px0, expY);
+      ctx.lineTo(px1, expY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Exponential Curve Glow + Crisp Gold Core Stroke
       ctx.beginPath();
       for (let i = 0; i <= segs; i++) {
         const u = (i / segs) * curveP;
@@ -326,32 +415,150 @@
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.26)";
+      ctx.lineWidth = 13;
+      ctx.lineCap = "round";
+      ctx.stroke();
       ctx.strokeStyle = PAL.gold;
       ctx.lineWidth = 5;
       ctx.stroke();
+
+      // Milestone intersection dots & live curve tip beacons
+      for (const ms of milestones) {
+        if (curveP < ms.u) continue;
+        const mx = lerp(px0, px1, ms.u);
+        ctx.fillStyle = PAL.emerald;
+        ctx.beginPath();
+        ctx.arc(mx, linearAt(ms.u), 4.5, 0, TAU);
+        ctx.fill();
+
+        ctx.fillStyle = "#FEF3C7";
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(mx, yieldAt(ms.u), 5.5, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const tipX = lerp(px0, px1, curveP);
+      const tipY = yieldAt(curveP);
+      drawRadialGlow(ctx, tipX, tipY, 34, PAL.gold, 0.48);
+      ctx.fillStyle = "#FFFBEB";
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 6.5, 0, TAU);
+      ctx.fill();
       ctx.restore();
 
-      stage.drawText("LIVING EXPENSES · $6,200 / MO", px0 + 8, expY - 18, {
-        size: isPortrait ? 18 : 20, weight: 800, family: MONO, color: PAL.ivory, maxWidth: (px1 - px0) * 0.55,
+      // Year Milestone Axis Labels (YR 5, YR 10, YR 20, YR 30)
+      for (const ms of milestones) {
+        const mx = lerp(px0, px1, ms.u);
+        const reached = curveP >= ms.u - 0.02;
+        stage.drawText(ms.label, mx, pyBot + 34, {
+          size: isPortrait ? 17 : 18,
+          weight: 800,
+          family: MONO,
+          color: reached ? PAL.emerald : "rgba(248, 250, 252, 0.52)",
+          align: "center",
+        });
+      }
+
+      // Monthly Burn Reference Label & Linear Savings Label
+      stage.drawText("MONTHLY BURN · $6,200 / MO", px0 + 6, expY - 16, {
+        size: isPortrait ? 17 : 18, weight: 800, family: MONO, color: PAL.ivory, maxWidth: (px1 - px0) * 0.48,
       });
 
-      // Crossover beacon at u = 0.62 (where 0.06 + 0.62^2.35 * 0.88 ≈ 0.35 -> solve exact uCross = ((0.42-0.06)/0.88)^(1/2.35) = 0.684)
-      const uCross = 0.684;
+      if (curveP > 0.72) {
+        const linAlpha = smoothstep(0.72, 0.92, curveP);
+        stage.drawText("LINEAR SAVINGS · $4,900/MO", px1 - 10, linearAt(0.96) + (isPortrait ? 88 : 34), {
+          size: 16, weight: 800, family: MONO, color: PAL.emerald, align: "right", alpha: linAlpha,
+        });
+      }
+
+      // 3. Glowing Crossover Point Callout Badge (exact intersection compNorm(uCross) === burnNorm)
+      const uCross = Math.pow((burnNorm - 0.05) / 0.87, 1 / 2.22); // ~0.646 (Year ~19.4)
       if (curveP >= uCross) {
+        const crossEnter = smoothstep(uCross, uCross + 0.08, curveP);
         const crossX = lerp(px0, px1, uCross);
-        drawRadialGlow(ctx, crossX, expY, 85, PAL.gold, 0.55);
+        const pulse = 0.85 + 0.15 * Math.sin(t * 4.5);
+        drawRadialGlow(ctx, crossX, expY, 92 * pulse, PAL.gold, 0.62 * crossEnter);
+
+        ctx.save();
+        ctx.globalAlpha = crossEnter;
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(crossX, expY, 11, 0, TAU);
+        ctx.arc(crossX, expY, 20 + 4 * Math.sin(t * 4.5), 0, TAU);
+        ctx.stroke();
+
+        const badgeX = clamp(crossX - (isPortrait ? 30 : 10), cBox.x + 220, cBox.x + cBox.w - 220);
+        const badgeY = expY - (isPortrait ? 94 : 88);
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(crossX, expY - 13);
+        ctx.lineTo(badgeX, badgeY + 38);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(crossX, expY, 10.5, 0, TAU);
         ctx.fillStyle = PAL.ivory;
         ctx.fill();
         ctx.strokeStyle = PAL.gold;
         ctx.lineWidth = 4;
         ctx.stroke();
+        ctx.restore();
 
-        stage.drawChip("★ CROSSOVER · $11,400/MO YIELD", clamp(crossX, cBox.x + 210, cBox.x + cBox.w - 210), expY - 76, {
-          align: "center", bg: "rgba(5, 27, 20, 0.94)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 20,
+        stage.drawChip("★ CROSSOVER POINT · YR 19.4", badgeX, badgeY, {
+          align: "center",
+          bg: "rgba(5, 27, 20, 0.96)",
+          border: PAL.gold,
+          color: PAL.gold,
+          dotColor: "#FEF08A",
+          size: isPortrait ? 18 : 19,
+          alpha: crossEnter,
         });
       }
+
+      // 4. Sleek Live Metric Card (PASSIVE YIELD > MONTHLY BURN) in Clean Upper-Left Chart Space
+      drawCard(ctx, mCard.x, mCard.y, mCard.w, mCard.h, {
+        radius: 16,
+        fill: "rgba(4, 24, 18, 0.94)",
+        stroke: "rgba(251, 191, 36, 0.56)",
+        strokeWidth: 1.8,
+        accentTop: PAL.gold,
+      });
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mCard.x + 26, mCard.y + 34, 5, 0, TAU);
+      ctx.fillStyle = curveP >= uCross ? PAL.emerald : PAL.gold;
+      ctx.fill();
+      ctx.restore();
+
+      stage.drawText("PASSIVE YIELD > MONTHLY BURN", mCard.x + 40, mCard.y + 40, {
+        size: isPortrait ? 17 : 18,
+        weight: 800,
+        family: MONO,
+        color: PAL.emerald,
+        maxWidth: mCard.w - 60,
+      });
+
+      const liveYieldVal = Math.round(lerp(900, 14800, Math.pow(curveP, 2.05)) / 100) * 100;
+      const ratioStr = (liveYieldVal / 6200).toFixed(1);
+      stage.drawText(`$${liveYieldVal.toLocaleString()} / mo`, mCard.x + 24, mCard.y + 100, {
+        size: isPortrait ? 40 : 44,
+        weight: 900,
+        family: SERIF,
+        color: PAL.gold,
+        maxWidth: mCard.w - 48,
+      });
+      stage.drawText(`YR 30 COMPOUNDED (${ratioStr}× BURN) · VS $4,900 LINEAR`, mCard.x + 24, mCard.y + 138, {
+        size: 16,
+        weight: 700,
+        family: MONO,
+        color: "rgba(248, 250, 252, 0.86)",
+        maxWidth: mCard.w - 48,
+      });
     }
 
     // ACT 3: 4-PILLAR SOVEREIGN ALLOCATION VAULT

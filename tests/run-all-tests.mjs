@@ -3,11 +3,11 @@
  * explainer-video · tests/run-all-tests.mjs
  * Comprehensive Automated Verification Suite:
  * 1. Core deterministic math, springs & PRNG unit tests.
- * 2. Full 32-style schema, determinism guard (zero Math.random / Date.now), and file completeness checks.
+ * 2. Full 50-style schema, determinism guard (zero Math.random / Date.now), and file completeness checks.
  * 3. MCP Server (`mcp/server.mjs`) JSON-RPC stdio protocol & SEP-1865 `ui://` resource checks.
  * 4. Plugin manifests validation (`.antigravity-plugin/plugin.json`, `plugin.json`, `.claude-plugin`, `.cursor-plugin`).
  * 5. Procedural audio SFX, offline TTS fallback, and -14 LUFS loudness mixer tests.
- * 6. Dual-aspect (`16:9` & `9:16`) headless browser Readcheck QA across all 32 styles!
+ * 6. Dual-aspect (`16:9` & `9:16`) headless browser Readcheck QA across all 50 styles!
  * 7. Gallery & README broken-link / missing-asset verification.
  */
 
