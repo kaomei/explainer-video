@@ -2,268 +2,258 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Explainer Video — 3D Studio Finale</title>
+  <title>Explainer Video — GLSL Relativistic Horizon Finale</title>
   <style>
-    html, body { margin: 0; padding: 0; background: #050609; overflow: hidden; }
+    html, body { margin: 0; padding: 0; background: #030408; overflow: hidden; }
   </style>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "/core/runtime/stage.js";
-  import { clamp, lerp, Easing, createRng } from "/core/runtime/motion.js";
-  import { THREE } from "/core/runtime/physical-world.js";
+  import { clamp, lerp, Easing } from "/core/runtime/motion.js";
 
   const DUR = 6.2;
   const stage = new ExplainerStage({
-    id: "trailer-finale-3d",
-    title: "Explainer Video Finale",
+    id: "trailer-finale-glsl",
+    title: "Explainer Video GLSL Finale",
     duration: DUR,
     fps: 30,
   });
 
-  // Dedicated Three.js Apple-Keynote Anodized & Refractive 3D Backdrop Stage (ZERO UI boxes!)
+  // Fullscreen WebGL2 / WebGL1 Relativistic Photon-Horizon + Reflective Cyber-Grid Shader!
   const glCanvas = document.createElement("canvas");
-  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: false });
-  renderer.setSize(1920, 1080, false);
-  renderer.setPixelRatio(1);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  glCanvas.width = 1920;
+  glCanvas.height = 1080;
+  const gl = glCanvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#05060A");
-  scene.fog = new THREE.FogExp2("#05060A", 0.048);
+  const vsSrc = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
 
-  const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 100);
+  // High-impact Apple M4 × Interstellar × Linear GLSL Shader:
+  // - Sculpted dark gravitational void in the center (`r < 0.34`) so foreground typography has 100% velvet contrast!
+  // - Luminous relativistic golden-amber & ice-cyan photon ring + volumetric accretion wings sweeping around it!
+  // - Subtle dark-obsidian architectural perspective horizon grid below catching real-time light reflections!
+  const fsSrc = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform float uTime;
+    uniform vec2 uRes;
 
-  // Procedural studio reflection environment so titanium & crystal rings gleam like Apple hardware!
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color("#060810");
-  const warmStrip = new THREE.Mesh(
-    new THREE.PlaneGeometry(26, 4),
-    new THREE.MeshBasicMaterial({ color: 0xffe4b5, side: THREE.DoubleSide })
-  );
-  warmStrip.position.set(0, 9, 4);
-  warmStrip.lookAt(0, 0, 0);
-  envScene.add(warmStrip);
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
 
-  const coolStrip = new THREE.Mesh(
-    new THREE.PlaneGeometry(22, 5),
-    new THREE.MeshBasicMaterial({ color: 0x60a5fa, side: THREE.DoubleSide })
-  );
-  coolStrip.position.set(-10, 4, -6);
-  coolStrip.lookAt(0, 0, 0);
-  envScene.add(coolStrip);
-  scene.environment = pmrem.fromScene(envScene, 0.035).texture;
-  pmrem.dispose();
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
 
-  // Sculpted Architectural Horizon Floor catching sweeping key-light reflections
-  const floorGeo = new THREE.PlaneGeometry(80, 50);
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: "#090B12",
-    metalness: 0.78,
-    roughness: 0.26,
-  });
-  const floor = new THREE.Mesh(floorGeo, floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -2.55;
-  scene.add(floor);
+    float fbm(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+      for (int i = 0; i < 5; i++) {
+        v += a * noise(p);
+        p = rot * p * 2.04;
+        a *= 0.5;
+      }
+      return v;
+    }
 
-  // Subtle concentric architectural brass/titanium gyroscope halo behind the centerpiece lockup!
-  const rig = new THREE.Group();
-  rig.position.set(0, 0.35, -3.6);
-  scene.add(rig);
+    void main() {
+      vec2 p = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
 
-  const titaniumMat = new THREE.MeshStandardMaterial({
-    color: "#E2E8F0",
-    metalness: 0.92,
-    roughness: 0.18,
-  });
-  const champagneGoldMat = new THREE.MeshStandardMaterial({
-    color: "#FDE68A",
-    metalness: 0.88,
-    roughness: 0.22,
-  });
-  const crystalMat = new THREE.MeshPhysicalMaterial({
-    color: "#DBEAFE",
-    transparent: true,
-    opacity: 0.38,
-    roughness: 0.05,
-    metalness: 0.05,
-    transmission: 0.78,
-    ior: 1.52,
-    thickness: 1.4,
-    clearcoat: 1.0,
-  });
+      // Slow majestic camera push-in & subtle orbital roll
+      float zoom = 1.0 - 0.065 * (uTime / 6.2);
+      p *= zoom;
+      float ca = cos(0.035 * sin(uTime * 0.45));
+      float sa = sin(0.035 * sin(uTime * 0.45));
+      p = mat2(ca, -sa, sa, ca) * p;
 
-  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.058, 32, 180), titaniumMat);
-  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(2.72, 0.046, 32, 160), champagneGoldMat);
-  const glassLens = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.22, 40, 140), crystalMat);
-  const coreFacet = new THREE.Mesh(new THREE.OctahedronGeometry(0.92, 0), crystalMat);
-  rig.add(outerRing, innerRing, glassLens, coreFacet);
+      vec3 col = vec3(0.012, 0.016, 0.030);
 
-  // Subtle floating dust motes in 3D depth
-  const rng = createRng(404);
-  const moteCount = 90;
-  const moteGeo = new THREE.SphereGeometry(0.022, 8, 8);
-  const moteMat = new THREE.MeshBasicMaterial({ color: 0xfef3c7, transparent: true, opacity: 0.42 });
-  const motes = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
-  const moteSeeds = [];
-  for (let i = 0; i < moteCount; i++) {
-    moteSeeds.push({
-      x: (rng() - 0.5) * 18,
-      y: -2.0 + rng() * 6.5,
-      z: -8 + rng() * 9,
-      sp: 0.15 + rng() * 0.35,
-      ph: rng() * Math.PI * 2,
-      sc: 0.5 + rng() * 1.1,
-    });
+      // 1. Relativistic Photon Eclipse Ring (frames the center lockup while keeping the core dark!)
+      vec2 ep = p - vec2(0.0, 0.02);
+      // Slight cinema anamorphic stretch
+      vec2 ringP = vec2(ep.x * 0.76, ep.y * 1.12);
+      float r = length(ringP);
+      float ang = atan(ringP.y, ringP.x);
+
+      // Sharp glowing Einstein photon ring at r = 0.435
+      float ringDist = abs(r - 0.435);
+      float photonCore = 0.0052 / (ringDist + 0.0042);
+      float swirl = fbm(vec2(ang * 3.0 - uTime * 0.55, r * 7.0 - uTime * 0.35));
+      float doppler = 0.68 + 0.38 * cos(ang - 0.55 + uTime * 0.25);
+
+      vec3 warmGold = vec3(1.00, 0.76, 0.36);
+      vec3 electricCyan = vec3(0.24, 0.74, 1.00);
+      vec3 violetRim = vec3(0.48, 0.36, 0.96);
+      vec3 ringTint = mix(electricCyan, warmGold, clamp(doppler * 0.85 + swirl * 0.25, 0.0, 1.0));
+
+      // Swirling volumetric plasma nebula outside the ring (r > 0.39)
+      float outerMask = smoothstep(0.36, 0.44, r) * exp(-max(r - 0.43, 0.0) * 3.4);
+      float plasma = fbm(vec2(ang * 4.0 + uTime * 0.42, log(max(r, 0.05)) * 5.5 - uTime * 0.48));
+      col += ringTint * photonCore * (0.52 + 0.48 * swirl) * smoothstep(0.31, 0.40, r);
+      col += mix(violetRim, warmGold, plasma) * outerMask * plasma * 0.62;
+
+      // 2. Horizontal Anamorphic Accretion Lens Flare Wing (sweeping behind horizon)
+      float diskY = abs(ep.y + 0.055 * sin(ep.x * 2.2 - uTime * 0.4));
+      float diskGlow = exp(-diskY * 22.0) * exp(-abs(ep.x) * 1.15) * smoothstep(0.28, 0.52, abs(ep.x));
+      col += mix(electricCyan, warmGold, 0.65) * diskGlow * 0.72;
+
+      // 3. Architectural Reflective Dark-Glass Perspective Grid on Lower Horizon (y < -0.18)
+      if (p.y < -0.14) {
+        float py = -p.y - 0.12;
+        float z = 0.26 / max(py, 0.008);
+        float x = p.x * z;
+        vec2 gridUv = vec2(x * 1.35, z * 1.35 - uTime * 0.95);
+        vec2 gf = abs(fract(gridUv - 0.5) - 0.5) / fwidth(gridUv);
+        float line = 1.0 - min(min(gf.x, gf.y), 1.0);
+        float fadeZ = exp(-z * 0.14) * smoothstep(-0.14, -0.28, p.y);
+        // Specular reflection of the photon ring on the dark glass floor!
+        float floorRefl = exp(-abs(p.x) * 2.2) * smoothstep(-0.14, -0.48, p.y) * 0.26;
+        col += ringTint * line * fadeZ * 0.26;
+        col += mix(electricCyan, warmGold, 0.55) * floorRefl;
+      }
+
+      // 4. Crisp Relativistic Starlight Micro-Streaks in Outer Space
+      vec2 starCell = floor((p + vec2(uTime * 0.02, 0.0)) * 46.0);
+      vec2 starF = fract((p + vec2(uTime * 0.02, 0.0)) * 46.0) - 0.5;
+      float sh = hash(starCell);
+      if (sh > 0.968 && r > 0.44) {
+        float twinkle = 0.55 + 0.45 * sin(uTime * 4.5 + sh * 40.0);
+        float dStar = length(starF);
+        col += vec3(0.85, 0.92, 1.0) * smoothstep(0.16, 0.01, dStar) * twinkle * 0.75;
+      }
+
+      // 5. Intentional Quiet Velvet Sanctuary inside r < 0.36 so centerpiece typography is 100% razor-sharp!
+      float centerCalm = smoothstep(0.24, 0.41, r);
+      col *= mix(0.22, 1.0, centerCalm);
+
+      // ACES-style filmic shoulder & subtle dither
+      col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+      col = pow(clamp(col, 0.0, 1.0), vec3(0.92));
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
   }
-  scene.add(motes);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
 
-  // Sweeping Apple-Keynote Key Light + Cool Rim Light + Grazing Specular Kick
-  const keyLight = new THREE.PointLight(0xfff0d4, 42, 34, 1.45);
-  scene.add(keyLight);
-  const rimLight = new THREE.PointLight(0x60a5fa, 28, 30, 1.5);
-  rimLight.position.set(-7, 4.0, -1.5);
-  scene.add(rimLight);
-  const topSpec = new THREE.DirectionalLight(0xfffbeb, 2.4);
-  topSpec.position.set(4, 9, 6);
-  scene.add(topSpec);
-  const hemi = new THREE.HemisphereLight(0xbfdbfe, 0x05060a, 0.65);
-  scene.add(hemi);
+  // Enable standard derivatives for crisp grid anti-aliasing if WebGL1
+  gl.getExtension("OES_standard_derivatives");
 
-  let lastW = 0, lastH = 0;
-  const dummy = new THREE.Object3D();
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const uTimeLoc = gl.getUniformLocation(prog, "uTime");
+  const uResLoc = gl.getUniformLocation(prog, "uRes");
 
   stage.start((t, st) => {
     const W = st.w || st.width || 1920;
     const H = st.h || st.height || 1080;
-    const pw = Math.round(W * (st.dpr || 1));
-    const ph = Math.round(H * (st.dpr || 1));
-    if (pw !== lastW || ph !== lastH) {
-      lastW = pw;
-      lastH = ph;
-      renderer.setSize(pw, ph, false);
-      camera.aspect = W / H;
-      camera.updateProjectionMatrix();
+    if (glCanvas.width !== W || glCanvas.height !== H) {
+      glCanvas.width = W;
+      glCanvas.height = H;
     }
-
-    const u = clamp(t / DUR, 0, 1);
-    // Smooth, majestic forward camera drift (z: 8.6 -> 7.45) — never static!
-    const camEase = Easing.easeOutCubic(clamp(t / 1.4, 0, 1));
-    camera.position.set(
-      Math.sin(t * 0.28) * 0.22,
-      0.22 + (1 - camEase) * 0.35,
-      lerp(8.85, 7.35, u * 0.85 + camEase * 0.15)
-    );
-    camera.lookAt(0, 0.12, -2.0);
-
-    // Slow, sculptural 3D orbital precession
-    outerRing.rotation.set(0.52 + t * 0.08, -0.28 + t * 0.11, t * 0.04);
-    innerRing.rotation.set(-0.44 - t * 0.09, 0.35 + t * 0.14, -t * 0.05);
-    glassLens.rotation.set(0.28 + Math.sin(t * 0.4) * 0.12, t * 0.16, 0.15);
-    coreFacet.rotation.set(t * 0.18, -t * 0.24, 0.3);
-
-    // Sweeping warm studio spotlight gliding across the horizon floor & rings
-    keyLight.position.set(lerp(-5.5, 5.5, u), 4.2, 2.2);
-
-    for (let i = 0; i < moteCount; i++) {
-      const m = moteSeeds[i];
-      dummy.position.set(
-        m.x + Math.sin(t * m.sp + m.ph) * 0.35,
-        m.y + t * m.sp * 0.28,
-        m.z
-      );
-      dummy.scale.setScalar(m.sc);
-      dummy.updateMatrix();
-      motes.setMatrixAt(i, dummy.matrix);
-    }
-    motes.instanceMatrix.needsUpdate = true;
-
-    renderer.render(scene, camera);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(prog);
+    gl.uniform1f(uTimeLoc, t);
+    gl.uniform2f(uResLoc, W, H);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     const { ctx } = st;
     ctx.save();
     ctx.drawImage(glCanvas, 0, 0, W, H);
 
-    // Selective soft vignette: keep 3D titanium & crystal speculars luminous while quieting only outer corners
-    const vig = ctx.createRadialGradient(960, 480, 260, 960, 520, 1060);
-    vig.addColorStop(0, "rgba(5, 7, 13, 0.12)");
-    vig.addColorStop(0.58, "rgba(5, 7, 13, 0.24)");
-    vig.addColorStop(1, "rgba(3, 4, 8, 0.68)");
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, W, H);
-
-    // Sweeping horizon hairline gleam (ZERO boxes, ZERO popups!)
-    const lineReveal = Easing.easeOutExpo(clamp((t - 0.55) / 1.1, 0, 1));
+    // Sweeping laser hairline divider
+    const lineReveal = Easing.easeOutExpo(clamp((t - 0.50) / 1.05, 0, 1));
     if (lineReveal > 0.01) {
-      const halfW = 360 * lineReveal;
+      const halfW = 340 * lineReveal;
       const lg = ctx.createLinearGradient(960 - halfW, 0, 960 + halfW, 0);
-      lg.addColorStop(0, "rgba(255,255,255,0)");
-      lg.addColorStop(0.35, "rgba(226,232,240,0.28)");
-      lg.addColorStop(0.5, "rgba(253,230,138,0.68)");
-      lg.addColorStop(0.65, "rgba(226,232,240,0.28)");
-      lg.addColorStop(1, "rgba(255,255,255,0)");
+      lg.addColorStop(0, "rgba(56,189,248,0)");
+      lg.addColorStop(0.3, "rgba(56,189,248,0.45)");
+      lg.addColorStop(0.5, "rgba(253,230,138,0.85)");
+      lg.addColorStop(0.7, "rgba(56,189,248,0.45)");
+      lg.addColorStop(1, "rgba(56,189,248,0)");
       ctx.strokeStyle = lg;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(960 - halfW, 594);
-      ctx.lineTo(960 + halfW, 594);
+      ctx.moveTo(960 - halfW, 588);
+      ctx.lineTo(960 + halfW, 588);
       ctx.stroke();
     }
 
-    // -----------------------------------------------------------------------
-    // Choreographed Staggered Apple-Keynote Typography (Borderless in 3D Space)
-    // -----------------------------------------------------------------------
-    // Beat A (0.10s -> 0.95s): Sculptural Centerpiece Title + Specular Light Sweep
-    const aTitle = Easing.easeOutCubic(clamp((t - 0.08) / 0.72, 0, 1));
-    const yTitle = lerp(22, 0, Easing.easeOutQuart(clamp((t - 0.08) / 0.85, 0, 1)));
+    // 1. Centerpiece Title ("Explainer Video")
+    const aTitle = Easing.easeOutCubic(clamp((t - 0.08) / 0.68, 0, 1));
+    const yTitle = lerp(20, 0, Easing.easeOutQuart(clamp((t - 0.08) / 0.80, 0, 1)));
     if (aTitle > 0.01) {
       ctx.save();
       ctx.globalAlpha = aTitle;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "700 108px -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif";
-
-      // Subtle metallic light-sweep across the letters!
-      const sweepX = lerp(420, 1500, clamp((t - 0.15) / 2.6, 0, 1));
+      ctx.font = "700 106px -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif";
+      const sweepX = lerp(420, 1500, clamp((t - 0.12) / 2.6, 0, 1));
       const tg = ctx.createLinearGradient(sweepX - 280, 340, sweepX + 280, 410);
-      tg.addColorStop(0, "#E2E8F0");
+      tg.addColorStop(0, "#F1F5F9");
       tg.addColorStop(0.5, "#FFFFFF");
-      tg.addColorStop(0.72, "#FEF3C7");
-      tg.addColorStop(1, "#CBD5E1");
-      ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+      tg.addColorStop(0.72, "#FEF08A");
+      tg.addColorStop(1, "#BAE6FD");
+      ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
       ctx.shadowBlur = 28;
       ctx.fillStyle = tg;
-      ctx.fillText("Explainer Video", 960, 372 + yTitle);
+      ctx.fillText("Explainer Video", 960, 376 + yTitle);
       ctx.restore();
     }
 
-    // Beat B (0.62s -> 1.45s): Editorial Serif Italic Manifesto
-    const aSub = Easing.easeOutCubic(clamp((t - 0.62) / 0.75, 0, 1));
-    const ySub = lerp(16, 0, Easing.easeOutQuart(clamp((t - 0.62) / 0.85, 0, 1)));
+    // 2. Editorial Serif Italic Line
+    const aSub = Easing.easeOutCubic(clamp((t - 0.58) / 0.70, 0, 1));
+    const ySub = lerp(14, 0, Easing.easeOutQuart(clamp((t - 0.58) / 0.80, 0, 1)));
     if (aSub > 0.01) {
       ctx.save();
       ctx.globalAlpha = aSub;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "italic 44px Georgia, 'Times New Roman', serif";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
-      ctx.shadowBlur = 20;
-      ctx.fillStyle = "rgba(226, 232, 240, 0.88)";
-      ctx.fillText("One hundred physical worlds. Written entirely in code.", 960, 496 + ySub);
+      ctx.font = "italic 43px Georgia, 'Times New Roman', serif";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = "#E2E8F0";
+      ctx.fillText("One hundred physical worlds. Written entirely in code.", 960, 498 + ySub);
       ctx.restore();
     }
 
-    // Beat C (1.25s -> 2.65s): Live Character-by-Character Bare Terminal Command + Blinking Cursor
-    const aCmd = Easing.easeOutCubic(clamp((t - 1.22) / 0.45, 0, 1));
+    // 3. Live-Typed Bare Terminal Command
+    const aCmd = Easing.easeOutCubic(clamp((t - 1.18) / 0.42, 0, 1));
     if (aCmd > 0.01) {
       const fullCmd = "npx explainer-video vercel/ai";
-      const typedCount = Math.min(fullCmd.length, Math.max(1, Math.floor(((t - 1.25) / 1.35) * fullCmd.length)));
+      const typedCount = Math.min(fullCmd.length, Math.max(1, Math.floor(((t - 1.20) / 1.30) * fullCmd.length)));
       const shown = fullCmd.slice(0, typedCount);
-      const showCursor = t < 2.75 || Math.floor(t * 2.4) % 2 === 0;
+      const showCursor = t < 2.65 || Math.floor(t * 2.4) % 2 === 0;
 
       ctx.save();
       ctx.globalAlpha = aCmd;
@@ -274,42 +264,42 @@
       const wBody = ctx.measureText(fullCmd).width;
       const startX = 960 - (wSym + wBody) * 0.5;
 
-      ctx.shadowColor = "rgba(0, 0, 0, 0.88)";
-      ctx.shadowBlur = 20;
-      ctx.fillStyle = "rgba(148, 163, 184, 0.92)";
-      ctx.fillText(sym, startX, 668);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = "#7DD3FC";
+      ctx.fillText(sym, startX, 662);
 
-      ctx.fillStyle = "#FDE68A";
-      ctx.fillText(shown, startX + wSym, 668);
+      ctx.fillStyle = "#FEF08A";
+      ctx.fillText(shown, startX + wSym, 662);
 
       if (showCursor) {
         const curX = startX + wSym + ctx.measureText(shown).width + 6;
-        ctx.fillStyle = "rgba(253, 230, 138, 0.90)";
-        ctx.fillRect(curX, 649, 13, 34);
+        ctx.fillStyle = "rgba(254, 240, 138, 0.92)";
+        ctx.fillRect(curX, 643, 13, 34);
       }
       ctx.restore();
     }
 
-    // Beat D (2.10s -> 2.95s): Crisp, legible GitHub URL & MIT Call-to-Action at bottom
-    const aFoot = Easing.easeOutCubic(clamp((t - 2.05) / 0.80, 0, 1));
+    // 4. Crisp Bottom Call-to-Action
+    const aFoot = Easing.easeOutCubic(clamp((t - 1.95) / 0.75, 0, 1));
     if (aFoot > 0.01) {
       ctx.save();
-      ctx.globalAlpha = aFoot * 0.90;
+      ctx.globalAlpha = aFoot * 0.92;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-      ctx.shadowBlur = 16;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
+      ctx.shadowBlur = 18;
       ctx.font = "500 23px -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif";
       ctx.letterSpacing = "0.04em";
-      ctx.fillStyle = "#CBD5E1";
-      ctx.fillText("github.com/kaomei/explainer-video   ·   MIT Open Source", 960, 956);
+      ctx.fillStyle = "#E2E8F0";
+      ctx.fillText("github.com/kaomei/explainer-video   ·   MIT Open Source", 960, 962);
       ctx.restore();
     }
 
-    // Gentle 0.65s cinema breath-out to pure velvet black at the tail (5.55s -> 6.20s) so it NEVER cuts off abruptly!
-    if (t > DUR - 0.68) {
-      const fadeBlack = Easing.easeInOutCubic(clamp((t - (DUR - 0.68)) / 0.68, 0, 1));
-      ctx.fillStyle = `rgba(4, 5, 8, ${fadeBlack.toFixed(3)})`;
+    // Smooth 0.70s velvet fade-out at tail (5.50s -> 6.20s)
+    if (t > DUR - 0.70) {
+      const fadeBlack = Easing.easeInOutCubic(clamp((t - (DUR - 0.70)) / 0.70, 0, 1));
+      ctx.fillStyle = `rgba(3, 4, 8, ${fadeBlack.toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
     }
 

@@ -162,23 +162,32 @@ def build_128bpm_tear_audio(out_wav):
     mix[rip_i:rip_i+rip_l, 1] += np.roll(rip_wave, 24)
 
     # 128 BPM driving sizzle groove from Beat 4 (1.875s) up to Beat 38 (17.8125s)
-    total_beats = int(FINALE_SEC / BEAT)
-    for b in range(4, total_beats):
+    # 128 BPM driving C-minor electronic groove across the ENTIRE body AND seamless half-time Cm9 outro!
+    # Zero jarring genre/key switch at 17.8s: same 128 BPM pulse, same C-minor harmonic DNA throughout!
+    all_beats = int(DUR / BEAT) + 1
+    for b in range(4, all_beats):
         bt = b * BEAT
         idx = int(bt * SR)
         if idx >= n:
             break
-        kl = min(int(0.24 * SR), n - idx)
-        kt = np.arange(kl) / SR
-        f_env = 52.0 + 140.0 * np.exp(-kt * 34.0)
-        phase = 2 * np.pi * np.cumsum(f_env) / SR
-        kick = np.sin(phase) * np.exp(-kt * 9.2) * 0.64
-        click = np.sin(2 * np.pi * 1850 * kt) * np.exp(-kt * 90.0) * 0.18
-        k_wave = np.tanh((kick + click) * 1.38) * 0.56
-        mix[idx:idx+kl, 0] += k_wave
-        mix[idx:idx+kl, 1] += k_wave
+        in_outro = bt >= FINALE_SEC - 0.02
+        # In the outro (Beats 38..45, 17.81s..21.56s), switch seamlessly to half-time kick (every 2 beats)
+        # with gentle envelope taper so the groove carries straight through the transition instead of cutting dead!
+        drum_fade = max(0.0, 1.0 - max(0.0, (bt - 20.6) / 2.2))
 
-        if b % 2 == 1:
+        play_kick = (not in_outro) or (b % 2 == 0 and bt < 21.8)
+        if play_kick and drum_fade > 0.02:
+            kl = min(int(0.26 * SR), n - idx)
+            kt = np.arange(kl) / SR
+            f_env = 52.0 + 138.0 * np.exp(-kt * 34.0)
+            phase = 2 * np.pi * np.cumsum(f_env) / SR
+            kick = np.sin(phase) * np.exp(-kt * 9.0) * 0.64
+            click = np.sin(2 * np.pi * 1800 * kt) * np.exp(-kt * 95.0) * (0.12 if in_outro else 0.18)
+            k_wave = np.tanh((kick + click) * 1.35) * 0.56 * drum_fade
+            mix[idx:idx+kl, 0] += k_wave
+            mix[idx:idx+kl, 1] += k_wave
+
+        if (not in_outro) and (b % 2 == 1):
             cl = min(int(0.16 * SR), n - idx)
             ct = np.arange(cl) / SR
             noise = rng.standard_normal(cl)
@@ -190,102 +199,72 @@ def build_128bpm_tear_audio(out_wav):
         for sub in range(4):
             st = bt + sub * (BEAT / 4.0)
             si = int(st * SR)
-            if si >= n or st >= FINALE_SEC - 0.02:
+            if si >= n or st >= 22.4:
                 continue
-            if sub in (1, 2, 3):
+            hat_scale = (0.55 * drum_fade) if in_outro else 1.0
+            if sub in (1, 2, 3) and hat_scale > 0.03:
                 hl = min(int(0.055 * SR), n - si)
                 ht2 = np.arange(hl) / SR
                 hnoise = rng.standard_normal(hl)
                 bh, ah = signal.butter(2, 6500 / (SR / 2), btype="high")
-                hat = signal.lfilter(bh, ah, hnoise) * np.exp(-ht2 * (55.0 if sub == 2 else 85.0)) * (0.14 if sub == 2 else 0.08)
+                hat = signal.lfilter(bh, ah, hnoise) * np.exp(-ht2 * (55.0 if sub == 2 else 85.0)) * (0.14 if sub == 2 else 0.08) * hat_scale
                 pan = 0.18 if sub % 2 == 0 else -0.18
                 mix[si:si+hl, 0] += hat * (1 - pan)
                 mix[si:si+hl, 1] += hat * (1 + pan)
 
-            prog_notes = [65.41, 77.78, 58.27, 65.41]
-            root_f = prog_notes[(b // 4) % 4] * (2.0 if sub == 2 else 1.0)
-            bl = min(int((BEAT / 4.0) * 0.92 * SR), n - si)
-            bt_arr = np.arange(bl) / SR
-            saw = 2.0 * ((bt_arr * root_f) % 1.0) - 1.0
-            bb, ab = signal.butter(2, 430 / (SR / 2), btype="low")
-            bass = signal.lfilter(bb, ab, saw) * np.exp(-bt_arr * 12.0) * 0.28
-            mix[si:si+bl, 0] += bass
-            mix[si:si+bl, 1] += bass
+            # Continuous C-minor saw-bass across BOTH body and outro (tapers gently in outro so zero drop at 17.8s!)
+            bass_scale = (0.58 * drum_fade) if in_outro else 1.0
+            if bass_scale > 0.03:
+                prog_notes = [65.41, 77.78, 58.27, 65.41]  # C2 -> Eb2 -> Bb1 -> C2 (C minor!)
+                root_f = prog_notes[(b // 4) % 4] * (1.0 if in_outro else (2.0 if sub == 2 else 1.0))
+                bl = min(int((BEAT / 4.0) * 0.92 * SR), n - si)
+                bt_arr = np.arange(bl) / SR
+                saw = 2.0 * ((bt_arr * root_f) % 1.0) - 1.0
+                bb, ab = signal.butter(2, (340 if in_outro else 430) / (SR / 2), btype="low")
+                bass = signal.lfilter(bb, ab, saw) * np.exp(-bt_arr * (9.5 if in_outro else 12.0)) * 0.28 * bass_scale
+                mix[si:si+bl, 0] += bass
+                mix[si:si+bl, 1] += bass
 
     # -----------------------------------------------------------------------
-    # LUXURIOUS 6.2s APPLE-KEYNOTE FINALE SCORE (17.8125s -> 24.00s)
+    # COHESIVE C-MINOR (Cm9) ANALOG SYNTH PAD — Pre-swells at 15.0s so 17.8s is 100% seamless!
     # -----------------------------------------------------------------------
-    # A) Reverse shimmer swell (17.15s -> 17.81s) pulling through the portal zoom
-    sw_i = int((FINALE_SEC - 0.66) * SR)
-    sw_l = int(0.66 * SR)
-    swt = np.arange(sw_l) / SR
-    swnoise = rng.standard_normal(sw_l)
-    bsw, asw = signal.butter(2, [1400 / (SR / 2), 6800 / (SR / 2)], btype="band")
-    swell = signal.lfilter(bsw, asw, swnoise) * ((swt / 0.66) ** 2.6) * 0.28
-    mix[sw_i:sw_i+sw_l, 0] += swell * 0.95
-    mix[sw_i:sw_i+sw_l, 1] += np.roll(swell, 32) * 1.05
+    pad_start = int(15.00 * SR)
+    pad_l_len = n - pad_start
+    pt = np.arange(pad_l_len) / SR  # 0.0s (at t=15.0s) -> 9.0s (at t=24.0s)
+    # Exact C-minor-9th voicing matching the track's C-Eb-Bb bassline: C2, G2, C3, Eb3, G3, Bb3, D4!
+    cm9_freqs = [65.41, 98.00, 130.81, 155.56, 196.00, 233.08, 293.66]
+    syn_l = np.zeros(pad_l_len)
+    syn_r = np.zeros(pad_l_len)
 
-    # B) Deep Velvet Sub-Bass + Warm Lush Stereo Cmaj9 Pad (6.19s long, smooth breath out!)
-    fin_i = int(FINALE_SEC * SR)
-    fin_l = n - fin_i
-    ft = np.arange(fin_l) / SR
-    sub_boom = np.sin(2 * np.pi * (65.41 + 28.0 * np.exp(-ft * 12.0)) * ft) * np.exp(-ft * 1.35) * 0.44
-    mix[fin_i:, 0] += sub_boom
-    mix[fin_i:, 1] += sub_boom
+    # Gradual pre-swell from t=15.0s..17.8s (0.0 -> 0.55), cresting smoothly at 17.8s..21.0s (1.0),
+    # then silky 2.8s filter/volume fade out to velvet silence at 24.0s!
+    rise = np.clip(pt / 2.81, 0.0, 1.0) ** 1.6
+    tail_fade = np.clip((9.0 - pt) / 2.6, 0.0, 1.0)
+    tail_smooth = tail_fade * tail_fade * (3.0 - 2.0 * tail_fade)
+    syn_env = rise * tail_smooth
 
-    # Warm analog-chorus Cmaj9 pad (C2, G2, C3, E3, G3, B3, D4) with long natural 5.6s decay!
-    pad_freqs = [65.41, 98.00, 130.81, 164.81, 196.00, 246.94, 293.66]
-    pad_l = np.zeros(fin_l)
-    pad_r = np.zeros(fin_l)
-    # Smooth 0.35s attack, full warm sustain through t=21.2s, then silky 2.6s cosine fade to silence!
-    fade_window = np.clip((fin_l / SR - ft) / 2.3, 0.0, 1.0)
-    fade_smooth = fade_window * fade_window * (3.0 - 2.0 * fade_window)
-    pad_env = np.minimum(1.0, ft / 0.32) * np.exp(-ft * 0.26) * fade_smooth
-    for ci, pf in enumerate(pad_freqs):
-        lfo = 0.0022 * np.sin(2 * np.pi * (0.45 + ci * 0.07) * ft)
-        w1 = np.sin(2 * np.pi * pf * (1.0 + lfo) * ft)
-        w2 = np.sin(2 * np.pi * pf * (1.0 - lfo) * ft + 0.6)
-        gain = 0.085 if ci >= 2 else 0.11
-        pad_l += w1 * gain
-        pad_r += w2 * gain
-    mix[fin_i:, 0] += pad_l * pad_env
-    mix[fin_i:, 1] += pad_r * pad_env
+    for ci, pf in enumerate(cm9_freqs):
+        det = 0.0028 * np.sin(2 * np.pi * (0.38 + ci * 0.06) * pt)
+        s_l = np.sin(2 * np.pi * pf * (1.0 + det) * pt) * 0.7 + (2.0 * ((pt * pf * 1.001) % 1.0) - 1.0) * 0.3
+        s_r = np.sin(2 * np.pi * pf * (1.0 - det) * pt + 0.5) * 0.7 + (2.0 * ((pt * pf * 0.999) % 1.0) - 1.0) * 0.3
+        gain = 0.075 if ci >= 2 else 0.105
+        syn_l += s_l * gain
+        syn_r += s_r * gain
 
-    # C) Rolled Grand-Piano / Bell-Rhodes Arpeggio (C4 -> E4 -> G4 -> B4 -> D5 -> G5)
-    arp_notes = [
-        (0.06, 261.63, -0.22, 0.16),
-        (0.16, 329.63,  0.18, 0.15),
-        (0.27, 392.00, -0.15, 0.15),
-        (0.39, 493.88,  0.22, 0.14),
-        (0.52, 587.33, -0.12, 0.14),
-        (2.48, 783.99,  0.10, 0.11),  # Gentle confirmation bell right as CLI command finishes typing!
-    ]
-    for delay_s, freq, pan, amp in arp_notes:
-        ni = fin_i + int(delay_s * SR)
-        nl = min(int(3.6 * SR), n - ni)
-        if nl <= 0:
-            continue
-        nt = np.arange(nl) / SR
-        # Warm electric-grand harmonic profile (fundamental + soft 2nd & 3rd overtone)
-        tone = (
-            np.sin(2 * np.pi * freq * nt) * 0.72
-            + np.sin(2 * np.pi * (freq * 2.0) * nt) * np.exp(-nt * 3.2) * 0.22
-            + np.sin(2 * np.pi * (freq * 3.0) * nt) * np.exp(-nt * 6.5) * 0.06
-        )
-        tenv = np.minimum(1.0, nt / 0.012) * np.exp(-nt * 1.15)
-        tail_guard = np.clip(((n - ni) / SR - nt) / 0.8, 0.0, 1.0)
-        note_wave = tone * tenv * tail_guard * amp
-        mix[ni:ni+nl, 0] += note_wave * (1.0 - pan)
-        mix[ni:ni+nl, 1] += note_wave * (1.0 + pan)
+    b_lp, a_lp = signal.butter(2, 1150 / (SR / 2), btype="low")
+    syn_l = signal.lfilter(b_lp, a_lp, syn_l) * syn_env
+    syn_r = signal.lfilter(b_lp, a_lp, syn_r) * syn_env
+    mix[pad_start:, 0] += syn_l
+    mix[pad_start:, 1] += syn_r
 
-    # Subtle tactile keystrokes during finale live CLI typing (FINALE_SEC + 1.30s .. + 2.40s)
-    for ki in range(7):
-        kt_sec = FINALE_SEC + 1.32 + ki * 0.155
+    # Subtle keystrokes during finale live CLI typing (zero jarring genre/sfx switch!)
+    for ki in range(6):
+        kt_sec = FINALE_SEC + 1.24 + ki * 0.19
         si = int(kt_sec * SR)
         s = synth_sfx("type_tick", seed=90 + ki)
         el = min(n, si + len(s))
         if el > si:
-            mix[si:el] += s[:el - si] * 0.34
+            mix[si:el] += s[:el - si] * 0.24
 
     cut_sfx = [
         (0.78, "riser", 0.70),
@@ -297,7 +276,6 @@ def build_128bpm_tear_audio(out_wav):
         (11.25, "whoosh", 0.82), (11.55, "type_tick", 0.68), (11.90, "ping", 0.72),
         (13.12, "shutter", 0.75),
         (15.00, "whoosh", 0.82),
-        (FINALE_SEC - 0.18, "whoosh", 0.72),
     ]
     for sec, kind, gain in cut_sfx:
         si = int(sec * SR)
