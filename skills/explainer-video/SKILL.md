@@ -1,19 +1,26 @@
 ---
 name: explainer-video
 description: >-
-  Directs and renders pure-code 3D product launch reels, GLSL shader films, hand-drawn animations, and high-retention YouTube explainer videos (16:9 & 9:16 Shorts) across 50 styles in 10 visual worlds (Three.js MacBook/iPhone showcases, LiDAR point clouds, GLSL black holes, Vox paper collage, Polaroid crime desks, green chalkboards, papercraft dioramas, Bloomberg terminals, 3B1B math, VHS/CRT retro, kinetic stomp type) with neural TTS, procedural Foley SFX, -14 LUFS audio mastering, and automated dual-aspect readcheck QA. Use whenever the user asks to create an explainer video, SaaS/repo launch video, 3D code animation, motion graphics video, or faceless YouTube short.
+  Directs and renders code-driven 3D product launch reels, GLSL shader films, hand-drawn animations, and high-retention explainer videos (16:9 & 9:16) across 50 templates in 8 creative categories (Three.js MacBook/iPhone showcases, spatial CSS3 glass, LiDAR point clouds, GLSL black holes, Vox halftone newsprint, investigative corkboards, university chalkboards, Bloomberg quant desks, kinetic stomp type), plus zero-config GitHub repo-to-3D-video compilation (`npx explainer-video <owner/repo>`), neural TTS, procedural Foley SFX, -14 LUFS audio mastering, and automated dual-aspect readcheck QA. Use whenever the user asks to create an explainer video, SaaS/repo launch video, 3D code animation, motion graphics video, or short-form reel.
 ---
 
 # Explainer Video Studio (`explainer-video`)
 
 Turn any topic, article, codebase, or voiceover into a broadcast-grade **1080p H.264 MP4 explainer video** drawn 100% in deterministic code (`HTML5 + HiDPI Canvas + SVG + Three.js`) with **$0 image/video generation API cost**.
 
-## 5-Step Production Workflow
+## Zero-Config Shortcut (GitHub Repo / Local Project -> 3D Launch MP4)
+When the user simply wants a launch video for an existing GitHub repository (`owner/repo`, GitHub URL) or local directory (`.`):
+
+```bash
+node "$EXPLAINER_ROOT/bin/cli.mjs" <owner/repo-or-path> --style macbook-3d-showcase --aspect both
+```
+
+## 5-Step Custom Production Workflow
 
 ### Step 1 · Pick Style & Aspect Ratio
 1. Resolve the repository root (`$EXPLAINER_ROOT`, containing `core/runtime/stage.js` and `styles/`).
 2. Read [`styles/INDEX.md`](../../styles/INDEX.md) (or call `open_explainer_studio` / `list_explainer_styles` in Google Antigravity to open the interactive **Explainer Studio** side pane).
-3. Match the user's topic to one of the **50 styles across 10 visual worlds** (or use the style named by the user), then read `styles/<style-id>/STYLE.md` and inspect `styles/<style-id>/demo/index.html` as your visual quality bar.
+3. Match the user's topic to one of the **50 templates across 8 categories** (or use the style named by the user), then read `styles/<style-id>/STYLE.md` and inspect `styles/<style-id>/demo/index.html` as your visual quality bar.
 4. Confirm target aspect ratio:
    - **`16:9`** (`1920×1080`, default for YouTube explainers, product launches, lectures).
    - **`9:16`** (`1080×1920`, for YouTube Shorts, Reels, TikTok).

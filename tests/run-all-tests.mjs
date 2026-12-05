@@ -266,6 +266,35 @@ async function testDocsAndReadmes() {
   pass("All local image assets and links in README.md, README.zh-CN.md, INDEX.md, and docs/ verified");
 }
 
+async function testRepoCliAndTrailer() {
+  console.log("\n[8/8] Instant Repo-to-Video CLI & Official 40s Launch Trailer Checks");
+  const listOut = execFileSync(process.execPath, [path.join(REPO_ROOT, "bin/cli.mjs"), "list"], { encoding: "utf-8" });
+  assert.ok(listOut.includes("50 Deterministic Templates"), "CLI list should report 50 templates");
+
+  const { inspectLocalRepository, encodePayloadBase64Url } = await import("../core/repo-ingest.mjs");
+  const payload = inspectLocalRepository(REPO_ROOT);
+  assert.equal(payload.fullName, "kaomei/explainer-video");
+  const encoded = encodePayloadBase64Url({
+    ...payload,
+    fullName: "vercel/ai",
+    name: "ai-sdk",
+    owner: "vercel",
+    stars: 14800,
+    tagline: "Build AI-powered streaming apps in TypeScript.",
+  });
+  const qa = await runReadcheck({ target: `macbook-3d-showcase?payload=${encoded}`, aspects: ["16:9", "9:16"], samples: 4 });
+  assert.ok(qa.passed, "Custom repo payload in macbook-3d-showcase must pass dual-aspect readcheck");
+
+  const trailerQa = await runReadcheck({ target: path.join(REPO_ROOT, "trailer/index.html"), aspects: ["16:9", "9:16"], samples: 6 });
+  assert.ok(trailerQa.passed, "Standalone 40s trailer/index.html must pass dual-aspect readcheck");
+
+  for (const f of ["out/showcase/launch-trailer-16x9.mp4", "out/showcase/launch-trailer-9x16.mp4"]) {
+    const abs = path.join(REPO_ROOT, f);
+    assert.ok(fs.existsSync(abs) && fs.statSync(abs).size > 500_000, `Expected rendered trailer MP4: ${f}`);
+  }
+  pass("npx repo-to-video CLI, custom payload QA, and 40s 16:9 & 9:16 launch trailers verified");
+}
+
 async function main() {
   await testCoreMotion();
   const styles = await testStylesCatalogAndDeterminism();
@@ -274,7 +303,8 @@ async function main() {
   await testAudioPipeline();
   await testAllStylesReadcheck(styles);
   await testDocsAndReadmes();
-  console.log(`\n🎉 ALL ${passedCount}/7 TEST SUITES PASSED CLEANLY!`);
+  await testRepoCliAndTrailer();
+  console.log(`\n🎉 ALL ${passedCount}/8 TEST SUITES PASSED CLEANLY!`);
 }
 
 main().catch((err) => {

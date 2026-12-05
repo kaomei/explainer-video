@@ -27,6 +27,23 @@
 
 ---
 
+## 一行命令：任意 GitHub 仓库秒变 3D 发布大片
+
+无需配置文件与任何付费 API Key，直接输入任意 GitHub 仓库（或本地项目目录 `.`），自动拉取仓库标题、简介、Star 数、语言与安装命令，一键编译 `1080p` Three.js 三维实机揭幕短片（自带 `-14 LUFS` 配乐与拟音音效）：
+
+```bash
+# 任意 GitHub 仓库 -> 1080p Three.js 钛金属笔记本实机发布片
+npx explainer-video vercel/ai
+
+# 切换 GitHub 3D 贡献天际线风格 + 同时导出 16:9 与 9:16 双画幅 + 神经网络旁白
+npx explainer-video anthropics/claude-code --style skyline --aspect both --voice
+
+# 将当前本地仓库直接生成发布短片
+npx explainer-video .
+```
+
+---
+
 ## 使用方式
 
 1. **选择风格**：在[在线画廊](https://kaomei.github.io/explainer-video/?lang=zh)实时预览 60fps 交互演示，或浏览下方目录。

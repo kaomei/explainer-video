@@ -10,6 +10,7 @@
   import { clamp, lerp, spring, Easing, withAlpha } from "/core/runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
   import { createThreeStage, build3DLaptop, THREE } from "/core/runtime/three-helpers.js";
+  import { bindRepoPayload } from "/core/runtime/repo-payload.js";
 
   const DURATION = 20;
   const SCENES = [
@@ -48,6 +49,18 @@
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "cyber_grid";
+
+  const getRepo = bindRepoPayload(stage, {
+    owner: "kaomei",
+    name: "explainer-video",
+    fullName: "kaomei/explainer-video",
+    tagline: "3D Product Launch Reels",
+    stars: 30000,
+    language: "Three.js",
+    license: "MIT",
+    installCmd: "npx explainer-video owner/repo",
+    pills: ["100% MIT Open Source", "$0 Image API Cost", "16:9 & 9:16 Ready"],
+  });
 
   // Setup Three.js PBR Stage
   const three = createThreeStage(stage, {
@@ -99,9 +112,10 @@
       g.arc(24 + i * 20, 21, 6.5, 0, Math.PI * 2);
       g.fill();
     });
+    const rp = getRepo();
     g.fillStyle = "#94A3B8";
     g.font = "600 15px ui-monospace, Menlo, monospace";
-    g.fillText("explainer-studio — production-launch.ts", 104, 26);
+    g.fillText(rp.isCustom ? `${rp.fullName} — ${rp.language} · ${rp.license}` : "explainer-studio — production-launch.ts", 104, 26);
 
     // Left code pane
     g.fillStyle = "rgba(15, 23, 42, 0.9)";
@@ -110,15 +124,25 @@
     g.lineWidth = 2;
     g.strokeRect(24, 62, 460, sh - 86);
 
-    const codeLines = [
-      ["const", "#C084FC", " stage = create3DLaunch({"],
-      ["  device:", "#38BDF8", " 'titanium-pro-16',"],
-      ["  fps:", "#38BDF8", " 60, resolution: '1080p',"],
-      ["  lighting:", "#38BDF8", " 'volumetric-keynote',"],
-      ["  apiCost:", "#4ADE80", " '$0.00 / unlimited'"],
-      ["});", "#E2E8F0", ""],
-      ["await", "#C084FC", " stage.renderMP4('launch.mp4');"],
-    ];
+    const codeLines = rp.isCustom
+      ? [
+          ["//", "#64748B", ` ${rp.fullName.slice(0, 30)}`],
+          ["$", "#FACC15", ` ${rp.installCmd.slice(0, 32)}`],
+          ["stack:", "#38BDF8", ` '${rp.language} · ${rp.license}',`],
+          ["stars:", "#4ADE80", ` '${rp.stars ? rp.stars.toLocaleString("en-US") : "Open Source"}',`],
+          ["status:", "#38BDF8", " 'production-ready',"],
+          ["export:", "#C084FC", " '1080p · 60fps · 16:9 + 9:16',"],
+          ["✓", "#4ADE80", ` ${rp.name.slice(0, 22)} live!`],
+        ]
+      : [
+          ["const", "#C084FC", " stage = create3DLaunch({"],
+          ["  device:", "#38BDF8", " 'titanium-pro-16',"],
+          ["  fps:", "#38BDF8", " 60, resolution: '1080p',"],
+          ["  lighting:", "#38BDF8", " 'volumetric-keynote',"],
+          ["  apiCost:", "#4ADE80", " '$0.00 / unlimited'"],
+          ["});", "#E2E8F0", ""],
+          ["await", "#C084FC", " stage.renderMP4('launch.mp4');"],
+        ];
     const revealLines = clamp((t - 0.8) / 3.2, 0, 1) * codeLines.length;
     g.font = "600 19px ui-monospace, Menlo, monospace";
     codeLines.forEach((ln, idx) => {
@@ -163,10 +187,15 @@
     }
 
     // Bottom metric cards inside screen
-    const cards = [
-      { k: "FRAME PRECISION", v: "Deterministic", col: "#4ADE80" },
-      { k: "DUAL ASPECT", v: "16:9 + 9:16", col: "#FACC15" },
-    ];
+    const cards = rp.isCustom
+      ? [
+          { k: "PRIMARY STACK", v: rp.language.slice(0, 14), col: "#4ADE80" },
+          { k: rp.stars >= 50 ? "GITHUB STARS" : "LICENSE", v: rp.stars >= 50 ? `★ ${rp.stars.toLocaleString("en-US")}` : rp.license, col: "#FACC15" },
+        ]
+      : [
+          { k: "FRAME PRECISION", v: "Deterministic", col: "#4ADE80" },
+          { k: "DUAL ASPECT", v: "16:9 + 9:16", col: "#FACC15" },
+        ];
     cards.forEach((cd, i) => {
       const cx = rx + i * (rw * 0.5 + 8);
       const cw = rw * 0.5 - 8;
@@ -196,16 +225,17 @@
     floatCtx.lineWidth = 4;
     floatCtx.stroke();
 
+    const rp = getRepo();
     floatCtx.fillStyle = "rgba(255,255,255,0.85)";
     floatCtx.font = "800 22px Inter, sans-serif";
-    floatCtx.fillText("⚡ SPATIAL LAUNCH ENGINE", 42, 68);
+    floatCtx.fillText(rp.isCustom ? `⚡ ${rp.fullName.toUpperCase().slice(0, 28)}` : "⚡ SPATIAL LAUNCH ENGINE", 42, 68);
     floatCtx.fillStyle = "#FFFFFF";
-    floatCtx.font = "900 68px Inter, sans-serif";
+    floatCtx.font = "900 62px Inter, sans-serif";
     const speed = (1.0 + clamp((t - 10.2) / 3.0, 0, 1) * 9.0).toFixed(1);
-    floatCtx.fillText(`${speed}x FASTER`, 42, 162);
-    floatCtx.font = "700 26px Inter, sans-serif";
+    floatCtx.fillText(rp.isCustom && rp.stars >= 100 ? `★ ${rp.stars.toLocaleString("en-US")}` : `${speed}x FASTER`, 42, 160);
+    floatCtx.font = "700 24px Inter, sans-serif";
     floatCtx.fillStyle = "#FEF08A";
-    floatCtx.fillText("60fps WebGL + -14 LUFS Broadcast Mix", 42, 228);
+    floatCtx.fillText(rp.isCustom ? rp.installCmd.slice(0, 36) : "60fps WebGL + -14 LUFS Broadcast Mix", 42, 228);
     floatTex.needsUpdate = true;
   }
 
@@ -263,18 +293,24 @@
     three.render();
 
     // 3. Crisp 2D Keynote Typography & 3D-Tracked Vector Callouts
+    const rp = getRepo();
     if (act === 0) {
       const enter = spring(localT * 1.5, { stiffness: 160, damping: 16 });
       const chipY = isPortrait ? safe.top + 12 : safe.top + 8;
-      stage.drawChip("THREE.JS PBR · LIVE CANVASTEXTURE", W * 0.5, chipY, {
-        align: "center",
-        bg: "rgba(56, 189, 248, 0.16)",
-        border: "rgba(56, 189, 248, 0.45)",
-        color: "#7DD3FC",
-        size: isPortrait ? 20 : 18,
-        alpha: clamp(localT * 2.5, 0, 1),
-      });
-      stage.drawText("3D Product Launch Reels", W * 0.5, chipY + (isPortrait ? 112 : 114) + 22 * (1 - enter), {
+      stage.drawChip(
+        rp.isCustom ? `${rp.fullName.toUpperCase()} · ${rp.language.toUpperCase()} · ${rp.license}` : "THREE.JS PBR · LIVE CANVASTEXTURE",
+        W * 0.5,
+        chipY,
+        {
+          align: "center",
+          bg: "rgba(56, 189, 248, 0.16)",
+          border: "rgba(56, 189, 248, 0.45)",
+          color: "#7DD3FC",
+          size: isPortrait ? 20 : 18,
+          alpha: clamp(localT * 2.5, 0, 1),
+        }
+      );
+      stage.drawText(rp.isCustom ? rp.name : "3D Product Launch Reels", W * 0.5, chipY + (isPortrait ? 112 : 114) + 22 * (1 - enter), {
         size: isPortrait ? 64 : 74,
         weight: 900,
         letterSpacing: -2,
@@ -314,7 +350,7 @@
       });
     } else if (act === 3) {
       const topY = isPortrait ? safe.top + 70 : safe.top + 38;
-      stage.drawText("Ship Keynote-Grade Launch Videos.", W * 0.5, topY + 22, {
+      stage.drawText(rp.isCustom ? `Ship Faster With ${rp.name}.` : "Ship Keynote-Grade Launch Videos.", W * 0.5, topY + 22, {
         size: isPortrait ? 56 : 64,
         weight: 900,
         letterSpacing: -1.8,
@@ -324,7 +360,7 @@
         role: "headline",
       });
 
-      const pills = ["100% MIT Open Source", "$0 Image API Cost", "16:9 & 9:16 Ready"];
+      const pills = rp.isCustom ? rp.pills : ["100% MIT Open Source", "$0 Image API Cost", "16:9 & 9:16 Ready"];
       const rowY = isPortrait ? topY + 115 : topY + 92;
       if (isPortrait) {
         pills.forEach((label, idx) => {

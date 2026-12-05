@@ -3,6 +3,9 @@
   "version": "3.0.0",
   "description": "Code-driven motion graphics & explainer video engine for AI coding agents — 50 deterministic templates across 8 categories in Three.js, WebGL, Canvas & CSS3 (16:9 & 9:16, MIT).",
   "type": "module",
+  "bin": {
+    "explainer-video": "./bin/cli.mjs"
+  },
   "license": "MIT",
   "author": {
     "name": "Crazy Mei",
@@ -31,10 +34,12 @@
     "render": "node core/render/render-video.mjs",
     "readcheck": "node core/render/readcheck.mjs",
     "serve": "node core/render/server.mjs",
+    "gallery": "node core/render/server.mjs",
     "build:catalog": "node scripts/build-catalog.mjs",
     "build:gallery": "node scripts/build-gallery.mjs",
     "build:cards": "node scripts/build-readme-assets.mjs",
     "mcp": "node mcp/server.mjs",
+    "trailer": "node scripts/build-launch-trailer.mjs",
     "test": "node tests/run-all-tests.mjs"
   },
   "dependencies": {

@@ -9,6 +9,7 @@
   import { ExplainerStage } from "../../runtime/stage.js";
   import { clamp, lerp, spring, Easing, noise2D } from "../../runtime/motion.js";
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
+  import { bindRepoPayload } from "../../runtime/repo-payload.js";
 
   const DURATION = 20;
   const SCENES = [
@@ -42,6 +43,16 @@
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "cyber_grid";
+
+  const getRepo = bindRepoPayload(stage, {
+    owner: "kaomei",
+    name: "explainer-video",
+    fullName: "kaomei/explainer-video",
+    stars: 32800,
+    language: "TypeScript",
+    license: "MIT",
+    installCmd: "npm i -g explainer-video",
+  });
 
   const styleEl = document.createElement("style");
   styleEl.textContent = `
@@ -376,6 +387,8 @@
     ctaWin.style.display = "none";
 
     if (act === 0) {
+      const rp = getRepo();
+      const activeCmd = rp.isCustom ? rp.installCmd : CMD_FULL;
       termWin.style.display = "flex";
       const enter = spring(localT * 1.9, { stiffness: 175, damping: 18 });
       const rx = lerp(10, 1.2, clamp(enter, 0, 1)) + Math.sin(t * 1.2) * 0.7;
@@ -383,7 +396,7 @@
       Object.assign(termWin.style, { left: `${stageLeft}px`, top: `${stageTop}px`, width: `${stageW}px`, height: `${stageH}px` });
       termWin.style.transform = `perspective(1400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${lerp(0.92, 1, clamp(enter, 0, 1)).toFixed(3)})`;
 
-      const typed = CMD_FULL.slice(0, Math.floor(clamp((localT - 0.2) / 1.15, 0, 1) * CMD_FULL.length));
+      const typed = activeCmd.slice(0, Math.floor(clamp((localT - 0.2) / 1.15, 0, 1) * activeCmd.length));
       const cursor = Math.floor(t * 4) % 2 === 0 ? "█" : "&nbsp;";
       const cardsAlpha = clamp((localT - 0.75) * 2.2, 0, 1);
       const cmdSpans = typed
@@ -408,7 +421,7 @@
         <div style="padding:${isPortrait ? "30px 26px" : "24px 36px"};display:flex;flex-direction:column;justify-content:space-between;flex:1;">
           <div>
             <div class="mono" style="font-size:${isPortrait ? 15 : 16}px;color:#22D3EE;letter-spacing:1.5px;margin-bottom:6px;opacity:0.9;">██████████████████████████████████████████████████████</div>
-            <div class="mono grad-banner" data-rc="title" style="font-size:${isPortrait ? 46 : 58}px;line-height:1.08;">███ EXPLAINER CLI v3.0</div>
+            <div class="mono grad-banner" data-rc="title" style="font-size:${isPortrait ? 46 : 58}px;line-height:1.08;">███ ${rp.isCustom ? rp.name.toUpperCase() : "EXPLAINER CLI v3.0"}</div>
             <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;">
               <span class="pill-badge">★ 50 Pure-Code Film Engines</span>
               <span class="pill-badge" style="border-color:rgba(74,222,128,0.45);color:#BBF7D0;background:rgba(74,222,128,0.14);">● Three.js WebGL + CSS3 Spatial</span>
@@ -602,6 +615,7 @@
           </div>
         </div>`;
     } else {
+      const rp = getRepo();
       ctaWin.style.display = "flex";
       const pop = spring(localT * 1.7, { stiffness: 165, damping: 17 });
       Object.assign(ctaWin.style, { left: `${stageLeft}px`, top: `${stageTop}px`, width: `${stageW}px`, height: `${stageH}px` });
@@ -611,19 +625,19 @@
         <div class="win-bar">
           <div class="traffic">
             <span class="dot" style="background:#FB7185;"></span><span class="dot" style="background:#FACC15;"></span><span class="dot" style="background:#4ADE80;"></span>
-            <span class="mono" style="margin-left:12px;font-size:16px;color:#E2E8F0;font-weight:700;">explainer-video · Global CLI &amp; Agent Skill</span>
+            <span class="mono" style="margin-left:12px;font-size:16px;color:#E2E8F0;font-weight:700;">${rp.isCustom ? `${rp.fullName} · ${rp.language}` : "explainer-video · Global CLI &amp; Agent Skill"}</span>
           </div>
-          <span class="pill-badge mono" style="font-size:14.5px;border-color:#FACC15;color:#FEF08A;background:rgba(250,204,21,0.16);">v3.0 STABLE</span>
+          <span class="pill-badge mono" style="font-size:14.5px;border-color:#FACC15;color:#FEF08A;background:rgba(250,204,21,0.16);">${rp.isCustom ? rp.license : "v3.0 STABLE"}</span>
         </div>
         <div style="padding:${isPortrait ? "30px 26px" : "26px 44px"};display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;flex:1;">
           <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#FACC15;color:#FEF08A;background:rgba(250,204,21,0.16);">★ 32.8k GitHub Stars</span>
-            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#4ADE80;color:#BBF7D0;background:rgba(74,222,128,0.16);">⚖ MIT Open Source</span>
+            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#FACC15;color:#FEF08A;background:rgba(250,204,21,0.16);">${rp.isCustom && rp.stars >= 50 ? `★ ${rp.stars.toLocaleString("en-US")} GitHub Stars` : rp.isCustom ? `★ ${rp.language} Stack` : "★ 32.8k GitHub Stars"}</span>
+            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#4ADE80;color:#BBF7D0;background:rgba(74,222,128,0.16);">⚖ ${rp.isCustom ? rp.license : "MIT"} Open Source</span>
             <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#A855F7;color:#E9D5FF;background:rgba(168,85,247,0.18);">⚡ 16:9 + 9:16 Native</span>
           </div>
           <div style="width:100%;max-width:1180px;background:rgba(7,11,24,0.92);border:2px solid #22D3EE;border-radius:22px;padding:${isPortrait ? "26px 22px" : "26px 38px"};box-shadow:0 0 50px rgba(34,211,238,0.25);display:flex;flex-direction:${isPortrait ? "column" : "row"};align-items:center;justify-content:space-between;gap:20px;">
-            <div class="mono" data-rc="install" style="font-size:${isPortrait ? 33 : 42}px;font-weight:900;letter-spacing:-0.5px;">
-              <span style="color:#4ADE80;">$</span> <span style="color:#22D3EE;">npm</span> <span style="color:#F8FAFC;">i -g</span> <span class="grad-banner">explainer-video</span>
+            <div class="mono" data-rc="install" style="font-size:${isPortrait ? 29 : 36}px;font-weight:900;letter-spacing:-0.5px;">
+              <span style="color:#4ADE80;">$</span> <span style="color:#F8FAFC;">${rp.isCustom ? rp.installCmd : 'npm i -g <span class="grad-banner">explainer-video</span>'}</span>
             </div>
             <div class="mono" style="padding:12px 24px;border-radius:14px;background:linear-gradient(90deg,#22D3EE,#4ADE80);color:#06101E;font-weight:900;font-size:19px;">✓ READY TO RUN</div>
           </div>

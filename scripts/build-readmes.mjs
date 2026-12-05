@@ -82,6 +82,25 @@ function buildEnglishReadme(styles, stations) {
 
 ---
 
+## Instant Repo -> 3D Launch Film
+
+Turn **any GitHub repository** (or your current local project) into a 1080p Three.js launch video with \`-14 LUFS\` studio score and Foley in one command — zero configuration or API keys required:
+
+\`\`\`bash
+# Any GitHub repository -> 1080p Three.js Titanium Laptop film
+npx explainer-video vercel/ai
+
+# Choose launch aesthetic (macbook | skyline | cli) + export both 16:9 & 9:16 + neural voiceover
+npx explainer-video anthropics/claude-code --style skyline --aspect both --voice
+
+# Turn your current local repository into a launch video
+npx explainer-video .
+\`\`\`
+
+> You can also preview any \`owner/repo\` live in 3D right inside the [interactive gallery hero ↗](https://kaomei.github.io/explainer-video/).
+
+---
+
 ## How it works
 
 1. **Choose a style.** Browse the [live gallery](https://kaomei.github.io/explainer-video/) at 60fps or pick from the [catalog below](#styles).
@@ -152,8 +171,17 @@ ${stationBlocks}---
 ## CLI Reference
 
 \`\`\`bash
+# Turn any GitHub repo or local directory into a 3D launch MP4
+npx explainer-video vercel/ai --aspect both
+
+# List all 50 templates across 8 categories
+npx explainer-video list
+
 # Start local 60fps preview server & live gallery
-npm run gallery
+npx explainer-video studio
+
+# Render the 40-second beat-synced flagship trailer (16:9 & 9:16)
+npx explainer-video trailer
 
 # Run dual-aspect (16:9 & 9:16) visual QA on a style or custom HTML scene
 node core/render/readcheck.mjs macbook-3d-showcase --aspect both
@@ -222,6 +250,23 @@ function buildChineseReadme(styles, stations) {
 - **Readcheck 自动画面质检** —— 编码前在无头浏览器中自动校验文字屏幕投影边界、重叠率与动态帧差。
 - **Google Antigravity 原生侧边栏工作台** —— 内置 \`Explainer Studio\` 交互式插件，同时遵循开放 \`SKILL.md\` 标准无缝支持 Claude Code、Codex 与 Cursor。
 - **MIT 开源协议** —— 个人创作、开源项目与商业制作均可自由使用。
+
+---
+
+## 一行命令：任意 GitHub 仓库秒变 3D 发布大片
+
+无需配置文件与任何付费 API Key，直接输入任意 GitHub 仓库（或本地项目目录 \`.\`），自动拉取仓库标题、简介、Star 数、语言与安装命令，一键编译 \`1080p\` Three.js 三维实机揭幕短片（自带 \`-14 LUFS\` 配乐与拟音音效）：
+
+\`\`\`bash
+# 任意 GitHub 仓库 -> 1080p Three.js 钛金属笔记本实机发布片
+npx explainer-video vercel/ai
+
+# 切换 GitHub 3D 贡献天际线风格 + 同时导出 16:9 与 9:16 双画幅 + 神经网络旁白
+npx explainer-video anthropics/claude-code --style skyline --aspect both --voice
+
+# 将当前本地仓库直接生成发布短片
+npx explainer-video .
+\`\`\`
 
 ---
 

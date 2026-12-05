@@ -45,7 +45,8 @@ export async function buildCompleteFilm({
     try {
       const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
       const page = await ctx.newPage();
-      await page.goto(`${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1`, {
+      const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
+      await page.goto(`${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`, {
         waitUntil: "networkidle",
       });
       await page.waitForFunction(() => window.READY === true, null, { timeout: 12000 });

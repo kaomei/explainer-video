@@ -27,6 +27,25 @@
 
 ---
 
+## Instant Repo -> 3D Launch Film
+
+Turn **any GitHub repository** (or your current local project) into a 1080p Three.js launch video with `-14 LUFS` studio score and Foley in one command — zero configuration or API keys required:
+
+```bash
+# Any GitHub repository -> 1080p Three.js Titanium Laptop film
+npx explainer-video vercel/ai
+
+# Choose launch aesthetic (macbook | skyline | cli) + export both 16:9 & 9:16 + neural voiceover
+npx explainer-video anthropics/claude-code --style skyline --aspect both --voice
+
+# Turn your current local repository into a launch video
+npx explainer-video .
+```
+
+> You can also preview any `owner/repo` live in 3D right inside the [interactive gallery hero ↗](https://kaomei.github.io/explainer-video/).
+
+---
+
 ## How it works
 
 1. **Choose a style.** Browse the [live gallery](https://kaomei.github.io/explainer-video/) at 60fps or pick from the [catalog below](#styles).
@@ -481,8 +500,17 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 ## CLI Reference
 
 ```bash
+# Turn any GitHub repo or local directory into a 3D launch MP4
+npx explainer-video vercel/ai --aspect both
+
+# List all 50 templates across 8 categories
+npx explainer-video list
+
 # Start local 60fps preview server & live gallery
-npm run gallery
+npx explainer-video studio
+
+# Render the 40-second beat-synced flagship trailer (16:9 & 9:16)
+npx explainer-video trailer
 
 # Run dual-aspect (16:9 & 9:16) visual QA on a style or custom HTML scene
 node core/render/readcheck.mjs macbook-3d-showcase --aspect both

@@ -72,17 +72,22 @@ export async function launchHeadlessBrowser() {
 }
 
 export function resolveTargetUrl(input, baseUrl, repoRoot) {
+  const qIdx = input.indexOf("?");
+  const cleanInput = qIdx >= 0 ? input.slice(0, qIdx) : input;
+  const extraQuery = qIdx >= 0 ? input.slice(qIdx + 1) : "";
+
   // Accept style slug (e.g. "vox-halftone"), relative path, or directory containing index.html
-  const styleDemo = path.join(repoRoot, "styles", input, "demo", "index.html");
+  const styleDemo = path.join(repoRoot, "styles", cleanInput, "demo", "index.html");
   if (fs.existsSync(styleDemo)) {
     return {
-      urlPath: `/styles/${input}/demo/index.html`,
+      urlPath: `/styles/${cleanInput}/demo/index.html`,
       absHtml: styleDemo,
       extraMount: null,
+      extraQuery,
     };
   }
 
-  let abs = path.resolve(input);
+  let abs = path.resolve(cleanInput);
   if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) {
     if (fs.existsSync(path.join(abs, "demo", "index.html"))) {
       abs = path.join(abs, "demo", "index.html");
@@ -92,13 +97,13 @@ export function resolveTargetUrl(input, baseUrl, repoRoot) {
   }
 
   if (!fs.existsSync(abs)) {
-    throw new Error(`Target HTML or style not found: ${input}`);
+    throw new Error(`Target HTML or style not found: ${cleanInput}`);
   }
 
   const repoResolved = path.resolve(repoRoot);
   if (abs.startsWith(repoResolved)) {
     const rel = path.relative(repoResolved, abs).split(path.sep).join("/");
-    return { urlPath: `/${rel}`, absHtml: abs, extraMount: null };
+    return { urlPath: `/${rel}`, absHtml: abs, extraMount: null, extraQuery };
   }
 
   const parentDir = path.dirname(abs);
@@ -107,5 +112,6 @@ export function resolveTargetUrl(input, baseUrl, repoRoot) {
     urlPath: `/external/${fileName}`,
     absHtml: abs,
     extraMount: parentDir,
+    extraQuery,
   };
 }

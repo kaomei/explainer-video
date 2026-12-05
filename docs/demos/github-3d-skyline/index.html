@@ -11,6 +11,7 @@
   import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
   import { drawCard, drawWindowChrome } from "../../runtime/primitives.js";
   import { createThreeStage, THREE } from "../../runtime/three-helpers.js";
+  import { bindRepoPayload } from "../../runtime/repo-payload.js";
 
   const DURATION = 20;
   const SCENES = [
@@ -51,6 +52,18 @@
   });
   stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
   stage.meta.bgm = "cyber_grid";
+
+  const getRepo = bindRepoPayload(stage, {
+    owner: "studio",
+    name: "explainer-video",
+    fullName: "studio/explainer-video",
+    stars: 30000,
+    language: "Three.js",
+    license: "MIT",
+    installCmd: "npx explainer render github-3d-skyline --aspect both",
+    cloneCmd: "git clone https://github.com/studio/explainer-video",
+    pills: ["★ 30,000 GitHub Stars", "v3.0 Release Ready", "$0 Cloud Render"],
+  });
 
   const three = createThreeStage(stage, {
     alpha: true,
@@ -315,14 +328,20 @@
     three.render();
 
     // 2D Terminal HUD, 3D-Tracked PR Callouts & v3.0 Release Monolith Side Callout
+    const rp = getRepo();
     if (act === 0) {
       const enter = spring(localT * 1.45, { stiffness: 170, damping: 16 });
       const chipY = isPortrait ? safe.top + 8 : safe.top + 4;
-      stage.drawChip("16×7 COMMIT MATRIX · THREE.JS SKYLINE", W * 0.5, chipY, {
-        align: "center", bg: "rgba(16, 185, 129, 0.16)", border: "rgba(52, 211, 153, 0.52)",
-        color: "#34D399", dotColor: "#FACC15", size: isPortrait ? 19 : 18, alpha: clamp(localT * 2.5, 0, 1),
-      });
-      stage.drawText("Every Commit Builds A Skyline.", W * 0.5, chipY + 106 + 20 * (1 - enter), {
+      stage.drawChip(
+        rp.isCustom ? `${rp.fullName.toUpperCase()} · ${rp.language.toUpperCase()} SKYLINE` : "16×7 COMMIT MATRIX · THREE.JS SKYLINE",
+        W * 0.5,
+        chipY,
+        {
+          align: "center", bg: "rgba(16, 185, 129, 0.16)", border: "rgba(52, 211, 153, 0.52)",
+          color: "#34D399", dotColor: "#FACC15", size: isPortrait ? 19 : 18, alpha: clamp(localT * 2.5, 0, 1),
+        }
+      );
+      stage.drawText(rp.isCustom ? `${rp.name} — 3D Commit Skyline` : "Every Commit Builds A Skyline.", W * 0.5, chipY + 106 + 20 * (1 - enter), {
         size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -2, color: "#E2E8F0",
         align: "center", maxWidth: safe.w - 24, alpha: clamp(localT * 2.1, 0, 1), role: "headline",
       });
@@ -401,7 +420,8 @@
     } else if (act === 2) {
       // Viral Release Star Counter Card + Side-Anchored v3.0 Release Monolith Callout
       const starP = Easing.easeOutQuart(clamp((localT - 0.3) / 3.0, 0, 1));
-      const stars = Math.round(lerp(0, 30000, starP));
+      const targetStars = rp.isCustom && rp.stars > 0 ? rp.stars : 30000;
+      const stars = Math.round(lerp(0, targetStars, starP));
       const cw = isPortrait ? safe.w - 16 : 516;
       const ch = isPortrait ? 216 : 238;
       const cx = isPortrait ? safe.left + 8 : safe.left + 20;
@@ -411,13 +431,13 @@
         radius: 24, fill: "rgba(6, 13, 20, 0.90)", stroke: "rgba(250, 204, 21, 0.68)",
         shadowBlur: 34, shadowColor: "rgba(250, 204, 21, 0.22)", accentTop: "#FACC15",
       });
-      stage.drawText("v3.0 VIRAL RELEASE · #1 GITHUB TRENDING", cx + 28, cy + 44, {
+      stage.drawText(rp.isCustom ? `${rp.fullName.toUpperCase()} · GITHUB MOMENTUM` : "v3.0 VIRAL RELEASE · #1 GITHUB TRENDING", cx + 28, cy + 44, {
         size: isPortrait ? 17 : 18, weight: 800, letterSpacing: 0.8, color: "#34D399", maxWidth: cw - 56,
       });
       stage.drawText(`★ ${formatNumber(stars)}`, cx + 28, cy + (isPortrait ? 132 : 138), {
         size: isPortrait ? 66 : 74, weight: 900, letterSpacing: -2, color: "#FACC15", maxWidth: cw - 56,
       });
-      stage.drawText("Peak release surge · 100% MIT open source", cx + 28, cy + (isPortrait ? 186 : 194), {
+      stage.drawText(rp.isCustom ? rp.tagline : "Peak release surge · 100% MIT open source", cx + 28, cy + (isPortrait ? 186 : 194), {
         size: isPortrait ? 19 : 20, weight: 600, color: "#E2E8F0", maxWidth: cw - 56,
       });
 
@@ -470,7 +490,7 @@
         align: "center", bg: "rgba(16, 185, 129, 0.18)", border: "#10B981",
         color: "#34D399", dotColor: "#FACC15", size: isPortrait ? 19 : 18, alpha: reveal,
       });
-      stage.drawText("Clone. Prompt. Ship Your Launch.", W * 0.5, topY + 96, {
+      stage.drawText(rp.isCustom ? `Ship With ${rp.fullName}.` : "Clone. Prompt. Ship Your Launch.", W * 0.5, topY + 96, {
         size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.8, color: "#E2E8F0",
         align: "center", maxWidth: safe.w - 24, alpha: reveal, role: "headline",
       });
@@ -480,11 +500,11 @@
       const winX = W * 0.5 - winW * 0.5;
       const winY = topY + 134;
       const chrome = drawWindowChrome(ctx, stage, winX, winY, winW, winH, {
-        title: "zsh — github-launch", dark: true, radius: 20, alpha: reveal, accent: "#10B981",
+        title: rp.isCustom ? `zsh — ${rp.fullName}` : "zsh — github-launch", dark: true, radius: 20, alpha: reveal, accent: "#10B981",
       });
 
-      const cmd1 = "$ git clone https://github.com/studio/explainer-video";
-      const cmd2 = "$ npx explainer render github-3d-skyline --aspect both";
+      const cmd1 = `$ ${rp.isCustom ? rp.cloneCmd : "git clone https://github.com/studio/explainer-video"}`;
+      const cmd2 = `$ ${rp.isCustom ? rp.installCmd : "npx explainer render github-3d-skyline --aspect both"}`;
       stage.drawText(cmd1, chrome.contentX, chrome.contentY + 26, {
         size: isPortrait ? 21 : 24, weight: 700, family: "ui-monospace, Menlo, monospace",
         color: "#34D399", maxWidth: chrome.contentW, alpha: reveal,
@@ -494,7 +514,7 @@
         color: "#FACC15", maxWidth: chrome.contentW, alpha: reveal,
       });
 
-      const pills = ["★ 30,000 GitHub Stars", "v3.0 Release Ready", "$0 Cloud Render"];
+      const pills = rp.isCustom ? rp.pills : ["★ 30,000 GitHub Stars", "v3.0 Release Ready", "$0 Cloud Render"];
       const pillY = winY + winH + 22;
       if (isPortrait) {
         pills.forEach((pl, idx) => {
