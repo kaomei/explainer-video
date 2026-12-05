@@ -352,14 +352,14 @@
       const openK = clamp(spring(localT * 1.35, { stiffness: 115, damping: 16 }), 0, 1.02);
       coverPivot.rotation.y = lerp(0, -2.55, openK);
       // Center the open 2-page spread smoothly around world x = 0
-      rig.position.x = lerp(-BW * 0.5, isPortrait ? -0.26 : -0.18, openK);
-      bookGroup.rotation.set(lerp(0.16, -0.24, Easing.easeOutCubic(p)), lerp(0.12, -0.08, p), 0);
+      rig.position.x = lerp(-BW * 0.5, -0.04, openK);
+      bookGroup.rotation.set(lerp(0.16, -0.24, Easing.easeOutCubic(p)), lerp(0.12, -0.06, p), 0);
       if (isPortrait) {
-        bookGroup.position.set(0, -0.82, 0);
+        bookGroup.position.set(0, -0.68, 0);
         plinth.position.set(0, -3.36, -0.4);
         brassRing.position.set(0, -3.17, -0.4);
-        three.camera.position.set(lerp(0.32, 0.06, p), lerp(1.38, 1.74, p), 15.1);
-        three.camera.lookAt(0.06, -0.36, 0);
+        three.camera.position.set(lerp(0.18, 0.0, p), lerp(1.48, 1.86, p), 18.2);
+        three.camera.lookAt(0, -0.34, 0);
       } else {
         bookGroup.position.set(0, -1.08, 0);
         plinth.position.set(0, -3.52, -0.4);
@@ -387,21 +387,21 @@
       }
     } else {
       coverPivot.rotation.y = -2.46;
-      rig.position.x = -0.18;
+      rig.position.x = -0.06;
       if (isPortrait) {
-        bookGroup.position.set(0.06, -0.56, 0);
-        bookGroup.rotation.set(-0.56, 0.12 + Math.sin(localT * 0.6) * 0.05, 0);
+        bookGroup.position.set(0, 0.62, 0);
+        bookGroup.rotation.set(-0.52, 0.08 + Math.sin(localT * 0.6) * 0.04, 0);
         plinth.position.set(0, -3.68, -0.4);
         brassRing.position.set(0, -3.49, -0.4);
-        three.camera.position.set(0, 2.05, 15.3);
-        three.camera.lookAt(0, -0.42, 0);
+        three.camera.position.set(0, 2.25, 18.4);
+        three.camera.lookAt(0, -0.78, 0);
       } else {
-        bookGroup.position.set(-2.45, -0.78, 0);
-        bookGroup.rotation.set(-0.34, 0.24 + Math.sin(localT * 0.6) * 0.05, -0.03);
-        plinth.position.set(0, -3.32, -0.4);
-        brassRing.position.set(0, -3.13, -0.4);
-        three.camera.position.set(0, 1.58, 9.95);
-        three.camera.lookAt(0, -0.14, 0);
+        bookGroup.position.set(-3.28, -0.76, 0);
+        bookGroup.rotation.set(-0.34, 0.22 + Math.sin(localT * 0.6) * 0.04, -0.02);
+        plinth.position.set(-2.2, -3.38, -0.4);
+        brassRing.position.set(-2.2, -3.19, -0.4);
+        three.camera.position.set(-0.35, 1.68, 11.25);
+        three.camera.lookAt(-0.45, -0.18, 0);
       }
     }
     three.scene.updateMatrixWorld(true);
@@ -502,9 +502,9 @@
         });
       });
     } else if (act === 3) {
-      const dx = isPortrait ? safe.left + 10 : 1010;
+      const dx = isPortrait ? safe.left + 10 : 1036;
       const dy = isPortrait ? 894 : 216;
-      const dw = isPortrait ? safe.w - 20 : 814;
+      const dw = isPortrait ? safe.w - 20 : 788;
       const dh = isPortrait ? 586 : 634;
 
       drawCard(ctx, dx, dy, dw, dh, {

@@ -210,14 +210,21 @@
       ctx.stroke();
     });
     [
-      ["IRANIAN PLATEAU", 0.73, 0.18, "rgba(4,21,36,0.58)"],
-      ["ARABIAN PENINSULA · UAE / OMAN", 0.44, 0.80, "rgba(4,21,36,0.58)"],
-      ["MUSANDAM", 0.54, 0.49, "rgba(4,21,36,0.68)"],
-      ["PERSIAN GULF", 0.21, 0.50, "rgba(34,211,238,0.48)"],
-      ["GULF OF OMAN", 0.82, 0.64, "rgba(34,211,238,0.48)"],
+      ["IRANIAN PLATEAU", 0.61, 0.16, "rgba(4,21,36,0.62)"],
+      ["ARABIAN PENINSULA · UAE / OMAN", 0.46, 0.78, "rgba(4,21,36,0.62)"],
+      ["MUSANDAM", 0.53, 0.57, "rgba(4,21,36,0.72)"],
+      ["PERSIAN GULF", 0.29, 0.50, "rgba(34,211,238,0.52)"],
+      ["GULF OF OMAN", 0.73, 0.62, "rgba(34,211,238,0.52)"],
     ].forEach(([lbl, lu, lv, col]) => {
       stage.drawText(lbl, box.x + lu * box.w, box.y + lv * box.h, {
-        size: Math.round(20 / Math.sqrt(zoom)), weight: 900, letterSpacing: 2.5, family: MONO, color: col, align: "center", decorative: true,
+        size: Math.round((stage.isPortrait ? 16 : 20) / Math.sqrt(zoom)),
+        weight: 900,
+        letterSpacing: stage.isPortrait ? 1.4 : 2.2,
+        family: MONO,
+        color: col,
+        align: "center",
+        maxWidth: (box.w * 0.42) / zoom,
+        decorative: true,
       });
     });
 

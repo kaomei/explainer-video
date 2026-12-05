@@ -234,12 +234,12 @@
     renderSpecimenSheetContents(ctx, sheetBox, false);
 
     // 2. Sweeping Circular Optical Magnifying Glass Loupe (1.55x Magnification!)
-    const loupeR = isPortrait ? 148 : 168;
+    const loupeR = isPortrait ? 146 : 168;
     const sweepP = Easing.easeInOutCubic(p);
-    const lx = lerp(sheetBox.x + sheetBox.w * 0.3, sheetBox.x + sheetBox.w * 0.7, sweepP);
+    const lx = lerp(sheetBox.x + sheetBox.w * 0.36, sheetBox.x + sheetBox.w * 0.64, sweepP);
     const ly = lerp(
-      sheetBox.y + sheetBox.h * 0.26,
-      sheetBox.y + sheetBox.h * 0.74,
+      sheetBox.y + sheetBox.h * 0.28,
+      sheetBox.y + sheetBox.h * 0.68,
       0.5 - 0.5 * Math.cos(sweepP * Math.PI)
     );
 
@@ -270,11 +270,14 @@
     ctx.fill();
     ctx.restore();
 
-    // Clipped 1.55x magnified optical lens interior
+    // Clipped 1.55x magnified optical lens interior (solid refractive backplate prevents double-text ghosting)
     ctx.save();
     ctx.beginPath();
     ctx.arc(lx, ly, loupeR, 0, TAU);
     ctx.clip();
+
+    ctx.fillStyle = PALETTE.sepia;
+    ctx.fillRect(lx - loupeR - 8, ly - loupeR - 8, loupeR * 2 + 16, loupeR * 2 + 16);
 
     ctx.save();
     ctx.translate(lx, ly);
