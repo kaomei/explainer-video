@@ -16,6 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
+import vm from "node:vm";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { clamp, lerp, spring, createRng, noise2D, Easing } from "../core/runtime/motion.js";
@@ -263,7 +264,14 @@ async function testDocsAndReadmes() {
       assert.ok(fs.existsSync(absAsset) && fs.statSync(absAsset).size > 500, `Missing or empty asset in ${readmeName}: ${rel}`);
     }
   }
-  pass("All local image assets and links in README.md, README.zh-CN.md, INDEX.md, and docs/ verified");
+
+  const galleryHtml = fs.readFileSync(path.join(REPO_ROOT, "docs/index.html"), "utf-8");
+  const inlineScripts = [...galleryHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(inlineScripts.length >= 1, "Expected inline script in docs/index.html");
+  for (const sm of inlineScripts) {
+    new vm.Script(sm[1], { filename: "docs/index.html" });
+  }
+  pass("All local image assets, inline JS syntax, and links in README.md, README.zh-CN.md, INDEX.md, and docs/ verified");
 }
 
 async function testRepoCliAndTrailer() {
