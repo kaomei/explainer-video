@@ -3,39 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explainer Video — Motion graphics, written in code</title>
+  <title>Explainer Video — Code-driven motion graphics for AI agents</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-  <meta name="description" content="50 deterministic film and explainer video styles for Google Antigravity, Claude Code, Codex, and Cursor. Native 16:9 and 9:16, MIT License." />
+  <meta name="description" content="50 deterministic film and motion-graphics templates for Google Antigravity, Claude Code, Codex, and Cursor. Native 16:9 and 9:16, MIT License." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root[data-theme="dark"] {
       --bg: #09090b;
-      --bg-elevated: #111113;
-      --bg-hover: #18181b;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.18);
+      --bg-subtle: #0e0e11;
+      --card: #111114;
+      --card-hover: #16161a;
+      --seg-bg: #141418;
+      --seg-active: #27272d;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --ring: rgba(255, 255, 255, 0.04);
       --fg: #fafafa;
       --fg-secondary: #a1a1aa;
       --fg-muted: #71717a;
-      --pill-active-bg: #fafafa;
-      --pill-active-fg: #09090b;
-      --code-bg: #0e0e11;
+      --primary-bg: #fafafa;
+      --primary-fg: #09090b;
+      --dot: #10b981;
+      --hero-glow: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(120, 119, 198, 0.14), transparent);
     }
     :root[data-theme="light"] {
-      --bg: #f6f5f1;
-      --bg-elevated: #ffffff;
-      --bg-hover: #efede7;
-      --border: rgba(20, 20, 19, 0.09);
-      --border-strong: rgba(20, 20, 19, 0.22);
+      --bg: #f8f7f4;
+      --bg-subtle: #f1f0ec;
+      --card: #ffffff;
+      --card-hover: #fcfbf9;
+      --seg-bg: #ebe9e3;
+      --seg-active: #ffffff;
+      --border: rgba(20, 20, 19, 0.085);
+      --border-hover: rgba(20, 20, 19, 0.2);
+      --ring: rgba(20, 20, 19, 0.03);
       --fg: #141413;
       --fg-secondary: #575651;
       --fg-muted: #8a8881;
-      --pill-active-bg: #141413;
-      --pill-active-fg: #f6f5f1;
-      --code-bg: #efeee9;
+      --primary-bg: #141413;
+      --primary-fg: #f8f7f4;
+      --dot: #059669;
+      --hero-glow: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(20, 20, 19, 0.04), transparent);
     }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -46,350 +57,505 @@
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+      overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
     button, input { font-family: inherit; }
 
-    /* Top Navigation */
-    .nav {
-      height: 56px;
+    /* Sticky Floating Header */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
       border-bottom: 1px solid var(--border);
-      padding: 0 32px;
+    }
+    .topbar {
+      max-width: 1400px;
+      margin: 0 auto;
+      height: 56px;
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      max-width: 1440px;
-      margin: 0 auto;
+      gap: 12px;
     }
-    .nav-left {
-      display: flex;
+    .brand {
+      display: inline-flex;
       align-items: center;
-      gap: 14px;
-    }
-    .wordmark {
+      gap: 10px;
       font-size: 14.5px;
       font-weight: 600;
       letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 9px;
     }
-    .wordmark-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--fg);
-      display: inline-block;
-    }
-    .nav-meta {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-      font-size: 11.5px;
-      color: var(--fg-muted);
-      padding-left: 14px;
-      border-left: 1px solid var(--border);
-    }
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .nav-btn {
-      height: 30px;
-      padding: 0 11px;
+    .brand-mark {
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-tag {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--fg-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      background: transparent;
+      background: var(--bg-subtle);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
       color: var(--fg-secondary);
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      transition: all 0.15s ease;
     }
-    .nav-btn:hover {
+    .icon-btn:hover {
       color: var(--fg);
-      border-color: var(--border-strong);
-      background: var(--bg-elevated);
+      border-color: var(--border-hover);
     }
+    .gh-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.15s ease;
+    }
+    .gh-btn:hover { opacity: 0.9; }
 
-    /* Compact Editorial Hero — keeps film grid visible above the fold */
-    .hero {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 44px 32px 36px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-      gap: 48px;
-      align-items: end;
+    /* Split Studio Hero */
+    .hero-section {
+      background-image: var(--hero-glow);
       border-bottom: 1px solid var(--border);
     }
-    .hero > div { min-width: 0; }
-    @media (max-width: 960px) {
-      .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 32px 20px 28px; }
-      .nav { padding: 0 20px; }
-      .nav-meta { display: none; }
+    .hero {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 48px 28px 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 44px;
+      align-items: center;
     }
-    .eyebrow {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--fg-muted);
-      margin-bottom: 14px;
+    .hero-copy { min-width: 0; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-secondary);
+      margin-bottom: 18px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dot);
+      box-shadow: 0 0 8px var(--dot);
     }
     .hero h1 {
       margin: 0 0 14px;
-      font-size: clamp(34px, 4.2vw, 54px);
+      font-size: clamp(32px, 3.8vw, 50px);
       font-weight: 600;
       letter-spacing: -0.035em;
-      line-height: 1.04;
+      line-height: 1.06;
     }
     .hero h1 em {
-      font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+      font-family: "Instrument Serif", Georgia, serif;
       font-style: italic;
       font-weight: 400;
       letter-spacing: -0.01em;
-      padding-right: 4px;
     }
-    .hero-lead {
-      margin: 0;
-      max-width: 640px;
+    .hero-desc {
+      margin: 0 0 24px;
+      max-width: 540px;
       font-size: 15px;
       line-height: 1.6;
       color: var(--fg-secondary);
     }
-    .quickstart-box {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
+
+    /* Shadcn / Vercel Tabbed CLI Box */
+    .cli-card {
+      max-width: 520px;
       border-radius: 10px;
-      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .cli-tabs {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cli-tabs::-webkit-scrollbar { display: none; }
+    .cli-tab {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .cli-tab:hover { color: var(--fg); }
+    .cli-tab.active {
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .cli-body {
+      padding: 11px 12px 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    .qs-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      color: var(--fg-muted);
-    }
-    .qs-cmd {
+    .cli-code {
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 12px;
-      line-height: 1.55;
       color: var(--fg);
-      overflow-x: auto;
       white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
     }
-    .qs-cmd span { color: var(--fg-muted); user-select: none; }
+    .cli-code::-webkit-scrollbar { display: none; }
+    .cli-code .prompt-sym { color: var(--fg-muted); margin-right: 8px; user-select: none; }
+    .copy-icon-btn {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--fg-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .copy-icon-btn:hover { color: var(--fg); border-color: var(--border-hover); }
 
-    /* Single Sticky Filter Bar */
-    .filter-bar-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: color-mix(in srgb, var(--bg) 86%, transparent);
-      border-bottom: 1px solid var(--border);
+    /* Right Hero Live 60fps Stage */
+    .hero-stage-card {
+      min-width: 0;
+      border-radius: 14px;
+      padding: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--ring);
     }
-    .filter-bar {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 10px 32px;
+    .hero-stage-viewport {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #060609;
+    }
+    .hero-stage-viewport iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      pointer-events: none;
+    }
+    .hero-stage-bar {
+      padding: 8px 6px 2px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    @media (max-width: 960px) {
-      .filter-bar { padding: 10px 20px; flex-direction: column; align-items: stretch; }
-    }
-    .tabs {
+    .stage-pills {
       display: flex;
       align-items: center;
       gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      white-space: nowrap;
-      height: 30px;
-      padding: 0 12px;
+    .stage-pills::-webkit-scrollbar { display: none; }
+    .stage-pill {
+      padding: 4px 9px;
       border-radius: 6px;
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
-      color: var(--fg-secondary);
-      font-size: 12.5px;
+      color: var(--fg-muted);
+      font-size: 11.5px;
       font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .stage-pill:hover { color: var(--fg); }
+    .stage-pill.active {
+      background: var(--seg-bg);
+      color: var(--fg);
+    }
+    .stage-expand {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--fg-muted);
+      background: transparent;
+      border: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: color 0.14s ease, background 0.14s ease;
+      gap: 4px;
+      padding: 4px 6px;
     }
-    .tab:hover { color: var(--fg); background: var(--bg-hover); }
-    .tab.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-fg);
-      font-weight: 600;
+    .stage-expand:hover { color: var(--fg); }
+
+    /* App-Shell Workspace: Left Sticky Sidebar + Right Continuous Grid */
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 28px 96px;
+      display: grid;
+      grid-template-columns: 228px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
     }
-    .tab-count {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 10.5px;
-      opacity: 0.65;
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
-    .search-wrap {
+    .search-box {
       position: relative;
       display: flex;
       align-items: center;
-      min-width: 230px;
+    }
+    .search-svg {
+      position: absolute;
+      left: 10px;
+      color: var(--fg-muted);
+      pointer-events: none;
     }
     .search-input {
       width: 100%;
-      height: 30px;
-      padding: 0 28px 0 11px;
-      border-radius: 6px;
+      height: 34px;
+      padding: 0 28px 0 32px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--bg-elevated);
+      background: var(--card);
       color: var(--fg);
       font-size: 12.5px;
       outline: none;
-      transition: border-color 0.14s ease;
+      transition: border-color 0.15s ease;
     }
     .search-input::placeholder { color: var(--fg-muted); }
-    .search-input:focus { border-color: var(--border-strong); }
-    .kbd-hint {
+    .search-input:focus { border-color: var(--border-hover); }
+    .kbd-slash {
       position: absolute;
       right: 8px;
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 10.5px;
       color: var(--fg-muted);
       border: 1px solid var(--border);
+      background: var(--bg-subtle);
       border-radius: 4px;
       padding: 0 5px;
       line-height: 16px;
       pointer-events: none;
     }
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      padding: 0 10px;
+      margin-bottom: 4px;
+    }
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .side-link {
+      width: 100%;
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--fg-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .side-link:hover {
+      background: var(--bg-subtle);
+      color: var(--fg);
+    }
+    .side-link.active {
+      background: var(--seg-bg);
+      color: var(--fg);
+      font-weight: 600;
+    }
+    .side-count {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
 
-    /* Main Film Grid */
-    .main {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 32px 32px 96px;
-    }
-    @media (max-width: 960px) { .main { padding: 24px 20px 72px; } }
-    .section {
-      margin-bottom: 56px;
-    }
-    .section-header {
+    /* Content Area Header & Continuous 3-Column Bezel Grid */
+    .content-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 18px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      min-height: 28px;
     }
-    .section-title-group {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .section-num {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 12px;
-      color: var(--fg-muted);
-    }
-    .section-title {
+    .content-title {
       margin: 0;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.015em;
     }
-    .section-sub {
+    .content-sub {
       font-size: 13px;
       color: var(--fg-muted);
+      margin-left: 10px;
+      font-weight: 400;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 30px 24px;
-    }
-    @media (max-width: 1120px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 680px)  { .grid { grid-template-columns: 1fr; } }
-
-    .film-card {
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .frame {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      transition: border-color 0.18s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .film-card:hover .frame {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-    .frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .hover-badge {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      padding: 4px 9px;
-      border-radius: 5px;
-      background: rgba(9, 9, 11, 0.82);
-      backdrop-filter: blur(8px);
-      color: #fafafa;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      opacity: 0;
-      transform: translateY(3px);
-      transition: opacity 0.16s ease, transform 0.16s ease;
-    }
-    .film-card:hover .hover-badge {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    .meta-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .meta-left {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      min-width: 0;
-    }
-    .film-num {
+    .result-count {
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 11.5px;
       color: var(--fg-muted);
       flex-shrink: 0;
     }
-    .film-title {
-      font-size: 14.5px;
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    /* Signature 6px Machined Inset-Bezel Card (Framer / 21st.dev style) */
+    .bezel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.2s ease;
+    }
+    .bezel-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+    }
+    .thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bezel-card:hover .thumb img {
+      transform: scale(1.02);
+    }
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.55) 0%, transparent 45%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px;
+    }
+    .bezel-card:hover .play-overlay { opacity: 1; }
+    .play-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(8px);
+      color: #fafafa;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .card-info {
+      padding: 10px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .card-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-name {
+      font-size: 14px;
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--fg);
@@ -397,21 +563,30 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .copy-inline {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      color: var(--fg-muted);
-      background: transparent;
-      border: none;
-      padding: 2px 0;
-      cursor: pointer;
+    .card-action {
       flex-shrink: 0;
-      transition: color 0.14s ease;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--fg-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
     }
-    .film-card:hover .copy-inline { color: var(--fg); }
-    .film-tagline {
+    .card-action:hover {
+      color: var(--fg);
+      border-color: var(--border-hover);
+      background: var(--seg-bg);
+    }
+    .card-summary {
       margin: 0;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.48;
       color: var(--fg-secondary);
       display: -webkit-box;
@@ -420,12 +595,64 @@
       overflow: hidden;
     }
 
+    /* Responsive Breakpoints (Tablet, Side-Pane & Mobile) */
+    @media (max-width: 1140px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      .topbar { padding: 0 18px; }
+      .brand-tag { display: none; }
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 28px 18px 28px;
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 20px 18px 72px;
+      }
+      .sidebar {
+        position: static;
+        gap: 10px;
+      }
+      .nav-group-label { display: none; }
+      .side-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        gap: 6px;
+        scrollbar-width: none;
+      }
+      .side-nav::-webkit-scrollbar { display: none; }
+      .side-link {
+        width: auto;
+        white-space: nowrap;
+        height: 30px;
+        padding: 0 11px;
+        gap: 6px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        font-size: 12px;
+      }
+      .side-link.active {
+        background: var(--primary-bg);
+        color: var(--primary-fg);
+        border-color: var(--primary-bg);
+      }
+      .side-link.active .side-count { color: inherit; opacity: 0.7; }
+      .content-sub { display: none; }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
     /* Footer */
     .footer {
       border-top: 1px solid var(--border);
-      padding: 28px 32px;
-      max-width: 1440px;
+      max-width: 1400px;
       margin: 0 auto;
+      padding: 24px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -435,78 +662,102 @@
       color: var(--fg-muted);
     }
 
-    /* Screening Room Modal */
+    /* Screening Room Modal with True Segmented Controls */
     .backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(5, 5, 7, 0.84);
-      backdrop-filter: blur(14px);
+      background: rgba(5, 5, 8, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
     .backdrop.open { display: flex; }
     .dialog {
-      width: min(1160px, 96vw);
-      height: min(840px, 92vh);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
+      width: min(1140px, 96vw);
+      height: min(820px, 92vh);
+      background: var(--card);
+      border: 1px solid var(--border-hover);
+      border-radius: 14px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65);
     }
-    .dialog-top {
-      height: 52px;
-      padding: 0 18px;
+    .dialog-bar {
+      min-height: 52px;
+      padding: 8px 14px 8px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
-    .dialog-title-wrap {
+    .dialog-meta {
       display: flex;
       align-items: baseline;
       gap: 10px;
       min-width: 0;
     }
-    .dialog-title {
+    .dialog-name {
       font-size: 14.5px;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
-    .dialog-slug {
+    .dialog-id {
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 11.5px;
       color: var(--fg-muted);
     }
-    .seg-group {
+    .dialog-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .seg-btn {
-      height: 28px;
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--seg-bg);
+      border: 1px solid var(--border);
+    }
+    .seg-item {
+      height: 25px;
       padding: 0 10px;
       border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--fg-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .seg-item:hover { color: var(--fg); }
+    .seg-item.active {
+      background: var(--seg-active);
+      color: var(--fg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--fg-secondary);
-      font-size: 12px;
-      font-weight: 500;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .seg-btn:hover { color: var(--fg); border-color: var(--border-strong); }
-    .seg-btn.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-fg);
-      border-color: var(--pill-active-bg);
-    }
-    .stage-area {
+    .close-btn:hover { color: var(--fg); border-color: var(--border-hover); }
+    .stage-box {
       flex: 1;
       position: relative;
       background: #050507;
@@ -515,24 +766,15 @@
       justify-content: center;
       overflow: hidden;
     }
-    .stage-iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: #050507;
-    }
-    .stage-video {
-      max-width: 100%;
-      max-height: 100%;
-      display: none;
-      background: #000;
-    }
+    .stage-iframe { width: 100%; height: 100%; border: none; background: #050507; }
+    .stage-video { max-width: 100%; max-height: 100%; display: none; background: #000; }
     .stage-spec {
       display: none;
       width: 100%;
       height: 100%;
+      margin: 0;
       overflow-y: auto;
-      padding: 28px 36px;
+      padding: 28px 34px;
       background: var(--bg);
       color: var(--fg-secondary);
       font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -540,112 +782,161 @@
       line-height: 1.65;
       white-space: pre-wrap;
     }
-    .dialog-bottom {
-      padding: 12px 18px;
+    .dialog-footer {
+      padding: 12px 16px;
       border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--bg);
     }
-    .prompt-input {
+    .prompt-field {
       flex: 1;
       height: 36px;
       padding: 0 12px;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid var(--border);
-      background: var(--bg-elevated);
+      background: var(--card);
       color: var(--fg);
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 12px;
       outline: none;
     }
-    .prompt-input:focus { border-color: var(--border-strong); }
-    .action-btn {
+    .prompt-field:focus { border-color: var(--border-hover); }
+    .primary-btn {
       height: 36px;
-      padding: 0 16px;
-      border-radius: 6px;
+      padding: 0 15px;
+      border-radius: 7px;
       border: none;
-      background: var(--pill-active-bg);
-      color: var(--pill-active-fg);
+      background: var(--primary-bg);
+      color: var(--primary-fg);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
+    .primary-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-left">
-      <a class="wordmark" href="./">
-        <span class="wordmark-dot"></span>
-        <span>explainer-video</span>
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8a1 1 0 0 1 1.52-.85l8 5.2a1 1 0 0 1 0 1.7l-8 5.2A1 1 0 0 1 4.5 13.2V2.8Z"/></svg>
+        </span>
+        <span>Explainer Video</span>
+        <span class="brand-tag">MIT · 50 templates</span>
       </a>
-      <span class="nav-meta" id="nav-meta">50 styles · 16:9 &amp; 9:16 · MIT</span>
-    </div>
-    <div class="nav-right">
-      <button class="nav-btn" id="lang-btn" type="button">中文</button>
-      <button class="nav-btn" id="theme-btn" type="button">Light</button>
-      <a class="nav-btn" href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
-  </header>
-
-  <section class="hero">
-    <div>
-      <div class="eyebrow" id="hero-eyebrow">OPEN-SOURCE SKILL FOR GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX · CURSOR</div>
-      <h1 id="hero-h1">Motion graphics, <em>written in code.</em></h1>
-      <p class="hero-lead" id="hero-lead">Fifty deterministic film and explainer styles for your coding agent — from 3D hardware launches and spatial interfaces to newsprint investigations, university chalkboards, and raymarched shaders.</p>
-    </div>
-    <div class="quickstart-box">
-      <div class="qs-top">
-        <span id="qs-label">QUICKSTART</span>
-        <button class="copy-inline" id="qs-copy" type="button">Copy</button>
+      <div class="nav-actions">
+        <button class="icon-btn" id="lang-btn" type="button">中文</button>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle theme">
+          <svg id="theme-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="gh-btn" href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
       </div>
-      <div class="qs-cmd" id="qs-cmd"><span>$ </span>git clone https://github.com/kaomei/explainer-video &amp;&amp; agy plugin install ./explainer-video</div>
+    </header>
+  </div>
+
+  <section class="hero-section">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="hero-pill">Open-source skill for Antigravity, Claude Code &amp; Codex</span>
+        </div>
+        <h1 id="hero-h1">Turn any prompt into <em>studio motion graphics.</em></h1>
+        <p class="hero-desc" id="hero-desc">Fifty deterministic video templates rendered in real web code — from 3D product reveals and spatial UI walkthroughs to investigative newsprint, chalk lectures, and shaders.</p>
+
+        <div class="cli-card">
+          <div class="cli-tabs" id="cli-tabs"></div>
+          <div class="cli-body">
+            <div class="cli-code"><span class="prompt-sym">$</span><span id="cli-text"></span></div>
+            <button class="copy-icon-btn" id="cli-copy" type="button" title="Copy command">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stage-card">
+        <div class="hero-stage-viewport" id="hero-viewport" style="cursor:pointer;">
+          <iframe id="hero-iframe" title="Featured Live Stage" src="./demos/saas-spatial-tour/index.html?aspect=16:9&amp;hud=0"></iframe>
+        </div>
+        <div class="hero-stage-bar">
+          <div class="stage-pills" id="stage-pills"></div>
+          <button class="stage-expand" id="hero-open" type="button">
+            <span id="hero-open-label">Inspect</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <div class="filter-bar-wrap">
-    <div class="filter-bar">
-      <div class="tabs" id="tabs"></div>
-      <div class="search-wrap">
-        <input class="search-input" id="search" type="text" placeholder="Filter styles..." />
-        <span class="kbd-hint">/</span>
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="search-box">
+        <svg class="search-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="search-input" id="search" type="text" placeholder="Search templates..." />
+        <span class="kbd-slash">/</span>
       </div>
-    </div>
+      <div>
+        <div class="nav-group-label" id="cat-heading">Categories</div>
+        <nav class="side-nav" id="side-nav"></nav>
+      </div>
+    </aside>
+
+    <main>
+      <div class="content-head">
+        <div>
+          <h2 class="content-title" id="grid-title" style="display:inline;">All Templates</h2>
+          <span class="content-sub" id="grid-sub"></span>
+        </div>
+        <span class="result-count" id="grid-count"></span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </main>
   </div>
 
-  <main class="main" id="catalog"></main>
-
   <footer class="footer">
-    <span id="footer-left">explainer-video · Released under the MIT License.</span>
-    <span><a href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">github.com/kaomei/explainer-video ↗</a></span>
+    <span>Explainer Video · MIT License</span>
+    <a href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">github.com/kaomei/explainer-video ↗</a>
   </footer>
 
   <div class="backdrop" id="modal-bg">
     <div class="dialog">
-      <div class="dialog-top">
-        <div class="dialog-title-wrap">
-          <span class="dialog-title" id="m-title"></span>
-          <span class="dialog-slug" id="m-slug"></span>
+      <div class="dialog-bar">
+        <div class="dialog-meta">
+          <span class="dialog-name" id="m-title"></span>
+          <span class="dialog-id" id="m-slug"></span>
         </div>
-        <div class="seg-group">
-          <button class="seg-btn" id="m-mp4" type="button" style="display:none;">Sound Film</button>
-          <button class="seg-btn" id="m-16" type="button">16:9</button>
-          <button class="seg-btn" id="m-9" type="button">9:16</button>
-          <button class="seg-btn" id="m-spec" type="button">STYLE.md</button>
-          <button class="seg-btn" id="m-close" type="button">Esc</button>
+        <div class="dialog-controls">
+          <div class="segmented">
+            <button class="seg-item" id="m-16" type="button">16:9</button>
+            <button class="seg-item" id="m-9" type="button">9:16</button>
+            <button class="seg-item" id="m-mp4" type="button" style="display:none;">Audio</button>
+            <button class="seg-item" id="m-spec" type="button">Spec</button>
+          </div>
+          <button class="close-btn" id="m-close" type="button" aria-label="Close">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
-      <div class="stage-area">
+      <div class="stage-box">
         <iframe class="stage-iframe" id="m-frame" title="Live 60fps Preview"></iframe>
         <video class="stage-video" id="m-video" controls playsinline></video>
         <pre class="stage-spec" id="m-spec-view"></pre>
       </div>
-      <div class="dialog-bottom">
-        <input class="prompt-input" id="m-prompt" type="text" spellcheck="false" />
-        <button class="action-btn" id="m-copy" type="button">Copy prompt</button>
+      <div class="dialog-footer">
+        <input class="prompt-field" id="m-prompt" type="text" spellcheck="false" />
+        <button class="primary-btn" id="m-copy" type="button">Copy prompt</button>
       </div>
     </div>
   </div>
@@ -654,15 +945,20 @@
   <script>
     const DATA = window.EXPLAINER_GALLERY_DATA || { stations: [], styles: [] };
     const urlLang = new URLSearchParams(window.location.search).get("lang");
-    // Strictly English-first by default for international presentation
-    const state = {
-      lang: urlLang === "zh" ? "zh" : "en",
-      station: "all",
-      query: "",
-      activeStyle: null,
-      modalMode: "16:9",
-      mp4Url: null,
-    };
+
+    const CLI_OPTIONS = [
+      { id: "agy", label: "Antigravity", cmd: "agy plugin install ./explainer-video" },
+      { id: "claude", label: "Claude Code", cmd: "ln -s $PWD/skills/explainer-video ~/.claude/skills/" },
+      { id: "codex", label: "Codex", cmd: "ln -s $PWD/skills/explainer-video ~/.codex/skills/" },
+      { id: "clone", label: "Git Clone", cmd: "git clone https://github.com/kaomei/explainer-video" },
+    ];
+
+    const HERO_SHOWCASE = [
+      { id: "saas-spatial-tour", en: "Spatial SaaS", zh: "空间界面" },
+      { id: "macbook-3d-showcase", en: "3D Hardware", zh: "3D 笔记本" },
+      { id: "vox-halftone", en: "Newsprint", zh: "报刊拆解" },
+      { id: "blackhole-glsl", en: "GLSL Shader", zh: "引力着色器" },
+    ];
 
     const CATEGORY_SUBS = {
       "01-product-launch": {
@@ -678,7 +974,7 @@
         zh: "多智能体协同拓扑、代码性能演进、终端演示与模型评测。",
       },
       "04-documentary": {
-        en: "Halftone newsprint, evidence corkboards, archival dossiers, and synchronized timelines.",
+        en: "Halftone newsprint, evidence corkboards, archival dossiers, and split timelines.",
         zh: "报刊网点剪贴、调查证据板、解密档案与多画面同步时间轴。",
       },
       "05-finance-maps": {
@@ -699,114 +995,155 @@
       },
     };
 
+    const state = {
+      lang: urlLang === "zh" ? "zh" : "en",
+      station: "all",
+      query: "",
+      cliIdx: 0,
+      heroId: "saas-spatial-tour",
+      activeStyle: null,
+      modalMode: "16:9",
+      mp4Url: null,
+    };
+
     function promptFor(s, aspect = "16:9") {
       if (state.lang === "zh") {
         return `用 explainer-video 的 ${s.id}（${s.titleZh}）风格制作一支 ${aspect} 短片，主题：${s.demoTitleZh}`;
       }
-      return `Make a ${aspect} film in the ${s.titleEn} (${s.id}) style about: ${s.demoTitleEn}`;
+      return `Make a ${aspect} video in the ${s.titleEn} (${s.id}) style about: ${s.demoTitleEn}`;
+    }
+
+    function renderCli() {
+      const wrap = document.getElementById("cli-tabs");
+      wrap.innerHTML = "";
+      CLI_OPTIONS.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cli-tab" + (state.cliIdx === i ? " active" : "");
+        b.textContent = opt.label;
+        b.onclick = () => { state.cliIdx = i; renderCli(); };
+        wrap.appendChild(b);
+      });
+      document.getElementById("cli-text").textContent = CLI_OPTIONS[state.cliIdx].cmd;
+    }
+
+    function renderHeroPills() {
+      const zh = state.lang === "zh";
+      const wrap = document.getElementById("stage-pills");
+      wrap.innerHTML = "";
+      HERO_SHOWCASE.forEach((item) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "stage-pill" + (state.heroId === item.id ? " active" : "");
+        b.textContent = zh ? item.zh : item.en;
+        b.onclick = () => {
+          state.heroId = item.id;
+          document.getElementById("hero-iframe").src = `./demos/${item.id}/index.html?aspect=16:9&hud=0`;
+          renderHeroPills();
+        };
+        wrap.appendChild(b);
+      });
+      document.getElementById("hero-open-label").textContent = zh ? "展开审片" : "Inspect";
     }
 
     function render() {
       const zh = state.lang === "zh";
       document.documentElement.lang = zh ? "zh-CN" : "en";
       document.getElementById("lang-btn").textContent = zh ? "EN" : "中文";
-      document.getElementById("hero-eyebrow").textContent = zh
-        ? "开源智能体影像技能  ·  适配 GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX · CURSOR"
-        : "OPEN-SOURCE SKILL FOR GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX · CURSOR";
+      document.getElementById("hero-pill").textContent = zh
+        ? "适配 Antigravity · Claude Code · Codex 的开源影像技能"
+        : "Open-source skill for Antigravity, Claude Code & Codex";
       document.getElementById("hero-h1").innerHTML = zh
-        ? "动态影像，<em>由代码书写。</em>"
-        : "Motion graphics, <em>written in code.</em>";
-      document.getElementById("hero-lead").textContent = zh
-        ? `为编程智能体打造的 ${DATA.styles.length} 种确定性短片与讲解风格——涵盖三维硬件发布、空间毛玻璃界面、报刊调查档案、大学黑板推演与实时片元着色器。选定风格、输入文稿，直接导出 1080p 成片。`
-        : `Fifty deterministic film and explainer styles for your coding agent — from 3D hardware launches and spatial interfaces to newsprint investigations, university chalkboards, and raymarched shaders.`;
-      document.getElementById("search").placeholder = zh ? "搜索风格或关键词..." : "Filter styles...";
+        ? "输入一段描述，<em>由代码生成工作室级影像。</em>"
+        : "Turn any prompt into <em>studio motion graphics.</em>";
+      document.getElementById("hero-desc").textContent = zh
+        ? "50 款纯代码确定性动态模板——涵盖三维硬件揭幕、空间毛玻璃导览、报刊调查档案、大学黑板推演与片元着色器，原生适配 16:9 与 9:16。"
+        : "Fifty deterministic video templates rendered in real web code — from 3D product reveals and spatial UI walkthroughs to investigative newsprint, chalk lectures, and shaders.";
+      document.getElementById("search").placeholder = zh ? "搜索模板..." : "Search templates...";
+      document.getElementById("cat-heading").textContent = zh ? "分类目录" : "Categories";
 
-      // Tabs
-      const tabs = document.getElementById("tabs");
-      tabs.innerHTML = "";
-      const allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "tab" + (state.station === "all" ? " active" : "");
-      allBtn.innerHTML = `<span>${zh ? "全部" : "All"}</span><span class="tab-count">${DATA.styles.length}</span>`;
-      allBtn.onclick = () => { state.station = "all"; render(); };
-      tabs.appendChild(allBtn);
+      renderCli();
+      renderHeroPills();
+
+      // Sidebar Navigation (Zero duplicate numbers!)
+      const nav = document.getElementById("side-nav");
+      nav.innerHTML = "";
+      const allLink = document.createElement("button");
+      allLink.type = "button";
+      allLink.className = "side-link" + (state.station === "all" ? " active" : "");
+      allLink.innerHTML = `<span>${zh ? "全部模板" : "All Templates"}</span><span class="side-count">${DATA.styles.length}</span>`;
+      allLink.onclick = () => { state.station = "all"; render(); };
+      nav.appendChild(allLink);
 
       DATA.stations.forEach((st) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "tab" + (state.station === st.id ? " active" : "");
-        b.innerHTML = `<span>${zh ? st.titleZh : st.titleEn}</span><span class="tab-count">${st.styles.length}</span>`;
+        b.className = "side-link" + (state.station === st.id ? " active" : "");
+        b.innerHTML = `<span>${zh ? st.titleZh : st.titleEn}</span><span class="side-count">${st.styles.length}</span>`;
         b.onclick = () => { state.station = st.id; render(); };
-        tabs.appendChild(b);
+        nav.appendChild(b);
       });
 
-      // Catalog Sections
+      // Filter Styles into ONE Continuous Zero-Gap Grid!
       const q = state.query.trim().toLowerCase();
-      const root = document.getElementById("catalog");
-      root.innerHTML = "";
+      const matched = DATA.styles.filter((s) => {
+        if (state.station !== "all" && s.station !== state.station) return false;
+        if (!q) return true;
+        return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, s.stationTitleEn, s.stationTitleZh, ...(s.tech || [])]
+          .join(" ")
+          .toLowerCase()
+          .includes(q);
+      });
 
-      DATA.stations.forEach((st, idx) => {
-        if (state.station !== "all" && state.station !== st.id) return;
-        const matched = DATA.styles.filter((s) => {
-          if (s.station !== st.id) return false;
-          if (!q) return true;
-          return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, ...(s.tech || []), ...(s.bestForEn || [])]
-            .join(" ")
-            .toLowerCase()
-            .includes(q);
-        });
-        if (!matched.length) return;
+      const activeSt = DATA.stations.find((x) => x.id === state.station);
+      document.getElementById("grid-title").textContent = activeSt
+        ? (zh ? activeSt.titleZh : activeSt.titleEn)
+        : (zh ? "全部模板" : "All Templates");
+      document.getElementById("grid-sub").textContent = activeSt && CATEGORY_SUBS[activeSt.id]
+        ? (zh ? CATEGORY_SUBS[activeSt.id].zh : CATEGORY_SUBS[activeSt.id].en)
+        : (zh ? "按场景即选即用，支持在线 60fps 实时交互预览" : "Click any template to scrub at 60fps or switch to 9:16");
+      document.getElementById("grid-count").textContent = zh ? `${matched.length} 款` : `${matched.length} templates`;
 
-        const sub = CATEGORY_SUBS[st.id] ? (zh ? CATEGORY_SUBS[st.id].zh : CATEGORY_SUBS[st.id].en) : "";
-        const sec = document.createElement("section");
-        sec.className = "section";
-        sec.id = st.id;
-        sec.innerHTML = `
-          <div class="section-header">
-            <div class="section-title-group">
-              <span class="section-num">${String(idx + 1).padStart(2, "0")}</span>
-              <h2 class="section-title">${zh ? st.titleZh : st.titleEn}</h2>
-              <span class="section-sub">${sub}</span>
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      matched.forEach((s) => {
+        const card = document.createElement("article");
+        card.className = "bezel-card";
+        const imgHtml = s.hasCard
+          ? `<img src="./cards/${s.id}.webp" alt="${s.titleEn}" loading="lazy" />`
+          : `<div style="width:100%;height:100%;background:var(--bg-subtle)"></div>`;
+        const durStr = `0:${String(s.duration || 20).padStart(2, "0")}`;
+        const shortCat = zh ? s.stationTitleZh.split("与")[0] : s.stationTitleEn.split(" ")[0];
+
+        card.innerHTML = `
+          <div class="thumb">
+            ${imgHtml}
+            <div class="play-overlay">
+              <span class="play-chip">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l10 5.5-10 5.5V2.5z"/></svg>
+                <span>${zh ? "实时预览" : "Live 60fps"}</span>
+              </span>
+              <span class="play-chip">${durStr}</span>
             </div>
-            <span class="section-num">${matched.length}</span>
           </div>
-          <div class="grid"></div>
+          <div class="card-info">
+            <div class="card-row-1">
+              <span class="card-name">${zh ? s.titleZh : s.titleEn}</span>
+              <button class="card-action" type="button" title="Copy prompt">${zh ? "复制" : "Prompt"}</button>
+            </div>
+            <p class="card-summary">${zh ? s.taglineZh : s.taglineEn}</p>
+          </div>
         `;
-        const grid = sec.querySelector(".grid");
 
-        matched.forEach((s) => {
-          const card = document.createElement("article");
-          card.className = "film-card";
-          const imgHtml = s.hasCard
-            ? `<img src="./cards/${s.id}.webp" alt="${s.titleEn}" loading="lazy" />`
-            : `<div style="width:100%;height:100%;background:#111113"></div>`;
-          const durStr = `0:${String(s.duration || 20).padStart(2, "0")}`;
-          card.innerHTML = `
-            <div class="frame">
-              ${imgHtml}
-              <span class="hover-badge">▶ ${zh ? "实时预览" : "Preview"} · ${durStr}</span>
-            </div>
-            <div class="meta-row">
-              <div class="meta-left">
-                <span class="film-num">${String(s.order).padStart(2, "0")}</span>
-                <span class="film-title">${zh ? s.titleZh : s.titleEn}</span>
-              </div>
-              <button class="copy-inline" type="button">${zh ? "复制指令" : "Copy prompt"}</button>
-            </div>
-            <p class="film-tagline">${zh ? s.taglineZh : s.taglineEn}</p>
-          `;
-
-          card.querySelector(".copy-inline").onclick = (ev) => {
-            ev.stopPropagation();
-            navigator.clipboard.writeText(promptFor(s));
-            ev.target.textContent = zh ? "已复制" : "Copied";
-            setTimeout(() => { ev.target.textContent = zh ? "复制指令" : "Copy prompt"; }, 1400);
-          };
-          card.onclick = () => openModal(s);
-          grid.appendChild(card);
-        });
-
-        root.appendChild(sec);
+        card.querySelector(".card-action").onclick = (ev) => {
+          ev.stopPropagation();
+          navigator.clipboard.writeText(promptFor(s));
+          ev.currentTarget.textContent = zh ? "已复制" : "Copied";
+          setTimeout(() => { ev.currentTarget.textContent = zh ? "复制" : "Prompt"; }, 1300);
+        };
+        card.onclick = () => openModal(s);
+        grid.appendChild(card);
       });
     }
 
@@ -834,7 +1171,7 @@
       if (foundMp4 && state.activeStyle && state.activeStyle.id === style.id) {
         state.mp4Url = foundMp4;
         const btn = document.getElementById("m-mp4");
-        btn.textContent = state.lang === "zh" ? "有声样片" : "Sound Film";
+        btn.textContent = state.lang === "zh" ? "有声片" : "Audio";
         btn.style.display = "inline-block";
       }
     }
@@ -843,7 +1180,7 @@
       const s = state.activeStyle;
       if (!s) return;
       const zh = state.lang === "zh";
-      document.getElementById("m-title").textContent = `${String(s.order).padStart(2, "0")} · ${zh ? s.titleZh : s.titleEn}`;
+      document.getElementById("m-title").textContent = zh ? s.titleZh : s.titleEn;
       document.getElementById("m-slug").textContent = s.id;
       document.getElementById("m-16").classList.toggle("active", state.modalMode === "16:9");
       document.getElementById("m-9").classList.toggle("active", state.modalMode === "9:16");
@@ -881,6 +1218,21 @@
       }
     }
 
+    document.getElementById("hero-open").onclick = () => {
+      const s = DATA.styles.find((x) => x.id === state.heroId) || DATA.styles[0];
+      if (s) openModal(s);
+    };
+    document.getElementById("hero-viewport").onclick = () => {
+      const s = DATA.styles.find((x) => x.id === state.heroId) || DATA.styles[0];
+      if (s) openModal(s);
+    };
+    document.getElementById("cli-copy").onclick = (e) => {
+      navigator.clipboard.writeText(CLI_OPTIONS[state.cliIdx].cmd);
+      const btn = e.currentTarget;
+      const old = btn.innerHTML;
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(() => { btn.innerHTML = old; }, 1300);
+    };
     document.getElementById("m-close").onclick = () => {
       document.getElementById("modal-bg").classList.remove("open");
       document.getElementById("m-frame").src = "about:blank";
@@ -897,24 +1249,17 @@
     document.getElementById("m-spec").onclick = () => { state.modalMode = "spec"; updateModal(); };
     document.getElementById("m-copy").onclick = (e) => {
       navigator.clipboard.writeText(document.getElementById("m-prompt").value);
-      e.target.textContent = state.lang === "zh" ? "已复制" : "Copied";
-      setTimeout(() => { e.target.textContent = state.lang === "zh" ? "复制指令" : "Copy prompt"; }, 1400);
-    };
-    document.getElementById("qs-copy").onclick = (e) => {
-      navigator.clipboard.writeText("git clone https://github.com/kaomei/explainer-video && agy plugin install ./explainer-video");
-      e.target.textContent = state.lang === "zh" ? "已复制" : "Copied";
-      setTimeout(() => { e.target.textContent = "Copy"; }, 1400);
+      e.currentTarget.textContent = state.lang === "zh" ? "已复制" : "Copied";
+      setTimeout(() => { e.currentTarget.textContent = state.lang === "zh" ? "复制指令" : "Copy prompt"; }, 1300);
     };
     document.getElementById("lang-btn").onclick = () => {
       state.lang = state.lang === "en" ? "zh" : "en";
       render();
       if (document.getElementById("modal-bg").classList.contains("open")) updateModal();
     };
-    document.getElementById("theme-btn").onclick = (e) => {
+    document.getElementById("theme-btn").onclick = () => {
       const root = document.documentElement;
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      e.target.textContent = next === "dark" ? "Light" : "Dark";
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     };
     document.getElementById("search").oninput = (e) => {
       state.query = e.target.value;

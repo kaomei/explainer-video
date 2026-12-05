@@ -14,20 +14,20 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 
 function buildStyleGrid(stylesList, lang = "en") {
   let html = `<table width="100%">\n`;
-  for (let i = 0; i < stylesList.length; i += 3) {
+  for (let i = 0; i < stylesList.length; i += 2) {
     html += `  <tr>\n`;
-    for (let k = i; k < i + 3; k++) {
+    for (let k = i; k < i + 2; k++) {
       if (k < stylesList.length) {
         const s = stylesList[k];
         const title = lang === "zh" ? s.titleZh : s.titleEn;
         const tagline = lang === "zh" ? s.taglineZh : s.taglineEn;
-        html += `    <td width="33.33%" valign="top">\n`;
+        html += `    <td width="50%" valign="top">\n`;
         html += `      <a href="styles/${s.id}/STYLE.md"><img src="assets/readme/cards/${s.id}.webp" width="100%" alt="${title}" /></a><br/>\n`;
-        html += `      <sub><code>${String(s.order).padStart(2, "0")}</code></sub> <a href="styles/${s.id}/STYLE.md"><b>${title}</b></a><br/>\n`;
+        html += `      <a href="styles/${s.id}/STYLE.md"><b>${title}</b></a> <sub><code>${s.id}</code></sub><br/>\n`;
         html += `      <sub>${tagline}</sub>\n`;
         html += `    </td>\n`;
       } else {
-        html += `    <td width="33.33%"></td>\n`;
+        html += `    <td width="50%"></td>\n`;
       }
     }
     html += `  </tr>\n`;
@@ -45,7 +45,7 @@ function buildEnglishReadme(styles, stations) {
   for (let i = 0; i < stations.length; i++) {
     const st = stations[i];
     const num = String(i + 1).padStart(2, "0");
-    stationBlocks += `### <a id="${st.id}"></a>${num} · ${st.titleEn}\n\n`;
+    stationBlocks += `### <a id="${st.id}"></a>${st.titleEn}\n\n`;
     stationBlocks += `<p align="center">\n`;
     stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/#${st.id}"><img src="assets/readme/stations/${st.id}-en-dark.webp#gh-dark-mode-only" width="100%" alt="${num} · ${st.titleEn}" /></a>\n`;
     stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/#${st.id}"><img src="assets/readme/stations/${st.id}-en-light.webp#gh-light-mode-only" width="100%" alt="${num} · ${st.titleEn}" /></a>\n`;
@@ -188,7 +188,7 @@ function buildChineseReadme(styles, stations) {
   for (let i = 0; i < stations.length; i++) {
     const st = stations[i];
     const num = String(i + 1).padStart(2, "0");
-    stationBlocks += `### <a id="${st.id}"></a>${num} · ${st.titleZh}（${st.titleEn}）\n\n`;
+    stationBlocks += `### <a id="${st.id}"></a>${st.titleZh}（${st.titleEn}）\n\n`;
     stationBlocks += `<p align="center">\n`;
     stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/?lang=zh#${st.id}"><img src="assets/readme/stations/${st.id}-zh-dark.webp#gh-dark-mode-only" width="100%" alt="${num} · ${st.titleZh}" /></a>\n`;
     stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/?lang=zh#${st.id}"><img src="assets/readme/stations/${st.id}-zh-light.webp#gh-light-mode-only" width="100%" alt="${num} · ${st.titleZh}" /></a>\n`;
