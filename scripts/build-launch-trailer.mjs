@@ -453,12 +453,6 @@ def render_16x9(audio_wav):
                 d.text((sx, py0 + 44), p1, font=F_HERO_16, fill=(255, 255, 255))
                 d.text((int(sx + w1), py0 + 40), p2, font=F_ITAL_16, fill=(250, 204, 21))
 
-            # Top tiny counter chip
-            draw_frosted_pill(frame, (730, 44, 1190, 92), radius=24, tint=(8, 12, 24, 195), border=(255, 255, 255, 50), blur=12)
-            tag = f"WORLD 0{b_idx+1} / 50  ·  60FPS WEBGL + JS"
-            tw_t = d.textlength(tag, font=F_PILL_16)
-            d.text((int(960 - tw_t/2), 55), tag, font=F_PILL_16, fill=(186, 230, 253))
-
         # SECTION 2 (2.8125s - 7.50s): Split-Screen "1 Command -> Instant 3D Repo Film"
         elif t < 16 * BEAT:
             lt = t - 6 * BEAT
