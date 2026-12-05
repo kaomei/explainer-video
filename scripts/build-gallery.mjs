@@ -1076,7 +1076,7 @@ function buildGalleryHtml(styleCount) {
             <button class="repo-go-btn" id="repo-go" type="button">Preview in 3D</button>
             <button class="trailer-btn" id="trailer-open" type="button">
               <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l10 5.5-10 5.5V2.5z"/></svg>
-              <span id="trailer-btn-label">40s Trailer</span>
+              <span id="trailer-btn-label">22s Trailer</span>
             </button>
           </div>
           <div class="repo-presets">
@@ -1336,7 +1336,7 @@ function buildGalleryHtml(styleCount) {
       document.getElementById("cat-heading").textContent = zh ? "分类目录" : "Categories";
       document.getElementById("repo-input").placeholder = zh ? "输入 GitHub 仓库 (如 vercel/ai)" : "owner/repo (e.g. vercel/ai)";
       document.getElementById("repo-go").textContent = zh ? "3D 实时预览" : "Preview in 3D";
-      document.getElementById("trailer-btn-label").textContent = zh ? "40s 预告片" : "40s Trailer";
+      document.getElementById("trailer-btn-label").textContent = zh ? "22s 预告片" : "22s Trailer";
       document.getElementById("repo-try-hint").textContent = zh ? "一键定制预览：" : "Instant 3D repo preview:";
 
       renderCli();
@@ -1503,11 +1503,11 @@ function buildGalleryHtml(styleCount) {
       state.isTrailerModal = true;
       state.activeStyle = {
         id: "launch-trailer",
-        titleEn: "Official 40s Launch Trailer",
-        titleZh: "40 秒官方首发混剪预告片",
+        titleEn: "Official 22s Sizzle Trailer",
+        titleZh: "22 秒高燃踩点首发预告片",
         demoTitleEn: "50 Pure-Code Motion Worlds",
         demoTitleZh: "50 款纯代码动态影像引擎",
-        styleMd: "# Official 40s Launch Trailer\\n\\nCompiled 100% from deterministic JavaScript, Three.js, GLSL shaders, and procedural -14 LUFS Python audio.\\n\\nRe-build locally with:\\n  npx explainer-video trailer",
+        styleMd: "# Official 22s Launch Trailer\\n\\n128 BPM high-impact sizzle reel compiled 100% from deterministic Three.js, GLSL shaders, Canvas, and procedural -14 LUFS percussive audio.\\n\\nRe-build locally with:\\n  npx explainer-video trailer",
       };
       state.mp4Url = await detectLocalMp4("launch-trailer");
       const mp4Btn = document.getElementById("m-mp4");

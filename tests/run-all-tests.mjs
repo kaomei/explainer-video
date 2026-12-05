@@ -275,7 +275,7 @@ async function testDocsAndReadmes() {
 }
 
 async function testRepoCliAndTrailer() {
-  console.log("\n[8/8] Instant Repo-to-Video CLI & Official 40s Launch Trailer Checks");
+  console.log("\n[8/8] Instant Repo-to-Video CLI & Official 22s Sizzle Trailer Checks");
   const listOut = execFileSync(process.execPath, [path.join(REPO_ROOT, "bin/cli.mjs"), "list"], { encoding: "utf-8" });
   assert.ok(listOut.includes("50 Deterministic Templates"), "CLI list should report 50 templates");
 
@@ -300,7 +300,7 @@ async function testRepoCliAndTrailer() {
     const abs = path.join(REPO_ROOT, f);
     assert.ok(fs.existsSync(abs) && fs.statSync(abs).size > 500_000, `Expected rendered trailer MP4: ${f}`);
   }
-  pass("npx repo-to-video CLI, custom payload QA, and 40s 16:9 & 9:16 launch trailers verified");
+  pass("npx repo-to-video CLI, custom payload QA, and 22s 16:9 & 9:16 sizzle trailers verified");
 }
 
 async function main() {

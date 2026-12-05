@@ -12,14 +12,14 @@
   import { drawCard, drawWindowChrome } from "/core/runtime/primitives.js";
   import { createShaderBackdrop } from "/core/runtime/shaders.js";
 
-  const DURATION = 40;
+  const DURATION = 22;
   const SCENES = [
-    { id: "cold-open", start: 0.0, end: 5.0 },
-    { id: "npx-magic", start: 5.0, end: 11.0 },
-    { id: "eight-worlds", start: 11.0, end: 21.0 },
-    { id: "dual-aspect", start: 21.0, end: 29.0 },
-    { id: "zero-tax", start: 29.0, end: 34.0 },
-    { id: "finale", start: 34.0, end: 40.0 },
+    { id: "cold-open", start: 0.0, end: 2.8 },
+    { id: "npx-magic", start: 2.8, end: 7.5 },
+    { id: "eight-worlds", start: 7.5, end: 13.5 },
+    { id: "dual-aspect", start: 13.5, end: 16.5 },
+    { id: "zero-tax", start: 16.5, end: 18.8 },
+    { id: "finale", start: 18.8, end: 22.0 },
   ];
 
   const EVENTS = [
@@ -206,7 +206,7 @@
     }
 
     drawCinemaAtmosphere(stage, t, { vignette: 0.38, lightLeak: act === 5 ? 0.3 : 0.1 });
-    drawCutTransition(stage, t, [5.0, 11.0, 21.0, 29.0, 34.0], "flash", { color: "#BAE6FD", window: 0.16 });
+    drawCutTransition(stage, t, [2.8, 7.5, 13.5, 16.5, 18.8], "flash", { color: "#BAE6FD", window: 0.14 });
   });
 </script>
 </body>

@@ -509,7 +509,7 @@ npx explainer-video list
 # Start local 60fps preview server & live gallery
 npx explainer-video studio
 
-# Render the 40-second beat-synced flagship trailer (16:9 & 9:16)
+# Render the 22-second 128-BPM flagship sizzle trailer (16:9 & 9:16)
 npx explainer-video trailer
 
 # Run dual-aspect (16:9 & 9:16) visual QA on a style or custom HTML scene

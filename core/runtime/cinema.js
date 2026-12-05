@@ -124,6 +124,7 @@ function drawCaptionLines(stage, lines, cx, centerY, size, lineGap, textOpts) {
  * 10 Studio-Grade Subtitle Renderers (Criterion, Vox, Linear, Apple Keynote, Shorts Karaoke, MIT Chalk, Console)
  */
 export function drawStyledCaptions(stage, t, cues, stylePreset = "cinema_yellow", opts = {}) {
+  if (typeof window !== "undefined" && window.location && window.location.search.includes("nocap=1")) return;
   if (!cues || !cues.length) return;
   const active = cues.find((c) => t >= c.start && t < c.end);
   if (!active) return;

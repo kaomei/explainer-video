@@ -57,7 +57,7 @@ function printHelp() {
     npx explainer-video list                            List all 50 deterministic templates (8 categories)
     npx explainer-video render <style-id> --out a.mp4   Render any of the 50 templates or custom HTML
     npx explainer-video studio [--port 4173]            Launch local interactive gallery & live stage
-    npx explainer-video trailer                         Render the 40s beat-synced flagship trailer
+    npx explainer-video trailer                         Render the 22s 128-BPM flagship sizzle trailer
 
   OPTIONS:
     --style <id>       Launch template: macbook-3d-showcase | github-3d-skyline | cli-terminal-launch
