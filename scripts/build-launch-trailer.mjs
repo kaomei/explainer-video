@@ -473,7 +473,7 @@ def render_16x9(audio_wav):
             d = ImageDraw.Draw(frame)
 
             # Top Editorial Header
-            h1, h2 = "One Command. ", "Any GitHub Repo → 3D Film."
+            h1, h2 = "One Command. ", "Any GitHub Repo to 3D Film."
             wh1 = d.textlength(h1, font=F_HEAD_16)
             wh2 = d.textlength(h2, font=F_HEAD_IT_16)
             hx = int(960 - (wh1 + wh2) / 2)
@@ -693,7 +693,7 @@ def render_9x16(audio_wav):
             bg = get_zoomed_frame(CLIPS_9_FULL["p_shadcn"], f_idx, zoom=1.18, target_size=(1080, 1920)).filter(ImageFilter.GaussianBlur(36))
             frame = ImageEnhance.Brightness(bg).enhance(0.28)
             d = ImageDraw.Draw(frame)
-            title = "1 Command → 3D Repo Film"
+            title = "1 Command to 3D Repo Film"
             tw = d.textlength(title, font=F_HEAD_9)
             d.text((int(540 - tw/2), 118), title, font=F_HEAD_9, fill=(255, 255, 255))
 
