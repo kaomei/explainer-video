@@ -324,13 +324,15 @@ export function createPhysicalWorld(presetName = "gallery-daylight", opts = {}) 
      * Paints the physical sky/cyclorama backdrop + renders the 3D shadow-lit world onto ExplainerStage.
      */
     renderToStage(st, bgOverride = null) {
-      const pw = Math.round(st.width * (st.dpr || 1));
-      const ph = Math.round(st.height * (st.dpr || 1));
+      const W = st.w || st.width || 1920;
+      const H = st.h || st.height || 1080;
+      const pw = Math.round(W * (st.dpr || 1));
+      const ph = Math.round(H * (st.dpr || 1));
       if (pw !== lastW || ph !== lastH) {
         lastW = pw;
         lastH = ph;
         renderer.setSize(pw, ph, false);
-        camera.aspect = st.width / st.height;
+        camera.aspect = W / H;
         camera.updateProjectionMatrix();
       }
 
@@ -338,21 +340,23 @@ export function createPhysicalWorld(presetName = "gallery-daylight", opts = {}) 
       ctx.save();
       const topC = bgOverride?.bgTop || preset.bgTop;
       const botC = bgOverride?.bgBottom || preset.bgBottom;
-      const g = ctx.createLinearGradient(0, 0, 0, st.height);
+      const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, topC);
       g.addColorStop(1, botC);
       ctx.fillStyle = g;
-      ctx.fillRect(0, 0, st.width, st.height);
+      ctx.fillRect(0, 0, W, H);
 
       renderer.render(scene, camera);
-      ctx.drawImage(canvas, 0, 0, st.width, st.height);
+      ctx.drawImage(canvas, 0, 0, W, H);
       ctx.restore();
     },
     projectWorldToStage(st, vec3) {
+      const W = st.w || st.width || 1920;
+      const H = st.h || st.height || 1080;
       const v = vec3.clone().project(camera);
       return {
-        x: (v.x * 0.5 + 0.5) * st.width,
-        y: (-v.y * 0.5 + 0.5) * st.height,
+        x: (v.x * 0.5 + 0.5) * W,
+        y: (-v.y * 0.5 + 0.5) * H,
         visible: v.z >= -1 && v.z <= 1,
       };
     },

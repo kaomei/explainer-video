@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
  * explainer-video · scripts/build-launch-trailer.mjs
- * Compiles the 22.0-Second (128 BPM) 16:9 Official Launch Trailer ("The Last Boring Explainer"):
- * - 0.00s–2.81s: Fourth-Wall Meta Hook! Opens on a dull white Arial corporate PowerPoint slide
- *   whose red chart shoots through the ceiling, then PHYSICALLY RIPS THE PAPER SLIDE IN HALF
- *   with fibrous torn edges & cast shadows to reveal the sunlit 3D $1B Skyscraper world!
- * - 2.81s–11.25s: 9-World Day-and-Night 3D Physical-World Montage (Draining Glass Tank, 1.3km Desert Dominoes,
- *   Ocean Profit Iceberg, 32°F Melting Ice Cube, Brass Reel-to-Reel Wiretap, 4,000-Week Paper Cathedral,
- *   3D Crime Room Maquette, Alpine Relief Searchlight, Refractive Serif Sculpture).
+ * Compiles the 24.0-Second (128 BPM) 16:9 Official Launch Trailer ("The Last Boring Explainer"):
+ * - 0.00s–2.81s: Fourth-Wall Meta Hook! Dull white Arial corporate PPT -> red curve pierces ceiling ->
+ *   fibrous 3D paper tear reveals sunlit $1B Skyscraper world!
+ * - 2.81s–11.25s: 9-World Day-and-Night 3D Physical-World Montage.
  * - 11.25s–15.00s: Instant Repo-to-3D-Film (`$ npx explainer-video shadcn-ui/ui` -> Studio 3D MacBook & Skyline).
- * - 15.00s–18.28s: Clean 4×3 Gallery Mat Living 12-World Camera Pull-Back (zero popup banners!).
- * - 18.28s–22.00s: Pure Borderless Museum-Alabaster Finale (Apple / A24 / "The Last Boring Slide" restraint — zero popup boxes!).
+ * - 15.00s–17.81s: Clean 4×3 Gallery Living 12-World Pull-Back -> Optical Portal Zoom-Through!
+ * - 17.81s–24.00s: Dedicated Three.js 3D Apple-Keynote Finale (`trailer/finale-stage.html`) — orbiting titanium
+ *   & refractive crystal halo, sweeping horizon key-light, staggered metallic title reveal, live-typed CLI command,
+ *   arpeggiated Cmaj9 piano/pad resolution chord, and 3.5s resonant decay into velvet black (zero abruptness!).
  */
 
 import fs from "node:fs";
@@ -44,9 +43,12 @@ async function captureCleanClips(clipDir) {
   fs.mkdirSync(clipDir, { recursive: true });
   fs.mkdirSync(SHOWCASE_DIR, { recursive: true });
 
-  // Remove legacy 9:16 trailer if present (16:9 landscape master only)
   const legacy9 = path.join(SHOWCASE_DIR, "launch-trailer-9x16.mp4");
   if (fs.existsSync(legacy9)) fs.unlinkSync(legacy9);
+
+  // Always re-render `finale3d.mp4` so edits to `trailer/finale-stage.html` take effect immediately!
+  const finaleClip = path.join(clipDir, "finale3d.mp4");
+  if (fs.existsSync(finaleClip)) fs.unlinkSync(finaleClip);
 
   const specs16 = [
     { key: "tower", target: "wealth-scale-skyscraper?nocap=1", start: 7.5, dur: 4.0 },
@@ -62,6 +64,7 @@ async function captureCleanClips(clipDir) {
     { key: "scale", target: "hormozi-value-equation?nocap=1", start: 8.0, dur: 3.8 },
     { key: "shadcn_mac", target: `macbook-3d-showcase?nocap=1&payload=${SHADCN_PAYLOAD}`, start: 6.5, dur: 3.8 },
     { key: "shadcn_sky", target: `github-3d-skyline?nocap=1&payload=${SHADCN_PAYLOAD}`, start: 10.2, dur: 3.8 },
+    { key: "finale3d", target: path.join(REPO_ROOT, "trailer/finale-stage.html"), start: 0.0, dur: 6.2 },
   ];
 
   const browser = await launchHeadlessBrowser();
@@ -73,7 +76,7 @@ async function captureCleanClips(clipDir) {
         batch.map(async (sp) => {
           const out = path.join(clipDir, `${sp.key}.mp4`);
           if (fs.existsSync(out)) return;
-          console.log(`  • Capturing clean 16:9 3D world shot: ${sp.key}`);
+          console.log(`  • Capturing clean 16:9 3D shot: ${sp.key}`);
           await renderExplainer({
             target: sp.target,
             aspect: "16:9",
@@ -92,7 +95,7 @@ async function captureCleanClips(clipDir) {
 }
 
 function buildCompositedTrailerAndAudio(clipDir) {
-  const pyScript = path.join(clipDir, "compose_22s_v6.py");
+  const pyScript = path.join(clipDir, "compose_24s_v7.py");
   const out16 = path.join(SHOWCASE_DIR, "launch-trailer-16x9.mp4");
 
   const pyCode = `
@@ -107,10 +110,11 @@ from synth_audio import SR, synth_sfx, write_wav_stereo
 CLIP_DIR = ${JSON.stringify(clipDir)}
 OUT_16 = ${JSON.stringify(out16)}
 
-DUR = 22.0
+DUR = 24.0
 FPS = 30
-TOTAL_FRAMES = int(DUR * FPS)  # 660 frames
+TOTAL_FRAMES = int(DUR * FPS)  # 720 frames (24.0s)
 BEAT = 60.0 / 128.0            # 0.46875s per beat @ 128 BPM
+FINALE_SEC = 38 * BEAT         # 17.8125s -> 24.00s (6.19s luxurious 3D Finale!)
 
 def load_sf(size, weight=800):
     f = ImageFont.truetype("/System/Library/Fonts/SFNS.ttf", size)
@@ -132,21 +136,21 @@ def load_mono(size):
     return ImageFont.truetype("/System/Library/Fonts/SFNSMono.ttf", size)
 
 # ---------------------------------------------------------------------------
-# 1. Audio Score: 60Hz Office Hum -> Fibrous Paper Rip -> 128 BPM Sizzle -> Warm Gallery Chord!
+# 1. Audio Score: 60Hz Hum -> Paper Rip -> 128 BPM Sizzle -> Arpeggiated Cmaj9 Keynote Finale!
 # ---------------------------------------------------------------------------
 def build_128bpm_tear_audio(out_wav):
     n = int(DUR * SR)
     mix = np.zeros((n, 2), dtype=np.float64)
-    rng = np.random.default_rng(2028)
+    rng = np.random.default_rng(2029)
 
-    # 0.00s - 1.50s: Subtle deadpan projector hum before the slide rips!
+    # 0.00s - 1.50s: Deadpan office hum before the slide rips
     hum_end = int(1.52 * SR)
     ht = np.arange(hum_end) / SR
     hum = (np.sin(2 * np.pi * 60.0 * ht) * 0.032 + np.sin(2 * np.pi * 120.0 * ht) * 0.018) * np.minimum(1.0, ht / 0.1)
     mix[:hum_end, 0] += hum
     mix[:hum_end, 1] += hum
 
-    # Physical fibrous paper-rip burst at t = 1.48s..2.05s
+    # Fibrous paper-rip burst at t = 1.48s..2.05s
     rip_i = int(1.48 * SR)
     rip_l = int(0.55 * SR)
     rt = np.arange(rip_l) / SR
@@ -157,73 +161,131 @@ def build_128bpm_tear_audio(out_wav):
     mix[rip_i:rip_i+rip_l, 0] += rip_wave
     mix[rip_i:rip_i+rip_l, 1] += np.roll(rip_wave, 24)
 
-    # Stop drums cleanly right at Beat 39 (18.281s) for the pure museum-white finale!
-    FINALE_SEC = 39 * BEAT
-    total_beats = int(DUR / BEAT) + 1
+    # 128 BPM driving sizzle groove from Beat 4 (1.875s) up to Beat 38 (17.8125s)
+    total_beats = int(FINALE_SEC / BEAT)
     for b in range(4, total_beats):
         bt = b * BEAT
         idx = int(bt * SR)
         if idx >= n:
             break
-        if bt < FINALE_SEC - 0.02:
-            kl = min(int(0.24 * SR), n - idx)
-            kt = np.arange(kl) / SR
-            f_env = 52.0 + 140.0 * np.exp(-kt * 34.0)
-            phase = 2 * np.pi * np.cumsum(f_env) / SR
-            kick = np.sin(phase) * np.exp(-kt * 9.2) * 0.64
-            click = np.sin(2 * np.pi * 1850 * kt) * np.exp(-kt * 90.0) * 0.18
-            k_wave = np.tanh((kick + click) * 1.38) * 0.56
-            mix[idx:idx+kl, 0] += k_wave
-            mix[idx:idx+kl, 1] += k_wave
+        kl = min(int(0.24 * SR), n - idx)
+        kt = np.arange(kl) / SR
+        f_env = 52.0 + 140.0 * np.exp(-kt * 34.0)
+        phase = 2 * np.pi * np.cumsum(f_env) / SR
+        kick = np.sin(phase) * np.exp(-kt * 9.2) * 0.64
+        click = np.sin(2 * np.pi * 1850 * kt) * np.exp(-kt * 90.0) * 0.18
+        k_wave = np.tanh((kick + click) * 1.38) * 0.56
+        mix[idx:idx+kl, 0] += k_wave
+        mix[idx:idx+kl, 1] += k_wave
 
-            if b % 2 == 1:
-                cl = min(int(0.16 * SR), n - idx)
-                ct = np.arange(cl) / SR
-                noise = rng.standard_normal(cl)
-                b_filt, a_filt = signal.butter(2, [950 / (SR / 2), 5000 / (SR / 2)], btype="band")
-                clap = signal.lfilter(b_filt, a_filt, noise) * np.exp(-ct * 26.0) * 0.42
-                mix[idx:idx+cl, 0] += clap * 1.05
-                mix[idx:idx+cl, 1] += np.roll(clap, 18) * 0.98
+        if b % 2 == 1:
+            cl = min(int(0.16 * SR), n - idx)
+            ct = np.arange(cl) / SR
+            noise = rng.standard_normal(cl)
+            b_filt, a_filt = signal.butter(2, [950 / (SR / 2), 5000 / (SR / 2)], btype="band")
+            clap = signal.lfilter(b_filt, a_filt, noise) * np.exp(-ct * 26.0) * 0.42
+            mix[idx:idx+cl, 0] += clap * 1.05
+            mix[idx:idx+cl, 1] += np.roll(clap, 18) * 0.98
 
-            for sub in range(4):
-                st = bt + sub * (BEAT / 4.0)
-                si = int(st * SR)
-                if si >= n or st >= FINALE_SEC - 0.02:
-                    continue
-                if sub in (1, 2, 3):
-                    hl = min(int(0.055 * SR), n - si)
-                    ht2 = np.arange(hl) / SR
-                    hnoise = rng.standard_normal(hl)
-                    bh, ah = signal.butter(2, 6500 / (SR / 2), btype="high")
-                    hat = signal.lfilter(bh, ah, hnoise) * np.exp(-ht2 * (55.0 if sub == 2 else 85.0)) * (0.14 if sub == 2 else 0.08)
-                    pan = 0.18 if sub % 2 == 0 else -0.18
-                    mix[si:si+hl, 0] += hat * (1 - pan)
-                    mix[si:si+hl, 1] += hat * (1 + pan)
+        for sub in range(4):
+            st = bt + sub * (BEAT / 4.0)
+            si = int(st * SR)
+            if si >= n or st >= FINALE_SEC - 0.02:
+                continue
+            if sub in (1, 2, 3):
+                hl = min(int(0.055 * SR), n - si)
+                ht2 = np.arange(hl) / SR
+                hnoise = rng.standard_normal(hl)
+                bh, ah = signal.butter(2, 6500 / (SR / 2), btype="high")
+                hat = signal.lfilter(bh, ah, hnoise) * np.exp(-ht2 * (55.0 if sub == 2 else 85.0)) * (0.14 if sub == 2 else 0.08)
+                pan = 0.18 if sub % 2 == 0 else -0.18
+                mix[si:si+hl, 0] += hat * (1 - pan)
+                mix[si:si+hl, 1] += hat * (1 + pan)
 
-                prog_notes = [65.41, 77.78, 58.27, 65.41]
-                root_f = prog_notes[(b // 4) % 4] * (2.0 if sub == 2 else 1.0)
-                bl = min(int((BEAT / 4.0) * 0.92 * SR), n - si)
-                bt_arr = np.arange(bl) / SR
-                saw = 2.0 * ((bt_arr * root_f) % 1.0) - 1.0
-                bb, ab = signal.butter(2, 430 / (SR / 2), btype="low")
-                bass = signal.lfilter(bb, ab, saw) * np.exp(-bt_arr * 12.0) * 0.28
-                mix[si:si+bl, 0] += bass
-                mix[si:si+bl, 1] += bass
+            prog_notes = [65.41, 77.78, 58.27, 65.41]
+            root_f = prog_notes[(b // 4) % 4] * (2.0 if sub == 2 else 1.0)
+            bl = min(int((BEAT / 4.0) * 0.92 * SR), n - si)
+            bt_arr = np.arange(bl) / SR
+            saw = 2.0 * ((bt_arr * root_f) % 1.0) - 1.0
+            bb, ab = signal.butter(2, 430 / (SR / 2), btype="low")
+            bass = signal.lfilter(bb, ab, saw) * np.exp(-bt_arr * 12.0) * 0.28
+            mix[si:si+bl, 0] += bass
+            mix[si:si+bl, 1] += bass
 
-    # Warm, luminous acoustic-synth resolution chord @ Beat 39 (18.28s -> 22.0s)
+    # -----------------------------------------------------------------------
+    # LUXURIOUS 6.2s APPLE-KEYNOTE FINALE SCORE (17.8125s -> 24.00s)
+    # -----------------------------------------------------------------------
+    # A) Reverse shimmer swell (17.15s -> 17.81s) pulling through the portal zoom
+    sw_i = int((FINALE_SEC - 0.66) * SR)
+    sw_l = int(0.66 * SR)
+    swt = np.arange(sw_l) / SR
+    swnoise = rng.standard_normal(sw_l)
+    bsw, asw = signal.butter(2, [1400 / (SR / 2), 6800 / (SR / 2)], btype="band")
+    swell = signal.lfilter(bsw, asw, swnoise) * ((swt / 0.66) ** 2.6) * 0.28
+    mix[sw_i:sw_i+sw_l, 0] += swell * 0.95
+    mix[sw_i:sw_i+sw_l, 1] += np.roll(swell, 32) * 1.05
+
+    # B) Deep Velvet Sub-Bass + Warm Lush Stereo Cmaj9 Pad (6.19s long, smooth breath out!)
     fin_i = int(FINALE_SEC * SR)
     fin_l = n - fin_i
     ft = np.arange(fin_l) / SR
-    chord_freqs = [130.81, 196.00, 261.63, 329.63, 392.00, 493.88, 587.33]
-    chord_l = np.zeros(fin_l)
-    chord_r = np.zeros(fin_l)
-    env_fin = np.minimum(1.0, ft / 0.06) * np.exp(-ft * 0.55)
-    for ci, cf in enumerate(chord_freqs):
-        det = 1.002 if ci % 2 == 0 else 0.998
-        chord_l += np.sin(2 * np.pi * cf * ft) * 0.105
-        chord_r += np.sin(2 * np.pi * (cf * det) * ft + 0.35) * 0.105
-    mix[fin_i:, 0] += chord_l * env_fin
-    mix[fin_i:, 1] += chord_r * env_fin
+    sub_boom = np.sin(2 * np.pi * (65.41 + 28.0 * np.exp(-ft * 12.0)) * ft) * np.exp(-ft * 1.35) * 0.44
+    mix[fin_i:, 0] += sub_boom
+    mix[fin_i:, 1] += sub_boom
+
+    # Warm analog-chorus Cmaj9 pad (C2, G2, C3, E3, G3, B3, D4) with long natural 5.6s decay!
+    pad_freqs = [65.41, 98.00, 130.81, 164.81, 196.00, 246.94, 293.66]
+    pad_l = np.zeros(fin_l)
+    pad_r = np.zeros(fin_l)
+    # Smooth 0.35s attack, full warm sustain through t=21.2s, then silky 2.6s cosine fade to silence!
+    fade_window = np.clip((fin_l / SR - ft) / 2.3, 0.0, 1.0)
+    fade_smooth = fade_window * fade_window * (3.0 - 2.0 * fade_window)
+    pad_env = np.minimum(1.0, ft / 0.32) * np.exp(-ft * 0.26) * fade_smooth
+    for ci, pf in enumerate(pad_freqs):
+        lfo = 0.0022 * np.sin(2 * np.pi * (0.45 + ci * 0.07) * ft)
+        w1 = np.sin(2 * np.pi * pf * (1.0 + lfo) * ft)
+        w2 = np.sin(2 * np.pi * pf * (1.0 - lfo) * ft + 0.6)
+        gain = 0.085 if ci >= 2 else 0.11
+        pad_l += w1 * gain
+        pad_r += w2 * gain
+    mix[fin_i:, 0] += pad_l * pad_env
+    mix[fin_i:, 1] += pad_r * pad_env
+
+    # C) Rolled Grand-Piano / Bell-Rhodes Arpeggio (C4 -> E4 -> G4 -> B4 -> D5 -> G5)
+    arp_notes = [
+        (0.06, 261.63, -0.22, 0.16),
+        (0.16, 329.63,  0.18, 0.15),
+        (0.27, 392.00, -0.15, 0.15),
+        (0.39, 493.88,  0.22, 0.14),
+        (0.52, 587.33, -0.12, 0.14),
+        (2.48, 783.99,  0.10, 0.11),  # Gentle confirmation bell right as CLI command finishes typing!
+    ]
+    for delay_s, freq, pan, amp in arp_notes:
+        ni = fin_i + int(delay_s * SR)
+        nl = min(int(3.6 * SR), n - ni)
+        if nl <= 0:
+            continue
+        nt = np.arange(nl) / SR
+        # Warm electric-grand harmonic profile (fundamental + soft 2nd & 3rd overtone)
+        tone = (
+            np.sin(2 * np.pi * freq * nt) * 0.72
+            + np.sin(2 * np.pi * (freq * 2.0) * nt) * np.exp(-nt * 3.2) * 0.22
+            + np.sin(2 * np.pi * (freq * 3.0) * nt) * np.exp(-nt * 6.5) * 0.06
+        )
+        tenv = np.minimum(1.0, nt / 0.012) * np.exp(-nt * 1.15)
+        tail_guard = np.clip(((n - ni) / SR - nt) / 0.8, 0.0, 1.0)
+        note_wave = tone * tenv * tail_guard * amp
+        mix[ni:ni+nl, 0] += note_wave * (1.0 - pan)
+        mix[ni:ni+nl, 1] += note_wave * (1.0 + pan)
+
+    # Subtle tactile keystrokes during finale live CLI typing (FINALE_SEC + 1.30s .. + 2.40s)
+    for ki in range(7):
+        kt_sec = FINALE_SEC + 1.32 + ki * 0.155
+        si = int(kt_sec * SR)
+        s = synth_sfx("type_tick", seed=90 + ki)
+        el = min(n, si + len(s))
+        if el > si:
+            mix[si:el] += s[:el - si] * 0.34
 
     cut_sfx = [
         (0.78, "riser", 0.70),
@@ -235,7 +297,7 @@ def build_128bpm_tear_audio(out_wav):
         (11.25, "whoosh", 0.82), (11.55, "type_tick", 0.68), (11.90, "ping", 0.72),
         (13.12, "shutter", 0.75),
         (15.00, "whoosh", 0.82),
-        (FINALE_SEC, "sub_hit", 0.78), (FINALE_SEC + 0.05, "chime", 0.75),
+        (FINALE_SEC - 0.18, "whoosh", 0.72),
     ]
     for sec, kind, gain in cut_sfx:
         si = int(sec * SR)
@@ -244,7 +306,8 @@ def build_128bpm_tear_audio(out_wav):
         if el > si:
             mix[si:el] += s[:el - si] * gain
 
-    tail = int(0.60 * SR)
+    # Final 0.35s ultra-clean zero-crossing guard
+    tail = int(0.35 * SR)
     mix[-tail:] *= np.linspace(1.0, 0.0, tail)[:, None]
     peak = np.max(np.abs(mix))
     if peak > 0.95:
@@ -259,9 +322,9 @@ def build_128bpm_tear_audio(out_wav):
     ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 # ---------------------------------------------------------------------------
-# 2. Decode 16:9 3D Clips & Build Paper-Tear + Museum Finale Helpers
+# 2. Decode 16:9 3D Clips (Including 190-frame Three.js Finale!)
 # ---------------------------------------------------------------------------
-def decode_frames(mp4_path, w, h, max_frames=125):
+def decode_frames(mp4_path, w, h, max_frames=195):
     cmd = [
         "ffmpeg", "-i", mp4_path,
         "-vf", f"scale={w}:{h},fps={FPS}",
@@ -273,23 +336,21 @@ def decode_frames(mp4_path, w, h, max_frames=125):
     cnt = len(raw) // frame_sz
     return [Image.frombytes("RGB", (w, h), raw[i*frame_sz:(i+1)*frame_sz]) for i in range(cnt)]
 
-print("  • Decoding 16:9 3D physical-world clips into memory...")
+print("  • Decoding 16:9 3D physical-world & Three.js Finale clips into memory...")
 CLIPS_16 = {
-    k: decode_frames(os.path.join(CLIP_DIR, f"{k}.mp4"), 1920, 1080)
+    k: decode_frames(os.path.join(CLIP_DIR, f"{k}.mp4"), 1920, 1080, max_frames=(195 if k == "finale3d" else 125))
     for k in [
         "tower", "tank", "domino", "iceberg", "icecube", "wiretap",
         "weeks", "crime", "mapspot", "glass", "scale",
-        "shadcn_mac", "shadcn_sky"
+        "shadcn_mac", "shadcn_sky", "finale3d"
     ]
 }
 
-# Prebuild tactile museum alabaster paper backdrop for the borderless finale!
 def build_alabaster_canvas():
     rng = np.random.default_rng(99)
     w, h = 1920, 1080
     yy = np.linspace(0.0, 1.0, h)[:, None]
     xx = np.linspace(0.0, 1.0, w)[None, :]
-    # Subtle warm gallery light falloff from top-center (#FCFBF8 -> #F2EFE7)
     dist = np.sqrt((xx - 0.5) ** 2 * 0.8 + (yy - 0.32) ** 2)
     base = np.zeros((h, w, 3), dtype=np.float64)
     base[:, :, 0] = 252.0 - dist * 12.0
@@ -297,7 +358,7 @@ def build_alabaster_canvas():
     base[:, :, 2] = 245.0 - dist * 16.0
     grain = rng.normal(0.0, 1.35, (h, w, 1))
     arr = np.clip(base + grain, 0, 255).astype(np.uint8)
-    return Image.fromarray(arr, mode="RGB")
+    return Image.fromarray(arr)
 
 ALABASTER_BG = build_alabaster_canvas()
 
@@ -408,7 +469,7 @@ def composite_paper_tear(world_im, ppt_im, tear_p):
     return out.convert("RGB")
 
 def get_zoomed_frame(frames, idx, zoom=1.0, target_size=(1920, 1080)):
-    im = frames[idx % len(frames)]
+    im = frames[min(idx, len(frames) - 1) if zoom == 1.0 and len(frames) > 150 else (idx % len(frames))]
     tw, th = target_size
     if im.size != (tw, th):
         iw, ih = im.size
@@ -441,15 +502,10 @@ def paste_gallery_tile(base, sub_img, x, y, radius=14, border_col=(20, 20, 19, 2
     ImageDraw.Draw(rim).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, outline=border_col, width=2)
     base.paste(rim, (x, y), rim)
 
-F_HERO_16 = load_sf(76, 840)
-F_ITAL_16 = load_serif_italic(82, True)
 F_HEAD_16 = load_sf(48, 800)
 F_HEAD_IT_16 = load_serif_italic(50, False)
 F_PILL_16 = load_mono(19)
 F_CMD_16 = load_mono(26)
-F_SMALL_16 = load_sf(20, 520)
-F_FIN_BIG_16 = load_sf(106, 840)
-F_FIN_IT_16 = load_serif_italic(48, False)
 
 PHYSICAL_9 = [
     ("tank",    "01 · DRAINING GLASS TANK",       True),
@@ -469,8 +525,22 @@ WALL_12 = [
     "mapspot", "scale", "glass", "shadcn_mac"
 ]
 
+def build_wall_frame(f_idx):
+    wall = Image.new("RGB", (1920, 1080), (7, 9, 14))
+    cw, ch = 452, 328
+    gap_x, gap_y = 22, 22
+    start_x = (1920 - (4 * cw + 3 * gap_x)) // 2
+    start_y = (1080 - (3 * ch + 2 * gap_y)) // 2
+    for wi, wkey in enumerate(WALL_12):
+        r, c = wi // 4, wi % 4
+        wx = start_x + c * (cw + gap_x)
+        wy = start_y + r * (ch + gap_y)
+        tile = get_zoomed_frame(CLIPS_16[wkey], f_idx + wi * 3, zoom=1.0, target_size=(cw, ch))
+        paste_gallery_tile(wall, tile, wx, wy, radius=14, border_col=(255, 255, 255, 42), shadow=False)
+    return wall
+
 def render_16x9(audio_wav):
-    print("  • Compositing 660 frames of 16:9 'The Last Boring Explainer' Master Trailer...")
+    print("  • Compositing 720 frames (24.0s) of 16:9 'The Last Boring Explainer' Master Trailer...")
     proc = subprocess.Popen([
         "ffmpeg", "-y",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", str(FPS), "-i", "-",
@@ -479,8 +549,6 @@ def render_16x9(audio_wav):
         "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
         OUT_16
     ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-    FINALE_SEC = 39 * BEAT  # 18.28125s
 
     for f in range(TOTAL_FRAMES):
         t = f / FPS
@@ -494,7 +562,7 @@ def render_16x9(audio_wav):
             tear_p = min(1.0, max(0.0, (t - 1.48) / 0.72))
             frame = composite_paper_tear(world, ppt, tear_p)
 
-        # SECTION 2 (2.8125s - 11.25s): 9-World Day/Night Physical-Cinema Montage (ZERO heavy boxes!)
+        # SECTION 2 (2.8125s - 11.25s): 9-World Day/Night Physical-Cinema Montage
         elif t < 24 * BEAT:
             lt = t - 6 * BEAT
             seg_dur = 2 * BEAT
@@ -503,7 +571,6 @@ def render_16x9(audio_wav):
             ckey, label_str, is_light = PHYSICAL_9[s_idx]
             frame = get_zoomed_frame(CLIPS_16[ckey], int(su * 28) + 4, zoom=1.0 + 0.055 * su)
 
-            # Whisper-minimal borderless editorial index stamp at bottom-left
             txt_layer = Image.new("RGBA", (1920, 1080), (0, 0, 0, 0))
             td = ImageDraw.Draw(txt_layer)
             if is_light:
@@ -523,8 +590,6 @@ def render_16x9(audio_wav):
 
             frame = ALABASTER_BG.copy()
             d = ImageDraw.Draw(frame)
-
-            # Left clean editorial column (zero dark popup cards!)
             d.text((108, 228), "INSTANT REPO COMPILER", font=F_PILL_16, fill=(120, 113, 108))
             d.text((104, 274), "One command.", font=F_HEAD_16, fill=(20, 20, 19))
             d.text((104, 336), "Any repo to 3D film.", font=F_HEAD_IT_16, fill=(87, 83, 78))
@@ -539,86 +604,39 @@ def render_16x9(audio_wav):
                 d.text((108, 558), "86,400 GitHub Stars  ·  ACESFilmic 3D", font=F_PILL_16, fill=(87, 83, 78))
                 d.text((108, 596), "-14 LUFS Studio Score  ·  $0.00 API Cost", font=F_PILL_16, fill=(120, 113, 108))
 
-            # Right 3D Cinema Viewport cleanly matted on the alabaster gallery wall
             vid_sub = get_zoomed_frame(CLIPS_16[src_key], sub_idx, zoom=1.0 + 0.04 * (sub_t / 1.9), target_size=(1040, 585))
             paste_gallery_tile(frame, vid_sub, 776, 248, radius=18, border_col=(20, 20, 19, 34), shadow=True)
 
-        # SECTION 4 (15.00s - 18.281s): Clean 4x3 Alabaster Gallery Mat 12-World Pull-Back (ZERO popup banner!)
+        # SECTION 4 (15.00s - 17.8125s): 4x3 Living 12-World Pull-Back -> Optical Portal Dive into 3D Finale!
         elif t < FINALE_SEC:
             lt = t - 32 * BEAT
-            dur_s4 = FINALE_SEC - 32 * BEAT
+            dur_s4 = FINALE_SEC - 32 * BEAT  # 2.8125s
             f_idx = int(lt * FPS)
+            wall = build_wall_frame(f_idx)
 
-            wall = ALABASTER_BG.copy()
-            cw, ch = 452, 328
-            gap_x, gap_y = 22, 22
-            start_x = (1920 - (4 * cw + 3 * gap_x)) // 2
-            start_y = (1080 - (3 * ch + 2 * gap_y)) // 2
+            if lt < dur_s4 - 0.52:
+                pu = min(1.0, lt / (dur_s4 - 0.52))
+                ease = 1.0 - (1.0 - pu) ** 3
+                z = 1.48 - 0.48 * ease
+                cw_z, ch_z = int(1920 / z), int(1080 / z)
+                frame = wall.crop(((1920 - cw_z)//2, (1080 - ch_z)//2, (1920 + cw_z)//2, (1080 + ch_z)//2)).resize((1920, 1080), Image.Resampling.BILINEAR)
+            else:
+                # Optical portal dive forward (1.00x -> 1.95x + smooth cross-dissolve into Three.js 3D Finale frame 0!)
+                du = min(1.0, (lt - (dur_s4 - 0.52)) / 0.52)
+                dease = du * du * (3.0 - 2.0 * du)
+                z = 1.0 + 0.95 * (du ** 2.2)
+                cw_z, ch_z = int(1920 / z), int(1080 / z)
+                zoomed_wall = wall.crop(((1920 - cw_z)//2, (1080 - ch_z)//2, (1920 + cw_z)//2, (1080 + ch_z)//2)).resize((1920, 1080), Image.Resampling.BILINEAR)
+                if du > 0.25:
+                    zoomed_wall = zoomed_wall.filter(ImageFilter.GaussianBlur(du * 10.0))
+                fin0 = CLIPS_16["finale3d"][0]
+                frame = Image.blend(zoomed_wall, fin0, dease)
 
-            for wi, wkey in enumerate(WALL_12):
-                r, c = wi // 4, wi % 4
-                wx = start_x + c * (cw + gap_x)
-                wy = start_y + r * (ch + gap_y)
-                tile = get_zoomed_frame(CLIPS_16[wkey], f_idx + wi * 3, zoom=1.0, target_size=(cw, ch))
-                paste_gallery_tile(wall, tile, wx, wy, radius=14, border_col=(20, 20, 19, 28), shadow=False)
-
-            pu = min(1.0, lt / dur_s4)
-            ease = 1.0 - (1.0 - pu) ** 3
-            z = 1.46 - 0.46 * ease
-            cw_z, ch_z = int(1920 / z), int(1080 / z)
-            frame = wall.crop(((1920 - cw_z)//2, (1080 - ch_z)//2, (1920 + cw_z)//2, (1080 + ch_z)//2)).resize((1920, 1080), Image.Resampling.BILINEAR)
-
-        # SECTION 5 (18.281s - 22.00s): Pure Borderless Museum-Alabaster Finale (ZERO popup modals!)
+        # SECTION 5 (17.8125s - 24.00s): Dedicated Three.js 3D Apple-Keynote Finale Stage!
         else:
             fin_t = t - FINALE_SEC
-            fade_u = min(1.0, fin_t / 0.28)
-            rise_ease = 1.0 - (1.0 - min(1.0, fin_t / 0.55)) ** 3
-            y_off = int(round((1.0 - rise_ease) * 18))
-
-            fin_canvas = ALABASTER_BG.copy()
-            d = ImageDraw.Draw(fin_canvas)
-
-            # 1. Sculptural Centerpiece Title ("Explainer Video")
-            title = "Explainer Video"
-            tw = d.textlength(title, font=F_FIN_BIG_16)
-            d.text((int(960 - tw / 2), 302 + y_off), title, font=F_FIN_BIG_16, fill=(17, 19, 24))
-
-            # 2. Refined Georgia Italic Manifesto Line
-            sub = "100 physical motion worlds, written in code."
-            subw = d.textlength(sub, font=F_FIN_IT_16)
-            d.text((int(960 - subw / 2), 446 + y_off), sub, font=F_FIN_IT_16, fill=(87, 83, 78))
-
-            # 3. Delicate architectural hairline divider (zero box/popup!)
-            d.line((880, 548 + y_off, 1040, 548 + y_off), fill=(196, 191, 182), width=2)
-
-            # 4. Bare, razor-sharp CLI command in open space
-            p_sym = "$ "
-            cmd_body = "npx explainer-video <your-github-repo>"
-            w_sym = d.textlength(p_sym, font=F_CMD_16)
-            w_cmd = d.textlength(cmd_body, font=F_CMD_16)
-            cx0 = int(960 - (w_sym + w_cmd) / 2)
-            d.text((cx0, 592 + y_off), p_sym, font=F_CMD_16, fill=(156, 163, 175))
-            d.text((int(cx0 + w_sym), 592 + y_off), cmd_body, font=F_CMD_16, fill=(24, 24, 27))
-
-            # 5. Quiet museum colophon at bottom
-            colophon = "MIT Open Source   ·   Claude Code · Codex · Antigravity   ·   github.com/kaomei/explainer-video"
-            cw_col = d.textlength(colophon, font=F_SMALL_16)
-            d.text((int(960 - cw_col / 2), 948), colophon, font=F_SMALL_16, fill=(138, 136, 129))
-
-            if fade_u < 0.999:
-                # Smooth 8-frame dissolve from the alabaster 12-world wall into the alabaster finale!
-                wall_last = ALABASTER_BG.copy()
-                cw, ch = 452, 328
-                gap_x, gap_y = 22, 22
-                start_x = (1920 - (4 * cw + 3 * gap_x)) // 2
-                start_y = (1080 - (3 * ch + 2 * gap_y)) // 2
-                for wi, wkey in enumerate(WALL_12):
-                    r, c = wi // 4, wi % 4
-                    tile = get_zoomed_frame(CLIPS_16[wkey], int(3.2 * FPS) + wi * 3, zoom=1.0, target_size=(cw, ch))
-                    paste_gallery_tile(wall_last, tile, start_x + c * (cw + gap_x), start_y + r * (ch + gap_y), radius=14)
-                frame = Image.blend(wall_last, fin_canvas, fade_u)
-            else:
-                frame = fin_canvas
+            fin_idx = min(len(CLIPS_16["finale3d"]) - 1, int(round(fin_t * FPS)))
+            frame = CLIPS_16["finale3d"][fin_idx]
 
         proc.stdin.write(frame.tobytes())
 
@@ -627,11 +645,11 @@ def render_16x9(audio_wav):
     if proc.returncode != 0:
         raise RuntimeError("16:9 trailer FFmpeg encode failed")
 
-wav_path = os.path.join(CLIP_DIR, "sizzle_tear_128bpm.wav")
-print("  • Synthesizing 60Hz office hum -> fibrous paper rip -> 128 BPM electronic score -> warm gallery chord (-14 LUFS)...")
+wav_path = os.path.join(CLIP_DIR, "sizzle_tear_24s.wav")
+print("  • Synthesizing 24.0s score (office hum -> paper rip -> 128 BPM groove -> arpeggiated Cmaj9 Keynote finale, -14 LUFS)...")
 build_128bpm_tear_audio(wav_path)
 render_16x9(wav_path)
-print("  ✓ 22s 16:9 'The Last Boring Explainer' Master Trailer built successfully!")
+print("  ✓ 24.0s 16:9 'The Last Boring Explainer' Master Trailer built successfully!")
 `;
 
   fs.writeFileSync(pyScript, pyCode, "utf-8");
@@ -639,7 +657,7 @@ print("  ✓ 22s 16:9 'The Last Boring Explainer' Master Trailer built successfu
 }
 
 async function main() {
-  console.log("◆ Building 22s 16:9 'The Last Boring Explainer' Master Launch Trailer...");
+  console.log("◆ Building 24.0s 16:9 'The Last Boring Explainer' Master Launch Trailer...");
   const clipDir = path.join(os.tmpdir(), "explainer-sizzle-cache-v6");
   await captureCleanClips(clipDir);
   buildCompositedTrailerAndAudio(clipDir);
