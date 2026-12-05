@@ -37,6 +37,16 @@ function buildStyleGrid(stylesList, lang = "en") {
 }
 
 function buildEnglishReadme(styles, stations) {
+  const featured = styles
+    .filter((s) => s.featured)
+    .sort((a, b) => (a.featuredRank || 99) - (b.featuredRank || 99));
+  const featuredBlock =
+    featured.length > 0
+      ? `## ✦ Featured Physical-World Masterpieces\n\n> **No dark-UI dashboard boxes.** Twelve flagship worlds built with Three.js \`ACESFilmic\` lighting, real \`PCFSoftShadowMap\` shadows, refractive glass, fibrous paper-tear transitions, and sculptural typography:\n\n` +
+        buildStyleGrid(featured, "en") +
+        `---\n\n`
+      : "";
+
   const navLinks = stations
     .map((st, idx) => `**${String(idx + 1).padStart(2, "0")}** [${st.titleEn}](#${st.id})`)
     .join(" · ");
@@ -160,7 +170,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## <a id="styles"></a>The ${styles.length} Styles
+${featuredBlock}## <a id="styles"></a>Full Catalog — All ${styles.length} Styles
 
 ${navLinks}
 
@@ -208,6 +218,16 @@ Released under the [MIT License](LICENSE).
 }
 
 function buildChineseReadme(styles, stations) {
+  const featured = styles
+    .filter((s) => s.featured)
+    .sort((a, b) => (a.featuredRank || 99) - (b.featuredRank || 99));
+  const featuredBlock =
+    featured.length > 0
+      ? `## ✦ 镇馆精选：12 款三维物理奇观样片\n\n> **拒绝千篇一律的黑底发光仪表盘。** 基于 Three.js \`ACESFilmic\` 电影色调映射、\`PCFSoftShadowMap\` 真实落地软阴影、玻璃折射、纸张纤维物理撕裂转场与雕塑级极简字体打造的 12 款门面世界：\n\n` +
+        buildStyleGrid(featured, "zh") +
+        `---\n\n`
+      : "";
+
   const navLinks = stations
     .map((st, idx) => `**${String(idx + 1).padStart(2, "0")}** [${st.titleZh}](#${st.id})`)
     .join(" · ");
@@ -306,7 +326,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## <a id="styles"></a>全部 ${styles.length} 种风格
+${featuredBlock}## <a id="styles"></a>完整目录：全部 ${styles.length} 种风格
 
 ${navLinks}
 

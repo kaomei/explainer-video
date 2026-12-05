@@ -6,7 +6,7 @@
 
 | # | Slug | Style (EN / 中文) | Demo Film | Best For | BGM |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| 01 | [`macbook-3d-showcase`](macbook-3d-showcase/STYLE.md) | **Titanium Laptop Reveal**<br>3D 笔记本实机揭幕 | *Ship Production Launch Films Straight From Code* | SaaS & developer tool launches, Product Hunt & X announcement videos | `cyber_grid` |
+| 01 | [`macbook-3d-showcase`](macbook-3d-showcase/STYLE.md) | **Titanium Laptop Reveal**<br>3D 笔记本实机揭幕 | *Titanium Laptop · Daylight Studio* | SaaS & developer tool launches, Product Hunt & X announcement videos | `minimal_pad` |
 | 02 | [`saas-spatial-tour`](saas-spatial-tour/STYLE.md) | **Spatial Glass Walkthrough**<br>空间毛玻璃界面导览 | *Linear-Grade 3D Spatial SaaS Launch Film* | B2B SaaS & AI workspace product tours, Linear, Raycast & developer cloud feature launches | `cyber_grid` |
 | 03 | [`iphone-spatial-reel`](iphone-spatial-reel/STYLE.md) | **Mobile Studio Reel**<br>3D 移动应用摄影棚 | *Launch Mobile Apps in Warm 3D Studio Space* | iOS & Android flagship app launches, AI voice assistant & fintech promos | `bento_warm` |
 | 04 | [`spatial-command-k`](spatial-command-k/STYLE.md) | **Command-K Spotlight**<br>快捷命令流光面板 | *Ship Global Infrastructure From One ⌘K Bar* | Developer productivity & AI CLI/IDE tools, Cloud edge, serverless & API platform launches | `cyber_grid` |
@@ -46,7 +46,7 @@
 | 18 | [`system-arch-iso`](system-arch-iso/STYLE.md) | **Isometric Cloud Diagram**<br>等距云原生架构图解 | *How a Cloud Architecture Absorbs 100,000 Requests Per Second* | System design & ByteByteGo-style explainers, Cloud infrastructure & SRE postmortems | `bento_warm` |
 | 19 | [`cli-terminal-launch`](cli-terminal-launch/STYLE.md) | **Frosted CLI Walkthrough**<br>毛玻璃终端工具演示 | *Zero to 1080p Launch Video in One npx Command* | Open-source CLI & developer SDK launches, GitHub README & Product Hunt release trailers | `cyber_grid` |
 | 20 | [`ai-benchmark-arena`](ai-benchmark-arena/STYLE.md) | **Pareto Frontier Chart**<br>模型性能与成本前沿图 | *Breaking the Intelligence-to-Cost Pareto Frontier* | Frontier LLM & multimodal model release videos, AI benchmark, Elo & price-performance breakdowns | `editorial_pulse` |
-| 76 | [`ai-automation-pipeline`](ai-automation-pipeline/STYLE.md) | **Autonomous Content & Lead Pipeline**<br>全自动 AI 工作流引擎 | *Night Shift · One signal to a scheduled post* | Publishing automation, Lead generation demos | `cyber_grid` |
+| 76 | [`ai-automation-pipeline`](ai-automation-pipeline/STYLE.md) | **Autonomous Content & Lead Pipeline**<br>全自动 AI 工作流引擎 | *Compound Motion* | Publishing automation, Lead generation demos | `editorial_pulse` |
 | 77 | [`old-vs-new-workflow`](old-vs-new-workflow/STYLE.md) | **8 Hours Manual vs 4 Minutes AI**<br>传统苦力与 AI 效率暴击对比 | *The Same Cut · Two edit clocks* | Editing workflow comparisons, Creator time studies | `kinetic_drums` |
 | 78 | [`prompt-to-profit-loop`](prompt-to-profit-loop/STYLE.md) | **One Asset -> Five Channels Flywheel**<br>一鱼多吃多平台分发飞轮 | *Five Editions · The life of one idea* | Content repurposing, Newsletter launches | `editorial_pulse` |
 | 79 | [`side-hustle-scoreboard`](side-hustle-scoreboard/STYLE.md) | **5 Digital Models Ranked by Real ROI**<br>五大数字副业回报实测榜 | *The $1K Test · Five models on one score sheet* | Creator business comparisons, ROI case studies | `editorial_pulse` |
@@ -64,7 +64,7 @@
 | 24 | [`headline-microfiche`](headline-microfiche/STYLE.md) | **Press Archive & Loupe**<br>历史报刊与光学放大镜 | *Every Century Panics Before It Adapts* | Technology history & paradigm-shift essays, Market cycle & macro perspective videos | `editorial_pulse` |
 | 25 | [`declassified-redacted`](declassified-redacted/STYLE.md) | **Declassified UV Dossier**<br>解密卷宗与紫外显影 | *Inside Project Nightfall: Declassifying the $640M Cable* | Investigative journalism & leaked cable explainers, Cold-war history & intelligence agency documentaries | `docu_drone` |
 | 26 | [`split-timeline-heist`](split-timeline-heist/STYLE.md) | **Synchronized Crisis Split**<br>三屏同步倒计时复盘 | *Zero Hour: Anatomy of a 4-Minute Systemic Meltdown* | Financial crash & bank-run reconstructions, Aviation, maritime & infrastructure crisis docs | `kinetic_drums` |
-| 51 | [`sunnyv2-rise-fall`](sunnyv2-rise-fall/STYLE.md) | **Creator Rise & Fall Chronicle**<br>网红塌房与掉粉纪实 | *The missing minute* | Creator retrospectives, Audience analytics stories | `editorial_pulse` |
+| 51 | [`sunnyv2-rise-fall`](sunnyv2-rise-fall/STYLE.md) | **Creator Rise & Fall Chronicle**<br>网红塌房与掉粉纪实 | *Four Years in Gold* | Creator retrospectives, Audience analytics stories | `editorial_pulse` |
 | 52 | [`coffeezilla-wallet-trace`](coffeezilla-wallet-trace/STYLE.md) | **Forensic Crypto Scam Trace**<br>链上骗局资金追踪 | *The marina receipt* | Wallet-flow investigations, Financial paper trails | `cyber_grid` |
 | 53 | [`voice-tape-wiretap`](voice-tape-wiretap/STYLE.md) | **Leaked Wiretap & Oscilloscope**<br>泄露录音与声波实锤 | *Six words on tape* | Archival audio investigations, Transcript-led documentaries | `docu_drone` |
 | 54 | [`courtroom-exhibit-desk`](courtroom-exhibit-desk/STYLE.md) | **Spotlight Courtroom Exhibit**<br>庭审铁证档案台 | *Nine minutes early* | Courtroom chronology, Exhibit-led investigations | `docu_drone` |
@@ -92,7 +92,7 @@
 | 66 | [`spotlight-map-flyover`](spotlight-map-flyover/STYLE.md) | **Dark Topographic Spotlight Map**<br>聚光灯暗黑地缘故事地图 | *The Port Behind the Mountains* | Inland port economics, Mountain crossings | `docu_drone` |
 | 67 | [`supply-chain-odyssey`](supply-chain-odyssey/STYLE.md) | **12-Country Supply Chain Tracker**<br>全球供应链跨洋追踪 | *Where Does $1,199 Go?* | Consumer electronics teardowns, Manufacturing networks | `editorial_pulse` |
 | 68 | [`billionaire-equity-pie`](billionaire-equity-pie/STYLE.md) | **Cap-Table Dilution From Seed to IPO**<br>创业股权稀释与百亿敲钟 | *The Slice That Grew 9,600×* | Founder equity stories, Venture funding rounds | `editorial_pulse` |
-| 69 | [`subscription-trap-leak`](subscription-trap-leak/STYLE.md) | **Death by 12 Subscriptions**<br>隐形订阅漏斗账单拆解 | *Who Opened the Eighth Valve?* | Household cash-flow stories, Auto-renewal audits | `bento_warm` |
+| 69 | [`subscription-trap-leak`](subscription-trap-leak/STYLE.md) | **Death by 12 Subscriptions**<br>隐形订阅漏斗账单拆解 | *Twelve Tiny Valves* | Household cash-flow stories, Auto-renewal audits | `bento_warm` |
 | 70 | [`empire-territory-timelapse`](empire-territory-timelapse/STYLE.md) | **Market Conquest Map Timelapse**<br>商业版图十年扩张延时 | *How One Depot Took 74%* | Market concentration stories, Regional rollout timelines | `kinetic_drums` |
 
 ## 06 · How Things Work & 3D Cutaways (万物原理与三维视觉奇观)
@@ -105,7 +105,7 @@
 | 36 | [`kurzgesagt-cosmos`](kurzgesagt-cosmos/STYLE.md) | **Flat-Vector Cosmos**<br>扁平几何宇宙科普 | *Hunting Habitable Worlds Across the Galaxy* | Space & astronomy educational channels, Optimistic science & climate storytelling | `editorial_pulse` |
 | 37 | [`bio-cellular-micro`](bio-cellular-micro/STYLE.md) | **Confocal Cell Microscopy**<br>荧光显微镜细胞世界 | *Programmable Biology Inside the Living Cell* | Biotech, mRNA & CRISPR therapeutics, Medical & life-science explainers | `docu_drone` |
 | 38 | [`engineering-blueprint`](engineering-blueprint/STYLE.md) | **Cyanotype CAD Cross-Section**<br>普鲁士蓝机械工程剖面 | *Inside a 9:1 High-Bypass Geared Turbofan* | Aerospace, automotive & hardware teardowns, Mechanical CAD & systems architecture | `cyber_grid` |
-| 58 | [`wealth-scale-skyscraper`](wealth-scale-skyscraper/STYLE.md) | **3D Million vs Billion Skyscraper Scale**<br>百万到万亿三维财富高塔对比 | *A Billion Dollars, One Second at a Time* | Million-to-billion comparisons, Orders of magnitude | `bento_warm` |
+| 58 | [`wealth-scale-skyscraper`](wealth-scale-skyscraper/STYLE.md) | **3D Million vs Billion Skyscraper Scale**<br>百万与十亿美元的三维尺度 | *A Billion Dollars, One Second at a Time* | Million-to-billion comparisons, Orders of magnitude | `bento_warm` |
 | 59 | [`submarine-depth-descent`](submarine-depth-descent/STYLE.md) | **Deep Ocean Trench Descent**<br>马里亚纳万米深海下潜 | *Where the Sunlight Runs Out* | Ocean depth comparisons, Deep-sea expedition stories | `docu_drone` |
 | 60 | [`jet-flight-corridor`](jet-flight-corridor/STYLE.md) | **No-Fly Zone Terrain Profile**<br>高原禁飞区三维地形剖面 | *The Mountain Below Cruise Altitude* | Terrain-clearance explainers, Aviation contingency stories | `editorial_pulse` |
 | 91 | [`dopamine-brain-spike`](dopamine-brain-spike/STYLE.md) | **Cheap Dopamine Spike & Baseline Crash**<br>多巴胺暴涨与基线崩塌机制 | *After the spike* | Reward-system explainers, Habit psychology essays | `editorial_pulse` |
@@ -119,12 +119,12 @@
 | 41 | [`mindmap-infinite-canvas`](mindmap-infinite-canvas/STYLE.md) | **Infinite-Canvas Graph**<br>无限画布知识图谱漫游 | *First-Principles Engine: Strip Analogies to Find the $80/kWh Floor* | Deep-dive course & mental-model explainers, Obsidian / Heptabase second-brain walkthroughs | `editorial_pulse` |
 | 42 | [`book-3d-summary`](book-3d-summary/STYLE.md) | **3D Hardcover Book Notes**<br>三维精装书翻页拆读 | *The Almanack of Leverage: 3 Timeless Laws Distilled* | Non-fiction book summaries & reading club reels, Author book launches & newsletter trailers | `bento_warm` |
 | 43 | [`koe-obsidian-essay`](koe-obsidian-essay/STYLE.md) | **Celestial Visual Essay**<br>暗夜星盘与分形哲学随笔 | *Focus Is Applied Negation: From Mental Entropy to 64x Craft* | Philosophical creator essays (Dan Koe / Naval style), Deep-focus, entropy & mental-leverage monologues | `minimal_zen` |
-| 44 | [`domino-chain-3d`](domino-chain-3d/STYLE.md) | **Exponential Domino Chain**<br>三维多米诺复利连锁 | *The 1.5x Domino Physics: How Tiny Habits Topple Giants* | Compounding habits, strategy & leverage essays, Startup flywheel, growth & viral loop explainers | `kinetic_drums` |
+| 44 | [`domino-chain-3d`](domino-chain-3d/STYLE.md) | **Exponential Domino Chain**<br>三维多米诺复利连锁 | *The Thirtieth Domino* | Compounding habits, strategy & leverage essays, Startup flywheel, growth & viral loop explainers | `kinetic_drums` |
 | 83 | [`life-in-4000-weeks`](life-in-4000-weeks/STYLE.md) | **Your Life in 4,000 Weeks Grid**<br>人生只有 4000 周视觉冲击格 | *What will you do with this week?* | Time-budget essays, Book chapter openers | `editorial_pulse` |
 | 84 | [`monk-mode-6months`](monk-mode-6months/STYLE.md) | **6-Month Monk Mode Protocol**<br>闭关 6 个月深度重塑轨迹 | *Three promises, six months* | Deep work essays, Six-month habit challenges | `docu_drone` |
 | 85 | [`hormozi-value-equation`](hormozi-value-equation/STYLE.md) | **The Grand Slam Value Equation**<br>高价值产品四维公式推演 | *Build a 100× offer on the board* | Offer design workshops, Product positioning lessons | `kinetic_drums` |
 | 86 | [`ikigai-four-circles`](ikigai-four-circles/STYLE.md) | **Ikigai 4-Lens Harmonic Convergence**<br>人生意义四圆交汇模型 | *A life in focus* | Career reflection prompts, Purpose workshops | `bento_warm` |
-| 87 | [`pareto-80-20-lever`](pareto-80-20-lever/STYLE.md) | **The 80/20 Asymmetric Fulcrum**<br>二八定律非对称杠杆模型 | *Two clients move the beam* | Sales concentration analysis, Solopreneur time audits | `kinetic_drums` |
+| 87 | [`pareto-80-20-lever`](pareto-80-20-lever/STYLE.md) | **The 80/20 Asymmetric Fulcrum**<br>二八定律非对称杠杆模型 | *Move the fulcrum, not the effort.* | Sales concentration analysis, Solopreneur time audits | `kinetic_drums` |
 | 88 | [`habit-plateau-valley`](habit-plateau-valley/STYLE.md) | **Valley of Disappointment Curve**<br>习惯复利的潜伏期与引爆点 | *The quiet part of practice* | Atomic Habits discussions, Practice diaries | `docu_drone` |
 
 ## 08 · Cinematic Essays & Visual Craft (电影感视觉随笔与先锋美学)
@@ -137,7 +137,7 @@
 | 48 | [`swiss-kinetic`](swiss-kinetic/STYLE.md) | **Swiss Grid Typography**<br>瑞士国际主义网格排印 | *The Grid Is Not a Cage. It Is Clarity.* | Design system & typography manifestos, Architecture, brand identity & product principles | `editorial_pulse` |
 | 49 | [`cyberpunk-glitch`](cyberpunk-glitch/STYLE.md) | **Industrial Glitch HUD**<br>高反差工业故障界面 | *Breach Protocol 99.8%: High-Voltage Neural Throughput* | AI infrastructure, security & high-speed GPU launches, Cybersecurity, Red-Team & Web3 protocol trailers | `cyber_grid` |
 | 50 | [`sports-telestrator`](sports-telestrator/STYLE.md) | **Tactical Freeze-Frame**<br>绿茵赛场定格战术板 | *How One Bait Run Opens a 0.89 xG Scoring Triangle* | Football & basketball tactical breakdowns, Competitive strategy & market positioning analogies | `kinetic_drums` |
-| 97 | [`liquid-glass-manifesto`](liquid-glass-manifesto/STYLE.md) | **Editorial Serif × Liquid Glass Manifesto**<br>液态毛玻璃与衬线宣言大片 | *Aperture • Notes on blowing glass* | Design manifestos, Luxury object reveals | `editorial_pulse` |
+| 97 | [`liquid-glass-manifesto`](liquid-glass-manifesto/STYLE.md) | **Editorial Serif × Liquid Glass Manifesto**<br>液态毛玻璃与衬线宣言大片 | *Clarity · An Optical Mobile* | Design manifestos, Luxury object reveals | `minimal_pad` |
 | 98 | [`vhs-analog-nostalgia`](vhs-analog-nostalgia/STYLE.md) | **90s Camcorder VHS Documentary**<br>90年代磁带DV复古纪实 | *Desk tape • Side A* | Personal tech histories, Archival documentaries | `docu_drone` |
 | 99 | [`mixed-media-zine`](mixed-media-zine/STYLE.md) | **Punk Halftone Zine & Cutout Collage**<br>拼贴杂志与网点街头视觉 | *Night Run • Two inks, one dog* | Gig announcements, Printmaking process films | `kinetic_drums` |
 | 100 | [`neon-noir-timeline`](neon-noir-timeline/STYLE.md) | **Cyber-Noir Rain & Spotlight Chronicle**<br>暗夜霓虹光影编年史 | *Platform Nine • The last service* | Fictional case files, Urban mystery timelines | `docu_drone` |

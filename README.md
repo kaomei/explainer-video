@@ -105,7 +105,88 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## <a id="styles"></a>The 100 Styles
+## ✦ Featured Physical-World Masterpieces
+
+> **No dark-UI dashboard boxes.** Twelve flagship worlds built with Three.js `ACESFilmic` lighting, real `PCFSoftShadowMap` shadows, refractive glass, fibrous paper-tear transitions, and sculptural typography:
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="3D Million vs Billion Skyscraper Scale" /></a><br/>
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>3D Million vs Billion Skyscraper Scale</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
+      <sub>A paper chart tears open onto a sunlit plaza. Four monuments put a million and a billion dollars on the same scale.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/domino-chain-3d/STYLE.md"><img src="assets/readme/cards/domino-chain-3d.webp" width="100%" alt="Exponential Domino Chain" /></a><br/>
+      <a href="styles/domino-chain-3d/STYLE.md"><b>Exponential Domino Chain</b></a> <sub><code>domino-chain-3d</code></sub><br/>
+      <sub>A chain of 22 ivory dominoes carries a single push from the sand to the rooftops of a miniature city.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/subscription-trap-leak/STYLE.md"><img src="assets/readme/cards/subscription-trap-leak.webp" width="100%" alt="Death by 12 Subscriptions" /></a><br/>
+      <a href="styles/subscription-trap-leak/STYLE.md"><b>Death by 12 Subscriptions</b></a> <sub><code>subscription-trap-leak</code></sub><br/>
+      <sub>Twelve red handwheels bleed a cobalt reservoir onto a gallery floor, one subscription at a time.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/pareto-80-20-lever/STYLE.md"><img src="assets/readme/cards/pareto-80-20-lever.webp" width="100%" alt="The 80/20 Asymmetric Fulcrum" /></a><br/>
+      <a href="styles/pareto-80-20-lever/STYLE.md"><b>The 80/20 Asymmetric Fulcrum</b></a> <sub><code>pareto-80-20-lever</code></sub><br/>
+      <sub>Four weights barely tip a short beam. One gold sphere lifts a basalt boulder.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><img src="assets/readme/cards/hidden-monopoly-iceberg.webp" width="100%" alt="Surface Retail vs Hidden Profit Iceberg" /></a><br/>
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><b>Surface Retail vs Hidden Profit Iceberg</b></a> <sub><code>hidden-monopoly-iceberg</code></sub><br/>
+      <sub>Dive beneath a paper burger stand at sunset to discover an estate carved in ice.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/life-in-4000-weeks/STYLE.md"><img src="assets/readme/cards/life-in-4000-weeks.webp" width="100%" alt="Your Life in 4,000 Weeks Grid" /></a><br/>
+      <a href="styles/life-in-4000-weeks/STYLE.md"><b>Your Life in 4,000 Weeks Grid</b></a> <sub><code>life-in-4000-weeks</code></sub><br/>
+      <sub>A gallery wave carries 4,000 paper tiles. Week 1,560 rises into the light.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/fern-3d-crime-room/STYLE.md"><img src="assets/readme/cards/fern-3d-crime-room.webp" width="100%" alt="3D Architectural Crime Reconstruction" /></a><br/>
+      <a href="styles/fern-3d-crime-room/STYLE.md"><b>3D Architectural Crime Reconstruction</b></a> <sub><code>fern-3d-crime-room</code></sub><br/>
+      <sub>A camera scans a plaster vault. A red threshold beam catches the witness in its blind spot.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/spotlight-map-flyover/STYLE.md"><img src="assets/readme/cards/spotlight-map-flyover.webp" width="100%" alt="Dark Topographic Spotlight Map" /></a><br/>
+      <a href="styles/spotlight-map-flyover/STYLE.md"><b>Dark Topographic Spotlight Map</b></a> <sub><code>spotlight-map-flyover</code></sub><br/>
+      <sub>A freight train threads a gold rail between snow-dusted ridges, from one sea to the other.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><img src="assets/readme/cards/sunnyv2-rise-fall.webp" width="100%" alt="Creator Rise & Fall Chronicle" /></a><br/>
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><b>Creator Rise & Fall Chronicle</b></a> <sub><code>sunnyv2-rise-fall</code></sub><br/>
+      <sub>A brushed-gold creator award reaches its peak and fractures into eight pieces.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/ai-automation-pipeline/STYLE.md"><img src="assets/readme/cards/ai-automation-pipeline.webp" width="100%" alt="Autonomous Content & Lead Pipeline" /></a><br/>
+      <a href="styles/ai-automation-pipeline/STYLE.md"><b>Autonomous Content & Lead Pipeline</b></a> <sub><code>ai-automation-pipeline</code></sub><br/>
+      <sub>Slate marbles pass through three brass gates and a glass prism. A stream of gold takes over the flywheel.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><img src="assets/readme/cards/liquid-glass-manifesto.webp" width="100%" alt="Editorial Serif × Liquid Glass Manifesto" /></a><br/>
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><b>Editorial Serif × Liquid Glass Manifesto</b></a> <sub><code>liquid-glass-manifesto</code></sub><br/>
+      <sub>Three turning optics bring a suspended pair of crimson and cobalt spheres into and out of focus.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/macbook-3d-showcase/STYLE.md"><img src="assets/readme/cards/macbook-3d-showcase.webp" width="100%" alt="Titanium Laptop Reveal" /></a><br/>
+      <a href="styles/macbook-3d-showcase/STYLE.md"><b>Titanium Laptop Reveal</b></a> <sub><code>macbook-3d-showcase</code></sub><br/>
+      <sub>A hinged notebook opens on a porcelain turntable. Its live blue display carries the camera into a personalized repository launch.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## <a id="styles"></a>Full Catalog — All 100 Styles
 
 **01** [Product & App Showcases](#01-product-launch) · **02** [Viral Shorts & Countdowns](#02-viral-shorts) · **03** [AI Workflows & Tech Reviews](#03-ai-tech) · **04** [Investigations, Scams & True Crime](#04-documentary) · **05** [Business, Money & Global Maps](#05-finance-maps) · **06** [How Things Work & 3D Cutaways](#06-science-3d) · **07** [Mindset, Psychology & Books](#07-courses-books) · **08** [Cinematic Essays & Visual Craft](#08-creative-brand)
 
@@ -123,7 +204,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/macbook-3d-showcase/STYLE.md"><img src="assets/readme/cards/macbook-3d-showcase.webp" width="100%" alt="Titanium Laptop Reveal" /></a><br/>
       <a href="styles/macbook-3d-showcase/STYLE.md"><b>Titanium Laptop Reveal</b></a> <sub><code>macbook-3d-showcase</code></sub><br/>
-      <sub>Anodized 3D laptop lid-open sequence with live screen telemetry and floating spatial layers.</sub>
+      <sub>A hinged notebook opens on a porcelain turntable. Its live blue display carries the camera into a personalized repository launch.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/saas-spatial-tour/STYLE.md"><img src="assets/readme/cards/saas-spatial-tour.webp" width="100%" alt="Spatial Glass Walkthrough" /></a><br/>
@@ -323,7 +404,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/ai-automation-pipeline/STYLE.md"><img src="assets/readme/cards/ai-automation-pipeline.webp" width="100%" alt="Autonomous Content & Lead Pipeline" /></a><br/>
       <a href="styles/ai-automation-pipeline/STYLE.md"><b>Autonomous Content & Lead Pipeline</b></a> <sub><code>ai-automation-pipeline</code></sub><br/>
-      <sub>Follow a single brief through a five-station publishing machine.</sub>
+      <sub>Slate marbles pass through three brass gates and a glass prism. A stream of gold takes over the flywheel.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/old-vs-new-workflow/STYLE.md"><img src="assets/readme/cards/old-vs-new-workflow.webp" width="100%" alt="8 Hours Manual vs 4 Minutes AI" /></a><br/>
@@ -413,7 +494,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/sunnyv2-rise-fall/STYLE.md"><img src="assets/readme/cards/sunnyv2-rise-fall.webp" width="100%" alt="Creator Rise & Fall Chronicle" /></a><br/>
       <a href="styles/sunnyv2-rise-fall/STYLE.md"><b>Creator Rise & Fall Chronicle</b></a> <sub><code>sunnyv2-rise-fall</code></sub><br/>
-      <sub>A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.</sub>
+      <sub>A brushed-gold creator award reaches its peak and fractures into eight pieces.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/coffeezilla-wallet-trace/STYLE.md"><img src="assets/readme/cards/coffeezilla-wallet-trace.webp" width="100%" alt="Forensic Crypto Scam Trace" /></a><br/>
@@ -442,7 +523,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/fern-3d-crime-room/STYLE.md"><img src="assets/readme/cards/fern-3d-crime-room.webp" width="100%" alt="3D Architectural Crime Reconstruction" /></a><br/>
       <a href="styles/fern-3d-crime-room/STYLE.md"><b>3D Architectural Crime Reconstruction</b></a> <sub><code>fern-3d-crime-room</code></sub><br/>
-      <sub>A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.</sub>
+      <sub>A camera scans a plaster vault. A red threshold beam catches the witness in its blind spot.</sub>
     </td>
   </tr>
   <tr>
@@ -515,7 +596,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/hidden-monopoly-iceberg/STYLE.md"><img src="assets/readme/cards/hidden-monopoly-iceberg.webp" width="100%" alt="Surface Retail vs Hidden Profit Iceberg" /></a><br/>
       <a href="styles/hidden-monopoly-iceberg/STYLE.md"><b>Surface Retail vs Hidden Profit Iceberg</b></a> <sub><code>hidden-monopoly-iceberg</code></sub><br/>
-      <sub>Follow a paper burger wrapper below the waterline into a crystalline franchise estate.</sub>
+      <sub>Dive beneath a paper burger stand at sunset to discover an estate carved in ice.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/starbucks-bank-float/STYLE.md"><img src="assets/readme/cards/starbucks-bank-float.webp" width="100%" alt="Unregulated App Float Pipeline" /></a><br/>
@@ -544,7 +625,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/spotlight-map-flyover/STYLE.md"><img src="assets/readme/cards/spotlight-map-flyover.webp" width="100%" alt="Dark Topographic Spotlight Map" /></a><br/>
       <a href="styles/spotlight-map-flyover/STYLE.md"><b>Dark Topographic Spotlight Map</b></a> <sub><code>spotlight-map-flyover</code></sub><br/>
-      <sub>A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.</sub>
+      <sub>A freight train threads a gold rail between snow-dusted ridges, from one sea to the other.</sub>
     </td>
   </tr>
   <tr>
@@ -563,7 +644,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/subscription-trap-leak/STYLE.md"><img src="assets/readme/cards/subscription-trap-leak.webp" width="100%" alt="Death by 12 Subscriptions" /></a><br/>
       <a href="styles/subscription-trap-leak/STYLE.md"><b>Death by 12 Subscriptions</b></a> <sub><code>subscription-trap-leak</code></sub><br/>
-      <sub>Eight brass valves drain one household tank, then the same cash is diverted into ten years of deposits.</sub>
+      <sub>Twelve red handwheels bleed a cobalt reservoir onto a gallery floor, one subscription at a time.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/empire-territory-timelapse/STYLE.md"><img src="assets/readme/cards/empire-territory-timelapse.webp" width="100%" alt="Market Conquest Map Timelapse" /></a><br/>
@@ -621,7 +702,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="3D Million vs Billion Skyscraper Scale" /></a><br/>
       <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>3D Million vs Billion Skyscraper Scale</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
-      <sub>A survey crane follows four bullion monuments from a single cube into the clouds.</sub>
+      <sub>A paper chart tears open onto a sunlit plaza. Four monuments put a million and a billion dollars on the same scale.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/submarine-depth-descent/STYLE.md"><img src="assets/readme/cards/submarine-depth-descent.webp" width="100%" alt="Deep Ocean Trench Descent" /></a><br/>
@@ -684,14 +765,14 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/domino-chain-3d/STYLE.md"><img src="assets/readme/cards/domino-chain-3d.webp" width="100%" alt="Exponential Domino Chain" /></a><br/>
       <a href="styles/domino-chain-3d/STYLE.md"><b>Exponential Domino Chain</b></a> <sub><code>domino-chain-3d</code></sub><br/>
-      <sub>Nine 3D slabs scaling 1.5x per step along a travertine arc from a tiny spark to a 4.8m monolith.</sub>
+      <sub>A chain of 22 ivory dominoes carries a single push from the sand to the rooftops of a miniature city.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="styles/life-in-4000-weeks/STYLE.md"><img src="assets/readme/cards/life-in-4000-weeks.webp" width="100%" alt="Your Life in 4,000 Weeks Grid" /></a><br/>
       <a href="styles/life-in-4000-weeks/STYLE.md"><b>Your Life in 4,000 Weeks Grid</b></a> <sub><code>life-in-4000-weeks</code></sub><br/>
-      <sub>An 80-by-50 calendar turns a lifetime budget into one week you can choose.</sub>
+      <sub>A gallery wave carries 4,000 paper tiles. Week 1,560 rises into the light.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/monk-mode-6months/STYLE.md"><img src="assets/readme/cards/monk-mode-6months.webp" width="100%" alt="6-Month Monk Mode Protocol" /></a><br/>
@@ -715,7 +796,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/pareto-80-20-lever/STYLE.md"><img src="assets/readme/cards/pareto-80-20-lever.webp" width="100%" alt="The 80/20 Asymmetric Fulcrum" /></a><br/>
       <a href="styles/pareto-80-20-lever/STYLE.md"><b>The 80/20 Asymmetric Fulcrum</b></a> <sub><code>pareto-80-20-lever</code></sub><br/>
-      <sub>Ten input slugs enter a brass lever and two carry most of the return.</sub>
+      <sub>Four weights barely tip a short beam. One gold sphere lifts a basalt boulder.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/habit-plateau-valley/STYLE.md"><img src="assets/readme/cards/habit-plateau-valley.webp" width="100%" alt="Valley of Disappointment Curve" /></a><br/>
@@ -773,7 +854,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/liquid-glass-manifesto/STYLE.md"><img src="assets/readme/cards/liquid-glass-manifesto.webp" width="100%" alt="Editorial Serif × Liquid Glass Manifesto" /></a><br/>
       <a href="styles/liquid-glass-manifesto/STYLE.md"><b>Editorial Serif × Liquid Glass Manifesto</b></a> <sub><code>liquid-glass-manifesto</code></sub><br/>
-      <sub>A glassblower’s five studies in light, from a molten gather to an almost invisible rim.</sub>
+      <sub>Three turning optics bring a suspended pair of crimson and cobalt spheres into and out of focus.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/vhs-analog-nostalgia/STYLE.md"><img src="assets/readme/cards/vhs-analog-nostalgia.webp" width="100%" alt="90s Camcorder VHS Documentary" /></a><br/>

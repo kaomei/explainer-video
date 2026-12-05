@@ -3,483 +3,343 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>58 · A Billion Dollars, One Second at a Time</title>
+  <title>A Billion Dollars, One Second at a Time</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 </head>
 <body>
 <script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { ImprovedNoise } from "/node_modules/three/examples/jsm/math/ImprovedNoise.js";
 import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, createRng } from "/core/runtime/motion.js";
 import {
-  TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha
-} from "/core/runtime/motion.js";
-import {
-  drawCutTransition, drawStyledCaptions
-} from "/core/runtime/cinema.js";
-import {
-  drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
-} from "/core/runtime/cinema-fx.js";
-import { THREE, createThreeStage } from "/core/runtime/three-helpers.js";
+  createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption,
+  drawBoringCorporateSlide, drawPaperTearOverlay
+} from "/core/runtime/physical-world.js";
 
-const CUTS = [4, 8, 12, 16];
-const SHOTS = [
-  "One cube",
-  "Ten cubes",
-  "A thousand cubes",
-  "Ten thousand cubes",
-  "Nearly thirty-two years",
+const captions = [
+  { start: 3.0, end: 5.4, text: "One gold cube. One million dollars." },
+  { start: 6.1, end: 8.2, text: "Ten million fills the next block." },
+  { start: 9.1, end: 11.7, text: "A hundred million rises above the plaza." },
+  { start: 14.5, end: 16.45, text: "$1 per second." },
 ];
-const CAPTIONS = [
-  { start: 0.3, end: 4.65, text: "This cube stands for a hundred thousand dollars." },
-  { start: 4.85, end: 8.98, text: "Ten cubes make a million." },
-  { start: 9.2, end: 13.7, text: "A hundred million builds a tower." },
-  { start: 13.9, end: 19.8, text: "At a dollar a second, a billion takes nearly thirty-two years." },
-];
-const EVENTS = [
-  { t: 0.15, sfx: "pop" },
-  { t: 2.2, sfx: "ping" },
-  { t: 4, sfx: "shutter" },
-  { t: 6.3, sfx: "sub_hit" },
-  { t: 8, sfx: "whoosh" },
-  { t: 11.6, sfx: "riser" },
-  { t: 12, sfx: "impact" },
-  { t: 16, sfx: "whoosh" },
-  { t: 18.1, sfx: "chime" },
-];
-// The mixer calls the production sub hit and ping by their synthesis names.
-const foleyNames = { sub_hit: "sub_drop", ping: "radar_ping" };
-const stage = new ExplainerStage({
-  id: "wealth-scale-skyscraper",
-  title: "A Billion Dollars, One Second at a Time",
-  duration: 20,
-  fps: 30,
-  bg: "#172835",
-  captions: CAPTIONS,
-  chapters: SHOTS.map((title, i) => ({ title, start: i * 4, end: i * 4 + 4 })),
-  events: EVENTS.map(event => ({ ...event, sfx: foleyNames[event.sfx] ?? event.sfx })),
+const st = new ExplainerStage({
+  id: "wealth-scale-skyscraper", title: document.title, duration: 20, bg: "#DCEAF7", captions,
+  events: [{ t: 1.42, sfx: "paper_flip" }, { t: 10.9, sfx: "riser" }, { t: 16.65, sfx: "chime" }]
 });
-stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-stage.meta.bgm = "bento_warm";
+st.meta.narration = captions.map(c => c.text).join(" ") +
+  " A million takes about eleven days. A billion takes thirty-one point seven years.";
+st.meta.bgm = "bento_warm";
+// Physical-world's canvas contract tracks live aspect changes on the stage.
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+st.minimalHud = new URLSearchParams(location.search).get("hud") !== "1";
+const world = createPhysicalWorld("stratosphere-noon", { fov: 40, shadowSpan: 21, fogDensity: 0.008 });
+const { scene, camera, sun } = world;
+world.floor.scale.setScalar(5);
+world.hemi.intensity = 0.58;
+// The polished bullion reflects the blue sky, the colonnade and the pale
+// paving, including at pavement height where the skyline is out of view.
+const surround = document.createElement("canvas");
+surround.width = 512; surround.height = 256;
+const env = surround.getContext("2d");
+const daylight = env.createLinearGradient(0,0,0,256);
+for (const [stop,color] of [[0,"#628cb7"],[0.45,"#bbd6ef"],[0.49,"#ffffff"],
+  [0.51,"#73818a"],[0.63,"#b0afa7"],[1,"#f7ecd5"]]) daylight.addColorStop(stop,color);
+env.fillStyle=daylight; env.fillRect(0,0,512,256);
+env.fillStyle="#545953"; env.fillRect(65,120,153,16);
+for(let x=65;x<218;x+=12) { env.fillStyle="#e8e4d8"; env.fillRect(x,119,7,19); }
+env.fillStyle="#fcf4db"; env.fillRect(335,62,28,65);
+const reflection = new THREE.CanvasTexture(surround);
+reflection.mapping = THREE.EquirectangularReflectionMapping;
+reflection.colorSpace = THREE.SRGBColorSpace;
+scene.environment = reflection;
+scene.environmentIntensity = 0.94;
+sun.target.position.set(1, 12, -4);
+sun.position.set(43, 77, 36);
+sun.shadow.camera.far = 148;
+sun.shadow.camera.top = 43;
+sun.shadow.camera.bottom = -43;
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun.target);
 
-const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const DISPLAY = 'Georgia, Times New Roman, serif';
-const ink = "#FAEDC4";
-const accent = "#E8B653";
-
-function label(text, x, y, size, options = {}) {
-  stage.drawText(text, x, y, {
-    size,
-    family: MONO,
-    weight: 600,
-    baseline: "middle",
-    color: ink,
-    role: "label",
-    maxWidth: stage.safe.right - 22 - x,
-    ...options,
+const gold = PhysicalMaterials.brushedMetal("#dfa83e", 0.74, 0.25);
+const ceramic = PhysicalMaterials.matteCeramic("#FFFFFF");
+const limestone = PhysicalMaterials.stone("#d4d6d2");
+const glazing = PhysicalMaterials.brushedMetal("#28465e", 0.55, 0.29);
+const joints = PhysicalMaterials.stone("#96a7aa");
+const unit = new THREE.BoxGeometry();
+function mesh(geo, material, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function solid(mat, x, base, z, w, h, d, bevel = 0.04) {
+  return mesh(new RoundedBoxGeometry(w, h, d, 2, bevel), mat, x, base + h / 2, z);
+}
+// Repeated construction details share geometry, material and a shadow draw call.
+function boxes(mat, parts) {
+  const batch = new THREE.InstancedMesh(unit, mat, parts.length);
+  const pose = new THREE.Object3D();
+  parts.forEach(([x, y, z, w, h, d], i) => {
+    pose.position.set(x, y, z);
+    pose.scale.set(w, h, d);
+    pose.updateMatrix();
+    batch.setMatrixAt(i, pose.matrix);
   });
+  batch.castShadow = batch.receiveShadow = true;
+  scene.add(batch);
 }
 
-function frameLayout() {
-  const { safe, H, isPortrait } = stage;
-  const left = safe.left + 24;
-  const right = safe.right - 24;
-  const top = safe.top + 12;
-  const bottom = H * (isPortrait ? 0.75 : 0.77) - 10;
-  return { left, right, top, bottom, width: right - left };
+const paving = [];
+for (let i = -8; i <= 8; i++) {
+  paving.push([i * 3.2, 0.006, -1, 0.013, 0.006, 48], [0, 0.006, i * 3.2, 52, 0.006, 0.013]);
 }
+boxes(joints, paving);
+const colonnade = [];
+for (let i = 0; i < 32; i++) colonnade.push([-28 + i * 1.65, 1.25, -16, 0.28, 2.5, 1.15]);
+colonnade.push([-2.4, 2.57, -16, 53, 0.22, 1.9]);
+boxes(limestone, colonnade);
 
-function heading(frame, shot, color = accent) {
-  const { left, top, width } = frame;
-  // Negative fill keeps pale lettering legible when the camera passes bright geometry.
-  const { ctx, W } = stage;
-  const fadeEnd = top + 185;
-  const shade = ctx.createLinearGradient(0, 0, 0, fadeEnd);
-  shade.addColorStop(0, "rgba(10,18,23,0.83)");
-  shade.addColorStop(0.65, "rgba(10,18,23,0.57)");
-  shade.addColorStop(1, "rgba(10,18,23,0)");
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, W, fadeEnd);
-  label("BULLION SURVEY  /  $1 PER SECOND", left, top + 19, stage.isPortrait ? 23 : 21, {
-    letterSpacing: 2,
-    color,
-    maxWidth: width,
-  });
-  label(SHOTS[shot], left - 1, top + (stage.isPortrait ? 109 : 103), stage.isPortrait ? 75 : 68, {
-    family: DISPLAY,
-    weight: 500,
-    role: "title",
-    maxWidth: width - 4,
-  });
+const cubeX = -7.2, blockX = -3.5, midX = 1.5, towerX = 7.8;
+const unitBase = 0.14;
+const baseParts = [];
+for (const [x, z, w] of [[cubeX, 1, 1.35], [blockX, 0, 2.45], [midX, -2, 3.65], [towerX, -5.2, 5.4]]) {
+  baseParts.push([x, 0.07, z, w, 0.14, w]);
 }
-
-function finish(t, color) {
-  drawCutTransition(stage, t, CUTS, "shutter", {
-    window: 0.105,
-    color: "#172835",
-    secondary: color,
-  });
-  drawImpactFlash(stage, t, CUTS, { window: 0.19, color, strength: 0.16 });
-  drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
-    y: stage.H * (stage.isPortrait ? 0.854 : 0.882),
-    size: stage.isPortrait ? 31 : 30,
-    color: ink,
-  });
-}
-
-const backdrop = document.createElement("canvas");
-backdrop.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
-stage.wrapper.insertBefore(backdrop, stage.glContainer);
-const back = backdrop.getContext("2d");
-function lightSet(t, primary, secondary) {
-  // Half-resolution for soft studio light. Geometry and text keep the full resolution.
-  if (backdrop.width !== stage.W / 2 || backdrop.height !== stage.H / 2) {
-    backdrop.width = stage.W / 2;
-    backdrop.height = stage.H / 2;
+boxes(limestone, baseParts);
+solid(gold, cubeX, unitBase, 1, 1, 1, 1);
+const midWidth = Math.sqrt(10);
+function bullionLot(x,z,width,rows,courseHeight) {
+  const bar = new RoundedBoxGeometry(width/2-0.012,courseHeight-0.012,width-0.012,3,0.043);
+  const stack = new THREE.InstancedMesh(bar,gold,rows*2);
+  const pose = new THREE.Object3D();
+  for (let row=0;row<rows;row++) for (let side=0;side<2;side++) {
+    const offset=(side-0.5)*width/2;
+    pose.rotation.y=row%2*Math.PI/2;
+    pose.position.set(x+(row%2?0:offset),unitBase+(row+0.5)*courseHeight,z+(row%2?offset:0));
+    pose.updateMatrix(); stack.setMatrixAt(2*row+side,pose.matrix);
   }
-  drawSpotlightBackdrop(back, backdrop.width, backdrop.height, t, {
-    bgTop: "#172835",
-    bgBottom: "#243C4A",
-    primaryGlow: primary,
-    secondaryGlow: secondary,
-    coneAlpha: 0.045,
-    gridAlpha: 0,
-  });
+  stack.castShadow=stack.receiveShadow=true; scene.add(stack);
 }
-
-const unitBox = new THREE.BoxGeometry(1, 1, 1);
-function box(parent, material, x, y, z, w, h, d) {
-  const mesh = new THREE.Mesh(unitBox, material);
-  mesh.position.set(x, y, z);
-  mesh.scale.set(w, h, d);
-  parent.add(mesh);
-  return mesh;
+bullionLot(blockX,0,2,5,0.5);
+bullionLot(midX,-2,midWidth,10,1);
+// A struck sun mark distinguishes the bullion from the ceramic cladding.
+const die = PhysicalMaterials.brushedMetal("#9c7136",0.70,0.40);
+const seal = mesh(new THREE.CylinderGeometry(0.087,0.087,0.007,32),die,cubeX,0.80,1.502);
+seal.rotation.x = Math.PI / 2;
+const sunburst = new THREE.InstancedMesh(unit,gold,12);
+const ray = new THREE.Object3D();
+for(let i=0;i<12;i++) {
+  const a=i*Math.PI/6;
+  ray.position.set(cubeX+0.046*Math.sin(a),0.80+0.046*Math.cos(a),1.508);
+  ray.rotation.z=-a; ray.scale.set(0.005,0.032,0.004); ray.updateMatrix();
+  sunburst.setMatrixAt(i,ray.matrix);
 }
+sunburst.castShadow=sunburst.receiveShadow=true; scene.add(sunburst);
 
-function surface(color, roughness, metalness = 0) {
-  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+// The observer's bent arm and separated legs stay legible at pavement height.
+const bronze = PhysicalMaterials.brushedMetal("#454643", 0.38, 0.52);
+const person = new THREE.Group();
+person.position.set(cubeX - 1.04, 0, 1.34);
+scene.add(person);
+function limb(a, b, radius) {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+  const axis = end.clone().sub(start);
+  const part = mesh(new THREE.CapsuleGeometry(radius, Math.max(0.01, axis.length() - radius * 2), 3, 8),
+    bronze, 0, 0, 0, person);
+  part.position.copy(start).lerp(end, 0.5);
+  part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
 }
+limb([-0.07, 0.025, 0.02], [-0.025, 0.32, 0], 0.036);
+limb([0.08, 0.025, -0.05], [0.025, 0.32, 0], 0.035);
+limb([0, 0.28, 0], [0.007, 0.54, 0], 0.081);
+limb([-0.06, 0.48, 0], [-0.09, 0.31, 0.025], 0.024);
+limb([0.065, 0.48, 0], [0.12, 0.39, 0.01], 0.024);
+limb([0.12, 0.39, 0.01], [0.16, 0.46, 0.02], 0.021);
+mesh(new THREE.SphereGeometry(0.062, 16, 12), bronze, 0.008, 0.591, 0, person);
 
-const rig = createThreeStage(stage, {
-  fov: 34,
-  keyColor: 0xffdb9d,
-  keyIntensity: 3.8,
-  keyPos: [-24, 58, 34],
-  skyLight: 0xe7f5ff,
-  groundLight: 0x557582,
-  hemiIntensity: 1.35,
-  rimColor: 0xbbf5ff,
-  exposure: 1.04,
-});
-const { scene, camera } = rig;
-camera.near = 0.055;
-camera.far = 800;
-camera.updateProjectionMatrix();
-
-const lots = [
-  { amount: 100000, tag: "$100K", x: -12, z: 5, width: 1, depth: 1 },
-  { amount: 1000000, tag: "$1M", x: -6.8, z: 4.5, width: 2.5, depth: 2 },
-  { amount: 100000000, tag: "$100M", x: 2.4, z: -5, width: 8, depth: 5 },
-  { amount: 1000000000, tag: "$1B", x: 15, z: -12, width: 10, depth: 8 },
-];
-const cubeValue = 100000;
-const rng = createRng(58219);
-for (const lot of lots) {
-  lot.height = lot.amount / (cubeValue * lot.width * lot.depth);
+// Setbacks preserve the same nominal volume scale as the three smaller lots.
+const towerZ = -5.2;
+const tiers = [[4.6, 34], [3.6, 16], [2.48, (1000 - 4.6 ** 2 * 34 - 3.6 ** 2 * 16) / 2.48 ** 2]];
+let roof = unitBase;
+const fins = [], cornices = [], windows = [], cornerPiers = [];
+for (const [w, h] of tiers) {
+  solid(glazing, towerX, roof, towerZ, w, h, w, 0.085);
+  const y = roof + h / 2;
+  for (let i = 0; i <= 8; i++) {
+    const offset = (i / 8 - 0.5) * (w - 0.22);
+    fins.push([towerX + offset, y, towerZ + w / 2, 0.14, h, 0.19],
+      [towerX + offset, y, towerZ - w / 2, 0.14, h, 0.19],
+      [towerX + w / 2, y, towerZ + offset, 0.19, h, 0.14],
+      [towerX - w / 2, y, towerZ + offset, 0.19, h, 0.14]);
+  }
+  for (let floor = 1; floor < h; floor += 0.91) {
+    windows.push([towerX, roof + floor, towerZ, w + 0.045, 0.10, w + 0.045]);
+  }
+  for (const sx of [-1,1]) for (const sz of [-1,1]) {
+    cornerPiers.push([towerX+sx*(w/2-0.055), y, towerZ+sz*(w/2-0.055), 0.26,h+0.50,0.26]);
+  }
+  cornices.push([towerX, roof + h - 0.25, towerZ, w + 0.25, 0.45, w + 0.25]);
+  roof += h;
 }
+boxes(ceramic, fins);
+boxes(limestone, windows);
+boxes(gold, cornices);
+boxes(ceramic, cornerPiers);
+solid(gold, towerX, roof, towerZ, 1.12, 1.4, 1.12, 0.06);
+const lantern = [];
+for(let i=-2;i<=2;i++) {
+  const h=0.80+(2-Math.abs(i))*0.45;
+  lantern.push([towerX+i*0.34,roof+h/2,towerZ,0.16,h,1.62],
+    [towerX,roof+h/2,towerZ+i*0.34,1.62,h,0.16]);
+}
+boxes(ceramic,lantern);
+mesh(new THREE.ConeGeometry(0.17, 3.6, 12), gold, towerX, roof + 3.2, towerZ);
 
-const pavement = surface("#5D7378", 0.86);
-const kerb = surface("#9BABA0", 0.78);
-const marking = surface("#E7D7A7", 0.81);
-const tyre = surface("#273740", 0.93);
-const gold = surface("#D3A255", 0.35, 0.60);
-const mint = surface("#83ADB1", 0.48, 0.39);
-const windowGlass = surface("#405F69", 0.22, 0.48);
-const vanPaint = surface("#F3E5C3", 0.52, 0.18);
-const street = new THREE.Group();
-scene.add(street);
-box(street, pavement, 1, -0.35, -6.2, 50, 0.61, 35);
-box(street, kerb, 1, -0.70, -6.2, 49.6, 0.13, 34.6);
-
-function paintPlinths() {
-  for (const lot of lots) {
-    const halfW = lot.width / 2 + 0.49;
-    const halfD = lot.depth / 2 + 0.49;
-    const rule = Math.max(0.025, Math.min(0.075, lot.width * 0.02));
-    for (const sign of [-1, 1]) {
-      box(street, marking, lot.x + sign * halfW, -0.029, lot.z, rule, 0.018, halfD * 2);
-      box(street, marking, lot.x, -0.029, lot.z + sign * halfD, halfW * 2, 0.018, rule);
+// Each cloud is a finite 3D density volume. Sample optical depth along the
+// camera ray and towards the sun so the crane can travel between lit layers.
+const noise = new ImprovedNoise(), n = 48, density = new Uint8Array(n ** 3);
+for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+  const a = x / n, b = y / n, c = z / n;
+  density[x + n * (y + n * z)] = Math.round(255 * clamp(0.5 +
+    noise.noise(a * 5 + 1.7, b * 4, c * 5) * 0.53 + noise.noise(a * 13, b * 11, c * 13) * 0.22));
+}
+const tex = new THREE.Data3DTexture(density, n, n, n);
+tex.format = THREE.RedFormat;
+tex.minFilter = tex.magFilter = THREE.LinearFilter;
+tex.unpackAlignment = 1;
+tex.needsUpdate = true;
+const cloudMaterial = new THREE.ShaderMaterial({
+  glslVersion: THREE.GLSL3, transparent: true, depthWrite: false,
+  uniforms: { field: { value: tex } },
+  vertexShader: `
+    out vec3 localEye, surface;
+    void main() {
+      localEye = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz;
+      surface = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+    }`,
+  fragmentShader: `
+    precision highp sampler3D;
+    uniform sampler3D field;
+    in vec3 localEye, surface;
+    out vec4 fragColor;
+    float cloud(vec3 p) {
+      float edge = 1. - dot(p * 1.95, p * 1.95);
+      return max(0., edge + (texture(field, p + .5).r - .54) * 2.5 - .25);
     }
-  }
-  for (let x = -21; x < 24; x += 2.4) {
-    box(street, marking, x, -0.029, 8.60, 1.18, 0.02, 0.10);
-  }
-  for (let z = -21; z <= 8; z += 1) {
-    box(street, kerb, -18.8, -0.015, z, z % 5 === 0 ? 0.80 : 0.35, 0.02, 0.04);
-  }
-}
-paintPlinths();
-
-// Soft contact under each parcel separates the first cast from the loading bay.
-const contactCanvas = document.createElement("canvas");
-contactCanvas.width = contactCanvas.height = 64;
-const contactCtx = contactCanvas.getContext("2d");
-const penumbra = contactCtx.createRadialGradient(32, 32, 4, 32, 32, 32);
-penumbra.addColorStop(0, "rgba(8,20,24,0.75)");
-penumbra.addColorStop(0.55, "rgba(8,20,24,0.48)");
-penumbra.addColorStop(1, "rgba(8,20,24,0)");
-contactCtx.fillStyle = penumbra;
-contactCtx.fillRect(0, 0, 64, 64);
-const shadeMaterial = new THREE.MeshBasicMaterial({
-  map: new THREE.CanvasTexture(contactCanvas), transparent: true, depthWrite: false,
-});
-const shadowQuad = new THREE.PlaneGeometry(1, 1);
-for (const lot of lots) {
-  const pool = new THREE.Mesh(shadowQuad, shadeMaterial);
-  pool.rotation.x = -Math.PI / 2;
-  pool.position.set(lot.x + 0.16, -0.018, lot.z + 0.08);
-  pool.scale.set(lot.width * 1.8, lot.depth * 1.8, 1);
-  street.add(pool);
-}
-
-// A softly chamfered unit of value. Narrow seams make the stacked courses legible.
-function castCube() {
-  const profile = new THREE.Shape();
-  const c = 0.049;
-  profile.moveTo(-0.46 + c, -0.46);
-  profile.lineTo(0.46 - c, -0.46);
-  profile.lineTo(0.46, -0.46 + c);
-  profile.lineTo(0.46, 0.46 - c);
-  profile.lineTo(0.46 - c, 0.46);
-  profile.lineTo(-0.46 + c, 0.46);
-  profile.lineTo(-0.46, 0.46 - c);
-  profile.lineTo(-0.46, -0.46 + c);
-  profile.closePath();
-  const g = new THREE.ExtrudeGeometry(profile, {
-    depth: 0.925,
-    steps: 1,
-    bevelEnabled: true,
-    bevelSize: 0.028,
-    bevelThickness: 0.026,
-    bevelSegments: 1,
-  });
-  g.translate(0, 0, -0.4625);
-  return g;
-}
-const bullion = castCube();
-const die = new THREE.Object3D();
-const tint = new THREE.Color();
-function populate(lot, index) {
-  // The second parcel uses a rectangular cast. Ten equal-volume bars fill its van-sized envelope.
-  const nx = index === 1 ? 5 : lot.width;
-  const nz = index === 1 ? 1 : lot.depth;
-  const ny = Math.round(lot.height);
-  const sx = lot.width / nx;
-  const sz = lot.depth / nz;
-  const visible = [];
-  for (let y = 0; y < ny; y++) {
-    for (let z = 0; z < nz; z++) {
-      for (let x = 0; x < nx; x++) {
-        if (x > 0 && z > 0 && x < nx - 1 && z < nz - 1 && y < ny - 1) continue;
-        visible.push([x, y, z]);
+    void main() {
+      vec3 ray = normalize(surface - localEye);
+      vec3 farPlane = max((vec3(-.5)-surface)/(ray+1e-7), (vec3(.5)-surface)/(ray+1e-7));
+      float stepLen = min(farPlane.x, min(farPlane.y, farPlane.z)) / 28.;
+      vec3 p = surface + ray * stepLen * .5;
+      float a = 0.; float sunlight = 0.;
+      for (int i=0; i<28; i++) {
+        float d = cloud(p);
+        float da = (1. - exp(-d * stepLen * 8.)) * (1. - a);
+        float light = clamp(.72 + (d-cloud(p+vec3(.05,.16,.04)))*.7 + p.y*.5, 0., 1.);
+        sunlight += da * light;
+        a += da; p += ray * stepLen;
       }
-    }
-  }
-  const cast = new THREE.InstancedMesh(bullion, index === 2 ? mint : gold, visible.length);
-  for (let i = 0; i < visible.length; i++) {
-    const [x, y, z] = visible[i];
-    die.position.set(
-      lot.x - lot.width / 2 + (x + 0.5) * sx,
-      y + 0.5,
-      lot.z - lot.depth / 2 + (z + 0.5) * sz,
-    );
-    die.scale.set(sx, 1, sz);
-    die.updateMatrix();
-    cast.setMatrixAt(i, die.matrix);
-    const lightness = 0.77 + rng() * 0.23;
-    tint.setRGB(lightness, lightness * (0.93 + rng() * 0.07), lightness * 0.92);
-    cast.setColorAt(i, tint);
-  }
-  cast.computeBoundingSphere();
-  scene.add(cast);
-}
-lots.forEach(populate);
-// The survey starts close enough to read the circular mint strike on the first cast.
-const strike = new THREE.Mesh(
-  new THREE.TorusGeometry(0.225, 0.015, 6, 38),
-  marking,
-);
-strike.rotation.x = -Math.PI / 2;
-strike.position.set(lots[0].x, 0.994, lots[0].z);
-scene.add(strike);
-
-function makeVan() {
-  const g = new THREE.Group();
-  scene.add(g);
-  g.position.set(-6.2, 0, 7.55);
-  box(g, tyre, 0, 0.40, 0, 2.54, 0.29, 0.85);
-  box(g, vanPaint, -0.38, 0.96, 0, 1.85, 1.15, 0.91);
-  box(g, vanPaint, 0.79, 0.70, 0, 0.80, 0.59, 0.90);
-  box(g, windowGlass, 0.72, 1.14, 0, 0.62, 0.42, 0.81);
-  box(g, vanPaint, 0.65, 1.39, 0, 0.68, 0.10, 0.91);
-  box(g, marking, 1.2, 0.68, 0, 0.08, 0.12, 0.71);
-  for (const x of [-0.79, 0.77]) {
-    for (const z of [-0.44, 0.44]) {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.13, 16), tyre);
-      wheel.position.set(x, 0.25, z);
-      wheel.rotation.x = Math.PI / 2;
-      g.add(wheel);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.111, 0.111, 0.15, 12), kerb);
-      hub.position.copy(wheel.position);
-      hub.rotation.copy(wheel.rotation);
-      g.add(hub);
-    }
-  }
-}
-makeVan();
-
-function cloudTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 96;
-  const g = c.getContext("2d");
-  const gradient = g.createRadialGradient(48, 48, 3, 48, 48, 47);
-  gradient.addColorStop(0, "rgba(250,251,227,0.93)");
-  gradient.addColorStop(0.40, "rgba(221,235,221,0.68)");
-  gradient.addColorStop(0.78, "rgba(207,229,228,0.17)");
-  gradient.addColorStop(1, "rgba(201,227,229,0)");
-  g.fillStyle = gradient;
-  g.fillRect(0, 0, 96, 96);
-  const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-const vapor = new THREE.SpriteMaterial({
-  map: cloudTexture(), color: "#D5E2DD", opacity: 0.47, depthWrite: false,
+      if (a < .008) discard;
+      vec3 scatter = mix(vec3(.64,.76,.85), vec3(1.,.985,.96), clamp(sunlight/max(.001,a),0.,1.));
+      fragColor = vec4(scatter, a);
+    }`
 });
-const clouds = [];
-for (const [elevation, radius] of [[43, 15], [70, 20], [94, 15.5]]) {
-  for (let i = 0; i < 26; i++) {
-    const angle = i / 26 * TAU + (rng() - 0.5) * 0.28;
-    const distance = radius + (rng() - 0.5) * 6.5;
-    const height = elevation + (rng() - 0.5) * 4;
-    const sprite = new THREE.Sprite(vapor);
-    sprite.scale.set(9 + rng() * 10, 3 + rng() * 4.5, 1);
-    clouds.push({ angle, distance, height, sprite });
-    scene.add(sprite);
+const cloudBanks = [
+  [-16, 21, -33, 61, 9, 15], [19, 34, -15, 30, 9, 12], [-12, 43, -26, 34, 9, 16],
+  [17, 47, 0, 25, 7, 7], [2, 50, -28, 49, 10, 18], [30, 55, -17, 27, 7, 13],
+  [-25, 42, -52, 82, 12, 22], [37, 44, -44, 65, 14, 22]
+].map(([x,y,z,w,h,d]) => {
+  const bank = new THREE.Mesh(unit, cloudMaterial);
+  bank.position.set(x,y,z);
+  bank.scale.set(w,h,d);
+  scene.add(bank);
+  return { bank, x };
+});
+
+// Hazy folded ridgelines anchor the horizon under the cloud deck.
+const rng = createRng(92);
+for (let ridge = 0; ridge < 2; ridge++) {
+  const pos = [], index = [];
+  for (let i = 0; i <= 110; i++) {
+    const x = i * 4 - 220, z = -57 - ridge * 22;
+    pos.push(x, -0.3, z, x, 3 + ridge * 2 + 1.3 * Math.sin(i * 0.24 + ridge) + rng() * 1.2, z);
+    if (i) { const k = i * 2; index.push(k - 2, k, k - 1, k, k + 1, k - 1); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(index);
+  scene.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: ridge ? "#b1c7dc" : "#96b0c2" })));
+}
+
+const shots = [
+  // Time, focal point, eye offset. Follow the same avenue from pavement to spire.
+  [1.4, [-7.55, 0.60, 1], [-2.8, 0.98, 4.4]],
+  [4.8, [-7.1, 0.78, 0.9], [-3.6, 1.15, 5.6]],
+  // Frame the plaza and the spire together through the scale comparison.
+  [7, [2, roof * 0.52, -2], [-52, 15, 92]],
+  [10.0, [3, roof * 0.52, -3], [-50, 16, 93]],
+  [12, [4, roof * 0.53, -3], [-52, 17, 99]],
+  [16, [5, roof * 0.54, -4], [-52, 18, 100]],
+  [20, [towerX, roof - 4, towerZ], [-15, 5, 31]]
+];
+const path = column => new THREE.CatmullRomCurve3(shots.map(s => new THREE.Vector3(...s[column])));
+const focusPath = path(1), eyePath = path(2), focus = new THREE.Vector3(), eye = new THREE.Vector3();
+function stageCamera(t) {
+  const seg = shots.findIndex((key, i) => i > 0 && t <= key[0]);
+  const i = seg < 0 ? shots.length - 1 : seg;
+  const u = (i - 1 + clamp((t - shots[i-1][0]) / (shots[i][0] - shots[i-1][0]))) / (shots.length - 1);
+  focusPath.getPoint(u, focus);
+  eyePath.getPoint(u, eye);
+  const reveal = smoothstep(9.8, 12, t);
+  const distance = st.isPortrait ? lerp(1.46, 1.12, reveal) : 1;
+  camera.position.copy(eye).multiplyScalar(distance).add(focus);
+  camera.lookAt(focus);
+  camera.setViewOffset(st.W, st.H, -st.W * (st.isPortrait ? 0 : 0.22) * reveal,
+    -st.H * lerp(st.isPortrait ? 0.018 : 0.005, st.isPortrait ? 0.12 : 0.025, smoothstep(16, 20, t)) * reveal, st.W, st.H);
+}
+
+function slide(ctx, w, h, t) {
+  drawBoringCorporateSlide(ctx, w, h, {
+    title: "Wealth Distribution Overview", subtitle: "Finance Committee · Quarterly briefing",
+    bullets: ["• Compare the distribution across four asset tiers.", "• Values reported in US dollars."],
+    chartProgress: smoothstep(0.12, 1.12, t)
+  });
+  // Continue the helper's terminal tangent until the line exits the paper.
+  const p = smoothstep(1.12, 1.4, t);
+  if (p > 0) {
+    const portrait = h > w, pad = portrait ? 76 : 120, bh = portrait ? 520 : 390;
+    const x = w - pad - 28, y = (portrait ? 620 : 490) - 0.95 * bh - 54;
+    const slope = (26 + 3.6 / 0.65 * bh * 1.95) / (w - 2 * pad - 56);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + p * (y + 8) / slope, y - p * (y + 8));
+    ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 5; ctx.stroke();
   }
 }
-
-function weather(t) {
-  for (const c of clouds) {
-    const a = c.angle + 0.009 * t;
-    c.sprite.position.set(
-      lots[3].x + Math.sin(a) * c.distance,
-      c.height + noise2D(0.14 * t, c.angle, 58) * 0.48,
-      lots[3].z + Math.cos(a) * c.distance,
-    );
+st.start(t => {
+  if (t < 1.4) { slide(st.ctx, st.W, st.H, t); return; }
+  stageCamera(t);
+  cloudBanks.forEach(({ bank, x }, i) => { bank.position.x = x + Math.sin(t * 0.07 + i) * 0.85; });
+  world.renderToStage(st, { bgTop: "#588fbe", bgBottom: "#DCEAF7" });
+  if (t < 1.88) {
+    drawPaperTearOverlay(st.ctx, st.W, st.H, (t - 1.4) / 0.48, (ctx, w, h) => slide(ctx, w, h, t));
+    return;
   }
-}
-
-// Near-ground lenses use the real envelope. The last two ride the survey crane.
-function surveyCamera(shot, p) {
-  const lot = lots[Math.min(3, shot)];
-  const near = shot < 3;
-  const tall = shot === 2;
-  let targetY;
-  let radius;
-  let lift;
-  let azimuth;
-  if (near) {
-    targetY = tall ? lerp(10, 18, p) : lot.height * 0.56;
-    radius = [4.3, 9.1, 48][shot] * (1 - 0.11 * p);
-    lift = [1.56, 3.4, 9.5][shot];
-    azimuth = lerp(0.68, 0.42, p);
-  } else if (shot === 3) {
-    targetY = lerp(23, 117, smoothstep(0, 1, p));
-    radius = lerp(44, 35, p);
-    lift = lerp(-6, 3, p);
-    azimuth = lerp(0.41, 0.73, p);
-  } else {
-    targetY = lerp(80, 59, p);
-    radius = lerp(178, 242, p);
-    lift = lerp(26, 36, p);
-    azimuth = lerp(0.73, 0.35, p);
-  }
-  const targetX = lot.x + (shot === 1 ? 0.35 : 0);
-  const targetZ = lot.z + (shot === 1 ? 1.14 : 0);
-  const fit = stage.isPortrait ? (shot < 2 ? 1.58 : shot === 4 ? 0.97 : 1.19) : 1;
-  camera.position.set(
-    targetX + Math.sin(azimuth) * radius * fit,
-    targetY + lift * fit,
-    targetZ + Math.cos(azimuth) * radius * fit,
-  );
-  camera.lookAt(targetX, targetY, targetZ);
-  return lot;
-}
-
-function earningTime(amount) {
-  const days = amount / 86400;
-  if (days < 2) return (days * 24).toFixed(1) + " HOURS";
-  if (days < 365.25) return days.toFixed(1) + " DAYS";
-  return (days / 365.25).toFixed(1) + " YEARS";
-}
-
-function roofMarker(frame, lot, shot, p, t) {
-  const { ctx, isPortrait } = stage;
-  const probe = shot === 3 ? lerp(26, 121, smoothstep(0, 1, p)) : lot.height;
-  const corner = new THREE.Vector3(
-    lot.x + lot.width / 2,
-    probe,
-    lot.z + lot.depth / 2,
-  );
-  const roof = rig.project(corner);
-  const w = Math.min(frame.width, isPortrait ? 701 : 584);
-  const h = 124;
-  const x = isPortrait ? frame.left : frame.right - w;
-  const y = frame.bottom - h;
-  if (roof.visible && roof.y > 12 && roof.y < y - 18 &&
-      roof.x > frame.left && roof.x < frame.right) {
-    const endX = clamp(roof.x + (isPortrait ? -57 : 85), x + 24, x + w - 24);
-    const leader = [
-      [roof.x, roof.y],
-      [endX, Math.min(y - 15, roof.y + 30)],
-      [endX, y],
-    ];
-    drawEnergyConduit(ctx, leader, t, {
-      color: accent, width: 1.7, pulses: 1, speed: 0.34, alpha: 0.77,
-    });
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(roof.x, roof.y, 7, 0, TAU);
-    ctx.stroke();
-  }
-  drawLiquidGlassCard(ctx, x, y, w, h, {
-    radius: 5, tintTop: "rgba(37,55,61,0.94)", tintBottom: "rgba(24,38,47,0.96)",
-    accent, sheenTime: t, glow: true,
+  const cue = captions.find(c => t >= c.start && t < c.end);
+  if (cue && cue !== captions[3]) drawPhysicalCaption(st, cue.text, world.preset);
+  const summit = t >= 12;
+  const headline = summit ? "$1,000,000,000" : t < 5.8 ? "$1 million" : t < 8.9 ? "$10 million" : "$100 million";
+  drawMonumentType(st, {
+    text: headline, subtext: summit ? (t < 16.5 ? "$1 per second." : "11 days vs 31.7 years.") : "",
+    x: st.safe.left + 8, y: st.safe.top + 12,
+    size: summit ? (st.isPortrait ? 116 : 144) : (st.isPortrait ? 74 : 88),
+    subSize: st.isPortrait ? 64 : 76, serif: true,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.98 : 0.59),
+    color: "#0F172A", subColor: "#0F172A", alpha: 1
   });
-  label(lot.tag + "   /   " + earningTime(lot.amount), x + 25, y + 33, 27, {
-    color: ink, maxWidth: w - 51,
-  });
-  const height = Number(probe.toFixed(1)) + " m";
-  label("MODEL HEIGHT    " + height, x + 25, y + 91, 22, {
-    color: "#A9D6CF", maxWidth: w - 51,
-  });
-}
-
-stage.start(t => {
-  const shot = Math.min(4, Math.floor(t / 4));
-  const p = clamp((t - shot * 4) / 4);
-  const frame = frameLayout();
-  lightSet(t, "#ABBDA8", "#528E94");
-  weather(t);
-  const lot = surveyCamera(shot, p);
-  rig.render();
-  drawBokehDust(stage.ctx, stage.W, stage.H, t, {
-    count: 23, seed: 582, color: "#D5EAE6", accent, alpha: 0.14,
-  });
-  heading(frame, shot);
-  roofMarker(frame, lot, shot, p, t);
-  finish(t, "#E8CF89");
 });
 </script>
 </body>

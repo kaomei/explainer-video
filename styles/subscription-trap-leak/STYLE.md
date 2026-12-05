@@ -1,26 +1,18 @@
-# 69 · Death by 12 Subscriptions / 隐形订阅漏斗账单拆解
+# Twelve Tiny Valves
 
-A glass cylinder holds a household's $6,000 annual discretionary budget. The surface falls as category valves open. Each brass wheel represents a category, and one category can hold multiple plans or paid seats.
+A glass reservoir on a limestone plinth drains through twelve brass taps. Each crimson handwheel opens one port. Cobalt water reaches the gallery floor on a ballistic arc and spreads where it lands.
 
-| Valve | Monthly rate per seat | Plans | Seats |
-| --- | ---: | ---: | ---: |
-| Music | $9.99 | 1 | 1 |
-| Storage | $14.99 | 1 | 1 |
-| Video | $19.99 | 1 | 1 |
-| Fitness | $21.99 | 2 | 2 |
-| Learning | $23.95 | 2 | 4 |
-| Software | $24.99 | 2 | 3 |
-| Games | $27.99 | 2 | 4 |
-| News | $29.99 | 1 | 1 |
+| Time | Camera and action |
+| --- | --- |
+| 0–4.8 s | Establish the full vessel. The first valve turns and a puddle forms below its outlet. |
+| 4.8–9 s | Move close to the manifold. The rounded brass collars, threaded stems and three-spoke wheels reveal how the water escapes. |
+| 9–14.4 s | Look down across the falling waterline and growing pools. |
+| 14.4–20 s | Pull back to the gallery floor as the last valve opens. The annual cost appears beside the installation in landscape and above it in portrait. |
 
-## Choreography
+## Drainage model
 
-At 0 s, one droplet introduces the first renewal. At 3.4 s, the camera moves toward the manifold as eight valves open in sequence. At 6.8 s the seat ledger explains the contract count. At 10.2 s the reservoir settles at the remaining annual budget. At 13.6 s the film switches to deposits. At 16.8 s the stacked columns finish out the decade.
+The twelve valves begin opening 1.36 s apart. Each takes 0.65 s to open. The integral of its aperture determines its share of water removed. Total discharge lowers the tank from 95% at 0 s to 18% at 20 s. Stream reach shortens with the liquid head. Each puddle starts after the stream’s flight time and grows with the volume arriving at that outlet.
 
-## Cash model
+The financial example totals $390 per month, or $4,680 per year. The tank percentages describe the installation’s water volume. Edit `openAt`, `openingTime` and `waterFraction` to recut the drain, and update the headline and narration together when changing the bill.
 
-The household pays $401.67 each month or $4,820.04 per year. The annual callout rounds to whole dollars. The hypothetical comparison deposits the full $4,820.04 at each year-end, starting from zero, with a constant 10% annual return. Each completed year multiplies the prior balance by 1.10 and adds the deposit. The final balance rounds to $76,819, including $48,200 of contributions. The model excludes fees and taxes.
-
-## Recutting
-
-Edit `VALVES` in integer cents and keep the plan and seat counts in the register copy in sync. `allowance` sets the height of the original income reservoir. The graph scales to the computed tenth-year balance. Landscape uses side-by-side figures and plumbing, while portrait stacks the pipeline above the bill. Use the first drip as a Foley marker and the final chime as the tenth deposit.
+The glass reflects a defined set of gallery windows. Solid hardware, liquid, and the grazing edges of the glass contribute different densities to the sun shadow. The overhead mullions stand above the camera path in both aspect ratios.

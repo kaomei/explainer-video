@@ -1,23 +1,14 @@
 # 87 · The 80/20 Asymmetric Fulcrum
 
-二八定律非对称杠杆模型
+A basalt boulder rests on the short end of a brushed-brass beam. From across the concrete room, the red prism, black stone and gold sphere should read as three distinct silhouettes.
 
-A brass test bench turns the Pareto heuristic into a ten-client example. Ten collets identify the clients. Two brass ingots on a long arm counter eight on a short arm. The lower ruler counts ten equal shares of revenue.
-
-## The 20-second cut
-
-| Time | On screen |
+| Time | Action |
 | --- | --- |
-| 0–4 s | Ten clients enter the feed. Eight weights settle on the short-arm tray. |
-| 4–8 s | Eight minor streams jitter below the manifold. Their clients account for $2,000 in total. |
-| 8–12 s | Two amber channels connect directly to the effort pin. These clients account for $8,000. |
-| 12–16 s | The short arm rises as the two brass ingots descend. The weighted beam settles after a damped rebound. |
-| 16–20 s | A booking bracket closes over the priority pair. Eight of the ten revenue segments stay lit. |
+| 0–5 s | Four grey weights land in succession on the rear test bench. Each short lever gives a small kick and settles. |
+| 5–10 s | The camera clears the bench and finds the crimson bearing. A gold sphere leaves the top of two sloping brass rails. |
+| 10–15 s | As the sphere travels outboard, the long arm descends. Daylight appears between the basalt saddle and the fixed concrete block. |
+| 15–20 s | The beam settles and the camera holds the full span. “80 / 20” and its single line of copy enter over the wall. |
 
-## Adapting the story
+The pivot divides the beam into arms of 2.4 and 9.6 scene units. The rails, saddle, boulder and sphere share the rotating beam’s local coordinates. The witness block stays on the floor. The lift illustrates leverage through a choreographed motion curve. When changing the span, check the downhill rail grade, sphere contact and floor clearance at both ends of the shot.
 
-The example totals $10,000. For another split, revise the counts, dollar totals, segment fill and the ending narration together. `LONG_ARM` and `SHORT_ARM` set the lever geometry. `pinPosition()` drives the cable ends and hanging trays from the same angle.
-
-## Framing and sound
-
-Read the split at the manifold, then follow the moving beam. In portrait the machine sits below the copy. The impact lands at the rebound, with a chime on the booking decision. The music preset is `kinetic_drums`.
+The `sunlit-concrete` key light passes through overhead fins. Preserve their diagonal shadows when moving the camera. The portrait camera looks obliquely along the beam to keep its full length in frame.

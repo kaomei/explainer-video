@@ -13,16 +13,16 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 1,
           "titleEn": "Titanium Laptop Reveal",
           "titleZh": "3D 笔记本实机揭幕",
-          "taglineEn": "Anodized 3D laptop lid-open sequence with live screen telemetry and floating spatial layers.",
-          "taglineZh": "阳极氧化金属 3D 笔记本开盖运镜，配屏幕实时动态界面与空间悬浮图层。",
+          "taglineEn": "A hinged notebook opens on a porcelain turntable. Its live blue display carries the camera into a personalized repository launch.",
+          "taglineZh": "瓷面展台上的笔记本缓缓开盖，镜头掠过实时蓝色屏幕，带出仓库名称与安装命令。",
           "palette": [
-            "#070B16",
-            "#1E293B",
-            "#38BDF8",
-            "#A855F7",
-            "#F8FAFC"
+            "#FBF9F5",
+            "#D4D4D8",
+            "#18181B",
+            "#2563EB",
+            "#52525B"
           ],
-          "bgm": "cyber_grid",
+          "bgm": "minimal_pad",
           "bestForEn": [
             "SaaS & developer tool launches",
             "Product Hunt & X announcement videos",
@@ -33,19 +33,21 @@ window.EXPLAINER_GALLERY_DATA = {
             "Product Hunt / X 爆款官宣片",
             "桌面端 AI 软件实机演示"
           ],
-          "demoTitleEn": "Ship Production Launch Films Straight From Code",
-          "demoTitleZh": "无需 AE：纯代码直出苹果级 3D 实机发布片",
+          "demoTitleEn": "Titanium Laptop · Daylight Studio",
+          "demoTitleZh": "日光摄影棚 · 钛色笔记本",
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
           ],
           "tech": [
-            "Three.js PBR",
-            "Live CanvasTexture",
-            "3D Camera Rig",
-            "Spatial Glass"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCFSoftShadowMap soft shadows",
+            "Physical World · gallery-daylight",
+            "Live 2304 × 1404 CanvasTexture"
+          ],
+          "featured": true,
+          "featuredRank": 12
         },
         {
           "id": "saas-spatial-tour",
@@ -1287,16 +1289,16 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 76,
           "titleEn": "Autonomous Content & Lead Pipeline",
           "titleZh": "全自动 AI 工作流引擎",
-          "taglineEn": "Follow a single brief through a five-station publishing machine.",
-          "taglineZh": "追踪一条选题信号穿过五个自动发布工位。",
+          "taglineEn": "Slate marbles pass through three brass gates and a glass prism. A stream of gold takes over the flywheel.",
+          "taglineZh": "石墨色弹珠穿过三道黄铜环与玻璃棱镜，化为一串金珠，带动飞轮。",
           "palette": [
-            "#071B24",
-            "#5DF5C2",
-            "#FFB65C",
-            "#3D8996",
-            "#EEFFF8"
+            "#F2EFE9",
+            "#D4AF37",
+            "#2563EB",
+            "#18181B",
+            "#DDD7CC"
           ],
-          "bgm": "cyber_grid",
+          "bgm": "editorial_pulse",
           "bestForEn": [
             "Publishing automation",
             "Lead generation demos",
@@ -1307,19 +1309,21 @@ window.EXPLAINER_GALLERY_DATA = {
             "线索收集演示",
             "智能体工作流拆解"
           ],
-          "demoTitleEn": "Night Shift · One signal to a scheduled post",
-          "demoTitleZh": "夜班控制室 · 从信号到定时发布",
+          "demoTitleEn": "Compound Motion",
+          "demoTitleZh": "复利机器",
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
           ],
           "tech": [
-            "Circuit routing",
-            "Packet telemetry",
-            "Waveform synthesis",
-            "Print registration"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCFSoftShadowMap soft shadows",
+            "Physical World · sunlit-concrete",
+            "Brushed brass and refractive glass"
+          ],
+          "featured": true,
+          "featuredRank": 10
         },
         {
           "id": "old-vs-new-workflow",
@@ -1840,14 +1844,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 51,
           "titleEn": "Creator Rise & Fall Chronicle",
           "titleZh": "网红塌房与掉粉纪实",
-          "taglineEn": "A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.",
-          "taglineZh": "暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。",
+          "taglineEn": "A brushed-gold creator award reaches its peak and fractures into eight pieces.",
+          "taglineZh": "订阅数登顶的一刻，拉丝金质创作者奖碑从内部裂成八块。",
           "palette": [
-            "#110A10",
-            "#FF405E",
-            "#F3B4AE",
-            "#FFF1DD",
-            "#786873"
+            "#0F1117",
+            "#D4AF37",
+            "#F43F5E",
+            "#F8FAFC",
+            "#64748B"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -1860,19 +1864,21 @@ window.EXPLAINER_GALLERY_DATA = {
             "观众数据调查",
             "原片剪辑比对"
           ],
-          "demoTitleEn": "The missing minute",
-          "demoTitleZh": "被剪掉的一分钟",
+          "demoTitleEn": "Four Years in Gold",
+          "demoTitleZh": "凝成金碑的四年",
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
           ],
           "tech": [
-            "Faceted creator award",
-            "Perspective post projection",
-            "Subscriber drawdown plot",
-            "Edit-splice reconstruction"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCFSoftShadowMap soft shadows",
+            "Physical World · noir-maquette",
+            "Eight interlocking gold solids with illuminated fracture faces"
+          ],
+          "featured": true,
+          "featuredRank": 9
         },
         {
           "id": "coffeezilla-wallet-trace",
@@ -2050,14 +2056,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 56,
           "titleEn": "3D Architectural Crime Reconstruction",
           "titleZh": "Fern 风三维案件空间还原",
-          "taglineEn": "A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.",
-          "taglineZh": "用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。",
+          "taglineEn": "A camera scans a plaster vault. A red threshold beam catches the witness in its blind spot.",
+          "taglineZh": "摄像头扫过石膏金库模型，门槛上的红色光束记录下监控盲区里的一次穿行。",
           "palette": [
-            "#101820",
-            "#596C78",
-            "#62E9F6",
-            "#F39878",
-            "#E6EBDF"
+            "#0F1117",
+            "#E2E8F0",
+            "#F43F5E",
+            "#38BDF8",
+            "#F8FAFC"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -2078,11 +2084,13 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Three.js cutaway architecture",
-            "Articulated witness figure",
-            "Clock registration",
-            "Isometric-to-hallway orbit"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCFSoftShadowMap soft shadows",
+            "Physical World · noir-maquette",
+            "Articulated witness, hinged vault door and sweeping CCTV optics"
+          ],
+          "featured": true,
+          "featuredRank": 7
         },
         {
           "id": "ponzi-pyramid-collapse",
@@ -2477,14 +2485,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 61,
           "titleEn": "Surface Retail vs Hidden Profit Iceberg",
           "titleZh": "商业巨头水下暴利冰山",
-          "taglineEn": "Follow a paper burger wrapper below the waterline into a crystalline franchise estate.",
-          "taglineZh": "从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。",
+          "taglineEn": "Dive beneath a paper burger stand at sunset to discover an estate carved in ice.",
+          "taglineZh": "从夕阳下的纸折汉堡摊潜入海底，冰晶深处藏着庞大的地产生意。",
           "palette": [
-            "#081E32",
-            "#56E5E2",
-            "#FEAD58",
-            "#E7FAF5",
-            "#226588"
+            "#1A162B",
+            "#D97736",
+            "#38BDF8",
+            "#FAF8F5",
+            "#071224"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -2505,11 +2513,13 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Faceted ice cross-section",
-            "Waterline tracking shot",
-            "Isometric parcel survey",
-            "Bathymetric caustics"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCF soft shadows",
+            "Physical World · sunset-ocean",
+            "Displaced water and volumetric caustic shafts"
+          ],
+          "featured": true,
+          "featuredRank": 5
         },
         {
           "id": "starbucks-bank-float",
@@ -2687,14 +2697,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 66,
           "titleEn": "Dark Topographic Spotlight Map",
           "titleZh": "聚光灯暗黑地缘故事地图",
-          "taglineEn": "A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.",
-          "taglineZh": "聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。",
+          "taglineEn": "A freight train threads a gold rail between snow-dusted ridges, from one sea to the other.",
+          "taglineZh": "货列沿金色轨道穿过覆雪山脊之间的隘口，连通两片海。",
           "palette": [
-            "#101921",
-            "#C5F07B",
-            "#F5BD76",
-            "#E3EBDF",
-            "#668F98"
+            "#0F1117",
+            "#D6CFC2",
+            "#F59E0B",
+            "#38BDF8",
+            "#F8FAFC"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -2715,11 +2725,13 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Oblique relief projection",
-            "Isoline terrain",
-            "Tracking spotlight",
-            "Freight trajectories"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCFSoftShadowMap soft shadows",
+            "Physical World · noir-maquette",
+            "Noise-displaced Alpine relief, tracking spotlight and spline railway"
+          ],
+          "featured": true,
+          "featuredRank": 8
         },
         {
           "id": "supply-chain-odyssey",
@@ -2813,39 +2825,41 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 69,
           "titleEn": "Death by 12 Subscriptions",
           "titleZh": "隐形订阅漏斗账单拆解",
-          "taglineEn": "Eight brass valves drain one household tank, then the same cash is diverted into ten years of deposits.",
-          "taglineZh": "八个微型阀门悄悄抽走家庭收入，再把同额续费导入十年复利实验。",
+          "taglineEn": "Twelve red handwheels bleed a cobalt reservoir onto a gallery floor, one subscription at a time.",
+          "taglineZh": "十二个红色阀轮逐一开启，钴蓝色液体流出玻璃罐，在展厅地面留下十二处积水。",
           "palette": [
-            "#10272A",
-            "#6DE0CD",
-            "#FFA377",
-            "#F1F2DA",
-            "#839CAA"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#0284C7",
+            "#E11D48",
+            "#14161C"
           ],
           "bgm": "bento_warm",
           "bestForEn": [
             "Household cash-flow stories",
             "Auto-renewal audits",
-            "Compounding illustrations"
+            "Annual subscription costs"
           ],
           "bestForZh": [
             "家庭现金流故事",
             "自动续费盘点",
-            "复利情境演示"
+            "年度订阅开支"
           ],
-          "demoTitleEn": "Who Opened the Eighth Valve?",
-          "demoTitleZh": "谁打开了第八个阀门？",
+          "demoTitleEn": "Twelve Tiny Valves",
+          "demoTitleZh": "十二个小阀门",
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
           ],
           "tech": [
-            "Refracted liquid surface",
-            "Eight metered valves",
-            "Billed-seat ledger",
-            "Compound deposit trace"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCF Soft Shadows",
+            "Physical World · gallery-daylight",
+            "Refractive glass, metered drainage and ballistic fluid streams"
+          ],
+          "featured": true,
+          "featuredRank": 3
         },
         {
           "id": "empire-territory-timelapse",
@@ -3155,15 +3169,15 @@ window.EXPLAINER_GALLERY_DATA = {
           "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 58,
           "titleEn": "3D Million vs Billion Skyscraper Scale",
-          "titleZh": "百万到万亿三维财富高塔对比",
-          "taglineEn": "A survey crane follows four bullion monuments from a single cube into the clouds.",
-          "taglineZh": "测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。",
+          "titleZh": "百万与十亿美元的三维尺度",
+          "taglineEn": "A paper chart tears open onto a sunlit plaza. Four monuments put a million and a billion dollars on the same scale.",
+          "taglineZh": "纸页裂开后，镜头从广场上的百万美元金块一路升至穿云的十亿美元高塔。",
           "palette": [
-            "#172835",
-            "#529C9F",
-            "#E8B653",
-            "#DCE7E2",
-            "#FAEDC4"
+            "#DCEAF7",
+            "#1E4E8C",
+            "#FFFFFF",
+            "#D4AF37",
+            "#0F172A"
           ],
           "bgm": "bento_warm",
           "bestForEn": [
@@ -3184,11 +3198,13 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Volume-preserving bullion models",
-            "Three.js survey crane",
-            "Projected roof leaders",
-            "Procedural cloud banks"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCF Soft Shadows",
+            "Physical World · stratosphere-noon",
+            "Volume-preserving architecture and ray-marched clouds"
+          ],
+          "featured": true,
+          "featuredRank": 1
         },
         {
           "id": "submarine-depth-descent",
@@ -3541,14 +3557,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 44,
           "titleEn": "Exponential Domino Chain",
           "titleZh": "三维多米诺复利连锁",
-          "taglineEn": "Nine 3D slabs scaling 1.5x per step along a travertine arc from a tiny spark to a 4.8m monolith.",
-          "taglineZh": "洞石展厅内九块按 1.5 倍递增的三维骨牌，演示微小起点触发巨碑倾倒。",
+          "taglineEn": "A chain of 22 ivory dominoes carries a single push from the sand to the rooftops of a miniature city.",
+          "taglineZh": "二十二块象牙色石骨牌依次倾倒，一次轻推从沙地传到微缩城市上空。",
           "palette": [
-            "#EDE7DD",
-            "#18181B",
-            "#EF4444",
-            "#F59E0B",
-            "#2563EB"
+            "#F5EDE0",
+            "#DFC9A6",
+            "#FFFFFF",
+            "#C2410C",
+            "#1C1917"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -3561,19 +3577,21 @@ window.EXPLAINER_GALLERY_DATA = {
             "商业飞轮、增长裂变与指数级放大拆解",
             "金融连锁反应、系统性传导与战略科普"
           ],
-          "demoTitleEn": "The 1.5x Domino Physics: How Tiny Habits Topple Giants",
-          "demoTitleZh": "1.5 倍多米诺物理学：微小行动如何撬动 4.8 米纯金巨碑",
+          "demoTitleEn": "The Thirtieth Domino",
+          "demoTitleZh": "第三十块骨牌有多高？",
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
           ],
           "tech": [
-            "Bottom-Edge Kinematics",
-            "Travertine Gallery PBR",
-            "Exponential 9-Slab Arc",
-            "Impact Camera Shake"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCF Soft Shadows",
+            "Physical World · desert-monument",
+            "Edge-pivot contact kinematics and instanced desert city"
+          ],
+          "featured": true,
+          "featuredRank": 2
         },
         {
           "id": "life-in-4000-weeks",
@@ -3583,14 +3601,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 83,
           "titleEn": "Your Life in 4,000 Weeks Grid",
           "titleZh": "人生只有 4000 周视觉冲击格",
-          "taglineEn": "An 80-by-50 calendar turns a lifetime budget into one week you can choose.",
-          "taglineZh": "80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。",
+          "taglineEn": "A gallery wave carries 4,000 paper tiles. Week 1,560 rises into the light.",
+          "taglineZh": "四千块纸砖卷起一道浪，第 1560 周从纸面升起，落下一道金色方块的影子。",
           "palette": [
-            "#10141F",
-            "#57AEFF",
-            "#8392AA",
-            "#FF455F",
-            "#FFCC59"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#E11D48",
+            "#D97706",
+            "#14161C"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -3611,11 +3629,13 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "4,000-cell raster",
-            "Cohort sweep",
-            "Optical cell magnification",
-            "Ordinal focus tracking"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCF soft shadows",
+            "Physical World · gallery-daylight",
+            "4,000 instanced week tiles on a curved sheet"
+          ],
+          "featured": true,
+          "featuredRank": 6
         },
         {
           "id": "monk-mode-6months",
@@ -3751,14 +3771,14 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 87,
           "titleEn": "The 80/20 Asymmetric Fulcrum",
           "titleZh": "二八定律非对称杠杆模型",
-          "taglineEn": "Ten input slugs enter a brass lever and two carry most of the return.",
-          "taglineZh": "十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。",
+          "taglineEn": "Four weights barely tip a short beam. One gold sphere lifts a basalt boulder.",
+          "taglineZh": "四枚灰砝码压不动短杆，一颗金球沿长臂滚动，将玄武岩巨石托起。",
           "palette": [
-            "#181B1A",
-            "#E0A94D",
-            "#83BAAD",
-            "#F27D4B",
-            "#FAF0D9"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#DC2626",
+            "#D4AF37",
+            "#18181B"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -3771,19 +3791,21 @@ window.EXPLAINER_GALLERY_DATA = {
             "个人经营时间审计",
             "商业书籍精读"
           ],
-          "demoTitleEn": "Two clients move the beam",
-          "demoTitleZh": "两个客户撬动整根横梁",
+          "demoTitleEn": "Move the fulcrum, not the effort.",
+          "demoTitleZh": "移动支点，让巨石升起。",
           "tech": [
-            "Rigid-body beam rig",
-            "Engraved brass hardware",
-            "Packet conduits",
-            "Revenue tally"
+            "Three.js ACESFilmic tone mapping",
+            "PCF soft shadows",
+            "Physical World · sunlit-concrete",
+            "4:1 pivot rig and graded brass rails"
           ],
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
-          ]
+          ],
+          "featured": true,
+          "featuredRank": 4
         },
         {
           "id": "habit-plateau-valley",
@@ -4094,16 +4116,16 @@ window.EXPLAINER_GALLERY_DATA = {
           "order": 97,
           "titleEn": "Editorial Serif × Liquid Glass Manifesto",
           "titleZh": "液态毛玻璃与衬线宣言大片",
-          "taglineEn": "A glassblower’s five studies in light, from a molten gather to an almost invisible rim.",
-          "taglineZh": "跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。",
+          "taglineEn": "Three turning optics bring a suspended pair of crimson and cobalt spheres into and out of focus.",
+          "taglineZh": "三枚旋转的光学镜片映照悬挂的绯红与钴蓝双球，时而相合，时而分离。",
           "palette": [
-            "#141521",
-            "#A9DCD9",
-            "#E9B8A6",
-            "#8689CA",
-            "#FCF4E9"
+            "#FBF9F5",
+            "#14161C",
+            "#E11D48",
+            "#93C5FD",
+            "#5A5E6B"
           ],
-          "bgm": "editorial_pulse",
+          "bgm": "minimal_pad",
           "bestForEn": [
             "Design manifestos",
             "Luxury object reveals",
@@ -4114,19 +4136,21 @@ window.EXPLAINER_GALLERY_DATA = {
             "精品器物揭幕",
             "材料工艺随笔"
           ],
-          "demoTitleEn": "Aperture • Notes on blowing glass",
-          "demoTitleZh": "Aperture 吹制玻璃手记",
+          "demoTitleEn": "Clarity · An Optical Mobile",
+          "demoTitleZh": "清晰 · 光学动态雕塑",
           "duration": 20,
           "supports": [
             "16:9",
             "9:16"
           ],
           "tech": [
-            "GLSL aurora silk",
-            "Projected glass profiles",
-            "Specular capsules",
-            "Italic editorial type"
-          ]
+            "Three.js ACESFilmic tone mapping",
+            "PCFSoftShadowMap soft shadows",
+            "Physical World · gallery-daylight",
+            "Lathed transmission optics"
+          ],
+          "featured": true,
+          "featuredRank": 11
         },
         {
           "id": "vhs-analog-nostalgia",
@@ -4266,16 +4290,16 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 1,
       "titleEn": "Titanium Laptop Reveal",
       "titleZh": "3D 笔记本实机揭幕",
-      "taglineEn": "Anodized 3D laptop lid-open sequence with live screen telemetry and floating spatial layers.",
-      "taglineZh": "阳极氧化金属 3D 笔记本开盖运镜，配屏幕实时动态界面与空间悬浮图层。",
+      "taglineEn": "A hinged notebook opens on a porcelain turntable. Its live blue display carries the camera into a personalized repository launch.",
+      "taglineZh": "瓷面展台上的笔记本缓缓开盖，镜头掠过实时蓝色屏幕，带出仓库名称与安装命令。",
       "palette": [
-        "#070B16",
-        "#1E293B",
-        "#38BDF8",
-        "#A855F7",
-        "#F8FAFC"
+        "#FBF9F5",
+        "#D4D4D8",
+        "#18181B",
+        "#2563EB",
+        "#52525B"
       ],
-      "bgm": "cyber_grid",
+      "bgm": "minimal_pad",
       "bestForEn": [
         "SaaS & developer tool launches",
         "Product Hunt & X announcement videos",
@@ -4286,20 +4310,22 @@ window.EXPLAINER_GALLERY_DATA = {
         "Product Hunt / X 爆款官宣片",
         "桌面端 AI 软件实机演示"
       ],
-      "demoTitleEn": "Ship Production Launch Films Straight From Code",
-      "demoTitleZh": "无需 AE：纯代码直出苹果级 3D 实机发布片",
+      "demoTitleEn": "Titanium Laptop · Daylight Studio",
+      "demoTitleZh": "日光摄影棚 · 钛色笔记本",
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
       "tech": [
-        "Three.js PBR",
-        "Live CanvasTexture",
-        "3D Camera Rig",
-        "Spatial Glass"
+        "Three.js ACESFilmic tone mapping",
+        "PCFSoftShadowMap soft shadows",
+        "Physical World · gallery-daylight",
+        "Live 2304 × 1404 CanvasTexture"
       ],
-      "styleMd": "# 01 · Three.js Titanium Laptop Launch (`macbook-3d-showcase`)\n\n## Aesthetic & Practical Use Case\nThe #1 highest-converting format for **SaaS launches, AI developer tools, indie hacker X announcements, and Product Hunt hero videos**. Instead of flat screen recordings, this style renders an anodized metallic 3D laptop in Three.js with studio environment reflections, opens the hinged display in real time, and drives a live 60fps HTML5 `CanvasTexture` UI directly on the 3D screen.\n\n## 4-Act Camera Choreography (20s Reference)\n1. **Act I · Lid-Open Cold Reveal (`0s–5s`)**: Low-angle dramatic rim-lit silhouette; hinged lid opens from closed (`1.42 rad`) to ergonomic viewing angle (`-0.18 rad`) as the live dashboard boots.\n2. **Act II · Angled Macro UI Glide (`5s–10s`)**: Camera dollies in and orbits right (`x: +2.6, z: 5.8`) while live code & telemetry bars animate inside the 3D screen texture, anchored by 3D-projected vector callouts.\n3. **Act III · Exploded Spatial UI Layers (`10s–15s`)**: Translucent floating HUD cards elevate `0.65m` off the display surface in 3D space, demonstrating multi-layer product architecture.\n4. **Act IV · Keynote Hero Lockup (`15s–20s`)**: Smooth crane pull-back to balanced hero framing with launch headline, metric chips, and CTA badge.\n\n## Anti-Template Rules\n- **Never** draw a static 2D box over a dark background—always drive the 3D `lidPivot`, 3D `camera.position`, and live `laptop.updateScreen()` on every frame `t`.\n- In `9:16` Shorts mode, pull `camera.z` slightly back (`+2.4`) and frame headline typography cleanly in the upper safe third above the 3D device.\n",
+      "featured": true,
+      "featuredRank": 12,
+      "styleMd": "# Titanium Laptop · Daylight Studio\n\nA hinged metal notebook sits on a porcelain pedestal inside a continuous studio sweep. Daylight picks out the chassis chamfer, individual keycaps and the edge of the display. The screen carries a blue folded ribbon drawn into a live 2304 × 1404 CanvasTexture.\n\n| Time | Shot |\n| --- | --- |\n| 0–5 s | The camera moves off the machined edge as the lid opens. The repository name and tagline introduce the product. |\n| 5–10 s | A continuous orbit brings the viewer close to the moving folds on the screen. |\n| 10–15 s | The camera clears the opposite side of the keyboard. A star count shares the frame with the full owner/repository name. |\n| 15–20 s | Pull back to the centered notebook. The full install command sits above the display. |\n\nThe shared laptop builder supplies the chassis, lid pivot, bezel and screen canvas. The demo rounds the enclosure and adds hinges, ports, grilles and an instanced keyboard. The payload binder accepts the CLI’s encoded query and live studio messages. Text fits the normalized payload in either aspect, preserving the command on one line.\n",
       "hasCard": true
     },
     {
@@ -6158,14 +6184,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 44,
       "titleEn": "Exponential Domino Chain",
       "titleZh": "三维多米诺复利连锁",
-      "taglineEn": "Nine 3D slabs scaling 1.5x per step along a travertine arc from a tiny spark to a 4.8m monolith.",
-      "taglineZh": "洞石展厅内九块按 1.5 倍递增的三维骨牌，演示微小起点触发巨碑倾倒。",
+      "taglineEn": "A chain of 22 ivory dominoes carries a single push from the sand to the rooftops of a miniature city.",
+      "taglineZh": "二十二块象牙色石骨牌依次倾倒，一次轻推从沙地传到微缩城市上空。",
       "palette": [
-        "#EDE7DD",
-        "#18181B",
-        "#EF4444",
-        "#F59E0B",
-        "#2563EB"
+        "#F5EDE0",
+        "#DFC9A6",
+        "#FFFFFF",
+        "#C2410C",
+        "#1C1917"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -6178,20 +6204,22 @@ window.EXPLAINER_GALLERY_DATA = {
         "商业飞轮、增长裂变与指数级放大拆解",
         "金融连锁反应、系统性传导与战略科普"
       ],
-      "demoTitleEn": "The 1.5x Domino Physics: How Tiny Habits Topple Giants",
-      "demoTitleZh": "1.5 倍多米诺物理学：微小行动如何撬动 4.8 米纯金巨碑",
+      "demoTitleEn": "The Thirtieth Domino",
+      "demoTitleZh": "第三十块骨牌有多高？",
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
       "tech": [
-        "Bottom-Edge Kinematics",
-        "Travertine Gallery PBR",
-        "Exponential 9-Slab Arc",
-        "Impact Camera Shake"
+        "Three.js ACESFilmic tone mapping",
+        "PCF Soft Shadows",
+        "Physical World · desert-monument",
+        "Edge-pivot contact kinematics and instanced desert city"
       ],
-      "styleMd": "# 15 · Three.js Exponential Domino Cascade (`domino-chain-3d`)\n\n## Visual DNA & Aesthetic Direction\nDesigned for **compounding habit essays, startup flywheel breakdowns, strategic leverage stories, and systemic cascade explainers**. Set inside a **warm sunlit architectural travertine stone gallery (`#EDE7DD`)**, this style visualizes real geometric amplification (`~1.5x` height leverage per step) across **9 sculptural 3D monoliths** arranged along a sweeping circular arc:\n- **Domino #1 (`0.25m`, Crimson `#EF4444`)**: Miniature starter slab tapped by a brass pendulum striker.\n- **Dominoes #2–#7 (`0.36m -> 2.30m`, Obsidian `#18181B` & Cobalt `#2563EB`)**: Architectural monolithic slabs toppling sequentially with exact bottom-front-edge rigid-body pivots.\n- **Domino #8 (`3.32m`, Royal Cobalt `#2563EB`)**: Towering penultimate slab transferring massive momentum.\n- **Domino #9 (`4.80m`, Solid Gold `#F59E0B` PBR)**: Colossal gleaming monolith crashing flat onto the travertine floor with shockwave rings and camera shake.\n\n## Color Palette & Material Tokens\n| Role | Hex | Usage |\n| :--- | :--- | :--- |\n| Travertine Stone | `#EDE7DD` | Warm museum gallery backdrop & honed limestone floor |\n| Architectural Ink | `#18181B` | Monoliths #2–#7, Swiss-brutalist typography, caption bar |\n| Starter Crimson | `#EF4444` | Tiny `0.25m` Domino #1 trigger & shutter cut accents |\n| Leverage Gold | `#F59E0B` | Towering `4.80m` PBR Gold Monolith #9 & floor shockwaves |\n| Momentum Cobalt | `#2563EB` | Dominoes #4 & #8, force-amplification HUD callouts |\n\n## 4-Act Short-Film Choreography (20 Seconds)\n1. **Act 0 · Macro Starter Spark (`0.0s–5.0s`)**\n   - Intimate floor-level macro lens beside tiny `0.25m` crimson Domino #1 as a brass striker nudges it forward at `t = 2.3s`, initiating gravitational tip around its front bottom edge.\n2. **Act 1 · Curved Gallery Tracking Glide (`5.0s–10.2s`)**\n   - Shutter cut launches a smooth tracking dolly gliding backward and upward along the stone arc as Dominoes #2 through #6 crash sequentially (`1.5x` force callouts tracking the wave).\n3. **Act 2 · Low-Angle Colossal Gold Topple (`10.2s–15.2s`)**\n   - Dramatic low-angle upward tilt looking up at `3.32m` Cobalt #8 slamming into the `4.80m` Solid-Gold Monolith #9, which crashes flat at `t = 13.85s` with impact camera shake and golden shockwave rings.\n4. **Act 3 · Full Geometric Arc Overview (`15.2s–20.0s`)**\n   - High gallery crane shot reveals the entire curved 9-slab cascade from `0.25m` red starter to fallen `4.80m` gold giant (\"Small Daily Habits -> Colossal Leverage\").\n\n## Dual-Aspect Rules (`16:9` Landscape & `9:16` Shorts)\n- **Landscape (`1920x1080`)**:\n  - Sweep the curved arc horizontally across the gallery floor (`R = 6.2m`) with Swiss-brutalist titles anchored cleanly in `safe.top`.\n- **Portrait (`1080x1920`)**:\n  - Pull `camera.z` back by `+3.6` world units so both the `4.80m` vertical height of Monolith #9 and its fallen `4.80m` horizontal footprint stay inside `1080x1920`.\n  - Keep live `three.project()` amplification badges in dedicated upper/lower safe bands above `y = 1580`.\n\n## Audio & Sound Design Cues\n- **BGM**: `\"kinetic_drums\"` — driving percussive rhythm escalating alongside the physical cascade.\n- **SFX Synchronization**:\n  - `2.30s` `\"click\"` as the brass striker taps Crimson #1; `4.40s` `\"pop\"` on #2 contact.\n  - `5.00s`, `10.20s`, `15.20s` `\"shutter\"` transitions; `6.4s`, `7.6s`, `8.8s` `\"click\"` domino impacts.\n  - `11.10s` `\"riser\"` during Gold #9's slow gravitational tip -> `13.85s` `\"impact\"` + `\"sub_hit\"` on floor slam!\n\n## Production Anti-Patterns\n- **Never** pivot dominoes around their center `(0, h/2, 0)` (which causes slabs to sink through the floor); always nest each slab inside a `pivotGroup` placed at `(0, 0, +thickness / 2)` so rotation around `+X` is 100% floor-flush.\n- **Never** darken the travertine studio—preserve the warm `#EDE7DD` museum gallery tone and dark `#18181B` typography throughout all 4 acts.\n- **Never** space dominoes uniformly; scale arc spacing proportionally (`prev.h * 0.61 + halfThicknesses`) so each slab physically strikes its neighbor at `~0.52 rad` tilt before settling to `~1.18 rad`.\n- **Never** omit impact feedback on Monolith #9; pair its `90°` (`Math.PI / 2`) floor slam with an expanding `#F59E0B` shockwave ring and `stage.useCamera({ shake })` micro-tremor.\n\n## Kinematics & Verification Checklist\n- Exact 9-slab exponential progression from `0.25m` Crimson Starter `#1` to `4.80m` Solid-Gold PBR Monolith `#9`.\n- Brass pendulum striker initiates contact at `t = 2.30s`; Gold Monolith `#9` impacts the travertine floor at `t = 13.85s`.\n- Verified zero text clipping and zero badge collision across both `16:9` and `9:16` viewports.\n",
+      "featured": true,
+      "featuredRank": 2,
+      "styleMd": "# The Thirtieth Domino\n\nAn ochre marble touches the first ivory slab. The camera follows the moving contact point, cuts to a rooftop as the wave approaches the city, then rises above the last stone as it strikes the sand.\n\n## Two scales\n\nThe physical chain has 22 slabs. Starting at 0.32 scene units, each slab is 1.35 times the previous height, width and thickness. The city keeps one fixed architectural scale while the chain grows.\n\nThe final title asks what a longer chain could do. With a one-centimetre first domino and a factor of 1.5, step 30 stands 0.01 × 1.5²⁹ metres tall, approximately 1.28 km. The narration introduces those assumptions before the 1.3 km title.\n\n## Motion and light\n\n- The leading bottom edge is each slab’s pivot. The front top corner reaches the next rear face after 0.71 s. Each slab can rotate freely until that face supports its weight.\n- Contact times drive the Foley and short expanding rings of sand. The last slab hits the ground with its broad face.\n- At 10.9 s the camera cuts from the traveling close-up to the city. At 15.15 s it rises to frame the final fall and the district below. The portrait camera gives the fall extra lateral clearance.\n- The shadow camera follows the active part of the chain and scales its coverage with slab height. The afternoon sun maintains its direction throughout the change in scale.\n\nEdit `count`, `growth`, `firstHeight`, `gapRatio` and `interval` together when adapting the chain. Update the separately stated extrapolation when changing the final comparison.\n",
       "hasCard": true
     },
     {
@@ -6466,14 +6494,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 51,
       "titleEn": "Creator Rise & Fall Chronicle",
       "titleZh": "网红塌房与掉粉纪实",
-      "taglineEn": "A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.",
-      "taglineZh": "暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。",
+      "taglineEn": "A brushed-gold creator award reaches its peak and fractures into eight pieces.",
+      "taglineZh": "订阅数登顶的一刻，拉丝金质创作者奖碑从内部裂成八块。",
       "palette": [
-        "#110A10",
-        "#FF405E",
-        "#F3B4AE",
-        "#FFF1DD",
-        "#786873"
+        "#0F1117",
+        "#D4AF37",
+        "#F43F5E",
+        "#F8FAFC",
+        "#64748B"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -6486,20 +6514,22 @@ window.EXPLAINER_GALLERY_DATA = {
         "观众数据调查",
         "原片剪辑比对"
       ],
-      "demoTitleEn": "The missing minute",
-      "demoTitleZh": "被剪掉的一分钟",
+      "demoTitleEn": "Four Years in Gold",
+      "demoTitleZh": "凝成金碑的四年",
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
       "tech": [
-        "Faceted creator award",
-        "Perspective post projection",
-        "Subscriber drawdown plot",
-        "Edit-splice reconstruction"
+        "Three.js ACESFilmic tone mapping",
+        "PCFSoftShadowMap soft shadows",
+        "Physical World · noir-maquette",
+        "Eight interlocking gold solids with illuminated fracture faces"
       ],
-      "styleMd": "# 51 · Creator Rise & Fall Chronicle\n\n网红塌房与掉粉纪实\n\nA faceted creator award opens the film and returns in two pieces at the end. Between those shots, the audience sees the missing minute, the viewer who found it, and the change in the channel’s numbers.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.35 s | The peak | The award turns as the subscriber counter settles at 14.2M. |\n| 3.35–6.7 s | One minute missing | A missing frame opens a gap at the edit point. |\n| 6.7–10 s | The replies | Three replies tilt into view and the front post asks for the full clip. |\n| 10–13.35 s | The drop | A luminous trace falls away from the subscriber peak. A separate annotation reports the view loss. |\n| 13.35–16.7 s | Before the cut | The restored minute fills the gap and the playhead crosses it. |\n| 16.7–20 s | What cost the channel | The award splits beneath the editorial finding. |\n\n## Art direction and reuse\n\nUse obsidian for filmed material, crimson for edits and losses, and pale metal for the award. The reply stack uses a yawed face so the text moves with the card. In portrait, the edit index grows into a second strip beneath the image.\n\nUpdate `subscriberTrend` independently of the views annotation. Edit both `splice` states together so the restored frame answers the gap introduced earlier.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `editorial_pulse` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
+      "featured": true,
+      "featuredRank": 9,
+      "styleMd": "# Four Years in Gold\n\nA gold creator award stands above a stepped basalt plinth. A triangular aperture cuts through its centre. Two long gallery reflectors travel across the brushed metal as the camera approaches. The subscriber figures belong to a fictional channel.\n\n| Time | What to watch |\n| --- | --- |\n| 0–4 s | A single subscriber number climbs beside the intact award. |\n| 4–8 s | The camera moves closer as the count reaches 14.2M. The lettering begins to fade. |\n| 8–12 s | At 8.5 seconds, eight interlocking solids part around the aperture. The exposed fracture faces burn crimson as each piece turns. |\n| 12–16 s | The camera pulls back. The loss of 4.2M appears beside the suspended pieces. |\n| 16–20 s | The pieces drift apart and their shadows separate on the plinth. |\n\nEach fragment uses the same samples as its neighbour along their common seam. The continuous face grain follows the original unbroken casting. To change the break, edit the eight sector directions and the intermediate offsets in `jogs`. Keep the first and last sector directions one revolution apart.\n\nThe release and the slow drift are evaluated from the fracture time on every seek. Portrait centres the award below the finding. Landscape keeps the sculpture to the right throughout the approach.\n\n[Demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
     },
     {
@@ -6686,14 +6716,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 56,
       "titleEn": "3D Architectural Crime Reconstruction",
       "titleZh": "Fern 风三维案件空间还原",
-      "taglineEn": "A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.",
-      "taglineZh": "用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。",
+      "taglineEn": "A camera scans a plaster vault. A red threshold beam catches the witness in its blind spot.",
+      "taglineZh": "摄像头扫过石膏金库模型，门槛上的红色光束记录下监控盲区里的一次穿行。",
       "palette": [
-        "#101820",
-        "#596C78",
-        "#62E9F6",
-        "#F39878",
-        "#E6EBDF"
+        "#0F1117",
+        "#E2E8F0",
+        "#F43F5E",
+        "#38BDF8",
+        "#F8FAFC"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -6714,12 +6744,14 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Three.js cutaway architecture",
-        "Articulated witness figure",
-        "Clock registration",
-        "Isometric-to-hallway orbit"
+        "Three.js ACESFilmic tone mapping",
+        "PCFSoftShadowMap soft shadows",
+        "Physical World · noir-maquette",
+        "Articulated witness, hinged vault door and sweeping CCTV optics"
       ],
-      "styleMd": "# 56 · 3D Architectural Crime Reconstruction\n\nFern 风三维案件空间还原\n\n## Visual direction\n\nThe case is fictional. A lobby camera clock leads the beam log by seven seconds. Tag the same crossing on both instruments, then show the offset disappearing. The vault geometry stays recognizable across the five lens positions.\n\n## Twenty-second shot score\n\n- 00–04 · Open above the missing roof. Track the figure from the threshold toward the desks.\n- 04–08 · Slide alongside the partition. The cyan shoeprints accumulate behind the walker.\n- 08–12 · Meet the crossing at beam height. Latch both clock readings to the same physical event.\n- 12–16 · Look down on the doorway. Subtract seven seconds from the camera record.\n- 16–20 · Pull back and hold the paired records in register.\n\n## Adapting the template\n\nEdit the floor plan and `route` together. The gate sits at the central waypoint. Keep beam red, person cyan, and architecture neutral. Use the lower instrument strip for clock state and keep the dotted trace in the world plane.\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `docu_drone`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "featured": true,
+      "featuredRank": 7,
+      "styleMd": "# Seven Seconds in Room B\n\nA seven-second crossing takes place between a swivelling CCTV camera and the next room. The cutaway shows what each instrument can see. The case and timings are fictional.\n\n| Time | What to watch |\n| --- | --- |\n| 0–5 s | A high three-quarter view establishes the corridor, the closed vault door and the sweep across the deposit drawers. |\n| 5–10 s | The door opens. The lens moves toward the threshold as the witness walks along the corridor. |\n| 10–15 s | The witness crosses the crimson beam. The blue pool of camera coverage continues moving across the tiles beyond the witness. |\n| 15–20 s | The camera pulls back. The seven-second finding returns beside the complete floor plan. |\n\nThe warm raking key gives the plaster jamb and lintel separate shadows. The steel wheel appears on both sides of the door. The tile joints, lock barrels and desk lamp give the figure a readable scale.\n\nWhen changing the plan, move the witness path, door jambs and beam together. The CCTV body, conical volume and pool share the same aim point in `sweep`. Leave visible space between the camera footprint and the crossing. Portrait uses a more frontal approach to the doorway and a wider establishing distance.\n\n[Demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
     },
     {
@@ -6773,15 +6805,15 @@ window.EXPLAINER_GALLERY_DATA = {
       "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 58,
       "titleEn": "3D Million vs Billion Skyscraper Scale",
-      "titleZh": "百万到万亿三维财富高塔对比",
-      "taglineEn": "A survey crane follows four bullion monuments from a single cube into the clouds.",
-      "taglineZh": "测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。",
+      "titleZh": "百万与十亿美元的三维尺度",
+      "taglineEn": "A paper chart tears open onto a sunlit plaza. Four monuments put a million and a billion dollars on the same scale.",
+      "taglineZh": "纸页裂开后，镜头从广场上的百万美元金块一路升至穿云的十亿美元高塔。",
       "palette": [
-        "#172835",
-        "#529C9F",
-        "#E8B653",
-        "#DCE7E2",
-        "#FAEDC4"
+        "#DCEAF7",
+        "#1E4E8C",
+        "#FFFFFF",
+        "#D4AF37",
+        "#0F172A"
       ],
       "bgm": "bento_warm",
       "bestForEn": [
@@ -6802,12 +6834,14 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Volume-preserving bullion models",
-        "Three.js survey crane",
-        "Projected roof leaders",
-        "Procedural cloud banks"
+        "Three.js ACESFilmic tone mapping",
+        "PCF Soft Shadows",
+        "Physical World · stratosphere-noon",
+        "Volume-preserving architecture and ray-marched clouds"
       ],
-      "styleMd": "# 58 · 3D Million vs Billion Skyscraper Scale\n\n百万到万亿三维财富高塔对比\n\n## Visual direction\n\nUse one model cube for $100,000 and the same volume scale throughout. The four amounts occupy 1, 10, 1,000 and 10,000 cubic model units. Widths and depths vary, so the height marker measures the model, not the value ratio. The printed earning time assumes one dollar per second, continuously.\n\n## Twenty-second shot score\n\n- 00–04 · Orbit the single cube at loading-bay height.\n- 04–08 · Pass the van-sized stack and its nearby delivery van.\n- 08–12 · Crane to the roof of the $100 million block.\n- 12–16 · Rise alongside the billion-dollar tower through cloud bands.\n- 16–20 · Pull clear of the roof. The elapsed earning time resolves in years.\n\n## Adapting the template\n\nSet each model’s footprint and amount in `lots`. Its height follows from their quotient. The roof reticle is projected through the active camera, with the leader terminating at a fixed safe-area readout. The skyline is an illustration of value, and its blocks are symbolic.\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `bento_warm`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "featured": true,
+      "featuredRank": 1,
+      "styleMd": "# A Billion Dollars, One Second at a Time\n\nA red line leaves a finance committee slide. The torn paper reveals a person standing beside one gold cube. Follow the same avenue past the larger bullion lots and up the ribbed ceramic face of the billion-dollar tower.\n\n| Time | Camera and action |\n| --- | --- |\n| 0–2.6 s | Draw the chart, extend its terminal tangent above the paper, and open the tear from 1.4 to 2.6 s. |\n| 2.6–8.2 s | Hold at the observer’s eye level, then dolly past the million-dollar cube and the ten-million-dollar block. |\n| 8.2–12.4 s | Rise to the hundred-million-dollar roof. The neighboring tower continues beyond the frame. |\n| 12.4–16.5 s | Travel between cloud banks along the billion-dollar façade. |\n| 16.5–20 s | Clear the gold crown and hold the time comparison in the open sky. |\n\n## Model and camera\n\nOne cubic scene unit represents $1 million. The four architectural envelopes occupy 1, 10, 100 and 1,000 cubic units. The last three setbacks share the 1,000-unit budget. Decorative fins, plinths and the spire sit outside that calculation. At one dollar per second, a million takes 11.57 days and a billion takes 31.69 years using a 365.25-day year. The on-screen wording follows the short comparison in the brief.\n\nThe `shots` array sets both the crane path and the point of interest. Portrait pulls back at pavement level and places the spire below the final headline. Each cloud bank has a finite depth and samples the same density field along the viewing ray and toward the sun. The preview accepts `?hud=1` for playback controls and `?nocap=1` to hide narration cues.\n",
       "hasCard": true
     },
     {
@@ -6906,14 +6940,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 61,
       "titleEn": "Surface Retail vs Hidden Profit Iceberg",
       "titleZh": "商业巨头水下暴利冰山",
-      "taglineEn": "Follow a paper burger wrapper below the waterline into a crystalline franchise estate.",
-      "taglineZh": "从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。",
+      "taglineEn": "Dive beneath a paper burger stand at sunset to discover an estate carved in ice.",
+      "taglineZh": "从夕阳下的纸折汉堡摊潜入海底，冰晶深处藏着庞大的地产生意。",
       "palette": [
-        "#081E32",
-        "#56E5E2",
-        "#FEAD58",
-        "#E7FAF5",
-        "#226588"
+        "#1A162B",
+        "#D97736",
+        "#38BDF8",
+        "#FAF8F5",
+        "#071224"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -6934,12 +6968,14 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Faceted ice cross-section",
-        "Waterline tracking shot",
-        "Isometric parcel survey",
-        "Bathymetric caustics"
+        "Three.js ACESFilmic tone mapping",
+        "PCF soft shadows",
+        "Physical World · sunset-ocean",
+        "Displaced water and volumetric caustic shafts"
       ],
-      "styleMd": "# 61 · Surface Retail vs Hidden Profit Iceberg\n\nFollow a paper burger wrapper below the waterline into a crystalline franchise estate.\n\n## Art direction\n\nThe arc of the film follows depth. A small amber burger is the only warm object on the crest. Below it, cyan seams conduct the eye through a web of icy parcels. Keep the scale of the burger constant relative to the crest when widening for the last shot. Palette runs from #081E32 through #56E5E2, #FEAD58, #E7FAF5, #226588. Display figures use Georgia, serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.35 | At the counter | A burger wrapper catches the last light on a narrow ridge above the waves. |\n| 3.35–6.7 | Below the till | The camera drops through foam past a sounding line as the underside enters the frame. |\n| 6.7–10.02 | Beneath the store | Facets light up in succession around the buried parcel network. |\n| 10.02–13.36 | The lease | An exploded property model separates the storefront from the deed underneath. |\n| 13.36–16.68 | The contract | Two separate streams leave the same restaurant and meet at the collection point. |\n| 16.68–20 | Above and below | The camera widens until the tiny tip and the illuminated submerged estate share a frame. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The docu_drone bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nThe lease and contract shots show McDonald’s actual FY2024 franchised-restaurant revenues of $10.017 billion from rents and $5.606 billion from royalties, rounded to two decimal places on screen. These two shots use the source year and revenue category in their caption strip.\n\nThe 12/88 split assigns shares of a fictional profit pool. “Burger margin” names its restaurant contribution. Use consistent profit denominators when replacing the two shares. The lease and royalty streams reflect conventional franchise arrangements described on printed page 54 of the [McDonald’s 2024 annual report](https://corporate.mcdonalds.com/content/dam/sites/corp/nfl/pdf/McD%20-%202024%20Annual%20Report%20to%20Shareholders.pdf).\n",
+      "featured": true,
+      "featuredRank": 5,
+      "styleMd": "# 61 · Surface Retail vs Hidden Profit Iceberg\n\nA folded burger wrapper holds a striped counter and a bun-shaped sign. The silhouette sits just above the sunset reflection. Its submerged foundation extends fifteen stand heights down to an off-centre crystal keel.\n\n| Time | Action |\n| --- | --- |\n| 0–5 s | The lens sits just above the swell. The counter bobs under “18% / Retail Burgers.” |\n| 5–10 s | The lens crosses the moving surface at 5.5 seconds. The amber sky gives way to indigo water as the camera tracks the first ice shelf. |\n| 10–15 s | A pullback reveals a colonnade frozen into the front shelf and shafts of light behind the crystalline mass. “82% / Real Estate & Rent” names the buried business. |\n| 15–20 s | The full keel comes into view. The figure returns with “The real empire sits below the waterline.” |\n\nThe 18/82 split is an illustrative business model. Both shares must use the same denominator when adapting the story to company data.\n\nThe `sunset-ocean` world uses one wave function for the surface mesh, boat pitch and lens immersion. The sunset disc and its reflection share an angular light direction. Caustics move over the ice in world space while a bounded volume carries shafts of light behind it. For portrait, change camera distance and aim together to preserve the keel and both shoulders.\n",
       "hasCard": true
     },
     {
@@ -7126,14 +7162,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 66,
       "titleEn": "Dark Topographic Spotlight Map",
       "titleZh": "聚光灯暗黑地缘故事地图",
-      "taglineEn": "A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.",
-      "taglineZh": "聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。",
+      "taglineEn": "A freight train threads a gold rail between snow-dusted ridges, from one sea to the other.",
+      "taglineZh": "货列沿金色轨道穿过覆雪山脊之间的隘口，连通两片海。",
       "palette": [
-        "#101921",
-        "#C5F07B",
-        "#F5BD76",
-        "#E3EBDF",
-        "#668F98"
+        "#0F1117",
+        "#D6CFC2",
+        "#F59E0B",
+        "#38BDF8",
+        "#F8FAFC"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -7154,12 +7190,14 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Oblique relief projection",
-        "Isoline terrain",
-        "Tracking spotlight",
-        "Freight trajectories"
+        "Three.js ACESFilmic tone mapping",
+        "PCFSoftShadowMap soft shadows",
+        "Physical World · noir-maquette",
+        "Noise-displaced Alpine relief, tracking spotlight and spline railway"
       ],
-      "styleMd": "# 66 · Dark Topographic Spotlight Map / 聚光灯暗黑地缘故事地图\n\nA shaded relief strip follows cargo from Rotterdam to Basel, across the Alps, and down to Genoa. The camera always returns to the same borders. This lets the viewer recognize the route as the altitude and scale change.\n\n## Shot sheet\n\n| Time | Framing | Visible evidence |\n| --- | --- | --- |\n| 0–3.5 s | Oblique continental overview | Two light trails link a river delta and a Mediterranean port. |\n| 3.5–6.8 s | Delta close-up | The northern leg draws inland from Rotterdam. |\n| 6.8–10.2 s | Basel transfer | The light catches the point where green river traffic meets amber rail traffic. |\n| 10.2–13.5 s | Alpine relief | Lifted isolines cross the rail trajectory at the pass. |\n| 13.5–16.8 s | Genoa approach | The amber track terminates on the Ligurian coast. |\n| 16.8–20 s | Pull back to both seas | The GDP pill prices the illustrative catchment. |\n\n## Map and assumptions\n\nThe simplified borders, city coordinates, and compass orientation stay fixed in geographic space. The example uses modeled route lengths of 820 and 530 km and an illustrative catchment GDP of $84B. Asterisks identify modeled values. Replace those values with sourced figures for a factual episode.\n\n## Art direction and adaptation\n\nObsidian water, mineral-green contours, and a warm second transport mode keep the transfer visible at small sizes. The crosshairs follow the plate while the title and distance pill stay on the stage. Portrait gives the atlas extra vertical depth and centers the pill. Landscape uses a wide engraved strip and a left-aligned legend.\n\nEdit `COUNTRIES`, `RIVER`, `RAIL`, and `SHOT_DATA` together when moving the corridor. Store fixes in longitude and latitude. The projector converts the same points into both layouts. `docu_drone` supports the survey, with a shutter at the ports and a low impact at the mountain crossing.\n",
+      "featured": true,
+      "featuredRank": 8,
+      "styleMd": "# The Port Behind the Mountains\n\nA moving survey light follows a single freight train across a cast Alpine relief. Dark water fills the valley and the coastal basins at the ends of the table. The ports, landform and 1,320 km distance form an illustrative corridor.\n\n| Time | What to watch |\n| --- | --- |\n| 0–5 s | An oblique view sets the distance between two harbour cranes. |\n| 5–10 s | The camera descends toward the train as the gold rail advances along a river terrace. |\n| 10–15 s | Snow, engraved contours and mountain shadows reveal the narrow crossing. The warm lamp follows the moving consist. |\n| 15–20 s | The last wagons approach the far quay. The full rail remains lit as the camera pulls back to both seas. |\n\n`relief` sets the elevation of the land, the exposed slab edges, the trees and the rail bed. `river` sets the channel centre. To relocate the pass, adjust those functions and the summit coordinates before moving the quays. The waterline stays horizontal across the entire casting.\n\nPortrait turns the table along the vertical frame. Landscape looks across the long edge. The same spline controls the growing rail and the four freight vehicles in both views.\n\n[Demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
     },
     {
@@ -7258,40 +7296,42 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 69,
       "titleEn": "Death by 12 Subscriptions",
       "titleZh": "隐形订阅漏斗账单拆解",
-      "taglineEn": "Eight brass valves drain one household tank, then the same cash is diverted into ten years of deposits.",
-      "taglineZh": "八个微型阀门悄悄抽走家庭收入，再把同额续费导入十年复利实验。",
+      "taglineEn": "Twelve red handwheels bleed a cobalt reservoir onto a gallery floor, one subscription at a time.",
+      "taglineZh": "十二个红色阀轮逐一开启，钴蓝色液体流出玻璃罐，在展厅地面留下十二处积水。",
       "palette": [
-        "#10272A",
-        "#6DE0CD",
-        "#FFA377",
-        "#F1F2DA",
-        "#839CAA"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#0284C7",
+        "#E11D48",
+        "#14161C"
       ],
       "bgm": "bento_warm",
       "bestForEn": [
         "Household cash-flow stories",
         "Auto-renewal audits",
-        "Compounding illustrations"
+        "Annual subscription costs"
       ],
       "bestForZh": [
         "家庭现金流故事",
         "自动续费盘点",
-        "复利情境演示"
+        "年度订阅开支"
       ],
-      "demoTitleEn": "Who Opened the Eighth Valve?",
-      "demoTitleZh": "谁打开了第八个阀门？",
+      "demoTitleEn": "Twelve Tiny Valves",
+      "demoTitleZh": "十二个小阀门",
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
       "tech": [
-        "Refracted liquid surface",
-        "Eight metered valves",
-        "Billed-seat ledger",
-        "Compound deposit trace"
+        "Three.js ACESFilmic tone mapping",
+        "PCF Soft Shadows",
+        "Physical World · gallery-daylight",
+        "Refractive glass, metered drainage and ballistic fluid streams"
       ],
-      "styleMd": "# 69 · Death by 12 Subscriptions / 隐形订阅漏斗账单拆解\n\nA glass cylinder holds a household's $6,000 annual discretionary budget. The surface falls as category valves open. Each brass wheel represents a category, and one category can hold multiple plans or paid seats.\n\n| Valve | Monthly rate per seat | Plans | Seats |\n| --- | ---: | ---: | ---: |\n| Music | $9.99 | 1 | 1 |\n| Storage | $14.99 | 1 | 1 |\n| Video | $19.99 | 1 | 1 |\n| Fitness | $21.99 | 2 | 2 |\n| Learning | $23.95 | 2 | 4 |\n| Software | $24.99 | 2 | 3 |\n| Games | $27.99 | 2 | 4 |\n| News | $29.99 | 1 | 1 |\n\n## Choreography\n\nAt 0 s, one droplet introduces the first renewal. At 3.4 s, the camera moves toward the manifold as eight valves open in sequence. At 6.8 s the seat ledger explains the contract count. At 10.2 s the reservoir settles at the remaining annual budget. At 13.6 s the film switches to deposits. At 16.8 s the stacked columns finish out the decade.\n\n## Cash model\n\nThe household pays $401.67 each month or $4,820.04 per year. The annual callout rounds to whole dollars. The hypothetical comparison deposits the full $4,820.04 at each year-end, starting from zero, with a constant 10% annual return. Each completed year multiplies the prior balance by 1.10 and adds the deposit. The final balance rounds to $76,819, including $48,200 of contributions. The model excludes fees and taxes.\n\n## Recutting\n\nEdit `VALVES` in integer cents and keep the plan and seat counts in the register copy in sync. `allowance` sets the height of the original income reservoir. The graph scales to the computed tenth-year balance. Landscape uses side-by-side figures and plumbing, while portrait stacks the pipeline above the bill. Use the first drip as a Foley marker and the final chime as the tenth deposit.\n",
+      "featured": true,
+      "featuredRank": 3,
+      "styleMd": "# Twelve Tiny Valves\n\nA glass reservoir on a limestone plinth drains through twelve brass taps. Each crimson handwheel opens one port. Cobalt water reaches the gallery floor on a ballistic arc and spreads where it lands.\n\n| Time | Camera and action |\n| --- | --- |\n| 0–4.8 s | Establish the full vessel. The first valve turns and a puddle forms below its outlet. |\n| 4.8–9 s | Move close to the manifold. The rounded brass collars, threaded stems and three-spoke wheels reveal how the water escapes. |\n| 9–14.4 s | Look down across the falling waterline and growing pools. |\n| 14.4–20 s | Pull back to the gallery floor as the last valve opens. The annual cost appears beside the installation in landscape and above it in portrait. |\n\n## Drainage model\n\nThe twelve valves begin opening 1.36 s apart. Each takes 0.65 s to open. The integral of its aperture determines its share of water removed. Total discharge lowers the tank from 95% at 0 s to 18% at 20 s. Stream reach shortens with the liquid head. Each puddle starts after the stream’s flight time and grows with the volume arriving at that outlet.\n\nThe financial example totals $390 per month, or $4,680 per year. The tank percentages describe the installation’s water volume. Edit `openAt`, `openingTime` and `waterFraction` to recut the drain, and update the headline and narration together when changing the bill.\n\nThe glass reflects a defined set of gallery windows. Solid hardware, liquid, and the grazing edges of the glass contribute different densities to the sun shadow. The overhead mullions stand above the camera path in both aspect ratios.\n",
       "hasCard": true
     },
     {
@@ -7566,16 +7606,16 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 76,
       "titleEn": "Autonomous Content & Lead Pipeline",
       "titleZh": "全自动 AI 工作流引擎",
-      "taglineEn": "Follow a single brief through a five-station publishing machine.",
-      "taglineZh": "追踪一条选题信号穿过五个自动发布工位。",
+      "taglineEn": "Slate marbles pass through three brass gates and a glass prism. A stream of gold takes over the flywheel.",
+      "taglineZh": "石墨色弹珠穿过三道黄铜环与玻璃棱镜，化为一串金珠，带动飞轮。",
       "palette": [
-        "#071B24",
-        "#5DF5C2",
-        "#FFB65C",
-        "#3D8996",
-        "#EEFFF8"
+        "#F2EFE9",
+        "#D4AF37",
+        "#2563EB",
+        "#18181B",
+        "#DDD7CC"
       ],
-      "bgm": "cyber_grid",
+      "bgm": "editorial_pulse",
       "bestForEn": [
         "Publishing automation",
         "Lead generation demos",
@@ -7586,20 +7626,22 @@ window.EXPLAINER_GALLERY_DATA = {
         "线索收集演示",
         "智能体工作流拆解"
       ],
-      "demoTitleEn": "Night Shift · One signal to a scheduled post",
-      "demoTitleZh": "夜班控制室 · 从信号到定时发布",
+      "demoTitleEn": "Compound Motion",
+      "demoTitleZh": "复利机器",
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
       "tech": [
-        "Circuit routing",
-        "Packet telemetry",
-        "Waveform synthesis",
-        "Print registration"
+        "Three.js ACESFilmic tone mapping",
+        "PCFSoftShadowMap soft shadows",
+        "Physical World · sunlit-concrete",
+        "Brushed brass and refractive glass"
       ],
-      "styleMd": "# 76 · Autonomous Content & Lead Pipeline\n\n全自动 AI 工作流引擎 · AI 工作流与科技横评\n\nThe film follows a single brief around a night-shift publishing desk. Mint traces show the signal path. Amber identifies the package that currently owns the brief. The five pads, clipped package corners and amber probe recur under each instrument, so a close-up always has a place on the board.\n\n| Time | Instrument | Handoff |\n| --- | --- | --- |\n| 0.00–3.33 | A rotating radar sweep picks out one bright return. | The trend scraper emits a topic. |\n| 3.33–6.67 | A write head traverses six uneven lines. | Claude Script commits the draft. |\n| 6.67–10.00 | A playhead crosses a seeded voice envelope. | Neural Voice returns the track. |\n| 10.00–13.33 | An exposed frame resolves atop the render stack. | Code Video assembles the cut. |\n| 13.33–16.67 | A clock locks and pulses the downstream socket. | Scheduled Post attaches the signup link. |\n| 16.67–20.00 | The view opens onto the five-row execution log. | The 24/7 dashboard shows each completed stage and its latency. |\n\n## Recutting the workflow\n\nEdit `STATIONS` to change step names, outputs and measured latencies. The timer climbs during each shot and holds its terminal value before the handoff. The execution log reads the same records. The demonstration uses illustrative stage timings. The millisecond readouts refer to individual stages, while screen time is a slowed-down explanation of each stage.\n\nOn a wide frame the instrument sits left of the readout and miniature bus. The vertical frame places the bus beneath the timer. Keep the bus in the telemetry aperture so all five pads remain visible. `CAPTIONS` supplies the four spoken lines, while `EVENTS` places Foley on the write, render and commit beats over `cyber_grid`.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
+      "featured": true,
+      "featuredRank": 10,
+      "styleMd": "# Compound Motion\n\nA four-shot study of an automatic marble machine in raking sunlight. A graphite marble is large enough to follow through three indexed brass rings. The prism hides the change of scale. Smaller gold beads arrive in quick succession at the tangent of the flywheel.\n\n| Time | Camera and action |\n| --- | --- |\n| 0–5 s | A three-quarter view establishes the fall of the rails across the travertine table. “One input.” |\n| 5–10 s | Look down the feed. Blue sectors mark the rotation of the three sorting rings. “Sort.” |\n| 10–15 s | Hold on the prism, the denser gold stream, and the open casting of the wheel. |\n| 15–20 s | Pull out to the machine under load. “80×” sits above the line “Build the machine once. Let the loop compound.” |\n\nThe rail pitch determines its tangency with the rim. Gold bead positions and wheel rotation share one distance function. Adjust the speed there to keep the output and flywheel synchronized. The 80× label is illustrative launch copy.\n\nThe portrait shots look along the rail. Preserve the view through the first ring and leave the sky above the final shot clear for the lockup.\n",
       "hasCard": true
     },
     {
@@ -7874,14 +7916,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 83,
       "titleEn": "Your Life in 4,000 Weeks Grid",
       "titleZh": "人生只有 4000 周视觉冲击格",
-      "taglineEn": "An 80-by-50 calendar turns a lifetime budget into one week you can choose.",
-      "taglineZh": "80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。",
+      "taglineEn": "A gallery wave carries 4,000 paper tiles. Week 1,560 rises into the light.",
+      "taglineZh": "四千块纸砖卷起一道浪，第 1560 周从纸面升起，落下一道金色方块的影子。",
       "palette": [
-        "#10141F",
-        "#57AEFF",
-        "#8392AA",
-        "#FF455F",
-        "#FFCC59"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#E11D48",
+        "#D97706",
+        "#14161C"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -7902,12 +7944,14 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "4,000-cell raster",
-        "Cohort sweep",
-        "Optical cell magnification",
-        "Ordinal focus tracking"
+        "Three.js ACESFilmic tone mapping",
+        "PCF soft shadows",
+        "Physical World · gallery-daylight",
+        "4,000 instanced week tiles on a curved sheet"
       ],
-      "styleMd": "# 83 · Your Life in 4,000 Weeks Grid\n\nA calendar essay photographed first at arm’s length and finally close enough to see seven days inside one square.\n\n## Twenty-second cut\n\nThe complete calendar resolves first. Blue marks youth, slate accumulates for work and sleep, crimson fills screen time, and gold reveals the unassigned balance. The closing lens locks on the 3,719th square.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | 4,000 weeks. | 80 COLUMNS   ×   50 ROWS |\n| 4–8 s | Youth. | YEARS SPENT GROWING UP |\n| 8–12 s | Work & sleep. | WEEKS EQUIVALENT   /   WORK + REST |\n| 12–16 s | Screen time. | WEEKS EQUIVALENT   /   SCREENS |\n| 16–20 s | Choose a week. | ONE GOLD SQUARE   /   SEVEN DAYS |\n\n## Adapting the film\n\n`COLS` and `ROWS` specify 80 columns and 50 rows. `BANDS` uses zero-based starting ordinals and whole rows. The demo partitions 4,000 weeks into 960, 2,240, 480 and 320. `FOCUS` selects a week inside the gold band.\n\nThe allocation is an illustrative lifetime budget. Work, sleep and screen use are time equivalents placed in contiguous bands for counting. Use mutually exclusive allocations when adapting the numbers and adjust the readouts with them.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `editorial_pulse` as the music bed.\n",
+      "featured": true,
+      "featuredRank": 6,
+      "styleMd": "# 83 · Your Life in 4,000 Weeks\n\nA printed productivity handout tears down the middle. Through the opening, a sheet of small ivory tiles curls up into a gallery skylight. At close range the viewer can see the paper grain, bevels and shadow beneath one week.\n\n| Time | Action |\n| --- | --- |\n| 0–2.5 s | “5 Productivity Hacks” fills the frame. At 1.3 seconds the two printed halves begin to separate. |\n| 2.5–5 s | The entire architectural wave appears beneath “4,000.” The open side of the curl shows the thickness of the sheet. |\n| 5–10.7 s | A ripple travels along the rows, leaving the first 1,559 weeks matte crimson. Future weeks remain warm ivory. |\n| 10–15.3 s | The camera glides toward the end of the lived weeks. The next tile rises, thickens into a cube and takes on a gold finish. |\n| 15.3–20 s | The camera settles close enough to see the gap beneath Week #1,560 and its cast shadow. |\n\nThe calendar has 80 columns and 50 rows. The visible ordinal is one-based. Week #1,560 is the fortieth tile in the twentieth row. All 4,000 pieces, including the gold cube, belong to a single instanced mesh. The tall edge curls toward the lens. Each tile follows its own tangent frame so its base meets the underlying paper.\n\nUse the `gallery-daylight` key for the cube’s shadow. Keep the range of the macro move tied to the chosen tile’s position when changing the ordinal.\n",
       "hasCard": true
     },
     {
@@ -8050,14 +8094,14 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 87,
       "titleEn": "The 80/20 Asymmetric Fulcrum",
       "titleZh": "二八定律非对称杠杆模型",
-      "taglineEn": "Ten input slugs enter a brass lever and two carry most of the return.",
-      "taglineZh": "十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。",
+      "taglineEn": "Four weights barely tip a short beam. One gold sphere lifts a basalt boulder.",
+      "taglineZh": "四枚灰砝码压不动短杆，一颗金球沿长臂滚动，将玄武岩巨石托起。",
       "palette": [
-        "#181B1A",
-        "#E0A94D",
-        "#83BAAD",
-        "#F27D4B",
-        "#FAF0D9"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#DC2626",
+        "#D4AF37",
+        "#18181B"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -8070,20 +8114,22 @@ window.EXPLAINER_GALLERY_DATA = {
         "个人经营时间审计",
         "商业书籍精读"
       ],
-      "demoTitleEn": "Two clients move the beam",
-      "demoTitleZh": "两个客户撬动整根横梁",
+      "demoTitleEn": "Move the fulcrum, not the effort.",
+      "demoTitleZh": "移动支点，让巨石升起。",
       "tech": [
-        "Rigid-body beam rig",
-        "Engraved brass hardware",
-        "Packet conduits",
-        "Revenue tally"
+        "Three.js ACESFilmic tone mapping",
+        "PCF soft shadows",
+        "Physical World · sunlit-concrete",
+        "4:1 pivot rig and graded brass rails"
       ],
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
-      "styleMd": "# 87 · The 80/20 Asymmetric Fulcrum\n\n二八定律非对称杠杆模型\n\nA brass test bench turns the Pareto heuristic into a ten-client example. Ten collets identify the clients. Two brass ingots on a long arm counter eight on a short arm. The lower ruler counts ten equal shares of revenue.\n\n## The 20-second cut\n\n| Time | On screen |\n| --- | --- |\n| 0–4 s | Ten clients enter the feed. Eight weights settle on the short-arm tray. |\n| 4–8 s | Eight minor streams jitter below the manifold. Their clients account for $2,000 in total. |\n| 8–12 s | Two amber channels connect directly to the effort pin. These clients account for $8,000. |\n| 12–16 s | The short arm rises as the two brass ingots descend. The weighted beam settles after a damped rebound. |\n| 16–20 s | A booking bracket closes over the priority pair. Eight of the ten revenue segments stay lit. |\n\n## Adapting the story\n\nThe example totals $10,000. For another split, revise the counts, dollar totals, segment fill and the ending narration together. `LONG_ARM` and `SHORT_ARM` set the lever geometry. `pinPosition()` drives the cable ends and hanging trays from the same angle.\n\n## Framing and sound\n\nRead the split at the manifold, then follow the moving beam. In portrait the machine sits below the copy. The impact lands at the rebound, with a chime on the booking decision. The music preset is `kinetic_drums`.\n",
+      "featured": true,
+      "featuredRank": 4,
+      "styleMd": "# 87 · The 80/20 Asymmetric Fulcrum\n\nA basalt boulder rests on the short end of a brushed-brass beam. From across the concrete room, the red prism, black stone and gold sphere should read as three distinct silhouettes.\n\n| Time | Action |\n| --- | --- |\n| 0–5 s | Four grey weights land in succession on the rear test bench. Each short lever gives a small kick and settles. |\n| 5–10 s | The camera clears the bench and finds the crimson bearing. A gold sphere leaves the top of two sloping brass rails. |\n| 10–15 s | As the sphere travels outboard, the long arm descends. Daylight appears between the basalt saddle and the fixed concrete block. |\n| 15–20 s | The beam settles and the camera holds the full span. “80 / 20” and its single line of copy enter over the wall. |\n\nThe pivot divides the beam into arms of 2.4 and 9.6 scene units. The rails, saddle, boulder and sphere share the rotating beam’s local coordinates. The witness block stays on the floor. The lift illustrates leverage through a choreographed motion curve. When changing the span, check the downhill rail grade, sphere contact and floor clearance at both ends of the shot.\n\nThe `sunlit-concrete` key light passes through overhead fins. Preserve their diagonal shadows when moving the camera. The portrait camera looks obliquely along the beam to keep its full length in frame.\n",
       "hasCard": true
     },
     {
@@ -8490,16 +8536,16 @@ window.EXPLAINER_GALLERY_DATA = {
       "order": 97,
       "titleEn": "Editorial Serif × Liquid Glass Manifesto",
       "titleZh": "液态毛玻璃与衬线宣言大片",
-      "taglineEn": "A glassblower’s five studies in light, from a molten gather to an almost invisible rim.",
-      "taglineZh": "跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。",
+      "taglineEn": "Three turning optics bring a suspended pair of crimson and cobalt spheres into and out of focus.",
+      "taglineZh": "三枚旋转的光学镜片映照悬挂的绯红与钴蓝双球，时而相合，时而分离。",
       "palette": [
-        "#141521",
-        "#A9DCD9",
-        "#E9B8A6",
-        "#8689CA",
-        "#FCF4E9"
+        "#FBF9F5",
+        "#14161C",
+        "#E11D48",
+        "#93C5FD",
+        "#5A5E6B"
       ],
-      "bgm": "editorial_pulse",
+      "bgm": "minimal_pad",
       "bestForEn": [
         "Design manifestos",
         "Luxury object reveals",
@@ -8510,20 +8556,22 @@ window.EXPLAINER_GALLERY_DATA = {
         "精品器物揭幕",
         "材料工艺随笔"
       ],
-      "demoTitleEn": "Aperture • Notes on blowing glass",
-      "demoTitleZh": "Aperture 吹制玻璃手记",
+      "demoTitleEn": "Clarity · An Optical Mobile",
+      "demoTitleZh": "清晰 · 光学动态雕塑",
       "duration": 20,
       "supports": [
         "16:9",
         "9:16"
       ],
       "tech": [
-        "GLSL aurora silk",
-        "Projected glass profiles",
-        "Specular capsules",
-        "Italic editorial type"
+        "Three.js ACESFilmic tone mapping",
+        "PCFSoftShadowMap soft shadows",
+        "Physical World · gallery-daylight",
+        "Lathed transmission optics"
       ],
-      "styleMd": "# Aperture · Notes on blowing glass\n\nA short workshop manifesto follows one gather of glass into a finished drinking vessel. The counterpoint is typographic. A single italic verb names the gesture while the upright sans line identifies what to watch.\n\n## Five studies\n\n| Seconds | Gesture | Optics |\n| --- | --- | --- |\n| 0–4 | Gather | A warm, solid gather hangs from the pipe on the diagonal. |\n| 4–8 | Breathe | The center swells as the camera pitches toward the bubble. |\n| 8–12 | Turn | Section rings reveal the rotating wall of the bowl. |\n| 12–16 | Draw | The mouth flares. A high viewing angle exposes the inner rim. |\n| 16–20 | Afterlight | The finished vessel stands upright. A highlight travels around the lip. |\n\n## Material and typography\n\nThe `SILK` fragment shader layers five warped bands with separate face and rim lighting. Celadon and lavender wrap toward a peach grazing light. The overlay carries a projected vessel, two curved softbox reflections and fine surface striations. Keep the meridian lines faint enough for the rim to read first.\n\nSet the verbs in local Georgia Italic with generous side bearings. Each numbered capsule uses a translucent cool tint. In portrait, the vessel sits below the verb and process note. The `editorial_pulse` bed, four softly set captions and a single late chime leave the optical changes audible.\n\n## Adapt the study\n\nChange `studies` for framing and copy. Shape each vessel with `silhouette()`, where the profile coordinate runs from base to mouth. Use `vesselRig()` for the projection and `renderSilk()` for the backdrop uniforms. Inspect the open rim against the brightest part of the silk when substituting another palette.\n",
+      "featured": true,
+      "featuredRank": 11,
+      "styleMd": "# Clarity · An Optical Mobile\n\nTwo lacquered counterweights hang from a sprung cantilever. In front of them, a convex disc and two ground annular lenses turn on separate bearings. A blue edge, a reflected window and a short retaining clip let the eye follow clear glass even when it turns almost edge-on.\n\n| Time | Study |\n| --- | --- |\n| 0–5 s | “Clarity.” The serif headline balances the complete mobile across a field of alabaster. |\n| 5–10 s | “Less frame.” The red weight moves behind the convex disc as the second optic narrows to an edge. |\n| 10–15 s | Move close enough for the lens to crop the red sphere. Hold on the change in refraction. |\n| 15–20 s | “Pure idea.” Ease back to the counterweights, the glass edges and their shadows. |\n\nEach optical cross-section is lathed about its own axis. Keep the radii of the upper and lower rings distinct and preserve the depth between the glass and the weights. In portrait the type hangs above the cantilever. In landscape it occupies the space to the left of the rotating mass.\n",
       "hasCard": true
     },
     {

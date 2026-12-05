@@ -184,12 +184,12 @@ async function renderStationBanners(browser, stations) {
 
 async function renderHeroCovers(browser, baseUrl, styles) {
   const candidateIds = [
-    "macbook-3d-showcase",
-    "fern-3d-crime-room",
+    "wealth-scale-skyscraper",
+    "subscription-trap-leak",
+    "domino-chain-3d",
     "hidden-monopoly-iceberg",
-    "spotlight-map-flyover",
-    "blackhole-glsl",
-    "life-in-4000-weeks",
+    "fern-3d-crime-room",
+    "macbook-3d-showcase",
   ].filter((id) => fs.existsSync(path.join(REPO_ROOT, "styles", id, "demo/index.html")));
 
   const stillDataUrls = [];

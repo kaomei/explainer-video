@@ -1,14 +1,12 @@
-# 01 · Three.js Titanium Laptop Launch (`macbook-3d-showcase`)
+# Titanium Laptop · Daylight Studio
 
-## Aesthetic & Practical Use Case
-The #1 highest-converting format for **SaaS launches, AI developer tools, indie hacker X announcements, and Product Hunt hero videos**. Instead of flat screen recordings, this style renders an anodized metallic 3D laptop in Three.js with studio environment reflections, opens the hinged display in real time, and drives a live 60fps HTML5 `CanvasTexture` UI directly on the 3D screen.
+A hinged metal notebook sits on a porcelain pedestal inside a continuous studio sweep. Daylight picks out the chassis chamfer, individual keycaps and the edge of the display. The screen carries a blue folded ribbon drawn into a live 2304 × 1404 CanvasTexture.
 
-## 4-Act Camera Choreography (20s Reference)
-1. **Act I · Lid-Open Cold Reveal (`0s–5s`)**: Low-angle dramatic rim-lit silhouette; hinged lid opens from closed (`1.42 rad`) to ergonomic viewing angle (`-0.18 rad`) as the live dashboard boots.
-2. **Act II · Angled Macro UI Glide (`5s–10s`)**: Camera dollies in and orbits right (`x: +2.6, z: 5.8`) while live code & telemetry bars animate inside the 3D screen texture, anchored by 3D-projected vector callouts.
-3. **Act III · Exploded Spatial UI Layers (`10s–15s`)**: Translucent floating HUD cards elevate `0.65m` off the display surface in 3D space, demonstrating multi-layer product architecture.
-4. **Act IV · Keynote Hero Lockup (`15s–20s`)**: Smooth crane pull-back to balanced hero framing with launch headline, metric chips, and CTA badge.
+| Time | Shot |
+| --- | --- |
+| 0–5 s | The camera moves off the machined edge as the lid opens. The repository name and tagline introduce the product. |
+| 5–10 s | A continuous orbit brings the viewer close to the moving folds on the screen. |
+| 10–15 s | The camera clears the opposite side of the keyboard. A star count shares the frame with the full owner/repository name. |
+| 15–20 s | Pull back to the centered notebook. The full install command sits above the display. |
 
-## Anti-Template Rules
-- **Never** draw a static 2D box over a dark background—always drive the 3D `lidPivot`, 3D `camera.position`, and live `laptop.updateScreen()` on every frame `t`.
-- In `9:16` Shorts mode, pull `camera.z` slightly back (`+2.4`) and frame headline typography cleanly in the upper safe third above the 3D device.
+The shared laptop builder supplies the chassis, lid pivot, bezel and screen canvas. The demo rounds the enclosure and adds hinges, ports, grilles and an instanced keyboard. The payload binder accepts the CLI’s encoded query and live studio messages. Text fits the normalized payload in either aspect, preserving the command on one line.

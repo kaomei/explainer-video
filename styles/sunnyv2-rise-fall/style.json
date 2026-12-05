@@ -6,14 +6,14 @@
   "order": 51,
   "titleEn": "Creator Rise & Fall Chronicle",
   "titleZh": "网红塌房与掉粉纪实",
-  "taglineEn": "A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.",
-  "taglineZh": "暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。",
+  "taglineEn": "A brushed-gold creator award reaches its peak and fractures into eight pieces.",
+  "taglineZh": "订阅数登顶的一刻，拉丝金质创作者奖碑从内部裂成八块。",
   "palette": [
-    "#110A10",
-    "#FF405E",
-    "#F3B4AE",
-    "#FFF1DD",
-    "#786873"
+    "#0F1117",
+    "#D4AF37",
+    "#F43F5E",
+    "#F8FAFC",
+    "#64748B"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -26,17 +26,19 @@
     "观众数据调查",
     "原片剪辑比对"
   ],
-  "demoTitleEn": "The missing minute",
-  "demoTitleZh": "被剪掉的一分钟",
+  "demoTitleEn": "Four Years in Gold",
+  "demoTitleZh": "凝成金碑的四年",
   "duration": 20,
   "supports": [
     "16:9",
     "9:16"
   ],
   "tech": [
-    "Faceted creator award",
-    "Perspective post projection",
-    "Subscriber drawdown plot",
-    "Edit-splice reconstruction"
-  ]
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · noir-maquette",
+    "Eight interlocking gold solids with illuminated fracture faces"
+  ],
+  "featured": true,
+  "featuredRank": 9
 }

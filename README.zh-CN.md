@@ -80,7 +80,88 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## <a id="styles"></a>全部 100 种风格
+## ✦ 镇馆精选：12 款三维物理奇观样片
+
+> **拒绝千篇一律的黑底发光仪表盘。** 基于 Three.js `ACESFilmic` 电影色调映射、`PCFSoftShadowMap` 真实落地软阴影、玻璃折射、纸张纤维物理撕裂转场与雕塑级极简字体打造的 12 款门面世界：
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="百万与十亿美元的三维尺度" /></a><br/>
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>百万与十亿美元的三维尺度</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
+      <sub>纸页裂开后，镜头从广场上的百万美元金块一路升至穿云的十亿美元高塔。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/domino-chain-3d/STYLE.md"><img src="assets/readme/cards/domino-chain-3d.webp" width="100%" alt="三维多米诺复利连锁" /></a><br/>
+      <a href="styles/domino-chain-3d/STYLE.md"><b>三维多米诺复利连锁</b></a> <sub><code>domino-chain-3d</code></sub><br/>
+      <sub>二十二块象牙色石骨牌依次倾倒，一次轻推从沙地传到微缩城市上空。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/subscription-trap-leak/STYLE.md"><img src="assets/readme/cards/subscription-trap-leak.webp" width="100%" alt="隐形订阅漏斗账单拆解" /></a><br/>
+      <a href="styles/subscription-trap-leak/STYLE.md"><b>隐形订阅漏斗账单拆解</b></a> <sub><code>subscription-trap-leak</code></sub><br/>
+      <sub>十二个红色阀轮逐一开启，钴蓝色液体流出玻璃罐，在展厅地面留下十二处积水。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/pareto-80-20-lever/STYLE.md"><img src="assets/readme/cards/pareto-80-20-lever.webp" width="100%" alt="二八定律非对称杠杆模型" /></a><br/>
+      <a href="styles/pareto-80-20-lever/STYLE.md"><b>二八定律非对称杠杆模型</b></a> <sub><code>pareto-80-20-lever</code></sub><br/>
+      <sub>四枚灰砝码压不动短杆，一颗金球沿长臂滚动，将玄武岩巨石托起。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><img src="assets/readme/cards/hidden-monopoly-iceberg.webp" width="100%" alt="商业巨头水下暴利冰山" /></a><br/>
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><b>商业巨头水下暴利冰山</b></a> <sub><code>hidden-monopoly-iceberg</code></sub><br/>
+      <sub>从夕阳下的纸折汉堡摊潜入海底，冰晶深处藏着庞大的地产生意。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/life-in-4000-weeks/STYLE.md"><img src="assets/readme/cards/life-in-4000-weeks.webp" width="100%" alt="人生只有 4000 周视觉冲击格" /></a><br/>
+      <a href="styles/life-in-4000-weeks/STYLE.md"><b>人生只有 4000 周视觉冲击格</b></a> <sub><code>life-in-4000-weeks</code></sub><br/>
+      <sub>四千块纸砖卷起一道浪，第 1560 周从纸面升起，落下一道金色方块的影子。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/fern-3d-crime-room/STYLE.md"><img src="assets/readme/cards/fern-3d-crime-room.webp" width="100%" alt="Fern 风三维案件空间还原" /></a><br/>
+      <a href="styles/fern-3d-crime-room/STYLE.md"><b>Fern 风三维案件空间还原</b></a> <sub><code>fern-3d-crime-room</code></sub><br/>
+      <sub>摄像头扫过石膏金库模型，门槛上的红色光束记录下监控盲区里的一次穿行。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/spotlight-map-flyover/STYLE.md"><img src="assets/readme/cards/spotlight-map-flyover.webp" width="100%" alt="聚光灯暗黑地缘故事地图" /></a><br/>
+      <a href="styles/spotlight-map-flyover/STYLE.md"><b>聚光灯暗黑地缘故事地图</b></a> <sub><code>spotlight-map-flyover</code></sub><br/>
+      <sub>货列沿金色轨道穿过覆雪山脊之间的隘口，连通两片海。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><img src="assets/readme/cards/sunnyv2-rise-fall.webp" width="100%" alt="网红塌房与掉粉纪实" /></a><br/>
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><b>网红塌房与掉粉纪实</b></a> <sub><code>sunnyv2-rise-fall</code></sub><br/>
+      <sub>订阅数登顶的一刻，拉丝金质创作者奖碑从内部裂成八块。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/ai-automation-pipeline/STYLE.md"><img src="assets/readme/cards/ai-automation-pipeline.webp" width="100%" alt="全自动 AI 工作流引擎" /></a><br/>
+      <a href="styles/ai-automation-pipeline/STYLE.md"><b>全自动 AI 工作流引擎</b></a> <sub><code>ai-automation-pipeline</code></sub><br/>
+      <sub>石墨色弹珠穿过三道黄铜环与玻璃棱镜，化为一串金珠，带动飞轮。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><img src="assets/readme/cards/liquid-glass-manifesto.webp" width="100%" alt="液态毛玻璃与衬线宣言大片" /></a><br/>
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><b>液态毛玻璃与衬线宣言大片</b></a> <sub><code>liquid-glass-manifesto</code></sub><br/>
+      <sub>三枚旋转的光学镜片映照悬挂的绯红与钴蓝双球，时而相合，时而分离。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/macbook-3d-showcase/STYLE.md"><img src="assets/readme/cards/macbook-3d-showcase.webp" width="100%" alt="3D 笔记本实机揭幕" /></a><br/>
+      <a href="styles/macbook-3d-showcase/STYLE.md"><b>3D 笔记本实机揭幕</b></a> <sub><code>macbook-3d-showcase</code></sub><br/>
+      <sub>瓷面展台上的笔记本缓缓开盖，镜头掠过实时蓝色屏幕，带出仓库名称与安装命令。</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## <a id="styles"></a>完整目录：全部 100 种风格
 
 **01** [产品揭幕与独立开发](#01-product-launch) · **02** [爆款短视频与盘点打榜](#02-viral-shorts) · **03** [AI 工作流与科技横评](#03-ai-tech) · **04** [起底调查、塌房与真实悬案](#04-documentary) · **05** [商业拆解、财富逻辑与全球地图](#05-finance-maps) · **06** [万物原理与三维视觉奇观](#06-science-3d) · **07** [认知心理、自律觉醒与拆书](#07-courses-books) · **08** [电影感视觉随笔与先锋美学](#08-creative-brand)
 
@@ -98,7 +179,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/macbook-3d-showcase/STYLE.md"><img src="assets/readme/cards/macbook-3d-showcase.webp" width="100%" alt="3D 笔记本实机揭幕" /></a><br/>
       <a href="styles/macbook-3d-showcase/STYLE.md"><b>3D 笔记本实机揭幕</b></a> <sub><code>macbook-3d-showcase</code></sub><br/>
-      <sub>阳极氧化金属 3D 笔记本开盖运镜，配屏幕实时动态界面与空间悬浮图层。</sub>
+      <sub>瓷面展台上的笔记本缓缓开盖，镜头掠过实时蓝色屏幕，带出仓库名称与安装命令。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/saas-spatial-tour/STYLE.md"><img src="assets/readme/cards/saas-spatial-tour.webp" width="100%" alt="空间毛玻璃界面导览" /></a><br/>
@@ -298,7 +379,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/ai-automation-pipeline/STYLE.md"><img src="assets/readme/cards/ai-automation-pipeline.webp" width="100%" alt="全自动 AI 工作流引擎" /></a><br/>
       <a href="styles/ai-automation-pipeline/STYLE.md"><b>全自动 AI 工作流引擎</b></a> <sub><code>ai-automation-pipeline</code></sub><br/>
-      <sub>追踪一条选题信号穿过五个自动发布工位。</sub>
+      <sub>石墨色弹珠穿过三道黄铜环与玻璃棱镜，化为一串金珠，带动飞轮。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/old-vs-new-workflow/STYLE.md"><img src="assets/readme/cards/old-vs-new-workflow.webp" width="100%" alt="传统苦力与 AI 效率暴击对比" /></a><br/>
@@ -388,7 +469,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/sunnyv2-rise-fall/STYLE.md"><img src="assets/readme/cards/sunnyv2-rise-fall.webp" width="100%" alt="网红塌房与掉粉纪实" /></a><br/>
       <a href="styles/sunnyv2-rise-fall/STYLE.md"><b>网红塌房与掉粉纪实</b></a> <sub><code>sunnyv2-rise-fall</code></sub><br/>
-      <sub>暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。</sub>
+      <sub>订阅数登顶的一刻，拉丝金质创作者奖碑从内部裂成八块。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/coffeezilla-wallet-trace/STYLE.md"><img src="assets/readme/cards/coffeezilla-wallet-trace.webp" width="100%" alt="链上骗局资金追踪" /></a><br/>
@@ -417,7 +498,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/fern-3d-crime-room/STYLE.md"><img src="assets/readme/cards/fern-3d-crime-room.webp" width="100%" alt="Fern 风三维案件空间还原" /></a><br/>
       <a href="styles/fern-3d-crime-room/STYLE.md"><b>Fern 风三维案件空间还原</b></a> <sub><code>fern-3d-crime-room</code></sub><br/>
-      <sub>用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。</sub>
+      <sub>摄像头扫过石膏金库模型，门槛上的红色光束记录下监控盲区里的一次穿行。</sub>
     </td>
   </tr>
   <tr>
@@ -490,7 +571,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/hidden-monopoly-iceberg/STYLE.md"><img src="assets/readme/cards/hidden-monopoly-iceberg.webp" width="100%" alt="商业巨头水下暴利冰山" /></a><br/>
       <a href="styles/hidden-monopoly-iceberg/STYLE.md"><b>商业巨头水下暴利冰山</b></a> <sub><code>hidden-monopoly-iceberg</code></sub><br/>
-      <sub>从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。</sub>
+      <sub>从夕阳下的纸折汉堡摊潜入海底，冰晶深处藏着庞大的地产生意。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/starbucks-bank-float/STYLE.md"><img src="assets/readme/cards/starbucks-bank-float.webp" width="100%" alt="连锁品牌隐形银行资金池" /></a><br/>
@@ -519,7 +600,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/spotlight-map-flyover/STYLE.md"><img src="assets/readme/cards/spotlight-map-flyover.webp" width="100%" alt="聚光灯暗黑地缘故事地图" /></a><br/>
       <a href="styles/spotlight-map-flyover/STYLE.md"><b>聚光灯暗黑地缘故事地图</b></a> <sub><code>spotlight-map-flyover</code></sub><br/>
-      <sub>聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。</sub>
+      <sub>货列沿金色轨道穿过覆雪山脊之间的隘口，连通两片海。</sub>
     </td>
   </tr>
   <tr>
@@ -538,7 +619,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/subscription-trap-leak/STYLE.md"><img src="assets/readme/cards/subscription-trap-leak.webp" width="100%" alt="隐形订阅漏斗账单拆解" /></a><br/>
       <a href="styles/subscription-trap-leak/STYLE.md"><b>隐形订阅漏斗账单拆解</b></a> <sub><code>subscription-trap-leak</code></sub><br/>
-      <sub>八个微型阀门悄悄抽走家庭收入，再把同额续费导入十年复利实验。</sub>
+      <sub>十二个红色阀轮逐一开启，钴蓝色液体流出玻璃罐，在展厅地面留下十二处积水。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/empire-territory-timelapse/STYLE.md"><img src="assets/readme/cards/empire-territory-timelapse.webp" width="100%" alt="商业版图十年扩张延时" /></a><br/>
@@ -594,9 +675,9 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="百万到万亿三维财富高塔对比" /></a><br/>
-      <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>百万到万亿三维财富高塔对比</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
-      <sub>测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。</sub>
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="百万与十亿美元的三维尺度" /></a><br/>
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>百万与十亿美元的三维尺度</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
+      <sub>纸页裂开后，镜头从广场上的百万美元金块一路升至穿云的十亿美元高塔。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/submarine-depth-descent/STYLE.md"><img src="assets/readme/cards/submarine-depth-descent.webp" width="100%" alt="马里亚纳万米深海下潜" /></a><br/>
@@ -659,14 +740,14 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/domino-chain-3d/STYLE.md"><img src="assets/readme/cards/domino-chain-3d.webp" width="100%" alt="三维多米诺复利连锁" /></a><br/>
       <a href="styles/domino-chain-3d/STYLE.md"><b>三维多米诺复利连锁</b></a> <sub><code>domino-chain-3d</code></sub><br/>
-      <sub>洞石展厅内九块按 1.5 倍递增的三维骨牌，演示微小起点触发巨碑倾倒。</sub>
+      <sub>二十二块象牙色石骨牌依次倾倒，一次轻推从沙地传到微缩城市上空。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="styles/life-in-4000-weeks/STYLE.md"><img src="assets/readme/cards/life-in-4000-weeks.webp" width="100%" alt="人生只有 4000 周视觉冲击格" /></a><br/>
       <a href="styles/life-in-4000-weeks/STYLE.md"><b>人生只有 4000 周视觉冲击格</b></a> <sub><code>life-in-4000-weeks</code></sub><br/>
-      <sub>80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。</sub>
+      <sub>四千块纸砖卷起一道浪，第 1560 周从纸面升起，落下一道金色方块的影子。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/monk-mode-6months/STYLE.md"><img src="assets/readme/cards/monk-mode-6months.webp" width="100%" alt="闭关 6 个月深度重塑轨迹" /></a><br/>
@@ -690,7 +771,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/pareto-80-20-lever/STYLE.md"><img src="assets/readme/cards/pareto-80-20-lever.webp" width="100%" alt="二八定律非对称杠杆模型" /></a><br/>
       <a href="styles/pareto-80-20-lever/STYLE.md"><b>二八定律非对称杠杆模型</b></a> <sub><code>pareto-80-20-lever</code></sub><br/>
-      <sub>十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。</sub>
+      <sub>四枚灰砝码压不动短杆，一颗金球沿长臂滚动，将玄武岩巨石托起。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/habit-plateau-valley/STYLE.md"><img src="assets/readme/cards/habit-plateau-valley.webp" width="100%" alt="习惯复利的潜伏期与引爆点" /></a><br/>
@@ -748,7 +829,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
     <td width="50%" valign="top">
       <a href="styles/liquid-glass-manifesto/STYLE.md"><img src="assets/readme/cards/liquid-glass-manifesto.webp" width="100%" alt="液态毛玻璃与衬线宣言大片" /></a><br/>
       <a href="styles/liquid-glass-manifesto/STYLE.md"><b>液态毛玻璃与衬线宣言大片</b></a> <sub><code>liquid-glass-manifesto</code></sub><br/>
-      <sub>跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。</sub>
+      <sub>三枚旋转的光学镜片映照悬挂的绯红与钴蓝双球，时而相合，时而分离。</sub>
     </td>
     <td width="50%" valign="top">
       <a href="styles/vhs-analog-nostalgia/STYLE.md"><img src="assets/readme/cards/vhs-analog-nostalgia.webp" width="100%" alt="90年代磁带DV复古纪实" /></a><br/>

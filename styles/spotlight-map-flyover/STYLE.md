@@ -1,24 +1,16 @@
-# 66 · Dark Topographic Spotlight Map / 聚光灯暗黑地缘故事地图
+# The Port Behind the Mountains
 
-A shaded relief strip follows cargo from Rotterdam to Basel, across the Alps, and down to Genoa. The camera always returns to the same borders. This lets the viewer recognize the route as the altitude and scale change.
+A moving survey light follows a single freight train across a cast Alpine relief. Dark water fills the valley and the coastal basins at the ends of the table. The ports, landform and 1,320 km distance form an illustrative corridor.
 
-## Shot sheet
+| Time | What to watch |
+| --- | --- |
+| 0–5 s | An oblique view sets the distance between two harbour cranes. |
+| 5–10 s | The camera descends toward the train as the gold rail advances along a river terrace. |
+| 10–15 s | Snow, engraved contours and mountain shadows reveal the narrow crossing. The warm lamp follows the moving consist. |
+| 15–20 s | The last wagons approach the far quay. The full rail remains lit as the camera pulls back to both seas. |
 
-| Time | Framing | Visible evidence |
-| --- | --- | --- |
-| 0–3.5 s | Oblique continental overview | Two light trails link a river delta and a Mediterranean port. |
-| 3.5–6.8 s | Delta close-up | The northern leg draws inland from Rotterdam. |
-| 6.8–10.2 s | Basel transfer | The light catches the point where green river traffic meets amber rail traffic. |
-| 10.2–13.5 s | Alpine relief | Lifted isolines cross the rail trajectory at the pass. |
-| 13.5–16.8 s | Genoa approach | The amber track terminates on the Ligurian coast. |
-| 16.8–20 s | Pull back to both seas | The GDP pill prices the illustrative catchment. |
+`relief` sets the elevation of the land, the exposed slab edges, the trees and the rail bed. `river` sets the channel centre. To relocate the pass, adjust those functions and the summit coordinates before moving the quays. The waterline stays horizontal across the entire casting.
 
-## Map and assumptions
+Portrait turns the table along the vertical frame. Landscape looks across the long edge. The same spline controls the growing rail and the four freight vehicles in both views.
 
-The simplified borders, city coordinates, and compass orientation stay fixed in geographic space. The example uses modeled route lengths of 820 and 530 km and an illustrative catchment GDP of $84B. Asterisks identify modeled values. Replace those values with sourced figures for a factual episode.
-
-## Art direction and adaptation
-
-Obsidian water, mineral-green contours, and a warm second transport mode keep the transfer visible at small sizes. The crosshairs follow the plate while the title and distance pill stay on the stage. Portrait gives the atlas extra vertical depth and centers the pill. Landscape uses a wide engraved strip and a left-aligned legend.
-
-Edit `COUNTRIES`, `RIVER`, `RAIL`, and `SHOT_DATA` together when moving the corridor. Store fixes in longitude and latitude. The projector converts the same points into both layouts. `docu_drone` supports the survey, with a shutter at the ports and a low impact at the mountain crossing.
+[Demo](demo/index.html) · [Style metadata](style.json)

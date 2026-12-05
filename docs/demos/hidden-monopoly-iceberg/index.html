@@ -2,495 +2,320 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Who owns the ground beneath the grill?</title>
+  <script type="importmap">{"imports":{"three":"../../vendor/three.module.js"}}</script>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "../../runtime/stage.js";
-  import {
-    TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha, Easing
-  } from "../../runtime/motion.js";
-  import {
-    resolveScene, drawCutTransition, drawStyledCaptions
-  } from "../../runtime/cinema.js";
-  import {
-    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
-  } from "../../runtime/cinema-fx.js";
-  import { drawRadialGlow, drawIsoPrism } from "../../runtime/primitives.js";
+import * as THREE from "three";
+import { ExplainerStage } from "../../runtime/stage.js";
+import { createRng, lerp, smoothstep, smootherstep } from "../../runtime/motion.js";
+import { createPhysicalWorld, PhysicalMaterials, drawMonumentType } from "../../runtime/physical-world.js";
 
-  // cinema-fx uses this curve; older runtime easing tables omit it.
-  Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+const stage = new ExplainerStage({
+  id: "hidden-monopoly-iceberg", title: "Who owns the ground beneath the grill?", duration: 20, fps: 30, bg: "#1A162B",
+  chapters: ["The counter", "The waterline", "The estate", "The empire"].map((title, i) => ({ title, start: 5 * i, end: 5 * i + 5 })),
+  captions: [
+    { start: 0.2, end: 4.7, text: "In this model, burger sales make up eighteen percent." },
+    { start: 5, end: 9.8, text: "Follow that little counter below the waves." },
+    { start: 10.4, end: 14.6, text: "Real estate and rent account for the other eighty-two percent." },
+    { start: 15.7, end: 19.8, text: "The real empire sits below the waterline." },
+  ],
+  events: [{ t: 5.15, sfx: "whoosh", gain: 0.4 }, { t: 6.3, sfx: "sub_drop", gain: 0.38 }, { t: 13.7, sfx: "chime", gain: 0.18 }],
+});
+stage.meta.narration = stage.meta.captions.map(c => c.text).join(" ");
+stage.meta.bgm = "docu_drone";
 
-  const DURATION = 20;
-  const SEED = 6283;
-  const COLOR = {
-    bg: "#081E32",
-    accent: "#56E5E2",
-    alt: "#FEAD58",
-    paper: "#E7FAF5",
-    ink: "#226588"
-  };
+const world = createPhysicalWorld("sunset-ocean", { floor: false, shadowSpan: 18, fov: 38 });
+const { camera, scene, sun, rim, hemi } = world;
+const v = (x, y, z) => new THREE.Vector3(x, y, z);
+const clock = { value: 0 }, reveal = { value: 0 }, cutZ = { value: 126 };
+const sunDir = v(-0.18, 0.055, -1).normalize();
+const dusk = new THREE.Color("#46303E"), deep = new THREE.Color("#0C1D36");
+const amber = new THREE.Color("#FFD194"), arctic = new THREE.Color("#ACEDFF");
 
-  const SHOTS = [
-    {
-      start: 0, end: 3.35,
-      location: "At the counter", figure: "12%",
-      subject: "Burger margin",
-      detail: "Illustrative profit mix · restaurant operations"
-    },
-    {
-      start: 3.35, end: 6.7,
-      location: "Below the till", figure: "Dive",
-      subject: "Follow the waterline",
-      detail: "Cross-section · tracing one franchise site"
-    },
-    {
-      start: 6.7, end: 10.02,
-      location: "Beneath the store", figure: "88%",
-      subject: "Franchise real estate",
-      detail: "Illustrative profit mix · franchise and property"
-    },
-    {
-      start: 10.02, end: 13.36,
-      location: "The lease", figure: "$10.02B",
-      subject: "Franchise rent",
-      detail: "McDonald’s · FY2024 rental revenue"
-    },
-    {
-      start: 13.36, end: 16.68,
-      location: "The contract", figure: "$5.61B",
-      subject: "Royalties",
-      detail: "McDonald’s · FY2024 royalty revenue"
-    },
-    {
-      start: 16.68, end: 20,
-      location: "Above and below", figure: "12 / 88",
-      subject: "The whole iceberg",
-      detail: "Model split · retail versus franchise profit"
-    }
-  ];
-  const CUTS = SHOTS.slice(1).map(shot => shot.start);
-  const CAPTIONS = [
-    { start: 0.2, end: 3.32, text: "The burger counter shows one slice of profit." },
-    { start: 3.48, end: 9.08, text: "Follow the storefront below the waterline." },
-    { start: 9.88, end: 14.59, text: "The operator pays rent to occupy the site." },
-    { start: 14.75, end: 19.83, text: "Royalties send a share of sales upstream." }
-  ];
-  const EVENTS = [
-    { t: 0.12, sfx: "shutter" },
-    { t: 3.35, sfx: "whoosh" },
-    { t: 5.95, sfx: "riser" },
-    { t: 6.7, sfx: "sub_hit" },
-    { t: 10.02, sfx: "ping" },
-    { t: 11.25, sfx: "pop" },
-    { t: 13.36, sfx: "impact" },
-    { t: 16.68, sfx: "chime" }
-  ];
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geometry, material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function box(parent, w, h, d, mat, x, y, z) {
+  return mesh(parent, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+}
 
-  const stage = new ExplainerStage({
-    id: "hidden-monopoly-iceberg",
-    title: "Who owns the ground beneath the grill?",
-    duration: DURATION,
-    fps: 30,
-    bg: COLOR.bg,
-    captions: CAPTIONS,
-    chapters: SHOTS.map(({ start, end, location }) => ({ start, end, title: location })),
-    events: EVENTS
-  });
-  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-  stage.meta.bgm = "docu_drone";
-
-  const ctx = stage.ctx;
-  const rng = createRng(SEED);
-
-  function line(points, color, width = 2) {
-    ctx.beginPath();
-    for (const [index, [x, y]] of points.entries()) {
-      if (index === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.stroke();
+// The sky and the sea sample the same angular sun disc, including its orange aureole.
+const atmosphere = `
+  uniform float uReveal;
+  uniform vec3 uSun;
+  vec3 skyColor(vec3 ray) {
+    float h = max(ray.y, 0.0);
+    vec3 sky = mix(vec3(1.12,0.37,0.095), vec3(0.22,0.10,0.18), smoothstep(0.0,0.32,h));
+    sky = mix(sky,vec3(0.025,0.017,0.06),smoothstep(0.28,0.85,h));
+    float separation = length(ray-uSun);
+    sky += vec3(0.7,0.30,0.07)*exp(-separation*9.0);
+    sky += vec3(4.0,2.35,0.88)*(1.0-smoothstep(0.026,0.029,separation));
+    return sky;
   }
+`;
+const sky = mesh(scene, new THREE.SphereGeometry(190, 36, 18), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: { uReveal: reveal, uCutZ: cutZ, uSun: { value: sunDir } },
+  vertexShader: `varying vec3 ray;
+    void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: atmosphere + `
+    varying vec3 ray; uniform float uCutZ;
+    void main() {
+      vec3 dir = normalize(ray);
+      // Evaluate depth at the section plane so the sky stays above the swell.
+      float y = cameraPosition.y + dir.y * max(0., (cameraPosition.z-uCutZ)/max(0.001,-dir.z));
+      vec3 abyss = mix(vec3(0.002,0.009,0.032),vec3(0.018,0.16,0.21),exp(min(0.,y)*0.14));
+      gl_FragColor = vec4(mix(skyColor(dir),abyss,uReveal*(1.-smoothstep(-0.16,0.14,y))),1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+}));
+sky.castShadow = sky.receiveShadow = false;
+sky.renderOrder = -10;
 
-  function shape(points, fill, edge, width = 2) {
-    ctx.beginPath();
-    points.forEach(([x, y], j) => {
-      if (j === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (edge) {
-      ctx.strokeStyle = edge;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-  }
+// A shared analytical wave field drives displacement, normals, the boat and the section edge.
+const swell = [[0.072, 0.83, 0.49, 1.18], [0.036, -1.62, 1.17, 1.52], [0.014, 3.24, 2.26, 2.26]];
+const waveGL = swell.map(([a, kx, kz, speed]) =>
+  "h += " + a + "*sin(dot(p,vec2(" + kx + "," + kz + "))+t*" + speed + ");").join("\n");
+const waves = "float wave(vec2 p,float t){float h=0.0;" + waveGL + "return h;}";
+function height(x, z, t) {
+  return swell.reduce((sum, [a, kx, kz, speed]) => sum + a * Math.sin(kx * x + kz * z + speed * t), 0);
+}
+const waterGeo = new THREE.PlaneGeometry(2, 2, 176, 176);
+waterGeo.rotateX(-Math.PI / 2);
+const wp = waterGeo.attributes.position;
+const spread = n => n * (12 + 114 * n * n);
+for (let i = 0; i < wp.count; i++) wp.setXYZ(i, spread(wp.getX(i)), 0, spread(wp.getZ(i)));
+waterGeo.computeBoundingSphere();
+const water = mesh(scene, waterGeo, new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, lights: true,
+  uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), uTime: clock, uReveal: reveal, uCutZ: cutZ, uSun: { value: sunDir } },
+  vertexShader: waves + `
+    uniform float uTime; varying vec3 point;
+    #include <common>
+    #include <shadowmap_pars_vertex>
+    void main() {
+      point = position; point.y = wave(point.xz,uTime);
+      vec4 worldPosition = modelMatrix * vec4(point,1.0);
+      vec3 transformedNormal = normalMatrix * normal;
+      #include <shadowmap_vertex>
+      gl_Position = projectionMatrix*modelViewMatrix*vec4(point,1.0);
+    }`,
+  fragmentShader: atmosphere + waves + `
+    uniform float uCutZ; uniform float uTime; varying vec3 point;
+    uniform bool receiveShadow;
+    #include <common>
+    #include <packing>
+    #include <shadowmap_pars_fragment>
+    #include <shadowmask_pars_fragment>
+    void main() {
+      if (point.z > uCutZ) discard;
+      vec2 p=point.xz;
+      float dx=(wave(p+vec2(0.02,0.0),uTime)-wave(p-vec2(0.02,0.0),uTime))*25.0;
+      float dz=(wave(p+vec2(0.0,0.02),uTime)-wave(p-vec2(0.0,0.02),uTime))*25.0;
+      float detail=1.0-smoothstep(8.0,55.0,distance(cameraPosition,point));
+      dx+=detail*0.028*cos(p.x*11.0+p.y*5.0+uTime*2.1);
+      dz+=detail*0.042*sin(p.x*5.1-p.y*17.0+uTime*2.6);
+      vec3 N=normalize(vec3(-dx,1.0,-dz)), V=normalize(cameraPosition-point);
+      vec3 reflected=reflect(-V,N);
+      float fresnel=0.08+0.88*pow(1.0-clamp(dot(N,V),0.0,1.0),3.0);
+      vec3 surface=mix(vec3(0.013,0.045,0.067),skyColor(reflected),fresnel);
+      float glint=pow(max(dot(reflected,uSun),0.0),470.0);
+      surface=(surface+vec3(2.2,1.12,0.28)*glint)*mix(0.49,1.0,getShadowMask());
+      // A thin lit crest traces the exposed lip of the section.
+      surface+=vec3(0.32,0.72,0.76)*uReveal*(1.0-smoothstep(0.0,0.18,uCutZ-point.z));
+      gl_FragColor=vec4(surface,1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+}));
+water.castShadow = false;
 
-  function oval(x, y, rx, ry, fill, edge, width = 2) {
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-    if (fill) {
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    if (edge) {
-      ctx.strokeStyle = edge;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-  }
+const boat = new THREE.Group();
+scene.add(boat);
+const paper = PhysicalMaterials.paper("#FAF2D5");
+paper.side = THREE.DoubleSide;
+const wrapper = PhysicalMaterials.paper("#A63F26");
+wrapper.side = THREE.DoubleSide;
+const brass = PhysicalMaterials.brushedMetal("#BC823D");
+function folded(verts, mat) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(verts.flat(), 3));
+  geo.computeVertexNormals();
+  return mesh(boat, geo, mat);
+}
+// Four scored wrapper panels meet at a keel. Turned-up ends stay legible at the horizon.
+for (const side of [-1, 1]) {
+  const left = [-1.04, 0.43, 0], right = [1.04, 0.43, 0];
+  const lipL = [-0.51, 0.25, side * 0.43], lipR = [0.52, 0.25, side * 0.43];
+  const keel = [0, -0.1, 0];
+  folded([left, lipL, keel, lipL, lipR, keel, lipR, right, keel], paper);
+  folded([left, [-0.4,0.31,0], lipL, right, lipR, [0.4,0.31,0]], wrapper);
+}
+box(boat, 1.07, 0.21, 0.55, wrapper, 0, 0.37, 0);
+box(boat, 1.14, 0.045, 0.62, paper, 0, 0.5, 0);
+for (const x of [-0.46, 0.46]) box(boat, 0.035, 0.48, 0.035, brass, x, 0.71, 0);
+for (let i = 0; i < 7; i++) {
+  const x = -0.62 + i * 1.24 / 7, next = x + 1.24 / 7;
+  const a = [x,0.93,-0.32], b = [x,1.04,-0.07], c = [x,0.87,0.39];
+  const A = [next,a[1],a[2]], B = [next,b[1],b[2]], C = [next,c[1],c[2]];
+  folded([a,A,B, a,B,b, b,B,C, b,C,c, c,C,[next,0.81,0.39], c,[next,0.81,0.39],[x,0.81,0.39]], i % 2 ? paper : wrapper);
+}
+// A bun-shaped shop sign gives the counter its identity in silhouette.
+const bun = PhysicalMaterials.matteCeramic("#EDA451");
+const patty = PhysicalMaterials.paper("#512E25");
+const bunTop = mesh(boat, new THREE.SphereGeometry(0.245, 30, 14, 0, Math.PI*2, 0, Math.PI/2), bun, 0, 1.16, 0);
+bunTop.scale.y = 0.66;
+mesh(boat, new THREE.CylinderGeometry(0.24, 0.22, 0.05, 32), patty, 0, 1.13, 0);
+mesh(boat, new THREE.CylinderGeometry(0.22, 0.19, 0.07, 32), bun, 0, 1.075, 0);
+const counterLight = new THREE.PointLight(0xffb766, 1.1, 2.2);
+counterLight.position.set(0, 0.73, 0.2);
+boat.add(counterLight);
 
-  function surface(x, y, w, h, r, fill, edge) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (edge) {
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = edge;
-      ctx.stroke();
-    }
-  }
-
-  function conduit(points, t, color, width = 4, pulses = 3) {
-    drawEnergyConduit(ctx, points, t, {
-      color, width, pulses, speed: 0.48, alpha: 0.9
-    });
-  }
-
-  const facets = [
-    [-290, -10], [-184, -43], [-84, -26], [22, -45], [141, -36],
-    [263, -16], [317, 31], [253, 107], [173, 174], [63, 239],
-    [-32, 213], [-118, 178], [-213, 131], [-257, 76]
-  ];
-  const inclusions = Array.from({ length: 75 }, () => ({
-    x: rng() * 820 - 410,
-    y: rng() * 480 - 240,
-    phase: rng() * TAU,
-    size: 1 + rng() * 3
+const rng = createRng(827);
+const iceDepth = 15 * (1.16 + 0.245 * 0.66 + 0.10); // fifteen complete stand heights, keel to sign
+const ice = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, vertexColors: true, roughness: 0.28, metalness: 0.19,
+  clearcoat: 0.64, clearcoatRoughness: 0.20, flatShading: true, envMapIntensity: 0.55,
+});
+// Refracted light travels across object space, so the pattern sticks to the facets on camera moves.
+ice.onBeforeCompile = shader => {
+  shader.uniforms.uTime = clock;
+  shader.vertexShader = "varying vec3 icePoint;\n" + shader.vertexShader.replace(
+    "#include <worldpos_vertex>", "#include <worldpos_vertex>\nicePoint=(modelMatrix*vec4(transformed,1.0)).xyz;");
+  shader.fragmentShader = "uniform float uTime; varying vec3 icePoint;\n" + shader.fragmentShader.replace(
+    "#include <opaque_fragment>", `
+      vec2 p=icePoint.xz*0.7+icePoint.y*vec2(0.22,0.31);
+      float a=sin(p.x*3.8+sin(p.y*2.4+uTime*0.41))+sin(p.y*3.5+sin(p.x*2.3-uTime*0.34));
+      float stripe=1.0-smoothstep(0.02,0.18,abs(a));
+      outgoingLight+=vec3(0.11,0.43,0.47)*stripe*clamp(1.0+icePoint.y*0.043,0.14,1.0);
+      #include <opaque_fragment>`);
+};
+const facets = ["#D0EBEB","#86C5D4","#6099BD","#5388AD","#416992","#95CCD8"].map(c => new THREE.Color(c));
+// Independent triangulated rings give a broad shoulder, broken shelves and an off-axis deep keel.
+function crystal(rings, sides, x, y, z, scale = 1) {
+  const verts = [], colors = [];
+  const rows = rings.map(([depth, radius, cx, cz], j) => Array.from({ length: sides }, (_, i) => {
+    const a = i * Math.PI * 2 / sides + 0.14 * Math.sin(j * 1.83) + (rng() - 0.5) * 0.12;
+    const r = radius * (0.88 + 0.24 * rng());
+    return [cx + r*Math.cos(a), depth + Math.min(radius,0.7)*(rng()-0.5), cz+r*0.73*Math.sin(a)];
   }));
-
-  function oceanLine(x, t, depth) {
-    return Math.sin(x * 0.016 + t * 1.7 + depth) * 4
-      + noise2D(x * 0.008, t * 0.3 + depth, SEED) * 10;
+  function tri(a,b,c,depth) {
+    verts.push(...a,...b,...c);
+    const color = facets[Math.floor(rng()*facets.length)].clone().multiplyScalar(0.62 + 0.38 * (1-depth));
+    for (let k=0;k<3;k++) colors.push(color.r,color.g,color.b);
   }
-
-  function water(y, t, deep) {
-    const grad = ctx.createLinearGradient(0, y, 0, y + 370);
-    grad.addColorStop(0, withAlpha("#268597", deep ? 0.26 : 0.86));
-    grad.addColorStop(0.35, withAlpha("#123C56", 0.55));
-    grad.addColorStop(1, withAlpha(COLOR.bg, 0));
-    const wave = [];
-    for (let x = -460; x <= 460; x += 10) {
-      wave.push([x, y + oceanLine(x, t, 0)]);
+  for (let j = 0; j < rows.length - 1; j++) {
+    for (let i = 0; i < sides; i++) {
+      const n = (i+1)%sides, a=rows[j][i], b=rows[j][n], c=rows[j+1][n], d=rows[j+1][i];
+      if (rings[j][1] > 0) tri(a,b,c,j/rows.length);
+      if (rings[j+1][1] > 0) tri(a,c,d,j/rows.length);
     }
-    shape([...wave, [460, y + 380], [-460, y + 380]], grad);
-    line(wave, withAlpha(COLOR.paper, 0.85), 3);
-    for (let row = 0; row < 15; row++) {
-      for (let j = 0; j < 5; j++) {
-        const x = -425 + j * 182 + Math.sin(row * 2 + t * 0.43) * 34;
-        const yy = y + 12 + row * row * 0.94;
-        const width = 14 + Math.abs(Math.sin(j + row * 4)) * 61;
-        line([[x, yy + oceanLine(x, t, row)], [x + width, yy + oceanLine(x + width, t, row)]],
-             withAlpha(COLOR.accent, 0.32 - row * 0.014), 1.6);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const m = mesh(scene, geo, ice, x, y, z);
+  m.scale.setScalar(scale);
+  return m;
+}
+crystal([[0.04,0,0,0],[-0.4,0.9,0,0],[-2.4,2.3,-0.4,0],[-5.6,5.3,-0.5,0],
+  [-7.4,6.9,-0.3,0],[-10.6,6.1,0.4,0],[-14.8,4.4,0.5,0],[-17.6,2.9,0.1,0],[-iceDepth,0,-1.25,0.3]], 11, 0,0,0);
+const splinter = [[0,0,0,0],[-1.4,0.9,0,0],[-3.6,1.1,0.12,0],[-6.6,0,0.44,0]];
+for (const [x,y,z,s,tilt] of [[-4.4,-5.8,1,1.23,-0.19],[4.5,-5.2,0,1.65,0.24],[1.85,-10.1,2,1.32,0.15],[-2.4,-12.5,1.1,1.14,-0.24]]) {
+  crystal(splinter,6,x,y,z,s).rotation.z = tilt;
+}
+
+// The front shelf resolves into a colonnade. Its roof and footing grow back into
+// the same ice, giving the little rented counter a much larger physical foundation.
+const shelf = [[0,0,0,0],[-0.17,1,0,0],[-0.52,0.97,0,0],[-0.78,0,0,0]];
+for (const y of [-7.32,-10.14]) {
+  const ledge = crystal(shelf,12,0.1,y,3.55);
+  ledge.scale.set(4.95,1,3.0);
+}
+for (let i=0;i<7;i++) {
+  const x=(i-3)*1.10;
+  const z=5.22-0.052*x*x;
+  crystal([[0,0,0,0],[-0.07,0.32,0,0],[-0.37,0.39,0,0],
+    [-2.54,0.27,0,0],[-2.88,0.34,0,0],[-3.06,0,0,0]],6,x,-7.43,z);
+}
+
+// Integrate light through a bounded volume of water behind the ice. Narrow shafts fan out
+// from the moving surface, soften with depth and disappear where solid rock occludes them.
+const shaft = mesh(scene, new THREE.BoxGeometry(44, 28, 12), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+  uniforms: { uTime: clock, uReveal: reveal },
+  vertexShader: `varying vec3 farPoint;
+    void main(){farPoint=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(farPoint,1.);}`,
+  fragmentShader: `
+    uniform float uTime; uniform float uReveal; varying vec3 farPoint;
+    void main() {
+      vec3 dir=normalize(farPoint-cameraPosition);
+      vec3 inv=sign(dir)/max(abs(dir),vec3(0.0001));
+      vec3 a=(vec3(-22.,-28.,-19.)-cameraPosition)*inv;
+      vec3 b=(vec3(22.,0.,-7.)-cameraPosition)*inv;
+      vec3 nearT=min(a,b), farT=max(a,b);
+      float lo=max(0.,max(nearT.x,max(nearT.y,nearT.z))), hi=min(farT.x,min(farT.y,farT.z));
+      float stepLen=max(0.,hi-lo)/16., light=0.;
+      for(int i=0;i<16;i++){
+        vec3 q=cameraPosition+dir*(lo+(float(i)+0.5)*stepLen);
+        float s=q.x+q.y*0.41+q.z*0.18+0.38*sin(q.z*0.8+uTime*0.27);
+        float bands=pow(max(0.,sin(s*1.9+0.8*sin(s*0.68-uTime*0.2))),7.);
+        light+=stepLen*bands*exp(q.y*0.085)*(1.0-smoothstep(14.,22.,abs(q.x)));
       }
-    }
-  }
+      gl_FragColor=vec4(0.16,0.58,0.66,uReveal*min(0.30,light*0.034));
+      #include <colorspace_fragment>
+    }`,
+}), 0,-14,-13);
+shaft.castShadow = shaft.receiveShadow = false;
 
-  function burgerStand(x, y, s) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s, s);
-    // Waxed paper and the sesame crown hold the warmest light in the shot.
-    shape([[-56, -2], [-65, -18], [-36, -14], [53, -18], [44, 1]], COLOR.paper, "#A0D7D4");
-    surface(-46, -30, 94, 16, 8, "#DF8C4D");
-    surface(-49, -40, 99, 15, 7, "#6E3B32");
-    shape([[-49, -39], [48, -42], [20, -30], [2, -36], [-11, -29]], "#EAC558");
-    ctx.beginPath();
-    ctx.ellipse(0, -43, 48, 30, 0, Math.PI, TAU);
-    ctx.fillStyle = COLOR.alt;
-    ctx.fill();
-    for (let j = 0; j < 11; j++) {
-      const a = j * 2.4;
-      oval(Math.cos(a) * (10 + j * 2.1), -52 + Math.sin(a) * 8,
-           2.6, 1.1, COLOR.paper);
-    }
-    ctx.restore();
-  }
-
-  function peak() {
-    shape([[-119, -20], [-68, -43], [-17, -117], [16, -85], [54, -64], [130, -18]],
-          "#AFDBDF", COLOR.paper);
-    shape([[-119, -20], [-17, -117], [-33, -47]], "#E6FCF9");
-    shape([[-17, -117], [16, -85], [54, -64], [87, -24], [-33, -47]], "#65AFC4");
-    shape([[-33, -47], [16, -85], [4, -46], [87, -24]], "#43879E");
-    burgerStand(-18, -110, 0.57);
-  }
-
-  function ice(t, light) {
-    const spine = [22 + 14 * Math.sin(t * 0.32), 68];
-    const swatches = ["#278DA0", "#217C91", "#1A536F", "#317C9C", "#164362", "#53A3AF"];
-    drawRadialGlow(ctx, 8, 71, 275, COLOR.accent, 0.29 + light * 0.13);
-    facets.forEach((point, j) => {
-      const next = facets[(j + 1) % facets.length];
-      shape([point, next, spine], swatches[j % swatches.length], "#68BDCA", 1.25);
-      const middle = [lerp(point[0], next[0], 0.48), lerp(point[1], next[1], 0.48)];
-      const inner = [lerp(point[0], spine[0], 0.55), lerp(point[1], spine[1], 0.55)];
-      const sparkle = Math.max(0, Math.sin(t * 1.3 - j * 0.8));
-      shape([middle, inner, spine], withAlpha(COLOR.accent, sparkle * 0.41));
-    });
-    const nodes = [[-205, 31], [-149, 61], [-75, 34], [12, 91], [102, 57], [183, 81]];
-    conduit(nodes, t, COLOR.accent, 3.1, 4);
-    nodes.forEach(([x, y], j) => {
-      drawIsoPrism(ctx, x, y, 11, 5, 8 + (j % 3) * 5, {
-        topColor: COLOR.paper, leftColor: "#5AB8C4", rightColor: "#337D9D"
-      });
-    });
-  }
-
-  function bubbles(t) {
-    for (const b of inclusions) {
-      const x = b.x + Math.sin(t + b.phase) * 5;
-      const y = ((b.y + 1000 - t * (9 + b.size * 2)) % 470) - 235;
-      oval(x, y, b.size, b.size, null, withAlpha(COLOR.paper, 0.34), 1);
-    }
-  }
-
-  function sounding(x, t) {
-    line([[x, -240], [x, 237]], withAlpha(COLOR.paper, 0.28), 1);
-    for (let i = 0; i < 31; i++) {
-      const y = -250 + (i * 16 + t * 22) % 496;
-      const notch = i % 5 === 0 ? 23 : 8;
-      line([[x - notch, y], [x, y]], COLOR.accent, 1.5);
-    }
-  }
-
-  function parcel(t, p) {
-    const lift = 58 + smoothstep(0, 0.68, p) * 70;
-    for (let layer = 0; layer < 3; layer++) {
-      drawIsoPrism(ctx, 0, 120 - layer * 26, 218 - layer * 8, 80 - layer * 3, 16, {
-        topColor: layer === 2 ? "#54A5A4" : "#254E62",
-        leftColor: "#183E53", rightColor: "#226684", stroke: COLOR.accent
-      });
-    }
-    for (const x of [-114, 114]) {
-      line([[x, 43], [x, 43 - lift]], withAlpha(COLOR.alt, 0.63), 1.5);
-    }
-    ctx.save();
-    ctx.translate(0, -lift);
-    drawIsoPrism(ctx, 0, 34, 122, 50, 67, {
-      topColor: "#E4D8B7", leftColor: "#CC9458", rightColor: "#7D644D"
-    });
-    drawIsoPrism(ctx, 0, -27, 137, 55, 12, {
-      topColor: COLOR.paper, leftColor: "#FEAD58", rightColor: "#A96B4B"
-    });
-    for (let j = 0; j < 4; j++) {
-      const x = -94 + j * 24;
-      shape([[x, 7 + j * 9], [x + 16, 13 + j * 9], [x + 16, -9 + j * 9],
-             [x, -15 + j * 9]], COLOR.bg);
-    }
-    ctx.restore();
-    conduit([[-225, 126], [-122, 166], [-42, 135], [6, 151], [215, 71]], t, COLOR.alt);
-  }
-
-  function collection(t, p) {
-    const lanes = [
-      { y: -85, c: COLOR.accent },
-      { y: 91, c: COLOR.alt }
-    ];
-    lanes.forEach(({ y, c }, i) => {
-      drawIsoPrism(ctx, -222, y, 60, 22, i ? 13 : 43, {
-        topColor: c, rightColor: "#337493", leftColor: "#32636C"
-      });
-      const pts = [[-157, y], [-70, y], [9, y * 0.5], [95, 0], [215, 0]];
-      conduit(pts, t + i * 0.5, c, 5, 4);
-    });
-    ctx.save();
-    ctx.translate(220, 0);
-    ctx.scale(0.5 + smoothstep(0, 0.65, p) * 0.12, 0.61);
-    ice(t, 1);
-    ctx.restore();
-  }
-
-  function drawSubject(index, p, t) {
-    // The waterline passes the lens during the dive. The final wide shot restores scale.
-    const bowl = ctx.createRadialGradient(0, 5, 127, 0, 5, 434);
-    bowl.addColorStop(0, "#19495E");
-    bowl.addColorStop(1, withAlpha(COLOR.bg, 0));
-    oval(0, 5, 442, 284, bowl);
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 427, 263, 0, 0, TAU);
-    ctx.clip();
-    if (index === 0) {
-      ctx.translate(0, 82 + Math.sin(t * 1.8) * 3);
-      ctx.scale(1.42, 1.42);
-      drawRadialGlow(ctx, -60, -110, 175, COLOR.alt, 0.32);
-      peak();
-      // The full-width sea behind the crest takes over at its base.
-      const crest = [];
-      for (let x = -130; x <= 130; x += 8) {
-        crest.push([x, -23 + oceanLine(x, t, 0) * 0.44]);
-      }
-      line(crest, COLOR.paper, 1.8);
-    } else if (index === 1 || index === 2 || index === 5) {
-      const y = index === 1 ? lerp(60, -137, smoothstep(0, 0.89, p))
-        : index === 2 ? -65 : -32;
-      const zoom = index === 2 ? 1.3 - p * 0.14 : index === 5 ? 0.92 : 1.12;
-      bubbles(t);
-      ctx.save();
-      ctx.translate(0, y);
-      ctx.scale(zoom, zoom);
-      peak();
-      water(-23, t, true);
-      ice(t, p);
-      ctx.restore();
-      sounding(367, t);
-    } else {
-      bubbles(t);
-      sounding(360, t);
-      if (index === 3) parcel(t, p);
-      else collection(t, p);
-    }
-    ctx.restore();
-  }
-
-  function seaLight(W, H, t, index, p, box) {
-    // A horizon crossing the full frame places the camera inside the water column.
-    const crossing = index === 0 ? 0 : index === 1 ? smoothstep(0, 0.65, p) : 1;
-    const horizon = lerp(box.artY + box.unit * 50, -H * 0.12, crossing);
-    const sea = ctx.createLinearGradient(0, horizon, 0, H);
-    sea.addColorStop(0, withAlpha("#4EABBB", 0.36));
-    sea.addColorStop(0.19, withAlpha("#0B526A", 0.67));
-    sea.addColorStop(1, "#031727");
-    const edge = [];
-    for (let x = -20; x <= W + 20; x += 16) {
-      edge.push([x, horizon + oceanLine(x * 0.5, t, 0) * 0.72]);
-    }
-    shape([...edge, [W + 20, H], [-20, H]], sea);
-    line(edge, withAlpha("#CBF3EB", 0.51 * (1 - crossing)), 2);
-    for (let j = 0; j < 12; j++) {
-      const x = W * ((j + 0.4) / 12) + 19 * Math.sin(t * 0.37 + j);
-      const y = Math.max(0, horizon);
-      const ray = ctx.createLinearGradient(x, y, x - 92, H * 0.84);
-      ray.addColorStop(0, withAlpha(COLOR.accent, 0.053));
-      ray.addColorStop(1, withAlpha(COLOR.accent, 0));
-      shape([[x, y], [x + 12 + j % 5 * 14, y], [x - 204, H], [x - 309, H]], ray);
-    }
-    for (let j = 0; j < 6; j++) {
-      const y = H * (0.82 + j * 0.031);
-      const ridge = [];
-      for (let x = -20; x <= W + 20; x += 18) {
-        ridge.push([x, y + 20 * noise2D(x / 180, j * 0.22 + t * 0.018, SEED)]);
-      }
-      line(ridge, withAlpha(COLOR.accent, 0.1 - j * 0.009), 1.5);
-    }
-  }
-
-  function composition(index) {
-    const { safe, H, isPortrait } = stage;
-    const left = safe.left + 34;
-    const right = safe.right - 34;
-    const top = safe.top + 24;
-    const bottom = H * (isPortrait ? 0.75 : 0.77) - 26;
-    const w = right - left;
-    const h = bottom - top;
-    const reverse = !isPortrait && (index === 3);
-    const textWidth = isPortrait ? w - 26 : w * 0.35;
-    return {
-      left, right, top, bottom, w, h,
-      textWidth,
-      typeX: reverse ? right - textWidth : left + 10,
-      reverse,
-      artX: isPortrait ? (left + right) / 2 : left + w * (reverse ? 0.295 : 0.686),
-      artY: top + h * (isPortrait ? 0.66 : 0.48),
-      unit: Math.min(w * (isPortrait ? 0.96 : 0.58) / 880,
-                     h * (isPortrait ? 0.48 : 0.83) / 560)
-    };
-  }
-
-  function typeset(box, scene, p, t) {
-    const { isPortrait } = stage;
-    const { left, top, w, h, textWidth, bottom } = box;
-    const x = box.typeX;
-    const lineY = top + h * (isPortrait ? 0.031 : 0.19);
-    const opticalLift = (1 - smoothstep(0, 0.22, p)) * 10;
-    stage.drawText(scene.location.toUpperCase(), x, lineY, {
-      baseline: "middle", size: isPortrait ? 26 : 22, weight: 700,
-      family: "Menlo, monospace", letterSpacing: 2,
-      color: COLOR.accent, maxWidth: textWidth
-    });
-    const figureY = top + h * (isPortrait ? 0.155 : 0.415) + opticalLift;
-    stage.drawText(scene.figure, x, figureY, {
-      role: "headline", baseline: "middle", size: isPortrait ? 142 : 133,
-      family: "Georgia, serif", weight: 700,
-      color: COLOR.paper, maxWidth: textWidth
-    });
-    stage.drawText(scene.subject, x, top + h * (isPortrait ? 0.277 : 0.625), {
-      baseline: "middle", size: isPortrait ? 46 : 42,
-      family: "Georgia, serif", weight: 600,
-      color: COLOR.paper, maxWidth: textWidth
-    });
-
-    const stripH = isPortrait ? 83 : 69;
-    const stripW = Math.min(w, Math.max(isPortrait ? 690 : 600, scene.detail.length * 15 + 98));
-    const stripX = box.reverse ? box.right - stripW : left;
-    drawLiquidGlassCard(ctx, stripX, bottom - stripH, stripW, stripH, {
-      sheenTime: t, glow: true, accent: COLOR.accent,
-      tintTop: COLOR.bg, tintBottom: COLOR.bg,
-      radius: 8, shadowBlur: 12
-    });
-    line([[stripX + 18, bottom - stripH + 17], [stripX + 18, bottom - 17]],
-         COLOR.accent, 3);
-    stage.drawText(scene.detail, stripX + 37, bottom - stripH / 2, {
-      size: isPortrait ? 27 : 24, weight: 600, baseline: "middle",
-      family: "Arial, sans-serif", color: COLOR.paper, maxWidth: stripW - 60
-    });
-  }
-
-  stage.start(t => {
-    const { W, H, isPortrait } = stage;
-    const { scene, index, progress } = resolveScene(t, SHOTS);
-    const box = composition(index);
-    drawSpotlightBackdrop(ctx, W, H, t, {
-      bgTop: COLOR.bg, bgBottom: "#020E1D",
-      primaryGlow: COLOR.accent, secondaryGlow: COLOR.ink,
-      glowAlpha: 0.20, gridAlpha: 0, coneAlpha: 0.05
-    });
-    seaLight(W, H, t, index, progress, box);
-    drawBokehDust(ctx, W, H, t, {
-      count: 38, seed: SEED, color: COLOR.paper, accent: COLOR.accent, alpha: 0.24
-    });
-    const camera = computeBeatCamera(t, CUTS, {
-      seed: SEED, driftX: 4, driftY: 3,
-      baseZoom: 1, pushZoom: 0.024, punchZoom: 0.018, punchShake: 1.4
-    });
-    stage.useCamera(camera, () => {
-      ctx.translate(box.artX, box.artY);
-      const lens = [1.10, 1.04, 1.11, 1.18, 1.09, 1.03][index];
-      ctx.scale(box.unit * lens, box.unit * lens);
-      drawSubject(index, progress, t);
-    });
-    typeset(box, scene, progress, t);
-    drawCutTransition(stage, t, CUTS, "flash", {
-      window: 0.105, color: COLOR.ink, secondary: COLOR.ink
-    });
-    drawImpactFlash(stage, t, CUTS, {
-      color: COLOR.accent, window: 0.15, strength: 0.18
-    });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
-      y: H - (isPortrait ? 267 : 137),
-      size: isPortrait ? 30 : 32, color: COLOR.paper
-    });
+stage.start((t, st) => {
+  clock.value=t;
+  boat.position.y=height(0,0,t)+0.035;
+  boat.rotation.set((height(0,0.2,t)-height(0,-0.2,t))/-0.4, -0.12,
+    (height(0.2,0,t)-height(-0.2,0,t))/0.4);
+  const p=st.isPortrait;
+  // Pull straight off the counter, then drift along the exposed section.
+  const open=smootherstep(3.85,6,t), drift=smootherstep(6,20,t);
+  const eye=v(lerp(1.7,0.9,smoothstep(0,5,t)),0,p ? 6.25 : 4.15);
+  eye.y=height(eye.x,eye.z,t)+0.9;
+  eye.lerp(v(lerp(3.2,-0.6,drift),1.05,p ? 46 : 40.5),open);
+  const target=v(p ? -0.1 : -0.65,0.61,0);
+  target.lerp(v(p ? 0 : -5.4,p ? -8.9 : -8.75,0),open);
+  camera.position.copy(eye);
+  camera.lookAt(target);
+  sky.position.copy(eye);
+  reveal.value=open;
+  cutZ.value=lerp(126,0.75,open);
+  scene.fog.color.copy(dusk).lerp(deep,open);
+  scene.fog.density=lerp(0.017,0.006,open);
+  sun.color.copy(amber).lerp(arctic,open);
+  sun.position.set(lerp(-3,-9,open),lerp(4.8,9,open),lerp(-12,8,open));
+  sun.intensity=lerp(3.1,2.65,open);
+  hemi.intensity=lerp(0.65,0.42,open);
+  rim.intensity=lerp(0.65,1.4,open);
+  shaft.visible=open>0;
+  world.renderToStage({ctx:st.ctx,width:st.W,height:st.H});
+  const surface=t<5, ending=t>=15;
+  // On the wide shot the label lives in the dark water beside the keel.
+  const alpha=surface ? 1-smoothstep(3.7,4.65,t) : smoothstep(5,5.85,t);
+  drawMonumentType(st,{
+    text:surface ? "18%" : "82%", subtext:surface ? "Retail Burgers" : ending ? "The real empire sits below the waterline." : "Real Estate & Rent",
+    x:st.safe.left+16, y:surface ? st.safe.top+16 : p ? st.safe.bottom-150 : st.H*0.55,
+    size:p ? 104 : 118, subSize:p ? 30 : 28,
+    maxWidth:st.safe.w*(p ? 0.95 : 0.40), serif:true, color:surface ? "#241425" : "#FAF8F5",
+    subColor:surface ? "#241425" : "#D9EAF1", alpha,
   });
+});
 </script>
 </body>
 </html>

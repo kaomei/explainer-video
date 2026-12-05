@@ -6,14 +6,14 @@
   "order": 44,
   "titleEn": "Exponential Domino Chain",
   "titleZh": "三维多米诺复利连锁",
-  "taglineEn": "Nine 3D slabs scaling 1.5x per step along a travertine arc from a tiny spark to a 4.8m monolith.",
-  "taglineZh": "洞石展厅内九块按 1.5 倍递增的三维骨牌，演示微小起点触发巨碑倾倒。",
+  "taglineEn": "A chain of 22 ivory dominoes carries a single push from the sand to the rooftops of a miniature city.",
+  "taglineZh": "二十二块象牙色石骨牌依次倾倒，一次轻推从沙地传到微缩城市上空。",
   "palette": [
-    "#EDE7DD",
-    "#18181B",
-    "#EF4444",
-    "#F59E0B",
-    "#2563EB"
+    "#F5EDE0",
+    "#DFC9A6",
+    "#FFFFFF",
+    "#C2410C",
+    "#1C1917"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -26,17 +26,19 @@
     "商业飞轮、增长裂变与指数级放大拆解",
     "金融连锁反应、系统性传导与战略科普"
   ],
-  "demoTitleEn": "The 1.5x Domino Physics: How Tiny Habits Topple Giants",
-  "demoTitleZh": "1.5 倍多米诺物理学：微小行动如何撬动 4.8 米纯金巨碑",
+  "demoTitleEn": "The Thirtieth Domino",
+  "demoTitleZh": "第三十块骨牌有多高？",
   "duration": 20,
   "supports": [
     "16:9",
     "9:16"
   ],
   "tech": [
-    "Bottom-Edge Kinematics",
-    "Travertine Gallery PBR",
-    "Exponential 9-Slab Arc",
-    "Impact Camera Shake"
-  ]
+    "Three.js ACESFilmic tone mapping",
+    "PCF Soft Shadows",
+    "Physical World · desert-monument",
+    "Edge-pivot contact kinematics and instanced desert city"
+  ],
+  "featured": true,
+  "featuredRank": 2
 }

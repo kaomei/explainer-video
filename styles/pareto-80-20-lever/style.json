@@ -6,14 +6,14 @@
   "order": 87,
   "titleEn": "The 80/20 Asymmetric Fulcrum",
   "titleZh": "二八定律非对称杠杆模型",
-  "taglineEn": "Ten input slugs enter a brass lever and two carry most of the return.",
-  "taglineZh": "十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。",
+  "taglineEn": "Four weights barely tip a short beam. One gold sphere lifts a basalt boulder.",
+  "taglineZh": "四枚灰砝码压不动短杆，一颗金球沿长臂滚动，将玄武岩巨石托起。",
   "palette": [
-    "#181B1A",
-    "#E0A94D",
-    "#83BAAD",
-    "#F27D4B",
-    "#FAF0D9"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#DC2626",
+    "#D4AF37",
+    "#18181B"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -26,17 +26,19 @@
     "个人经营时间审计",
     "商业书籍精读"
   ],
-  "demoTitleEn": "Two clients move the beam",
-  "demoTitleZh": "两个客户撬动整根横梁",
+  "demoTitleEn": "Move the fulcrum, not the effort.",
+  "demoTitleZh": "移动支点，让巨石升起。",
   "tech": [
-    "Rigid-body beam rig",
-    "Engraved brass hardware",
-    "Packet conduits",
-    "Revenue tally"
+    "Three.js ACESFilmic tone mapping",
+    "PCF soft shadows",
+    "Physical World · sunlit-concrete",
+    "4:1 pivot rig and graded brass rails"
   ],
   "duration": 20,
   "supports": [
     "16:9",
     "9:16"
-  ]
+  ],
+  "featured": true,
+  "featuredRank": 4
 }

@@ -46,12 +46,14 @@ export function buildGallerySite() {
   if (fs.existsSync(threeSrc)) fs.copyFileSync(threeSrc, path.join(DOCS_DIR, "vendor/three.module.js"));
   if (fs.existsSync(threeCore)) fs.copyFileSync(threeCore, path.join(DOCS_DIR, "vendor/three.core.js"));
 
-  const threeHelpersInDocs = path.join(DOCS_DIR, "runtime/three-helpers.js");
-  if (fs.existsSync(threeHelpersInDocs)) {
-    const patched = fs
-      .readFileSync(threeHelpersInDocs, "utf-8")
-      .replace(/from\s+["']\/node_modules\/three\/build\/three\.module\.js["']/g, 'from "../vendor/three.module.js"');
-    fs.writeFileSync(threeHelpersInDocs, patched, "utf-8");
+  for (const rtFile of ["runtime/three-helpers.js", "runtime/physical-world.js"]) {
+    const absRt = path.join(DOCS_DIR, rtFile);
+    if (fs.existsSync(absRt)) {
+      const patched = fs
+        .readFileSync(absRt, "utf-8")
+        .replace(/from\s+["']\/node_modules\/three\/build\/three\.module\.js["']/g, 'from "../vendor/three.module.js"');
+      fs.writeFileSync(absRt, patched, "utf-8");
+    }
   }
 
   // 2. Copy animated WebP cards
@@ -76,7 +78,7 @@ export function buildGallerySite() {
       let html = fs.readFileSync(srcHtml, "utf-8");
       html = html
         .replace(/from\s+["']\/core\/runtime\//g, 'from "../../runtime/')
-        .replace(/from\s+["']\/node_modules\/three\/build\/three\.module\.js["']/g, 'from "../../vendor/three.module.js"');
+        .replace(/["']\/node_modules\/three\/build\/three\.module\.js["']/g, '"../../vendor/three.module.js"');
       fs.writeFileSync(path.join(outStyleDir, "index.html"), html, "utf-8");
     }
 
@@ -1090,7 +1092,7 @@ function buildGalleryHtml(styleCount) {
 
       <div class="hero-stage-card">
         <div class="hero-stage-viewport" id="hero-viewport" style="cursor:pointer;">
-          <iframe id="hero-iframe" title="Featured Live Stage" src="./demos/saas-spatial-tour/index.html?aspect=16:9&amp;hud=0"></iframe>
+          <iframe id="hero-iframe" title="Featured Live Stage" src="./demos/wealth-scale-skyscraper/index.html?aspect=16:9&amp;hud=0"></iframe>
         </div>
         <div class="hero-stage-bar">
           <div class="stage-pills" id="stage-pills"></div>
@@ -1221,11 +1223,11 @@ function buildGalleryHtml(styleCount) {
     }
 
     const HERO_SHOWCASE = [
-      { id: "macbook-3d-showcase", en: "3D Hardware", zh: "3D 笔记本" },
-      { id: "saas-spatial-tour", en: "Spatial SaaS", zh: "空间界面" },
-      { id: "github-3d-skyline", en: "3D Skyline", zh: "GitHub 天际线" },
-      { id: "vox-halftone", en: "Newsprint", zh: "报刊拆解" },
-      { id: "blackhole-glsl", en: "GLSL Shader", zh: "引力着色器" },
+      { id: "wealth-scale-skyscraper", en: "1.3km Wealth Tower", zh: "百亿穿云高塔" },
+      { id: "subscription-trap-leak", en: "Draining Glass Tank", zh: "透明巨缸漏水" },
+      { id: "domino-chain-3d", en: "Desert Dominoes", zh: "沙漠巨石骨牌" },
+      { id: "hidden-monopoly-iceberg", en: "Ocean Iceberg", zh: "深海暴利冰山" },
+      { id: "macbook-3d-showcase", en: "3D MacBook", zh: "钛金属笔记本" },
     ];
 
     const CATEGORY_SUBS = {
@@ -1268,7 +1270,7 @@ function buildGalleryHtml(styleCount) {
       station: "all",
       query: "",
       cliIdx: 0,
-      heroId: "saas-spatial-tour",
+      heroId: "wealth-scale-skyscraper",
       customPayload: null,
       activeStyle: null,
       modalMode: "16:9",
@@ -1342,9 +1344,20 @@ function buildGalleryHtml(styleCount) {
       renderCli();
       renderHeroPills();
 
-      // Sidebar Navigation (Zero duplicate numbers!)
+      // Sidebar Navigation (Featured Masterpieces + All + 8 Categories)
+      const featuredList = DATA.styles.filter((x) => x.featured).sort((a, b) => (a.featuredRank || 99) - (b.featuredRank || 99));
       const nav = document.getElementById("side-nav");
       nav.innerHTML = "";
+
+      if (featuredList.length > 0) {
+        const featLink = document.createElement("button");
+        featLink.type = "button";
+        featLink.className = "side-link" + (state.station === "featured" ? " active" : "");
+        featLink.innerHTML = \`<span>\${zh ? "✦ 镇馆奇观精选" : "✦ Featured Worlds"}</span><span class="side-count">\${featuredList.length}</span>\`;
+        featLink.onclick = () => { state.station = "featured"; render(); };
+        nav.appendChild(featLink);
+      }
+
       const allLink = document.createElement("button");
       allLink.type = "button";
       allLink.className = "side-link" + (state.station === "all" ? " active" : "");
@@ -1361,24 +1374,38 @@ function buildGalleryHtml(styleCount) {
         nav.appendChild(b);
       });
 
-      // Filter Styles into ONE Continuous Zero-Gap Grid!
+      // Filter Styles — Featured 3D Physical Worlds always lead the "All Templates" view!
       const q = state.query.trim().toLowerCase();
-      const matched = DATA.styles.filter((s) => {
-        if (state.station !== "all" && s.station !== state.station) return false;
-        if (!q) return true;
-        return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, s.stationTitleEn, s.stationTitleZh, ...(s.tech || [])]
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
-      });
+      const matched = DATA.styles
+        .filter((s) => {
+          if (state.station === "featured" && !s.featured) return false;
+          if (state.station !== "all" && state.station !== "featured" && s.station !== state.station) return false;
+          if (!q) return true;
+          return [s.id, s.titleEn, s.titleZh, s.taglineEn, s.taglineZh, s.stationTitleEn, s.stationTitleZh, ...(s.tech || [])]
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        })
+        .sort((a, b) => {
+          if (state.station === "all" || state.station === "featured") {
+            const fa = a.featured ? (a.featuredRank || 50) : 999 + (a.order || 0);
+            const fb = b.featured ? (b.featuredRank || 50) : 999 + (b.order || 0);
+            return fa - fb;
+          }
+          return (a.order || 0) - (b.order || 0);
+        });
 
       const activeSt = DATA.stations.find((x) => x.id === state.station);
-      document.getElementById("grid-title").textContent = activeSt
-        ? (zh ? activeSt.titleZh : activeSt.titleEn)
-        : (zh ? "全部模板" : "All Templates");
-      document.getElementById("grid-sub").textContent = activeSt && CATEGORY_SUBS[activeSt.id]
-        ? (zh ? CATEGORY_SUBS[activeSt.id].zh : CATEGORY_SUBS[activeSt.id].en)
-        : (zh ? "按场景即选即用，支持在线 60fps 实时交互预览" : "Click any template to scrub at 60fps or switch to 9:16");
+      document.getElementById("grid-title").textContent = state.station === "featured"
+        ? (zh ? "✦ 镇馆三维物理奇观精选" : "✦ Featured 3D Physical Worlds")
+        : activeSt
+          ? (zh ? activeSt.titleZh : activeSt.titleEn)
+          : (zh ? "全部模板（镇馆奇观置顶）" : "All Templates (Flagships First)");
+      document.getElementById("grid-sub").textContent = state.station === "featured"
+        ? (zh ? "去仪表盘化 · 真实阴影布光 · 撕纸反转与雕塑级物理隐喻" : "Zero dashboard chrome — ACESFilmic lighting, real cast shadows & physical metaphors")
+        : activeSt && CATEGORY_SUBS[activeSt.id]
+          ? (zh ? CATEGORY_SUBS[activeSt.id].zh : CATEGORY_SUBS[activeSt.id].en)
+          : (zh ? "前 12 款为镇馆三维物理奇观，点击任意卡片进入 60fps 实时审片室" : "Led by 12 flagship 3D physical worlds — click any card to scrub live at 60fps");
       document.getElementById("grid-count").textContent = zh ? \`\${matched.length} 款\` : \`\${matched.length} templates\`;
 
       const grid = document.getElementById("grid");

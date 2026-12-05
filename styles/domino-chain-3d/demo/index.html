@@ -1,540 +1,296 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>15 · Three.js Exponential Domino Cascade — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Thirtieth Domino</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, smoothstep, Easing, spring, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawCard } from "/core/runtime/primitives.js";
-  import { createThreeStage, THREE } from "/core/runtime/three-helpers.js";
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { clamp, lerp, smoothstep, createRng } from "/core/runtime/motion.js";
+import { createPhysicalWorld, PhysicalMaterials, drawMonumentType } from "/core/runtime/physical-world.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "starter-spark", start: 0, end: 5.0 },
-    { id: "cascade-glide", start: 5.0, end: 10.2 },
-    { id: "colossal-slam", start: 10.2, end: 15.2 },
-    { id: "arc-overview", start: 15.2, end: 20.0 },
-  ];
+const count = 22, growth = 1.35, firstHeight = 0.32, thickness = 0.15;
+const gapRatio = 0.64, trigger = 1.4, interval = 0.71;
+const hitAngle = Math.asin(gapRatio);
+const floorAngle = Math.PI / 2;
+// In free fall the leading top corner reaches the next slab at one interval.
+const fallDuration = interval / Math.sqrt(hitAngle / floorAngle);
+const finalImpact = trigger + (count - 1) * interval + fallDuration;
+const st = new ExplainerStage({
+  id: "domino-chain-3d", title: document.title, duration: 20, bg: "#F5EDE0",
+  events: [
+    { t: trigger, sfx: "click" },
+    ...Array.from({length: count-1}, (_, i) => ({ t: trigger + (i+1)*interval, sfx: "stamp", gain: 0.22 + i*0.022 })),
+    { t: finalImpact, sfx: "sub_drop" }
+  ]
+});
+st.meta.bgm = "kinetic_drums";
+st.meta.narration = "A push crosses the first gap. Each falling stone reaches higher than the one before it. Imagine starting with one centimetre and adding half the height at every step. The thirtieth domino would stand nearly thirteen hundred metres tall.";
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+st.minimalHud = new URLSearchParams(location.search).get("hud") !== "1";
+const world = createPhysicalWorld("desert-monument", { fov: 40, fogDensity: 0.0028, floorColor: "#e6d5b8", exposure: 0.98 });
+const { scene, camera, sun } = world;
+world.hemi.intensity = 0.40;
+world.rim.intensity = 0.28;
+scene.environmentIntensity = 0.40;
+sun.color.set("#fff0d3");
+world.floor.scale.setScalar(30);
+world.floor.material.bumpScale = 0.009;
+world.floor.material.bumpMap.repeat.set(80, 80);
+// One mipmapped tile resolves close sandstone grit. Broad bedding bands still
+// read when the camera has pulled hundreds of units away to the city.
+const grain = createRng(791), tileSize = 256;
+const grains = new Uint8Array(tileSize * tileSize * 4);
+for(let y=0;y<tileSize;y++) for(let x=0;x<tileSize;x++) {
+  const u=x*2*Math.PI/tileSize, v=y*2*Math.PI/tileSize;
+  const bed=Math.sin(v*6+0.8*Math.cos(2*u)+0.42*Math.sin(3*u-v));
+  const fleck=grain();
+  const g=Math.round(219+10*bed+15*(fleck-0.5)-(fleck<0.035?35:0));
+  grains.set([g, g, g, 255],4*(y*tileSize+x));
+}
+const sand = new THREE.DataTexture(grains,tileSize,tileSize);
+sand.wrapS=sand.wrapT=THREE.RepeatWrapping;
+sand.minFilter=THREE.LinearMipmapLinearFilter;
+sand.magFilter=THREE.LinearFilter; sand.generateMipmaps=true;
+sand.repeat.setScalar(2400); sand.needsUpdate=true;
+world.floor.material.map=sand;
+world.floor.material.onBeforeCompile=shader=>{
+  shader.vertexShader="varying vec2 bedding;\n"+shader.vertexShader.replace(
+    "#include <begin_vertex>","#include <begin_vertex>\nbedding=position.xy;");
+  shader.fragmentShader="varying vec2 bedding;\n"+shader.fragmentShader.replace(
+    "#include <color_fragment>","#include <color_fragment>\ndiffuseColor.rgb *= .92+.055*sin(.48*bedding.y+.9*sin(.19*bedding.x))+.025*cos(1.8*bedding.y-.38*bedding.x);");
+};
+scene.add(sun.target);
+sun.shadow.bias = -0.00012;
+sun.shadow.radius = 1;
+const ivory = PhysicalMaterials.stone("#fff6e2");
+ivory.bumpScale = 0.009;
+ivory.map=sand.clone(); ivory.map.repeat.set(1.6,2.8); ivory.map.needsUpdate=true;
+const inset = PhysicalMaterials.stone("#825e49");
+const seam = PhysicalMaterials.brushedMetal("#bc784b", 0.5, 0.55);
+const heightAt = i => firstHeight * growth ** i;
+const stride = gapRatio + growth * thickness;
+const positionAt = i => firstHeight * stride * (growth ** i - 1) / (growth - 1);
 
-  const CAPTIONS = [
-    { start: 0.4, end: 4.7, text: "A single domino can topple another slab one point five times its size." },
-    { start: 5.2, end: 9.9, text: "Each collision compounds stored gravitational energy along the curve." },
-    { start: 10.4, end: 14.9, text: "By step nine, a tiny crimson spark brings down a 4.8-meter gold monolith." },
-    { start: 15.4, end: 19.6, text: "Small daily habits, compounded sequentially, create colossal leverage." },
-  ];
+const block = new RoundedBoxGeometry(thickness, 1, 0.51, 3, 0.021);
+block.translate(-thickness / 2, 0.5, 0);
+const divider = new THREE.BoxGeometry(thickness + 0.002, 0.008, 0.48);
+divider.translate(-thickness / 2, 0.5, 0);
+// Inset mineral pips are flush with both broad faces. Changing faces read as
+// dominoes even in the long-lens view, where the edge is only a few pixels wide.
+const pip = new THREE.CylinderGeometry(0.034, 0.034, 0.002, 20);
+pip.rotateZ(Math.PI / 2);
+const dieFaces = [
+  [[0, 0]],
+  [[-1, 1], [1, -1]],
+  [[-1, 1], [0, 0], [1, -1]],
+  [[-1, 1], [1, 1], [-1, -1], [1, -1]],
+  [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]],
+  [[-1, 1], [1, 1], [-1, 0], [1, 0], [-1, -1], [1, -1]]
+];
+function pips(top, bottom) {
+  const pieces = [];
+  for (const [face, y] of [[top, 0.73], [bottom, 0.27]]) {
+    for (const [u, v] of dieFaces[face]) for (const x of [0.001, -thickness - 0.001]) {
+      pieces.push(pip.clone().translate(x, y + v * 0.105, u * 0.112));
+    }
+  }
+  return mergeGeometries(pieces);
+}
+function batch(geo, mat, n) {
+  const m = new THREE.InstancedMesh(geo, mat, n);
+  m.castShadow = m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+const bodies = batch(block, ivory, count), seams = batch(divider, seam, count);
+const pipSets = Array.from({length: 6}, (_, i) =>
+  batch(pips(i, (i + 3) % 6), inset, Math.ceil((count - i) / 6)));
+for (const moving of [bodies, seams, ...pipSets]) moving.frustumCulled = false;
+const pose = new THREE.Object3D();
+const slabs = Array.from({length: count}, (_, i) => ({
+  x: positionAt(i), h: heightAt(i), start: trigger + i * interval
+}));
+const strikerRadius = 0.057;
+const striker = new THREE.Mesh(new THREE.SphereGeometry(strikerRadius, 36, 24),
+  PhysicalMaterials.matteCeramic("#C2410C"));
+striker.castShadow = striker.receiveShadow = true;
+scene.add(striker);
+function poseChain(t) {
+  const tap = smoothstep(0.1, trigger, t);
+  striker.position.set(lerp(-0.28,-thickness*firstHeight-strikerRadius,tap)
+    - 0.041*smoothstep(trigger,trigger+0.6,t), strikerRadius, 0.041);
+  let nextTilt = floorAngle;
+  for (let i = count - 1; i >= 0; i--) {
+    const {x, h, start} = slabs[i];
+    const freeTilt = floorAngle * clamp((t - start) / fallDuration) ** 2;
+    // Limit the tip to the moving rear face of its neighbour. A fallen
+    // neighbour still has thickness, so the resting slabs form a shingled pile.
+    const support = nextTilt + Math.asin(clamp(stride * Math.cos(nextTilt) - growth * thickness, -1, 1));
+    const tilt = i === count - 1 ? freeTilt : Math.min(freeTilt, support);
+    nextTilt = tilt;
+    pose.position.set(x, 0, 0);
+    pose.rotation.set(0, 0, -tilt);
+    pose.scale.setScalar(h);
+    pose.updateMatrix();
+    bodies.setMatrixAt(i, pose.matrix);
+    seams.setMatrixAt(i, pose.matrix);
+    pipSets[i % 6].setMatrixAt(Math.floor(i / 6), pose.matrix);
+  }
+  for (const m of [bodies, seams, ...pipSets]) m.instanceMatrix.needsUpdate = true;
+}
 
-  const EVENTS = [
-    { t: 2.3, sfx: "click" },
-    { t: 4.4, sfx: "pop" },
-    { t: 5.0, sfx: "shutter" },
-    { t: 6.4, sfx: "click" },
-    { t: 8.7, sfx: "click" },
-    { t: 10.2, sfx: "shutter" },
-    { t: 11.2, sfx: "riser" },
-    { t: 13.85, sfx: "impact" },
-    { t: 15.2, sfx: "shutter" },
-    { t: 16.5, sfx: "chime" },
-  ];
-
-  const stage = new ExplainerStage({
-    id: "domino-chain-3d",
-    title: "The 1.5x Domino Physics: How Tiny Habits Topple Giants",
-    duration: DURATION,
-    fps: 30,
-    bg: "#EDE7DD",
-    captions: CAPTIONS,
-    events: EVENTS,
+// White city in surveyed blocks. Flat roofs, setbacks, colonnaded civic halls
+// and rooftop cisterns create a second, fixed scale alongside the growing slabs.
+const rng = createRng(501);
+const walls = [], parapets = [], roads = [], columns = [], cupolas = [], openings = [];
+for (let row = 0; row < 7; row++) for (let col = 0; col < 34; col++) {
+  const x = 197 + col * 9.4, z = 52 + row * 9.4;
+  if ((col % 7 === 3 && row % 4 === 2) || (col + row * 3) % 19 === 0) continue;
+  const w = 3.1 + rng() * 3.0, d = 3.5 + rng() * 2.4, h = 2 + rng() ** 2 * 9;
+  walls.push([x,h/2,z,w,h,d]);
+  parapets.push([x,h+0.18,z,w+0.28,0.36,d+0.28]);
+  for(let level=1.2;level<h-0.35;level+=2.1) for(const bay of [-0.25,0.25]) {
+    openings.push([x+bay*w,level,z+d*0.5,0.68,0.92,0.07],
+      [x-w*0.5,level,z+bay*d,0.07,0.92,0.62]);
+  }
+  if ((row + col) % 3 === 0) walls.push([x+0.27, h+0.8,z,w*0.63,1.6,d*0.66]);
+  if ((row * 3 + col) % 5 === 0) cupolas.push([x,h+0.32,z,w*0.37,w*0.35,w*0.37]);
+  if (row % 4 === 0 && col % 6 === 1) {
+    parapets.push([x, h * 0.61, z + d * 0.67, w + 0.7, 0.45, d*0.60]);
+    for (let k = -1; k <= 1; k++) columns.push([x+k*w*0.40, h*0.30, z+d*0.89, 0.26,h*0.60,0.26]);
+  }
+}
+for (let i = 0; i <= 34; i++) roads.push([192.3+i*9.4, 0.023, 80, 1.2,0.03,66]);
+for (let i = 0; i <= 7; i++) roads.push([352,0.018,47.3+i*9.4,320,0.03,1.15]);
+// A civic tower and two roof lanterns interrupt the residential roofline.
+for (const [x,z,w,h] of [[387,88,9,22],[310,79,6,11],[462,72,7,14]]) {
+  walls.push([x,h/2,z,w,h,w], [x,h+2.5,z,w*0.72,5,w*0.72]);
+  parapets.push([x,h-0.5,z,w+0.7,0.75,w+0.7], [x,h+5,z,w*0.80,0.60,w*0.80]);
+  cupolas.push([x,h+5.2,z,w*0.40,w*0.60,w*0.40]);
+}
+function fixedInstances(geometry, mat, parts) {
+  const m = batch(geometry, mat, parts.length);
+  const obj = new THREE.Object3D();
+  parts.forEach(([x,y,z,w,h,d], i) => {
+    obj.position.set(x,y,z); obj.scale.set(w,h,d); obj.updateMatrix();
+    m.setMatrixAt(i,obj.matrix);
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "kinetic_drums";
+}
+const stone = PhysicalMaterials.stone("#fbf3e4");
+const unit = new THREE.BoxGeometry();
+fixedInstances(unit, stone, walls);
+fixedInstances(unit, PhysicalMaterials.stone("#766758"), openings);
+fixedInstances(unit, PhysicalMaterials.matteCeramic("#ffffff"), parapets);
+fixedInstances(new THREE.CylinderGeometry(1,1,1,10), stone, columns);
+fixedInstances(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2), ivory, cupolas);
+fixedInstances(unit, PhysicalMaterials.stone("#bd9c78"), roads);
 
-  const three = createThreeStage(stage, {
-    alpha: true, fov: 40, shadows: true, exposure: 1.14,
-    skyLight: 0xfffaf0, groundLight: 0xd6cfc2, hemiIntensity: 1.35,
-    keyColor: 0xfffbeb, keyIntensity: 2.35, keyPos: [9, 15, 10],
-    rimColor: 0xf59e0b, rimIntensity: 1.8, rimPos: [-9, 7, -6],
-    fillColor: 0x93c5fd, fillIntensity: 0.9, fillPos: [7, 3, 9],
+// Eroded tabular mesas leave a low, irregular horizon in the hot distance.
+const bluffs = [];
+for(const [centre,base,width,height] of [[-105,-188,74,23],[54,-270,55,18],
+  [176,-236,41,15],[427,-280,110,31],[732,-195,78,27]]) {
+  for (let j=0;j<8;j++) {
+    const h=height*(0.40+0.65*rng());
+    bluffs.push([centre+(rng()-0.5)*width*1.7,h/2-0.6,base+rng()*26,
+      width*(0.21+0.34*rng()),h,13+14*rng()]);
+  }
+}
+fixedInstances(new THREE.CylinderGeometry(0.70, 1, 1, 7), PhysicalMaterials.stone("#c49870"), bluffs);
+
+// Radial dust is densest at the advancing front and breaks up into wisps.
+const dustMaterial = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  uniforms: { opacity: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `varying vec2 vUv; uniform float opacity;
+    void main(){
+      vec2 p=(vUv-.5)*2.; float a=atan(p.y,p.x);
+      float r=length(p)+.028*sin(7.*a)+.014*sin(19.*a);
+      float ring=smoothstep(.37,.77,r)*(1.-smoothstep(.80,.96,r));
+      gl_FragColor=vec4(.69,.48,.30,opacity*ring*(.76+.24*cos(9.*a)));
+    }`
+});
+const dustPlane = new THREE.PlaneGeometry(2,2);
+const dust = Array.from({length: 3}, () => {
+  const m = new THREE.Mesh(dustPlane, dustMaterial.clone());
+  m.rotation.x = -Math.PI/2; scene.add(m); return m;
+});
+const impacts = slabs.slice(1).map(({start,x,h}) => ({time:start, x, h}));
+impacts.push({time:finalImpact, x:slabs.at(-1).x + slabs.at(-1).h*0.82, h:slabs.at(-1).h});
+function impactDust(t) {
+  dust.forEach(m => { m.visible = false; });
+  for (const [i, event] of impacts.entries()) {
+    const p = (t-event.time)/1.35;
+    if (p < 0 || p >= 1) continue;
+    const m = dust[i % dust.length], r = event.h * (0.13 + 0.92 * Math.sqrt(p));
+    m.visible = true; m.position.set(event.x,0.0018*event.h,0);
+    m.scale.set(r,r*0.83,1);
+    m.material.uniforms.opacity.value = 0.44*Math.sin(Math.PI*p)**0.55;
+  }
+}
+
+const focal = new THREE.Vector3(), eye = new THREE.Vector3();
+function track(t) {
+  const p = st.isPortrait;
+  const index = clamp((t-trigger)/interval + 0.52, 0, count - 1);
+  let h = heightAt(index), x = positionAt(index);
+  if (t < 10.9) {
+    const rail = smoothstep(3.8,8.4,t);
+    focal.set(x + h*lerp(-0.28,0.22,smoothstep(0.5,2.3,t)), h*0.47, 0);
+    focal.x += (p ? 0.57 : 0.30) * h * rail;
+    focal.y += 0.16 * h * rail;
+    eye.set(lerp(-1.48,0.86,rail), lerp(0.58,0.80,rail), lerp(1.88,2.42,rail))
+      .multiplyScalar(h*(p ? 1.38 : 1)*lerp(1,1.18,rail));
+  } else {
+    // Look along the last seven pivots with the city across the near curb.
+    // Follow the last stone's tip forward and down as it lands.
+    const first = slabs[count - 7], last = slabs[count - 1];
+    const fall = smoothstep(last.start, finalImpact, t);
+    h = last.h;
+    x = lerp(first.x, last.x, p ? 0.39 : 0.52) + h * 0.59 * fall;
+    focal.set(x, h * lerp(0.36, 0.14, fall), 8);
+    if (p) eye.set(-2.30 - 0.12 * fall, 0.65 + 0.10 * fall, 0.77);
+    else eye.set(-1.12 - 0.17 * fall, 0.25 + 0.22 * fall, 1.48);
+    eye.multiplyScalar(h);
+  }
+  camera.position.copy(focal).add(eye);
+  camera.lookAt(focal);
+  camera.near = Math.max(0.013, h*0.012);
+  camera.far = Math.max(1000, h*14);
+  const city = t >= 10.9;
+  camera.setViewOffset(st.W, st.H, -st.W * (p ? 0 : 0.055),
+    -st.H * (p ? (city ? 0.14 : 0.19) : 0.055), st.W, st.H);
+  const span = h * (city ? 1.95 : 3.25);
+  sun.target.position.set(x, h * 0.18, 0);
+  sun.position.copy(sun.target.position).addScaledVector(lightOffset,h);
+  const sh = sun.shadow.camera;
+  sh.left = sh.bottom = -span; sh.right = sh.top = span;
+  sh.near = h * 0.02; sh.far = h * 18; sh.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.0015*h;
+  world.scene.fog.density = lerp(0.0060, 0.00063, smoothstep(3.8,10.9,t));
+}
+const lightOffset = new THREE.Vector3(5.3, 2.65, 3.35);
+st.start(t => {
+  poseChain(t);
+  impactDust(t);
+  track(t);
+  world.renderToStage(st);
+  drawMonumentType(st, {
+    text: t < 4 ? "One push" : t < 14 ? "Chain reaction" : "×1.5",
+    subtext: t < 14 ? "" : "Step 30 towers 1.3 km over the city.",
+    x: st.safe.left + 8, y: st.safe.top + (st.isPortrait ? 24 : 15),
+    size: t < 14 ? (st.isPortrait ? 72 : 86) : (st.isPortrait ? 142 : 125), subSize: st.isPortrait ? 39 : 31,
+    serif: true, color: "#1C1917", subColor: "#453627",
+    maxWidth: st.safe.w * (st.isPortrait ? 0.98 : 0.42), alpha: 1
   });
-  three.lights.key.shadow.camera.left = -14;
-  three.lights.key.shadow.camera.right = 14;
-  three.lights.key.shadow.camera.top = 14;
-  three.lights.key.shadow.camera.bottom = -14;
-  three.lights.key.shadow.camera.far = 45;
-
-  // 1. Travertine Architectural Gallery Floor & Curved Brass Guide Inlay
-  const floor = new THREE.Mesh(
-    new THREE.CylinderGeometry(16.5, 16.5, 0.24, 72),
-    new THREE.MeshStandardMaterial({ color: 0xe5ded0, roughness: 0.78, metalness: 0.04 })
-  );
-  floor.position.y = -0.12;
-  floor.receiveShadow = true;
-  three.scene.add(floor);
-
-  const floorGrid = new THREE.GridHelper(28, 28, 0xc8bfb0, 0xd8d0c1);
-  floorGrid.position.y = 0.003;
-  three.scene.add(floorGrid);
-
-  // 2. Build 9 Exponentially Scaling 3D Dominoes Along a Sweeping Gallery Arc
-  // Domino #1 = 0.25m (#EF4444 Crimson) -> Domino #9 = 4.80m (#F59E0B Solid Gold PBR)
-  const COUNT = 9;
-  const H_MIN = 0.25;
-  const H_MAX = 4.8;
-  const R_ARC = 6.35;
-  const ARC_CENTER_Z = -2.8;
-
-  function makeSlabFaceTexture(num, heightMeters, bgHex, accentHex, textHex, isGold = false) {
-    const c = document.createElement("canvas");
-    c.width = isGold ? 512 : 256;
-    c.height = isGold ? 1024 : 512;
-    const s = isGold ? 2 : 1;
-    const g = c.getContext("2d");
-
-    if (isGold) {
-      // Radiant 24k burnished bullion gold gradient (#F59E0B / #FCD34D / #FEF08A)
-      const bullion = g.createLinearGradient(0, 0, c.width, c.height);
-      bullion.addColorStop(0.0, "#F59E0B");
-      bullion.addColorStop(0.24, "#FCD34D");
-      bullion.addColorStop(0.46, "#FEF08A");
-      bullion.addColorStop(0.66, "#FBBF24");
-      bullion.addColorStop(0.84, "#F59E0B");
-      bullion.addColorStop(1.0, "#FDE68A");
-      g.fillStyle = bullion;
-      g.fillRect(0, 0, c.width, c.height);
-
-      // Diagonal specular sheen band across 24k gold face
-      const sheen = g.createLinearGradient(0, c.height * 0.18, c.width, c.height * 0.62);
-      sheen.addColorStop(0.0, "rgba(254, 249, 195, 0)");
-      sheen.addColorStop(0.45, "rgba(254, 249, 195, 0.46)");
-      sheen.addColorStop(0.55, "rgba(255, 255, 255, 0.52)");
-      sheen.addColorStop(1.0, "rgba(254, 249, 195, 0)");
-      g.fillStyle = sheen;
-      g.fillRect(0, 0, c.width, c.height);
-
-      // Fine brushed bullion micro-grain
-      g.strokeStyle = "rgba(180, 83, 9, 0.08)";
-      g.lineWidth = 2;
-      for (let y = 12; y < c.height; y += 10) {
-        g.beginPath();
-        g.moveTo(0, y);
-        g.lineTo(c.width, y);
-        g.stroke();
-      }
-
-      // Crisp champagne-gold highlight & recessed bronze-gold inlay border
-      g.strokeStyle = "#FEF9C3";
-      g.lineWidth = 18;
-      g.strokeRect(24, 24, c.width - 48, c.height - 48);
-      g.strokeStyle = "#78350F";
-      g.lineWidth = 8;
-      g.strokeRect(42, 42, c.width - 84, c.height - 84);
-
-      g.fillStyle = "#78350F";
-      g.fillRect(72, 490, c.width - 144, 14);
-      g.fillStyle = "#FEF9C3";
-      g.fillRect(72, 504, c.width - 144, 6);
-
-      g.textAlign = "center";
-      g.font = "900 188px Inter, sans-serif";
-      g.fillStyle = "#FEF9C3";
-      g.fillText(`0${num}`, 260, 328);
-      g.fillStyle = "#291202";
-      g.fillText(`0${num}`, 256, 324);
-
-      g.font = "900 78px ui-monospace, Menlo, monospace";
-      g.fillStyle = "#FEF9C3";
-      g.fillText(`${heightMeters.toFixed(2)}m`, 259, 684);
-      g.fillStyle = "#451A03";
-      g.fillText(`${heightMeters.toFixed(2)}m`, 256, 680);
-
-      g.font = "800 36px Inter, sans-serif";
-      g.fillStyle = "#78350F";
-      g.fillText("24K MONOLITH", 256, 820);
-    } else {
-      g.fillStyle = bgHex;
-      g.fillRect(0, 0, 256 * s, 512 * s);
-      g.strokeStyle = accentHex;
-      g.lineWidth = 12 * s;
-      g.strokeRect(16 * s, 16 * s, 224 * s, 480 * s);
-      g.fillStyle = accentHex;
-      g.fillRect(36 * s, 245 * s, 184 * s, 8 * s);
-      g.fillStyle = textHex;
-      g.font = `900 ${92 * s}px Inter, sans-serif`;
-      g.textAlign = "center";
-      g.fillText(`0${num}`, 128 * s, 162 * s);
-      g.font = `800 ${38 * s}px ui-monospace, Menlo, monospace`;
-      g.fillStyle = accentHex;
-      g.fillText(`${heightMeters.toFixed(2)}m`, 128 * s, 345 * s);
-    }
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
-
-  const HIT_TIMES = [2.3, 4.35, 5.35, 6.4, 7.5, 8.65, 9.85, 11.05, 12.25];
-  const GOLD_IMPACT_T = 13.85;
-
-  const dominoes = [];
-  let arcDist = 0;
-
-  for (let i = 0; i < COUNT; i++) {
-    const h = H_MIN * Math.pow(H_MAX / H_MIN, i / (COUNT - 1));
-    const w = h * 0.48;
-    const d = h * 0.16;
-
-    if (i > 0) {
-      const prev = dominoes[i - 1];
-      arcDist += prev.h * 0.61 + prev.d * 0.5 + d * 0.5;
-    }
-
-    const theta = -1.08 + arcDist / R_ARC;
-    const posX = Math.sin(theta) * R_ARC;
-    const posZ = Math.cos(theta) * R_ARC + ARC_CENTER_Z;
-    const tx = Math.cos(theta);
-    const tz = -Math.sin(theta);
-    const yaw = Math.atan2(tx, tz);
-
-    const isGold = i === 8;
-    let sideColor = 0x18181b;
-    let bgHex = "#18181B";
-    let accentHex = "#F59E0B";
-    let textHex = "#F8FAFC";
-    let metalness = 0.25;
-    let roughness = 0.42;
-
-    if (i === 0) {
-      sideColor = 0xef4444;
-      bgHex = "#EF4444";
-      accentHex = "#FEF2F2";
-      textHex = "#FFFFFF";
-    } else if (i === 3 || i === 7) {
-      sideColor = 0x2563eb;
-      bgHex = "#2563EB";
-      accentHex = "#DBEAFE";
-      textHex = "#FFFFFF";
-    } else if (isGold) {
-      sideColor = 0xfcd34d;
-      bgHex = "#FCD34D";
-      accentHex = "#FEF08A";
-      textHex = "#291202";
-      metalness = 0.34;
-      roughness = 0.2;
-    }
-
-    const sideMat = new THREE.MeshStandardMaterial({
-      color: sideColor,
-      metalness,
-      roughness,
-      emissive: isGold ? 0xf59e0b : 0x000000,
-      emissiveIntensity: isGold ? 0.44 : 0,
-    });
-    const capMat = isGold
-      ? new THREE.MeshStandardMaterial({
-          color: 0xfef08a,
-          emissive: 0xfbbf24,
-          emissiveIntensity: 0.48,
-          metalness: 0.3,
-          roughness: 0.16,
-        })
-      : sideMat;
-    const faceTex = makeSlabFaceTexture(i + 1, h, bgHex, accentHex, textHex, isGold);
-    const faceMat = new THREE.MeshStandardMaterial({
-      map: faceTex,
-      metalness: isGold ? 0.28 : 0.2,
-      roughness: isGold ? 0.18 : 0.42,
-      emissive: isGold ? 0xfbbf24 : 0x000000,
-      emissiveMap: isGold ? faceTex : null,
-      emissiveIntensity: isGold ? 0.38 : 0,
-    });
-
-    const anchorGroup = new THREE.Group();
-    anchorGroup.position.set(posX, 0, posZ);
-    anchorGroup.rotation.y = yaw;
-    three.scene.add(anchorGroup);
-
-    // Exact bottom-front-edge rigid-body pivot (+Z = forward tangent)
-    const pivotGroup = new THREE.Group();
-    pivotGroup.position.set(0, 0, d * 0.5);
-    anchorGroup.add(pivotGroup);
-
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(w, h, d),
-      [sideMat, sideMat, capMat, capMat, faceMat, faceMat]
-    );
-    mesh.position.set(0, h * 0.5, -d * 0.5);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    pivotGroup.add(mesh);
-
-    dominoes.push({
-      index: i, h, w, d, posX, posZ, tx, tz, yaw,
-      anchorGroup, pivotGroup, mesh,
-      hitT: HIT_TIMES[i],
-    });
-  }
-
-  // Dedicated 24k Gold Specular Key Light on Monolith #09 so it gleams across every act
-  {
-    const d8 = dominoes[8];
-    const goldSpot = new THREE.PointLight(0xfef08a, 3.1, 24);
-    goldSpot.position.set(d8.posX - 1.6, 5.4, d8.posZ + 4.2);
-    three.scene.add(goldSpot);
-  }
-
-  // Brass Pendulum Striker behind Domino #1 (taps at t = 2.3s)
-  const strikerPivot = new THREE.Group();
-  {
-    const d0 = dominoes[0];
-    strikerPivot.position.set(d0.posX - d0.tx * 0.24, 0.52, d0.posZ - d0.tz * 0.24);
-    strikerPivot.rotation.y = d0.yaw;
-    const arm = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.012, 0.012, 0.36, 10),
-      new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.3 })
-    );
-    arm.position.y = -0.18;
-    const bob = new THREE.Mesh(
-      new THREE.SphereGeometry(0.055, 18, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.92, roughness: 0.18 })
-    );
-    bob.position.y = -0.36;
-    bob.castShadow = true;
-    strikerPivot.add(arm, bob);
-    three.scene.add(strikerPivot);
-  }
-
-  // Golden Floor Impact Shockwave Ring where Monolith #9 Lands
-  const shockRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.85, 1.0, 64),
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0 })
-  );
-  shockRing.rotation.x = -Math.PI * 0.5;
-  {
-    const d8 = dominoes[8];
-    shockRing.position.set(d8.posX + d8.tx * 2.5, 0.015, d8.posZ + d8.tz * 2.5);
-  }
-  three.scene.add(shockRing);
-
-  function drawSwissLeader(ctx, pt, bx, by, accent) {
-    ctx.save();
-    ctx.strokeStyle = "#18181B";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(pt.x, pt.y);
-    ctx.lineTo(lerp(pt.x, bx, 0.5), by);
-    ctx.lineTo(bx, by);
-    ctx.stroke();
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, 6.5, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-
-    // Warm Architectural Travertine Stone Gallery Backdrop
-    stage.wrapper.style.background =
-      "radial-gradient(circle at 50% 28%, #FAF7F2 0%, #EDE7DD 62%, #DDD3C3 100%)";
-
-    // Animate Brass Striker tapping Crimson Domino #1 at t = 2.3s
-    if (t < 2.3) {
-      const swing = Easing.easeInCubic(clamp((t - 1.35) / 0.95, 0, 1));
-      strikerPivot.rotation.x = lerp(-0.95, 0.08, swing);
-    } else {
-      const rebound = Easing.easeOutCubic(clamp((t - 2.3) / 0.7, 0, 1));
-      strikerPivot.rotation.x = lerp(0.08, -0.35, rebound);
-    }
-    strikerPivot.visible = act === 0 || act === 3;
-
-    // Update Sequential Bottom-Edge Domino Physics
-    dominoes.forEach((dom, i) => {
-      let tilt = 0;
-      if (t >= dom.hitT) {
-        if (i < COUNT - 1) {
-          const nextHit = dominoes[i + 1].hitT;
-          const contactAngle = 0.52;
-          const restAngle = 1.18;
-          if (t < nextHit) {
-            const k = Easing.easeInCubic(clamp((t - dom.hitT) / (nextHit - dom.hitT), 0, 1));
-            tilt = contactAngle * k;
-          } else if (i === COUNT - 2) {
-            // Keep Cobalt #08 smoothly coupled behind Monolith #09's fall so it never clips through #09's face
-            const d9FallP = clamp((t - nextHit) / (GOLD_IMPACT_T - nextHit), 0, 1);
-            const d9Slam = d9FallP < 1 ? Math.pow(d9FallP, 2.35) : 1;
-            tilt = lerp(contactAngle, 0.94, d9Slam);
-          } else {
-            const settle = Easing.easeOutCubic(clamp((t - nextHit) / 1.15, 0, 1));
-            tilt = lerp(contactAngle, restAngle, settle);
-          }
-        } else {
-          // Colossal 4.8m Gold Monolith #9 falls flat (PI / 2) onto travertine floor at GOLD_IMPACT_T
-          const fallP = clamp((t - dom.hitT) / (GOLD_IMPACT_T - dom.hitT), 0, 1);
-          const slam = fallP < 1 ? Math.pow(fallP, 2.35) : 1;
-          tilt = (Math.PI * 0.5) * slam;
-        }
-      }
-      dom.pivotGroup.rotation.x = tilt;
-    });
-
-    // Update Monolith #9 Floor Shockwave Ring
-    if (t >= GOLD_IMPACT_T && t < GOLD_IMPACT_T + 1.4) {
-      const sp = (t - GOLD_IMPACT_T) / 1.4;
-      shockRing.scale.setScalar(lerp(0.5, 5.2, Easing.easeOutCubic(sp)));
-      shockRing.material.opacity = (1 - sp) * 0.82;
-    } else {
-      shockRing.material.opacity = 0;
-    }
-
-    // 4-Act Camera Choreography (always positioned cleanly outside the convex arc so zero slabs occlude the lens!)
-    const zPortrait = isPortrait ? 4.2 : 0;
-    if (act === 0) {
-      // Crisp three-quarter view of Crimson Domino #1 + Brass Pendulum with rising curve of #2-#6 in background!
-      const d0 = dominoes[0];
-      const pull = Easing.easeInOutCubic(clamp((localT - 1.8) / 3.0, 0, 1));
-      three.camera.position.set(
-        d0.posX - lerp(2.1, 2.8, pull) - zPortrait * 0.35,
-        lerp(1.15, 2.1, pull),
-        d0.posZ + lerp(2.2, 3.8, pull) + zPortrait * 0.55
-      );
-      three.camera.lookAt(d0.posX + lerp(0.4, 1.8, pull), lerp(0.35, 0.85, pull), d0.posZ + 0.35);
-    } else if (act === 1) {
-      // Elevated sweeping crane shot outside the arc watching #2 -> #7 topple in sequence!
-      const ang = isPortrait ? lerp(-0.48, 0.12, p) : lerp(-0.68, 0.22, p);
-      const rad = isPortrait ? 21.8 : 11.4;
-      three.camera.position.set(
-        Math.sin(ang) * rad,
-        isPortrait ? lerp(4.4, 5.6, p) : lerp(3.6, 4.8, p),
-        Math.cos(ang) * rad - 1.2
-      );
-      three.camera.lookAt(
-        isPortrait ? lerp(-2.45, 0.42, p) : lerp(-2.2, 1.8, p),
-        isPortrait ? lerp(1.05, 1.75, p) : lerp(0.9, 1.7, p),
-        isPortrait ? 0.7 : 1.2
-      );
-    } else if (act === 2) {
-      // Dramatic gallery wide-low shot as Cobalt #8 topples towering 4.8m Gold Monolith #9!
-      const d8 = dominoes[8];
-      three.camera.position.set(
-        d8.posX + 7.4 + zPortrait * 0.85,
-        lerp(2.6, 3.6, p),
-        d8.posZ + 7.8 + zPortrait * 1.0
-      );
-      three.camera.lookAt(d8.posX + 0.4, lerp(2.2, 1.3, smoothstep(12.2, 14.0, t)), d8.posZ + 0.6);
-    } else {
-      // High gallery masterplan overview of all 9 fallen slabs along the curve
-      const pull = Easing.easeOutCubic(clamp(localT / 1.4, 0, 1));
-      const ang = isPortrait ? lerp(0.08, 0.24, p) : lerp(0.12, 0.38, p);
-      const rad = lerp(13.2, 14.6, pull) + (isPortrait ? 10.6 : 0);
-      three.camera.position.set(Math.sin(ang) * rad, lerp(7.8, 9.2, pull) + (isPortrait ? 3.2 : 0), Math.cos(ang) * rad + 1.6);
-      three.camera.lookAt(isPortrait ? 0.65 : 0.2, isPortrait ? 0.95 : 0.85, isPortrait ? 0.45 : 0.9);
-    }
-
-    three.scene.updateMatrixWorld(true);
-    three.render();
-
-    // Heavy Camera Shake on 4.8m Gold Monolith Floor Impact (t = 13.85s)
-    const impactDt = t - GOLD_IMPACT_T;
-    const slamShake = impactDt >= 0 && impactDt < 0.65 ? (1 - impactDt / 0.65) * 22 : 0;
-
-    stage.useCamera({ shake: slamShake, t }, () => {
-      if (act === 0) {
-        const chipY = safe.top + 8;
-        stage.drawChip("GEOMETRIC AMPLIFICATION · 1.5x HEIGHT LEVERAGE", W * 0.5, chipY, {
-          align: "center", bg: "#18181B", border: "#18181B",
-          color: "#FAF7F2", dotColor: "#EF4444", size: isPortrait ? 19 : 18,
-        });
-        stage.drawText("One Tiny Spark Starts the Chain", W * 0.5, chipY + (isPortrait ? 106 : 110), {
-          size: isPortrait ? 52 : 64, weight: 900, letterSpacing: -1.8, color: "#18181B",
-          align: "center", maxWidth: safe.w - 28, role: "headline",
-        });
-
-        const d0Top = new THREE.Vector3(0, dominoes[0].h, 0).applyMatrix4(dominoes[0].mesh.matrixWorld);
-        const pt0 = three.project(d0Top);
-        const tagX = isPortrait ? W * 0.5 : safe.left + 230;
-        const tagY = isPortrait ? H * 0.69 : H * 0.71;
-        drawSwissLeader(ctx, pt0, tagX, tagY + 18, "#EF4444");
-        stage.drawChip("DOMINO #01 · 0.25m STARTER TRIGGER", tagX, tagY, {
-          align: "center", bg: "#FFFFFF", border: "#18181B", color: "#18181B", dotColor: "#EF4444", size: 19,
-        });
-      } else if (act === 1) {
-        const activeIdx = Math.min(6, Math.max(2, Math.floor(lerp(2, 6.4, p))));
-        const activeDom = dominoes[activeIdx];
-        const topWorld = new THREE.Vector3(0, activeDom.h * 0.45, 0).applyMatrix4(activeDom.mesh.matrixWorld);
-        const rawPt = three.project(topWorld);
-        const pt = { x: clamp(rawPt.x, 42, W - 42), y: clamp(rawPt.y, 290, H - 220) };
-
-        // Place cascade telemetry callout in the clean top-left travertine margin (safe.left) so it NEVER overlaps Monolith #09
-        const cardW = isPortrait ? 620 : 492;
-        const cardX = safe.left;
-        const cardY = safe.top + 12;
-        const anchorX = clamp(pt.x, cardX + 48, cardX + cardW - 48);
-
-        drawSwissLeader(ctx, pt, anchorX, cardY + 118, "#2563EB");
-        drawCard(ctx, cardX, cardY, cardW, 118, {
-          radius: 12, fill: "rgba(255,255,255,0.96)", stroke: "#18181B", strokeWidth: 2.5, accentTop: "#2563EB",
-        });
-        const forceMult = Math.pow(1.5, activeIdx).toFixed(1);
-        stage.drawText(`SLAB #0${activeIdx + 1} · ${activeDom.h.toFixed(2)}m (${forceMult}x SCALE)`, cardX + 22, cardY + 50, {
-          size: isPortrait ? 25 : 27, weight: 900, color: "#18181B", maxWidth: cardW - 44,
-        });
-        stage.drawText("EACH COLLISION UNLOCKS 1.5x TALLER MASS", cardX + 22, cardY + 90, {
-          size: 17, weight: 800, family: "ui-monospace, Menlo, monospace", color: "#2563EB", maxWidth: cardW - 44,
-        });
-      } else if (act === 2) {
-        const goldWorld = new THREE.Vector3(0, dominoes[8].h * 0.35, 0).applyMatrix4(dominoes[8].mesh.matrixWorld);
-        const goldPt = three.project(goldWorld);
-
-        const cardW = isPortrait ? safe.w - 24 : 516;
-        const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.left;
-        const cardY = safe.top + 12;
-
-        drawSwissLeader(ctx, goldPt, cardX + cardW * 0.5, cardY + 122, "#F59E0B");
-        drawCard(ctx, cardX, cardY, cardW, 122, {
-          radius: 12, fill: "#18181B", stroke: "#FCD34D", strokeWidth: 2.5, accentTop: "#FCD34D",
-        });
-        stage.drawText("MONOLITH #09 · 4.80m 24K SOLID GOLD", cardX + 22, cardY + 52, {
-          size: isPortrait ? 26 : 27, weight: 900, color: "#FEF9C3", maxWidth: cardW - 44,
-        });
-        const status = t >= GOLD_IMPACT_T ? "IMPACT DELIVERED · 19.2x HEIGHT RATIO" : "CRITICAL TIPPING POINT REACHED";
-        stage.drawText(status, cardX + 22, cardY + 94, {
-          size: 17, weight: 800, family: "ui-monospace, Menlo, monospace", color: "#FCD34D", maxWidth: cardW - 44,
-        });
-      } else {
-        const topY = safe.top + 10;
-        stage.drawText("Small Daily Habits -> Colossal Leverage", W * 0.5, topY + 46, {
-          size: isPortrait ? 46 : 60, weight: 900, letterSpacing: -1.6, color: "#18181B",
-          align: "center", maxWidth: safe.w - 24, role: "headline",
-        });
-        const pills = [
-          { label: "#01 · 0.25m DAILY SPARK", dot: "#EF4444" },
-          { label: "1.5x STEP AMPLIFICATION", dot: "#2563EB" },
-          { label: "#09 · 4.80m GOLD OUTCOME", dot: "#F59E0B" },
-        ];
-        pills.forEach((pl, i) => {
-          const cx = isPortrait ? W * 0.5 : W * 0.5 + (i - 1) * 410;
-          const cy = isPortrait ? topY + 92 + i * 56 : topY + 90;
-          stage.drawChip(pl.label, cx, cy, {
-            align: "center", bg: "rgba(255,255,255,0.95)", border: "#18181B",
-            color: "#18181B", dotColor: pl.dot, size: isPortrait ? 19 : 18,
-          });
-        });
-      }
-    });
-
-    drawCinemaAtmosphere(stage, t, { vignette: 0.14 });
-    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", {
-      bg: "#18181B", accent: "#EF4444", color: "#FAF7F2",
-    });
-    drawCutTransition(stage, t, [5.0, 10.2, 15.2], "shutter", {
-      color: "#EF4444", secondary: "#18181B", window: 0.2,
-    });
-  });
+});
 </script>
 </body>
 </html>

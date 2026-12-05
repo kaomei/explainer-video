@@ -5,15 +5,15 @@
   "stationTitleZh": "万物原理与三维视觉奇观",
   "order": 58,
   "titleEn": "3D Million vs Billion Skyscraper Scale",
-  "titleZh": "百万到万亿三维财富高塔对比",
-  "taglineEn": "A survey crane follows four bullion monuments from a single cube into the clouds.",
-  "taglineZh": "测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。",
+  "titleZh": "百万与十亿美元的三维尺度",
+  "taglineEn": "A paper chart tears open onto a sunlit plaza. Four monuments put a million and a billion dollars on the same scale.",
+  "taglineZh": "纸页裂开后，镜头从广场上的百万美元金块一路升至穿云的十亿美元高塔。",
   "palette": [
-    "#172835",
-    "#529C9F",
-    "#E8B653",
-    "#DCE7E2",
-    "#FAEDC4"
+    "#DCEAF7",
+    "#1E4E8C",
+    "#FFFFFF",
+    "#D4AF37",
+    "#0F172A"
   ],
   "bgm": "bento_warm",
   "bestForEn": [
@@ -34,9 +34,11 @@
     "9:16"
   ],
   "tech": [
-    "Volume-preserving bullion models",
-    "Three.js survey crane",
-    "Projected roof leaders",
-    "Procedural cloud banks"
-  ]
+    "Three.js ACESFilmic tone mapping",
+    "PCF Soft Shadows",
+    "Physical World · stratosphere-noon",
+    "Volume-preserving architecture and ray-marched clouds"
+  ],
+  "featured": true,
+  "featuredRank": 1
 }

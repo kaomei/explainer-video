@@ -6,14 +6,14 @@
   "order": 66,
   "titleEn": "Dark Topographic Spotlight Map",
   "titleZh": "聚光灯暗黑地缘故事地图",
-  "taglineEn": "A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.",
-  "taglineZh": "聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。",
+  "taglineEn": "A freight train threads a gold rail between snow-dusted ridges, from one sea to the other.",
+  "taglineZh": "货列沿金色轨道穿过覆雪山脊之间的隘口，连通两片海。",
   "palette": [
-    "#101921",
-    "#C5F07B",
-    "#F5BD76",
-    "#E3EBDF",
-    "#668F98"
+    "#0F1117",
+    "#D6CFC2",
+    "#F59E0B",
+    "#38BDF8",
+    "#F8FAFC"
   ],
   "bgm": "docu_drone",
   "bestForEn": [
@@ -34,9 +34,11 @@
     "9:16"
   ],
   "tech": [
-    "Oblique relief projection",
-    "Isoline terrain",
-    "Tracking spotlight",
-    "Freight trajectories"
-  ]
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · noir-maquette",
+    "Noise-displaced Alpine relief, tracking spotlight and spline railway"
+  ],
+  "featured": true,
+  "featuredRank": 8
 }

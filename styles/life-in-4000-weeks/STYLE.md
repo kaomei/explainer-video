@@ -1,23 +1,15 @@
-# 83 · Your Life in 4,000 Weeks Grid
+# 83 · Your Life in 4,000 Weeks
 
-A calendar essay photographed first at arm’s length and finally close enough to see seven days inside one square.
+A printed productivity handout tears down the middle. Through the opening, a sheet of small ivory tiles curls up into a gallery skylight. At close range the viewer can see the paper grain, bevels and shadow beneath one week.
 
-## Twenty-second cut
+| Time | Action |
+| --- | --- |
+| 0–2.5 s | “5 Productivity Hacks” fills the frame. At 1.3 seconds the two printed halves begin to separate. |
+| 2.5–5 s | The entire architectural wave appears beneath “4,000.” The open side of the curl shows the thickness of the sheet. |
+| 5–10.7 s | A ripple travels along the rows, leaving the first 1,559 weeks matte crimson. Future weeks remain warm ivory. |
+| 10–15.3 s | The camera glides toward the end of the lived weeks. The next tile rises, thickens into a cube and takes on a gold finish. |
+| 15.3–20 s | The camera settles close enough to see the gap beneath Week #1,560 and its cast shadow. |
 
-The complete calendar resolves first. Blue marks youth, slate accumulates for work and sleep, crimson fills screen time, and gold reveals the unassigned balance. The closing lens locks on the 3,719th square.
+The calendar has 80 columns and 50 rows. The visible ordinal is one-based. Week #1,560 is the fortieth tile in the twentieth row. All 4,000 pieces, including the gold cube, belong to a single instanced mesh. The tall edge curls toward the lens. Each tile follows its own tangent frame so its base meets the underlying paper.
 
-| Time | Shot | On-screen readout |
-| --- | --- | --- |
-| 0–4 s | 4,000 weeks. | 80 COLUMNS   ×   50 ROWS |
-| 4–8 s | Youth. | YEARS SPENT GROWING UP |
-| 8–12 s | Work & sleep. | WEEKS EQUIVALENT   /   WORK + REST |
-| 12–16 s | Screen time. | WEEKS EQUIVALENT   /   SCREENS |
-| 16–20 s | Choose a week. | ONE GOLD SQUARE   /   SEVEN DAYS |
-
-## Adapting the film
-
-`COLS` and `ROWS` specify 80 columns and 50 rows. `BANDS` uses zero-based starting ordinals and whole rows. The demo partitions 4,000 weeks into 960, 2,240, 480 and 320. `FOCUS` selects a week inside the gold band.
-
-The allocation is an illustrative lifetime budget. Work, sleep and screen use are time equivalents placed in contiguous bands for counting. Use mutually exclusive allocations when adapting the numbers and adjust the readouts with them.
-
-Landscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `editorial_pulse` as the music bed.
+Use the `gallery-daylight` key for the cube’s shadow. Keep the range of the macro move tied to the chosen tile’s position when changing the ordinal.

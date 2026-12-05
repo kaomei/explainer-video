@@ -1,538 +1,255 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>66 · The Port Behind the Mountains</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Port Behind the Mountains</title>
+  <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import {
-    TAU, clamp, lerp, Easing, smoothstep, createRng, noise2D, withAlpha,
-  } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
-  import {
-    computeBeatCamera,
-    drawSpotlightBackdrop,
-    drawBokehDust,
-    drawLiquidGlassCard,
-    drawEnergyConduit,
-    drawImpactFlash,
-  } from "/core/runtime/cinema-fx.js";
+import * as THREE from "three";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { createRng, lerp, noise2D, smoothstep } from "/core/runtime/motion.js";
+import { createPhysicalWorld, PhysicalMaterials, drawMonumentType } from "/core/runtime/physical-world.js";
 
-  // cinema-fx uses this easing on runtime builds which omit it from motion.js.
-  Easing.easeOutSine ??= p => Math.sin(clamp(p) * Math.PI / 2);
-
-  const SEED = 21582;
-  const [BASE, ACCENT, SECOND, PAPER, MUTED] = ["#101921","#C5F07B","#F5BD76","#E3EBDF","#668F98"];
-  const MONO = 'Menlo, Consolas, "Courier New", monospace';
-  const DISPLAY = "Georgia, \"Times New Roman\", serif";
-  const DURATION = 20;
-  const SHOTS = [
-    { start: 0, end: 3.5, title: "Two seas" },
-    { start: 3.5, end: 6.8, title: "Rhine delta" },
-    { start: 6.8, end: 10.2, title: "Basel transfer" },
-    { start: 10.2, end: 13.5, title: "Alpine crossing" },
-    { start: 13.5, end: 16.8, title: "Genoa outlet" },
-    { start: 16.8, end: 20, title: "Catchment" },
-  ];
-  const CUTS = SHOTS.slice(1).map(shot => shot.start);
-  const CAPTIONS = [
-    { start: 0.15, end: 4.15, text: "How does an inland factory reach two seas?" },
-    { start: 4.4, end: 8.85, text: "Follow the Rhine from Rotterdam to Basel." },
-    { start: 9.1, end: 14.7, text: "At Basel, freight moves from barge to rail." },
-    { start: 15, end: 19.85, text: "Genoa opens a second coast to the same factories." },
-  ];
-  const EVENTS = [
-    { t: 0.1, sfx: "sub_hit" },
-    { t: 1.3, sfx: "ping" },
-    { t: 3.5, sfx: "shutter" },
-    { t: 6.8, sfx: "whoosh" },
-    { t: 8.5, sfx: "pop" },
-    { t: 10.2, sfx: "impact" },
-    { t: 12.9, sfx: "riser" },
-    { t: 13.5, sfx: "shutter" },
-    { t: 16.8, sfx: "chime" },
-  ];
-
-  // Keep the shot-sheet names alongside the offline mixer's instrument names.
-  const instruments = { sub_hit: "sub_drop", ping: "radar_ping" };
-  const stage = new ExplainerStage({
-    id: "spotlight-map-flyover",
-    title: "The Port Behind the Mountains",
-    duration: DURATION,
-    fps: 30,
-    bg: BASE,
-    captions: CAPTIONS,
-    chapters: SHOTS,
-    events: EVENTS.map(({ t, sfx }) => ({ t, cue: sfx, sfx: instruments[sfx] ?? sfx })),
+const stage = new ExplainerStage({
+  id: "spotlight-map-flyover", title: "The Port Behind the Mountains", duration: 20, fps: 30,
+  chapters: ["The relief", "The inland port", "The pass", "Two seas"]
+    .map((title,i) => ({ title, start: i*5, end: i*5+5 })),
+  events: [{ t: 0.2, sfx: "sub_drop" }, { t: 5, sfx: "click" }, { t: 10.8, sfx: "whoosh" }, { t: 16, sfx: "chime" }],
+});
+stage.meta.bgm = "docu_drone";
+stage.meta.narration = "Freight leaves the port and follows the river inland. Through the Alps, the railway fits into a single pass. Beyond it lies the second sea.";
+const world = createPhysicalWorld("noir-maquette", { fov: 32, shadowSpan: 9, floorY: -0.77, fogDensity: 0.012 });
+const { scene, camera, sun, hemi } = world;
+sun.position.set(-7,5,-5);
+sun.intensity = 2.25;
+world.renderer.toneMappingExposure = 1.03;
+sun.shadow.normalBias = 0.012;
+hemi.intensity = 0.44;
+const frame = PhysicalMaterials.stone("#373938");
+const brass = PhysicalMaterials.brushedMetal("#9D7850",0.72,0.37);
+const pewter = PhysicalMaterials.brushedMetal("#657575",0.55,0.4);
+const pale = PhysicalMaterials.stone("#D6CFC2");
+const gantry = PhysicalMaterials.brushedMetal("#B18850",0.63,0.36);
+const dark = PhysicalMaterials.stone("#292F33");
+const gold = new THREE.MeshStandardMaterial({ color: "#FFBF46", emissive: "#FF8108",
+  emissiveIntensity: 1.28, roughness: 0.34, metalness: 0.45 });
+function mesh(geometry, material) {
+  const object = new THREE.Mesh(geometry,material);
+  object.castShadow = object.receiveShadow = true;
+  scene.add(object);
+  return object;
+}
+const box = new THREE.BoxGeometry();
+const stamp = new THREE.Object3D();
+function blocks(material,parts) {
+  const batch = new THREE.InstancedMesh(box,material,parts.length);
+  parts.forEach(([x,y,z,w,h,d],i) => {
+    stamp.position.set(x,y,z); stamp.scale.set(w,h,d); stamp.updateMatrix();
+    batch.setMatrixAt(i,stamp.matrix);
   });
-  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-  stage.meta.bgm = "docu_drone";
-  const ctx = stage.ctx;
-
-  function frameBounds() {
-    const { safe, H, isPortrait } = stage;
-    const left = safe.left + 24;
-    const right = safe.right - 24;
-    const top = safe.top + 18;
-    const bottom = Math.floor(H * (isPortrait ? 0.75 : 0.77)) - 10;
-    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  batch.castShadow = batch.receiveShadow = true;
+  scene.add(batch);
+  return batch;
+}
+blocks(dark, [[0,-0.66,0,11.8,0.22,6.34]]);
+blocks(frame, [[0,-0.40,0,12.72,0.32,7.18], [0,-0.13,0,12.52,0.18,6.98]]);
+blocks(brass, [[0,-0.22,0,12.65,0.05,7.10]]);
+const width = 12.4, depth = 6.84;
+const waterLevel = 0.17;
+function river(x) {
+  return 0.53*Math.sin(x*0.86)+0.21*Math.sin(x*1.76+0.4);
+}
+// Asymmetric pyramidal crest lines and tilted spurs meet at a continuous incised valley.
+const summits = [
+  [-3.7,-1.8,1.72,1.05],[-2.14,-2.15,2.55,1.22],[-0.35,-1.67,3.13,1.18],
+  [1.30,-1.93,2.69,1.27],[3.09,-1.83,2.16,1.23],[4.27,-2.07,1.37,0.98],
+  [-3.45,1.72,1.32,1.05],[-1.78,1.70,2.02,1.10],[0.31,2.07,2.49,1.02],
+  [2.06,2.01,2.18,1.12],[3.66,1.62,1.45,1.10],
+];
+function relief(x,z) {
+  const coast = 1-smoothstep(4.35,5.95,Math.abs(x) + 0.24*Math.sin(2*z+x));
+  const channel = Math.abs(z-river(x));
+  const bank = smoothstep(0.18,1.55,channel);
+  const folds = noise2D(x*2.18,z*2.18,143);
+  let ridge = 0;
+  for (const [cx,cz,h,r] of summits) {
+    const dx = x-cx, dz = z-cz;
+    const u = dx + 0.23*dz + 0.16*noise2D(x*2.1,z*1.9,63);
+    const v = dz - 0.23*dx;
+    const span = Math.max(Math.abs(u)*0.84+Math.abs(v)*0.75,Math.abs(v)*1.37);
+    const peak = h - 1.56*r*span;
+    ridge = Math.max(ridge, peak*(cz>0 ? 0.70 : 1));
   }
-
-  function ink(value, x, y, size, width, options = {}) {
-    stage.drawText(value, x, y, {
-      size,
-      maxWidth: width,
-      weight: 600,
-      family: MONO,
-      baseline: "middle",
-      color: PAPER,
-      ...options,
-    });
+  const couloir = Math.abs(noise2D(x*2.6+z*0.74,z*0.88,810));
+  const grain = noise2D(x*8,z*7,215);
+  const foothills = 0.37+0.22*noise2D(x*1.21,z*1.66,34)+0.14*folds;
+  return 0.034+coast*(0.22*smoothstep(0.11,0.44,channel)
+    + bank*(foothills + ridge*(0.98+0.12*folds-0.21*couloir)+0.055*grain));
+}
+const terrain = new THREE.PlaneGeometry(width,depth,224,128);
+terrain.rotateX(-Math.PI/2);
+const vertices = terrain.attributes.position;
+const colors = new Float32Array(vertices.count*3);
+const valleyColor = new THREE.Color("#62715F"), rock = new THREE.Color("#4F5960");
+const shale = new THREE.Color("#8B8179"), snow = new THREE.Color("#F4F4E9"), pigment = new THREE.Color();
+for (let i=0; i<vertices.count; i++) {
+  const x = vertices.getX(i), z = vertices.getZ(i);
+  vertices.setY(i,relief(x,z));
+}
+terrain.computeVertexNormals();
+for (let i=0; i<vertices.count; i++) {
+  const x = vertices.getX(i), y = vertices.getY(i), z = vertices.getZ(i);
+  const slope = terrain.attributes.normal.getY(i);
+  const mineral = noise2D(x*2.5,z*3.4,161);
+  pigment.copy(valleyColor).lerp(rock,smoothstep(0.32,1.13,y)).lerp(shale,0.28+0.23*mineral);
+  const snowLine = y+0.90*slope+0.28*mineral+0.12*noise2D(x*9,z*8,977);
+  pigment.lerp(snow,smoothstep(2.24,2.52,snowLine));
+  pigment.toArray(colors,i*3);
+}
+terrain.setAttribute("color",new THREE.BufferAttribute(colors,3));
+const mineral = new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,flatShading:true});
+// Fine engraved height contours lie in the same light and shadow as the relief.
+mineral.onBeforeCompile = shader => {
+  shader.vertexShader = 'varying float reliefHeight;\n'+shader.vertexShader
+    .replace("#include <begin_vertex>","#include <begin_vertex>\nreliefHeight = position.y;");
+  shader.fragmentShader = 'varying float reliefHeight;\n'+shader.fragmentShader
+    .replace("#include <color_fragment>", '#include <color_fragment>\n'+
+      'float tier = reliefHeight * 6.0; float edge = abs(fract(tier + 0.5) - 0.5);\n'+
+      'float groove = 1.0 - smoothstep(0.012, 0.012 + max(fwidth(tier), 0.018), edge);\n'+
+      'diffuseColor.rgb *= 1.0 - 0.18 * groove * smoothstep(0.22,0.5,reliefHeight);');
+};
+mesh(terrain,mineral);
+// Close the edges so that the foreground reads as a sawn geological specimen.
+const skirt = [];
+function side(ax,az,bx,bz,n) {
+  for (let i=0; i<n; i++) {
+    const x0 = lerp(ax,bx,i/n), z0 = lerp(az,bz,i/n);
+    const x1 = lerp(ax,bx,(i+1)/n), z1 = lerp(az,bz,(i+1)/n);
+    const y0 = relief(x0,z0), y1 = relief(x1,z1);
+    skirt.push(x0,-0.06,z0, x0,y0,z0, x1,y1,z1, x0,-0.06,z0, x1,y1,z1, x1,-0.06,z1);
   }
+}
+const X = width/2, Z = depth/2;
+side(-X,-Z,X,-Z,224); side(X,-Z,X,Z,128); side(X,Z,-X,Z,224); side(-X,Z,-X,-Z,128);
+const cut = new THREE.BufferGeometry();
+cut.setAttribute("position",new THREE.Float32BufferAttribute(skirt,3)); cut.computeVertexNormals();
+const strata = PhysicalMaterials.stone("#816E59"); strata.side = THREE.DoubleSide;
+mesh(cut,strata);
+const water = mesh(new THREE.BoxGeometry(width+0.005,0.20,depth+0.005),
+  new THREE.MeshPhysicalMaterial({color:"#305467",metalness:0.38,roughness:0.31,clearcoat:0.52}));
+water.position.y = waterLevel-0.1;
 
-  function path(points, { fill, stroke, width = 1, closed = false } = {}) {
-    if (!points.length) return;
-    ctx.beginPath();
-    ctx.moveTo(...points[0]);
-    for (const p of points.slice(1)) ctx.lineTo(...p);
-    if (closed) ctx.closePath();
-    if (fill) {
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
+// The spline runs along the river terrace and touches a quay at each coast.
+const routePoints = [];
+for (let i=0; i<=152; i++) {
+  const x = lerp(-5.43,5.43,i/152), z = river(x)+0.33;
+  routePoints.push(new THREE.Vector3(x,Math.max(waterLevel+0.11,relief(x,z)+0.08),z));
+}
+const route = new THREE.CatmullRomCurve3(routePoints);
+route.arcLengthDivisions = 512;
+const bed = mesh(new THREE.TubeGeometry(route,320,0.071,8,false),pewter);
+bed.position.y = -0.038;
+const rail = mesh(new THREE.TubeGeometry(route,320,0.047,10,false),gold);
+const litIndices = rail.geometry.index.count;
+const docks = [], piers = [], cranes = [], sheds = [], containers = [], bridges = [];
+const hullShape = new THREE.Shape();
+hullShape.moveTo(-0.14,-0.57); hullShape.lineTo(0.14,-0.57);
+hullShape.lineTo(0.17,0.31); hullShape.quadraticCurveTo(0.14,0.53,0,0.66);
+hullShape.quadraticCurveTo(-0.14,0.53,-0.17,0.31); hullShape.closePath();
+const hull = new THREE.ExtrudeGeometry(hullShape,{depth:0.081,bevelThickness:0.022,bevelSize:0.018,bevelSegments:2});
+hull.rotateX(-Math.PI/2);
+for (const end of [-1,1]) {
+  const x = end*5.43, z = river(x)+0.48;
+  docks.push([x,0.21,z,0.78,0.16,1.67]);
+  const berth=x+end*0.59;
+  const vessel=mesh(hull,pewter);
+  vessel.position.set(berth,waterLevel+0.012,z);
+  for (let i=0; i<3; i++) containers.push([berth,0.31,z-0.23+i*0.22,0.235,0.105,0.19]);
+  bridges.push([berth,0.34,z+0.43,0.24,0.15,0.15]);
+  for (const dx of [-0.24,0.24]) {
+    for (const dz of [-0.5,0.5]) piers.push([x+dx,0.12,z+dz,0.10,0.20,0.1]);
+    cranes.push([x+dx,0.59,z-0.40,0.065,0.66,0.065]);
   }
+  cranes.push([x,0.93,z-0.40,0.72,0.082,0.1],[x+0.25,0.9,z-0.65,0.075,0.075,0.53]);
+  sheds.push([x,0.39,z+0.44,0.48,0.2,0.26]);
+}
+blocks(gantry,containers); blocks(pale,bridges);
+blocks(pewter,piers); blocks(pale,docks); blocks(gantry,cranes); blocks(frame,sheds);
+const rng = createRng(841);
+const trees = [];
+while (trees.length<225) {
+  const x = (rng()-0.5)*9.7, z = (rng()-0.5)*6.5, y = relief(x,z);
+  if (y>0.29 && y<1.15 && Math.abs(z-river(x))>0.55) trees.push([x,y,z,0.065+0.14*rng()]);
+}
+const pines = new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,5),PhysicalMaterials.stone("#414C45"),trees.length);
+trees.forEach(([x,y,z,h],i) => {
+  stamp.position.set(x,y+h*0.42,z); stamp.scale.set(h*0.24,h,h*0.24);
+  stamp.updateMatrix(); pines.setMatrixAt(i,stamp.matrix);
+});
+pines.castShadow = pines.receiveShadow = true; scene.add(pines);
+const convoy = Array.from({length:4},(_,i) => mesh(new THREE.BoxGeometry(i===0 ? 0.20 : 0.26,0.13,0.13),
+  i===0 ? pale : gantry));
 
-  function oval(x, y, rx, ry, fill, stroke, width = 1) {
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-    if (fill) {
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
+const lamp = new THREE.SpotLight(0xffcf86,160,21,0.25,0.72,2);
+lamp.castShadow = true; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias = -0.0006;
+scene.add(lamp,lamp.target);
+// Open shaft with a fading rim. The spotlight itself illuminates the snow and rail bed.
+const shaftGeometry = new THREE.ConeGeometry(1,1,56,1,true);
+shaftGeometry.translate(0,-0.5,0);
+const haze = new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending,
+  vertexShader:`varying float along; varying vec3 normalV; varying vec3 eye;
+    void main(){vec4 mv=modelViewMatrix*vec4(position,1.); along=-position.y;
+    normalV=normalize(normalMatrix*normal); eye=-mv.xyz; gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying float along; varying vec3 normalV; varying vec3 eye;
+    void main(){float rim=abs(dot(normalize(normalV),normalize(eye)));
+    gl_FragColor=vec4(1.,0.70,0.35,0.044*smoothstep(0.,0.35,rim)*sin(3.14159*clamp(along,0.,1.)));}`,
+});
+const shaft = new THREE.Mesh(shaftGeometry,haze);
+scene.add(shaft);
+const focus = new THREE.Vector3(), direction = new THREE.Vector3(), down = new THREE.Vector3(0,-1,0);
+stage.start((t,st) => {
+  const progress = lerp(0.025,1,smoothstep(1.2,16.6,t));
+  rail.geometry.setDrawRange(0,Math.round(progress*320)*litIndices/320);
+  for (let i=0; i<convoy.length; i++) {
+    const u = progress-i*0.026;
+    convoy[i].visible = u>0;
+    if (u<=0) continue;
+    route.getPointAt(u,convoy[i].position);
+    convoy[i].position.y += 0.105;
+    route.getTangentAt(u,direction);
+    convoy[i].rotation.y = -Math.atan2(direction.z,direction.x);
   }
+  route.getPointAt(lerp(0.08,0.94,smoothstep(0,18,t)),focus);
+  lamp.position.set(focus.x-1.8,7.4,focus.z-2.45);
+  lamp.target.position.copy(focus);
+  shaft.position.copy(lamp.position);
+  direction.subVectors(focus,lamp.position);
+  const length = direction.length(), radius = length*Math.tan(lamp.angle);
+  shaft.quaternion.setFromUnitVectors(down,direction.normalize());
+  shaft.scale.set(radius,length,radius);
 
-  function glass(x, y, w, h, t, accent = ACCENT) {
-    drawLiquidGlassCard(ctx, x, y, w, h, {
-      accent,
-      sheenTime: t,
-      glow: true,
-      radius: Math.min(24, h / 2),
-      shadowBlur: 14,
-      borderAlpha: 0.52,
-      tintTop: withAlpha(BASE, 0.96),
-      tintBottom: withAlpha(BASE, 0.88),
-    });
-  }
-
-  // Optical motion belongs to the subject. Screen-space type stays on its baseline.
-  function camera(t, draw) {
-    const cam = computeBeatCamera(t, CUTS, {
-      baseZoom: 1,
-      pushZoom: 0.034,
-      punchZoom: 0.027,
-      driftX: 5,
-      driftY: 4,
-      punchShake: 1.4,
-      seed: SEED,
-    });
-    stage.useCamera({ ...cam, rotate: cam.angle }, draw);
-  }
-
-  function atmosphere(t) {
-    drawSpotlightBackdrop(ctx, stage.W, stage.H, t, {
-      bgTop: BASE,
-      bgBottom: "#080F17",
-      primaryGlow: ACCENT,
-      secondaryGlow: SECOND,
-      glowAlpha: 0.16,
-      coneAlpha: 0.032,
-      gridAlpha: 0,
-    });
-    drawBokehDust(ctx, stage.W, stage.H, t, {
-      color: PAPER,
-      accent: SECOND,
-      seed: SEED,
-      count: 39,
-      alpha: 0.31,
-    });
-  }
-
-  // Simplified borders for a western European freight atlas, in longitude/latitude.
-  // Shared edges are drawn at the same coordinates on both sides of each frontier.
-  const COUNTRIES = [
-    { shade: "#253638", points: [
-      [-4.8,48.5],[-2,49],[0,49.5],[1.6,50.1],[2.6,51.1],[4.1,50],
-      [6,49.5],[8.1,49],[7.6,47.6],[6.1,46.2],[6.8,45.1],[7.5,44.1],
-      [7.5,43.8],[5.4,43.2],[3,43.2],[3,42.5],[-1.8,43.4],[-1.2,46.3],
-      [-2.5,47.4],[-4.8,48],
-    ] },
-    { shade: "#304341", points: [
-      [2.6,51.1],[3.5,51.5],[4.9,51.4],[5.9,50.8],[6.4,50.3],
-      [6,49.5],[4.1,50],
-    ] },
-    { shade: "#364C45", points: [
-      [3.5,51.5],[4.1,51.9],[4.6,52.5],[5,53],[5.8,53.4],[7.2,53.3],
-      [7,52.4],[6.3,51.9],[5.9,50.8],[4.9,51.4],
-    ] },
-    { shade: "#2B3D40", points: [
-      [7.2,53.3],[8.2,53.6],[8.8,54.8],[9.7,54.8],[10.2,54.4],
-      [12,54.3],[14.2,53.9],[14.7,52],[14.8,51],[13.1,50.4],
-      [12.1,49.5],[13.8,48.7],[13,47.6],[10.4,47.4],[9.6,47.6],
-      [8.5,47.6],[7.6,47.6],[8.1,49],[6,49.5],[6.4,50.3],
-      [5.9,50.8],[6.3,51.9],[7,52.4],
-    ] },
-    { shade: "#40544F", points: [
-      [7.6,47.6],[8.5,47.6],[9.6,47.6],[9.5,47.1],[10.4,46.9],
-      [10.5,46.5],[9.1,46],[9,45.8],[8.2,46.3],[7.2,45.9],
-      [6.8,46.4],[6.1,46.2],
-    ] },
-    { shade: "#374647", points: [
-      [6.8,46.4],[7.2,45.9],[8.2,46.3],[9,45.8],[9.1,46],[10.5,46.5],
-      [12.1,47],[13.6,46.5],[13.7,45.6],[12.3,45.4],[12.2,44.6],
-      [13.6,43.5],[15.2,41.9],[16.9,41],[18.3,40.1],[17.8,40],
-      [16.5,40.3],[16.2,38.1],[15.6,38],[15.6,40],[14,40.8],
-      [12.5,41.8],[10.4,43.5],[9.8,44.1],[8.9,44.4],[8.2,43.9],
-      [7.5,43.8],[7.5,44.1],[6.8,45.1],[6.1,46.2],
-    ] },
-    { shade: "#253236", points: [
-      [-5.70,50.08],[-3.20,50.21],[-1.85,50.72],[-0.08,50.78],[1.40,51.09],
-      [1.12,51.39],[0.47,51.52],[1.71,52.74],[0.20,52.95],[-0.35,54.13],
-      [-1.69,55.36],[-2.04,55.91],[-3.1,56.08],[-1.78,57.56],[-3.25,58.58],
-      [-5.12,58.54],[-5.79,57.33],[-5.26,55.43],[-4.89,54.8],[-3.28,54.93],
-      [-2.84,53.59],[-3.0,53.29],[-4.56,53.39],[-4.1,52.81],[-4.8,52.09],
-      [-5.2,51.62],[-3.1,51.4],[-4.27,51.17],
-    ] },
-    { shade: "#2D3837", points: [
-      [-1.8,43.4],[-3.8,43.5],[-5.5,43.6],[-7.0,43.55],[-9.26,43.03],
-      [-9.12,41.88],[-8.2,41.83],[-6.92,41.96],[-6.98,40.52],[-7.32,39.5],
-      [-6.9,38.52],[-7.44,37.18],[-5.55,36.02],[-3.17,36.75],[-1.86,36.95],
-      [-0.50,38.31],[0.19,38.75],[-0.31,39.5],[0.85,40.72],[2.12,41.4],
-      [3.18,42.20],[3,42.5],[1.35,42.65],[-0.32,42.8],
-    ] },
-    { shade: "#2E3D3D", points: [
-      [9.5,47.1],[9.6,47.6],[10.4,47.4],[13,47.6],[13.8,48.7],
-      [14.7,48.6],[16.0,48.8],[17.1,48.0],[16.45,47.01],[15.8,46.7],
-      [14.4,46.43],[13.6,46.5],[12.1,47],[10.5,46.5],[10.4,46.9],
-    ] },
-    { shade: "#253537", points: [
-      [12.1,49.5],[13.1,50.4],[14.8,51],[15.24,50.88],[16.4,50.59],
-      [17.1,50.21],[18.75,49.55],[17.55,48.75],[16.0,48.8],[14.7,48.6],
-      [13.8,48.7],
-    ] },
-  ];
-
-  const ROTTERDAM = [4.48, 51.92];
-  const BASEL = [7.59, 47.56];
-  const PASS = [8.59, 46.56];
-  const GENOA = [8.93, 44.41];
-  const RIVER = [ROTTERDAM,[5.2,51.83],[6.11,51.86],[6.75,51.45],
-    [6.95,50.95],[7.60,50.36],[7.91,49.99],[8.39,49.61],[8.24,48.91],BASEL];
-  const RAIL = [BASEL,[8.03,47.42],[8.54,47.08],PASS,
-    [8.82,46.19],[9.03,45.83],[9.17,45.46],[8.8,44.91],GENOA];
-
-  const SHOT_DATA = [
-    { title: "A port behind the mountains", pill: "2 SEAS   /   1 CORRIDOR", aim: [7.2,48.55], span: 13, pin: BASEL },
-    { title: "Enter at Rotterdam", pill: "RHINE LEG   /   820 KM*", aim: [5.8,51.6], span: 6.3, pin: ROTTERDAM },
-    { title: "Change at Basel", pill: "BASEL   /   BARGE TO RAIL", aim: [7.45,47.9], span: 4.8, pin: BASEL },
-    { title: "Through the Alps", pill: "RAIL LEG   /   530 KM*", aim: [8.55,46.53], span: 3.2, pin: PASS },
-    { title: "The other waterfront", pill: "GENOA   /   LIGURIAN SEA", aim: [8.9,44.58], span: 4.8, pin: GENOA },
-    { title: "One industrial hinterland", pill: "CATCHMENT GDP   /   $84B*", aim: [7.1,48.15], span: 12.5, pin: BASEL },
-  ];
-
-  // Elevation is a sum of two mountain spines. The isolines are calculated once;
-  // applying a new camera projection leaves their ground coordinates intact.
-  function elevation(lon, lat) {
-    const alpineLat = 45.32 + 0.32 * (lon - 5.7) + 0.5 * Math.sin(lon - 5.9);
-    const juraLat = 46.43 + 0.45 * (lon - 5.8);
-    const ridge = Math.exp(-((lat - alpineLat) ** 2) / 0.17 - ((lon - 8.8) ** 2) / 14);
-    const jura = Math.exp(-((lat - juraLat) ** 2) / 0.12 - ((lon - 6.5) ** 2) / 3.5);
-    const r = noise2D(lon * 3, lat * 4, SEED);
-    const forest = Math.exp(-((lon-8.13)**2)/0.18 - ((lat-48.29)**2)/0.72);
-    const vosges = Math.exp(-((lon-7.04)**2)/0.20 - ((lat-48.15)**2)/0.39);
-    const hills = Math.exp(-((lon-7.15)**2)/0.74 - ((lat-50.37)**2)/0.37);
-    const apennineLat = 44.30 - 0.25 * (lon-9.5);
-    const apennines = Math.exp(-((lat-apennineLat)**2)/0.09 - ((lon-9.5)**2)/3.0);
-    return Math.max(0,(ridge + jura*0.36 + forest*0.5 + vosges*0.46
-      + hills*0.29 + apennines*0.43) * (0.8+0.2*r));
-  }
-
-  function traceTerrain() {
-    const lines = [];
-    const pitch = 0.21;
-    for (let i = 0; i < 60; i++) {
-      for (let j = 0; j < 41; j++) {
-        const lon = 2.8 + pitch * i;
-        const lat = 43.05 + pitch * j;
-        const corners = [[lon,lat],[lon+pitch,lat],[lon+pitch,lat+pitch],[lon,lat+pitch]];
-        const z = corners.map(([x,y]) => elevation(x,y));
-        for (let level = 0.08; level < 0.93; level += 0.08) {
-          const hits = [];
-          for (let a = 0; a < 4; a++) {
-            const b = (a + 1) % 4;
-            if ((z[a] < level) === (z[b] < level)) continue;
-            const f = (level - z[a]) / (z[b] - z[a]);
-            hits.push([lerp(corners[a][0], corners[b][0], f), lerp(corners[a][1], corners[b][1], f)]);
-          }
-          for (let h = 1; h < hits.length; h += 2) lines.push([hits[h-1],hits[h],level]);
-        }
-      }
-    }
-    return lines;
-  }
-
-  // Sun-facing and shaded facets give the rings visible height at steep angles.
-  // Skip flat tiles and batch the triangles by tone to keep scrubbing responsive.
-  function buildRelief() {
-    const patches = Array.from({ length: 7 }, () => []);
-    const d = 0.17;
-    for (let lon = 3.8; lon < 14; lon += d) {
-      for (let lat = 43.5; lat < 51.4; lat += d) {
-        const points = [[lon,lat],[lon+d,lat],[lon+d,lat+d],[lon,lat+d]];
-        const vertices = points.map(p => [p,elevation(...p)]);
-        for (const ids of [[0,1,2],[0,2,3]]) {
-          const tri = ids.map(i => vertices[i]);
-          if (tri.every(v => v[1] < 0.055)) continue;
-          const slope = (tri[2][1]-tri[0][1])*3.3 + (tri[1][1]-tri[0][1])*2.1;
-          patches[Math.round(clamp(slope+0.5)*6)].push(tri);
-        }
-      }
-    }
-    return patches;
-  }
-  const facets = buildRelief();
-  const contours = traceTerrain();
-  const rng = createRng(SEED);
-  const surveyPoints = Array.from({ length: 400 }, () => [
-    lerp(-2, 15, rng()), lerp(43, 55, rng()), rng(),
-  ]);
-
-  function projection(box, shot, p) {
-    const scale = Math.min(box.w * 0.95, box.h * 0.97) / shot.span;
-    const angle = -0.14 + p * 0.025;
-    const cs = Math.cos(angle);
-    const sn = Math.sin(angle);
-    return ([lon,lat], z = 0) => {
-      const x = (lon - shot.aim[0]) * scale * 0.84;
-      const y = (shot.aim[1] - lat) * scale * 1.20;
-      return [
-        box.x + box.w * 0.51 + x * cs - y * sn,
-        box.y + box.h * 0.51 + (x * sn + y * cs) * 0.87 - z * scale * 0.24,
-      ];
-    };
-  }
-
-  function drawPlate(project, t, index) {
-    for (const depth of [12, 7, 3, 0]) {
-      for (const region of COUNTRIES) {
-        const points = region.points.map(p => {
-          const [x,y] = project(p);
-          return [x, y + depth];
-        });
-        path(points, {
-          closed: true,
-          fill: depth ? "#142429" : region.shade,
-          stroke: depth ? "#15292C" : withAlpha(MUTED, 0.81),
-          width: depth ? 1 : 1.7,
-        });
-      }
-    }
-    const tracked = COUNTRIES[[4,2,4,4,5,4][index]];
-    const outline = tracked.points.map(p => project(p));
-    ctx.save();
-    path(outline, { closed: true, fill: withAlpha(ACCENT,0.07) });
-    ctx.shadowColor = withAlpha(ACCENT,0.54);
-    ctx.shadowBlur = 7;
-    path(outline, {
-      closed: true,
-      stroke: withAlpha(ACCENT,0.78),
-      width: 2,
-    });
-    ctx.restore();
-    facets.forEach((faces,i) => {
-      ctx.beginPath();
-      for (const face of faces) {
-        const [a,b,c] = face.map(([p,z]) => project(p,z));
-        ctx.moveTo(...a);
-        ctx.lineTo(...b);
-        ctx.lineTo(...c);
-        ctx.closePath();
-      }
-      ctx.fillStyle = i < 3 ? withAlpha("#031013",(3-i)*0.105)
-        : withAlpha("#ACBF94",0.03 + (i-3)*0.064);
-      ctx.fill();
-    });
-    for (const [lon,lat,k] of surveyPoints) {
-      const [x,y] = project([lon,lat]);
-      ctx.fillStyle = withAlpha(PAPER, 0.12 + 0.09 * k);
-      ctx.fillRect(x, y, 1.3 + k, 1.2);
-    }
-
-    // Keep each elevation band in a single stroke to preserve fine ridge detail.
-    ctx.beginPath();
-    for (const [a,b,z] of contours) {
-      ctx.moveTo(...project(a,z));
-      ctx.lineTo(...project(b,z));
-    }
-    ctx.strokeStyle = withAlpha(ACCENT, 0.54);
-    ctx.lineWidth = 1.35;
-    ctx.stroke();
-
-    for (const lon of [0, 3, 6, 9, 12, 15]) {
-      const ends = [[lon,42], [lon,56]].map(p => project(p));
-      path(ends, { stroke: withAlpha(PAPER, 0.09) });
-    }
-    const jitter = noise2D(t * 0.32, 2, SEED) * 0.06;
-    for (const lat of [44, 46, 48, 50, 52, 54]) {
-      path([project([-5,lat + jitter]),project([18,lat + jitter])], { stroke: withAlpha(MUTED, 0.16) });
-    }
-  }
-
-  function trackingLight(box, target, t, local) {
-    const [x,y] = target;
-    const settle = 1 - smoothstep(0, 0.95, local);
-    const sx = x - settle * 72;
-    const sy = y - settle * 24;
-    const radius = Math.min(box.w, box.h) * 0.19;
-    const tip = [box.x + box.w * 0.3, box.y - box.h * 0.21];
-    const shaft = ctx.createLinearGradient(...tip, sx, sy);
-    shaft.addColorStop(0, withAlpha(ACCENT, 0.015));
-    shaft.addColorStop(0.85, withAlpha(ACCENT, 0.14));
-    shaft.addColorStop(1, withAlpha(PAPER, 0.24));
-    ctx.beginPath();
-    ctx.moveTo(...tip);
-    ctx.lineTo(sx+radius,sy);
-    ctx.bezierCurveTo(sx+radius*0.62,sy+radius*0.18,
-      sx-radius*0.62,sy+radius*0.18,sx-radius,sy);
-    ctx.closePath();
-    ctx.fillStyle = shaft;
-    ctx.fill();
-
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.scale(1, 0.49);
-    const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    pool.addColorStop(0, withAlpha(PAPER, 0.49));
-    pool.addColorStop(0.48, withAlpha(ACCENT, 0.20));
-    pool.addColorStop(1, withAlpha(ACCENT, 0));
-    oval(0, 0, radius, radius, pool);
-    const ring = radius * (0.68 + 0.17 * Math.sin(t * 2.3));
-    oval(0, 0, ring, ring, null, withAlpha(ACCENT, 0.66), 2);
-    ctx.restore();
-  }
-
-  function trajectory(project, route, t, progress, color) {
-    const points = [];
-    route.slice(1).forEach((end, i) => {
-      const a = project(route[i]);
-      const b = project(end);
-      for (let k = 0; k < 6; k++) {
-        const p = k / 6;
-        const arch = Math.sin(p * Math.PI) * Math.min(15, Math.hypot(b[0]-a[0], b[1]-a[1]) * 0.19);
-        points.push([lerp(a[0],b[0],p), lerp(a[1],b[1],p) - arch]);
-      }
-    });
-    points.push(project(route.at(-1)));
-    drawEnergyConduit(ctx, points, t, { color, progress, pulses: 4, width: 3.1 });
-  }
-
-  function registerMarks(box) {
-    const { x,y,w,h } = box;
-    for (let i = 0; i <= 40; i++) {
-      const xx = x + (w * i) / 40;
-      const height = i % 5 === 0 ? 11 : 4;
-      path([[xx,y],[xx,y + height]], { stroke: withAlpha(MUTED, 0.7) });
-      path([[xx,y+h-height],[xx,y+h]], { stroke: withAlpha(MUTED, 0.5) });
-    }
-    for (let i = 0; i <= 12; i++) {
-      const yy = y + h * i / 12;
-      path([[x,yy],[x+7,yy]], { stroke: MUTED });
-    }
-  }
-
-  function paintFilm(t, beat, b) {
-    const portrait = stage.isPortrait;
-    const data = SHOT_DATA[beat.index];
-    const titleSize = portrait ? 64 : 72;
-    const box = {
-      x: b.left,
-      y: b.top + (portrait ? 175 : 143),
-      w: b.width,
-      h: b.height - (portrait ? 283 : 242),
-    };
-    const project = projection(box, data, beat.progress);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(box.x, box.y, box.w, box.h);
-    ctx.clip();
-    camera(t, () => {
-      drawPlate(project, t, beat.index);
-      const river = beat.index === 1 ? smoothstep(0, 2.2, beat.localT) : 1;
-      const rail = beat.index < 2 ? 0.28 : beat.index === 2 ? smoothstep(0, 2.9, beat.localT) : 1;
-      trajectory(project, RIVER, t, river, ACCENT);
-      trajectory(project, RAIL, t + 0.3, rail, SECOND);
-      for (const city of [ROTTERDAM, BASEL, PASS, GENOA]) {
-        const [x,y] = project(city);
-        oval(x, y, 7, 4.8, PAPER, BASE, 2);
-      }
-      trackingLight(box, project(data.pin), t, beat.localT + (beat.index === 0 ? 1 : 0));
-    });
-    ctx.restore();
-    registerMarks(box);
-
-    // A compass needle shares the map's obliquity. The azimuth never flips
-    // when the title and metric move into the taller, stacked composition.
-    const roseX = box.x + box.w - 48;
-    const roseY = box.y + 54;
-    ctx.save();
-    ctx.translate(roseX, roseY);
-    ctx.rotate(-0.14 + beat.progress * 0.025);
-    oval(0, 0, 28, 28, withAlpha(BASE, 0.68), withAlpha(MUTED, 0.8));
-    path([[0,-25],[6,8],[0,4]], { fill: PAPER, closed: true });
-    path([[0,-25],[-6,8],[0,4]], { fill: ACCENT, closed: true });
-    path([[0,21],[4,6],[-4,6]], { fill: MUTED, closed: true });
-    ctx.restore();
-
-    ink("ALPINE FREIGHT ATLAS     /     * MODELED FIGURES", b.left, b.top + 20, 22, b.width, { color: ACCENT });
-    ink(data.title, b.left, b.top + (portrait ? 99 : 89), titleSize, b.width, { family: DISPLAY });
-    const pillHeight = portrait ? 76 : 64;
-    const pillWidth = Math.min(b.width, portrait ? 768 : 752);
-    const x = portrait ? b.left + (b.width - pillWidth) / 2 : b.left;
-    const y = b.bottom - pillHeight;
-    glass(x, y, pillWidth, pillHeight, t, beat.index > 2 ? SECOND : ACCENT);
-    ink(data.pill, x + pillWidth / 2, y + pillHeight / 2, portrait ? 29 : 31,
-      pillWidth - 34, { align: "center" });
-  }
-
-  stage.start(t => {
-    const shot = resolveScene(t, SHOTS);
-    const bounds = frameBounds();
-    atmosphere(t);
-    paintFilm(t, shot, bounds);
-    drawCutTransition(stage, t, CUTS, "flash", {
-      window: 0.12,
-      color: MUTED,
-      secondary: BASE,
-    });
-    drawImpactFlash(stage, t, CUTS, { color: PAPER, window: 0.13, strength: 0.15 });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
-      y: stage.isPortrait ? stage.H * 0.85 : stage.H * 0.89,
-      size: 32,
-      color: PAPER,
-    });
+  const close = smoothstep(3.7,7,t)*(1-smoothstep(13.6,17.7,t));
+  const portrait = st.isPortrait;
+  const angle = (portrait ? -1.08 : -0.34) + 0.18*Math.sin(t*0.22) + 0.22*close;
+  const elevation = (portrait ? 0.94 : 0.65) + 0.16*close;
+  const dist = (portrait ? 33.5 : 20.1) * (1-(portrait ? 0.56 : 0.46)*close);
+  const x = focus.x*close*0.82, y = lerp(0.5,0.77,close);
+  camera.position.set(x+dist*Math.sin(angle)*Math.cos(elevation),y+dist*Math.sin(elevation),dist*Math.cos(angle)*Math.cos(elevation));
+  camera.lookAt(x,y,0);
+  camera.setViewOffset(st.W,st.H,-st.W*(portrait ? 0 : 0.045)*(1-close),
+    -st.H*(portrait ? 0.055 : 0.07)*(1-close),st.W,st.H);
+  world.renderToStage({ctx:st.ctx,width:st.W,height:st.H});
+  drawMonumentType(st,{
+    text:"1,320 km",subtext:"One narrow pass feeds two seas.",serif:true,
+    x:st.safe.left+10, y:st.safe.top+(portrait ? 48 : 3),size:portrait ? 126 : 116,
+    subSize:portrait ? 36 : 31,maxWidth:st.safe.w-20,color:"#F8FAFC",subColor:"#D6CFC2",
+    alpha:1-smoothstep(3.6,4.6,t)+smoothstep(16.6,17.6,t),
   });
+});
 </script>
 </body>
 </html>

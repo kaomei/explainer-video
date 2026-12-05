@@ -6,16 +6,16 @@
   "order": 1,
   "titleEn": "Titanium Laptop Reveal",
   "titleZh": "3D 笔记本实机揭幕",
-  "taglineEn": "Anodized 3D laptop lid-open sequence with live screen telemetry and floating spatial layers.",
-  "taglineZh": "阳极氧化金属 3D 笔记本开盖运镜，配屏幕实时动态界面与空间悬浮图层。",
+  "taglineEn": "A hinged notebook opens on a porcelain turntable. Its live blue display carries the camera into a personalized repository launch.",
+  "taglineZh": "瓷面展台上的笔记本缓缓开盖，镜头掠过实时蓝色屏幕，带出仓库名称与安装命令。",
   "palette": [
-    "#070B16",
-    "#1E293B",
-    "#38BDF8",
-    "#A855F7",
-    "#F8FAFC"
+    "#FBF9F5",
+    "#D4D4D8",
+    "#18181B",
+    "#2563EB",
+    "#52525B"
   ],
-  "bgm": "cyber_grid",
+  "bgm": "minimal_pad",
   "bestForEn": [
     "SaaS & developer tool launches",
     "Product Hunt & X announcement videos",
@@ -26,17 +26,19 @@
     "Product Hunt / X 爆款官宣片",
     "桌面端 AI 软件实机演示"
   ],
-  "demoTitleEn": "Ship Production Launch Films Straight From Code",
-  "demoTitleZh": "无需 AE：纯代码直出苹果级 3D 实机发布片",
+  "demoTitleEn": "Titanium Laptop · Daylight Studio",
+  "demoTitleZh": "日光摄影棚 · 钛色笔记本",
   "duration": 20,
   "supports": [
     "16:9",
     "9:16"
   ],
   "tech": [
-    "Three.js PBR",
-    "Live CanvasTexture",
-    "3D Camera Rig",
-    "Spatial Glass"
-  ]
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · gallery-daylight",
+    "Live 2304 × 1404 CanvasTexture"
+  ],
+  "featured": true,
+  "featuredRank": 12
 }

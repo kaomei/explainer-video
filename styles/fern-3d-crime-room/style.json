@@ -6,14 +6,14 @@
   "order": 56,
   "titleEn": "3D Architectural Crime Reconstruction",
   "titleZh": "Fern 风三维案件空间还原",
-  "taglineEn": "A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.",
-  "taglineZh": "用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。",
+  "taglineEn": "A camera scans a plaster vault. A red threshold beam catches the witness in its blind spot.",
+  "taglineZh": "摄像头扫过石膏金库模型，门槛上的红色光束记录下监控盲区里的一次穿行。",
   "palette": [
-    "#101820",
-    "#596C78",
-    "#62E9F6",
-    "#F39878",
-    "#E6EBDF"
+    "#0F1117",
+    "#E2E8F0",
+    "#F43F5E",
+    "#38BDF8",
+    "#F8FAFC"
   ],
   "bgm": "docu_drone",
   "bestForEn": [
@@ -34,9 +34,11 @@
     "9:16"
   ],
   "tech": [
-    "Three.js cutaway architecture",
-    "Articulated witness figure",
-    "Clock registration",
-    "Isometric-to-hallway orbit"
-  ]
+    "Three.js ACESFilmic tone mapping",
+    "PCFSoftShadowMap soft shadows",
+    "Physical World · noir-maquette",
+    "Articulated witness, hinged vault door and sweeping CCTV optics"
+  ],
+  "featured": true,
+  "featuredRank": 7
 }
