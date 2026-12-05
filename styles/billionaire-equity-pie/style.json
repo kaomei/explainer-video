@@ -9,11 +9,11 @@
   "taglineEn": "An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.",
   "taglineZh": "股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。",
   "palette": [
-    "#201820",
-    "#FFCB74",
-    "#C77D88",
-    "#FAEBDD",
-    "#A397B8"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#D4AF37",
+    "#18181B",
+    "#71717A"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Engraved annular sectors",
-    "Round-to-round interpolation",
-    "Logarithmic wheel scale",
-    "Mechanical closing bell"
+    "Three.js physical world (sunlit-concrete)",
+    "Beveled marble and solid bullion sectors",
+    "Radially milled coin rim",
+    "Sliding 14% wedge on a stone plinth"
   ]
 }

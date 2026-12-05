@@ -1,658 +1,216 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>19 · Neon Glass CLI & DevTool Launch — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Command instrument</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { clamp, lerp, spring, Easing, noise2D } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { bindRepoPayload } from "/core/runtime/repo-payload.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+import { lerp, smoothstep, clamp, TAU } from "/core/runtime/motion.js";
+import { bindRepoPayload } from '/core/runtime/repo-payload.js';
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "boot-cli", start: 0.0, end: 5.0 },
-    { id: "parallel-bars", start: 5.0, end: 10.0 },
-    { id: "split-preview", start: 10.0, end: 15.0 },
-    { id: "npm-hero", start: 15.0, end: 20.0 },
-  ];
+const acts = [
+  ["Power on", "The console wakes at the first keystroke."],
+  ["Key in", "The install command appears on the display."],
+  ["Return", "Press return to submit the command."],
+  ["Ready", "The command stays on screen for reference."],
+];
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = acts.map(([, text], i) => ({ text, start: i * 5 + 0.2, end: (i + 1) * 5 - 0.15 }));
+const st = new ExplainerStage({
+  id: "cli-terminal-launch", title: "Command instrument", duration: 20, chapters, captions,
+  events: [{ t: 0.6, sfx: "ping" }, { t: 5, sfx: "type_tick" }, { t: 11, sfx: "shutter" }, { t: 15, sfx: "chime" }]
+});
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "cyber_grid";
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 8 });
+const { scene, camera } = world;
 
-  const CAPTIONS = [
-    { start: 0.35, end: 4.75, text: "Run one npx command—no timeline editors, no API keys, pure deterministic code." },
-    { start: 5.2, end: 9.75, text: "Parallel WebGL, neural voiceover, and broadcast mastering finish in milliseconds." },
-    { start: 10.2, end: 14.75, text: "Instant 1080p MP4 preview pops open ready for X, GitHub, and Product Hunt." },
-    { start: 15.2, end: 19.65, text: "Install globally with npm—100% MIT open source for developers and AI agents." },
-  ];
+function mesh(geometry, material, parent = scene) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = part.receiveShadow = true;
+  parent.add(part);
+  return part;
+}
 
-  const EVENTS = [
-    { t: 0.2, sfx: "whoosh" }, { t: 0.65, sfx: "type_tick" }, { t: 1.35, sfx: "ping" },
-    { t: 5.0, sfx: "shutter" }, { t: 6.4, sfx: "chime" }, { t: 10.0, sfx: "whoosh" },
-    { t: 10.7, sfx: "pop" }, { t: 15.0, sfx: "sub_hit" }, { t: 15.9, sfx: "chime" },
-  ];
+// Mill the outside edges of a solid blank. Its local XY face points toward +Z.
+function billet(w, h, d, bevel) {
+  const x = w / 2 - bevel, y = h / 2 - bevel;
+  const profile = new THREE.Shape();
+  profile.moveTo(-x, -y);
+  profile.lineTo(x, -y);
+  profile.lineTo(x, y);
+  profile.lineTo(-x, y);
+  profile.closePath();
+  const depth = d - 2 * bevel;
+  return new THREE.ExtrudeGeometry(profile, {
+    depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel,
+    bevelSegments: 3, steps: 1,
+  }).translate(0, 0, -depth / 2);
+}
 
-  const stage = new ExplainerStage({
-    id: "cli-terminal-launch",
-    title: "Zero to 1080p Launch Video in One npx Command",
-    duration: DURATION,
-    fps: 30,
-    bg: "#0B1021",
-    captions: CAPTIONS,
-    events: EVENTS,
+// bindRepoPayload returns the live getter and handles both URL and message inputs.
+const getRepoPayload = bindRepoPayload(st, {
+  owner: "kaomei", name: "explainer-video", fullName: "kaomei/explainer-video",
+  installCmd: "npm i -g explainer-video", language: "TypeScript", license: "MIT",
+}, repo => {
+  const lines = repo.isCustom ? repo.captions : acts.map(([, text]) => text);
+  captions.forEach((cue, i) => { cue.text = lines[i]; });
+  st.meta.title = repo.isCustom ? repo.fullName : "Command instrument";
+  st.meta.narration = lines.join(" ");
+  if (st.renderCallback) st.seekTo(st.currentTime);
+});
+const aluminum = PhysicalMaterials.brushedMetal("#ADB2B0", 0.82, 0.31);
+const graphite = PhysicalMaterials.brushedMetal("#262A28", 0.60, 0.33);
+const orange = PhysicalMaterials.matteCeramic("#E95316");
+const ivory = PhysicalMaterials.matteCeramic("#DBD6C6");
+const body = new THREE.Group();
+body.position.y = 1.46;
+body.rotation.x = -0.97;
+scene.add(body);
+function part(w, h, d, bevel, material, x, y, z) {
+  const piece = mesh(billet(w, h, d, bevel), material, body);
+  piece.position.set(x, y, z);
+  return piece;
+}
+// The wedge base rests flat on the desk and supports the tilted instrument.
+const baseProfile = new THREE.Shape();
+baseProfile.moveTo(-1.89,0.05); baseProfile.lineTo(1.92,0.05);
+baseProfile.lineTo(1.92,2.27); baseProfile.lineTo(-1.89,0.16); baseProfile.closePath();
+const wedge = mesh(new THREE.ExtrudeGeometry(baseProfile, { depth: 6.7, bevelEnabled: false }), graphite);
+wedge.rotation.y = Math.PI / 2;
+wedge.position.x = -3.35;
+part(7.2, 4.45, 0.54, 0.12, aluminum, 0, 0, 0);
+
+// Mill the OLED opening into a separate faceplate; the glass sits below its lip.
+const plate = new THREE.Shape();
+plate.moveTo(-3.48,-2.10); plate.lineTo(3.48,-2.10); plate.lineTo(3.48,2.10); plate.lineTo(-3.48,2.10); plate.closePath();
+const windowPath = new THREE.Path();
+windowPath.moveTo(-3.04,0.06); windowPath.lineTo(-3.04,1.71);
+windowPath.lineTo(2.39,1.71); windowPath.lineTo(2.39,0.06); windowPath.closePath();
+plate.holes.push(windowPath);
+const fascia = mesh(new THREE.ExtrudeGeometry(plate, {
+  depth: 0.10, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2,
+}), aluminum, body);
+fascia.position.z = 0.275;
+part(5.52, 1.76, 0.052, 0.018, graphite, -0.325, 0.885, 0.297);
+const oled = document.createElement("canvas");
+oled.width = 1536; oled.height = 468;
+const g = oled.getContext("2d");
+const texture = new THREE.CanvasTexture(oled);
+texture.colorSpace = THREE.SRGBColorSpace;
+texture.anisotropy = world.renderer.capabilities.getMaxAnisotropy();
+const glass = mesh(new THREE.PlaneGeometry(5.39, 1.61), new THREE.MeshBasicMaterial({
+  map: texture, toneMapped: false,
+}), body);
+glass.position.set(-0.325, 0.885, 0.331);
+glass.castShadow = false;
+
+// A narrow transducer grille, countersunk fasteners and a lathe-turned encoder.
+for (let i = 0; i < 12; i++) part(0.49, 0.046, 0.035, 0.014, graphite, 2.88, 1.61-i*0.13, 0.386);
+for (const x of [-3.27, 3.27]) for (const y of [-1.88, 1.90]) {
+  const screw = mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.018, 20), graphite, body);
+  screw.rotation.x = Math.PI / 2; screw.position.set(x,y,0.403);
+  const slot = part(0.073, 0.012, 0.007, 0.002, aluminum, x,y,0.414);
+  slot.rotation.z = 0.62;
+}
+const dial = mesh(new THREE.CylinderGeometry(0.56, 0.60, 0.32, 80), graphite, body);
+dial.rotation.x = Math.PI / 2; dial.position.set(2.55,-1.06,0.57);
+for (let i = 0; i < 40; i++) {
+  const a = i * TAU / 40;
+  const flute = part(0.036, 0.045, 0.22, 0.009, aluminum, 2.55+0.574*Math.cos(a), -1.06+0.574*Math.sin(a),0.56);
+  flute.rotation.z = a;
+}
+const pointer = part(0.048, 0.27, 0.025, 0.01, ivory, 2.55,-0.82,0.736);
+const keys = [];
+for (let row = 0; row < 2; row++) for (let col = 0; col < 6; col++) {
+  const x = -2.76 + col * 0.77, y = -0.60 - row * 0.74;
+  part(0.71, 0.64, 0.085, 0.032, graphite, x,y,0.41);
+  const key = part(0.62, 0.54, 0.28, 0.095, col < 4 ? orange : ivory, x,y,0.55);
+  keys.push(key);
+}
+const lastKey = keys[11];
+const legend = new THREE.Shape();
+legend.moveTo(-0.16, 0); legend.lineTo(-0.04, 0.10); legend.lineTo(-0.04, 0.035);
+legend.lineTo(0.10, 0.035); legend.lineTo(0.10, 0.15); legend.lineTo(0.15, 0.15);
+legend.lineTo(0.15, -0.02); legend.lineTo(-0.04, -0.02); legend.lineTo(-0.04, -0.085);
+legend.closePath();
+const returnGlyph = mesh(new THREE.ShapeGeometry(legend), graphite, lastKey);
+returnGlyph.position.z = 0.141;
+returnGlyph.castShadow = false;
+let lastDisplay = "";
+function paintScreen(repo, typed, cursor) {
+  const signature = JSON.stringify([repo.fullName, repo.installCmd, typed, cursor]);
+  if (signature === lastDisplay) return;
+  lastDisplay = signature;
+  g.fillStyle = "#101C1A"; g.fillRect(0,0,oled.width,oled.height);
+  g.fillStyle = "#9ECDB8"; g.font = '500 53px Menlo, monospace';
+  g.fillText(repo.fullName, 65, 83, 1400);
+  const cmd = repo.installCmd;
+  // Wrap the complete command first so existing letters hold still while typing.
+  const cols = cmd.length > 40 ? 28 : 25;
+  const lines = [];
+  for (let start = 0; start < cmd.length;) {
+    let end = Math.min(cmd.length, start + cols);
+    if (end < cmd.length) {
+      const space = cmd.lastIndexOf(" ", end - 1);
+      if (space > start) end = space + 1;
+    }
+    lines.push([start, end]);
+    start = end;
+  }
+  g.font = '600 ' + (cmd.length > 40 ? 78 : 94) + 'px Menlo, monospace';
+  g.fillStyle = "#E7FFE8";
+  for (const [i,[start,end]] of lines.entries()) {
+    if (typed < start) break;
+    const text = cmd.slice(start, Math.min(typed,end));
+    const y = 216 + i * 100;
+    g.fillText(text, 65, y);
+    if (cursor && (typed < end || i === lines.length-1)) g.fillRect(70+g.measureText(text).width,y+9,41,7);
+  }
+  texture.needsUpdate = true;
+}
+function arrange(t, portrait) {
+  const REPO = getRepoPayload();
+  const progress = clamp((t - 1.25) / 8.5);
+  const keystroke = progress * REPO.installCmd.length;
+  const typed = Math.floor(keystroke);
+  paintScreen(REPO, typed, t < 11 && Math.floor(t * 2) % 2 === 0);
+  keys.forEach((key, i) => {
+    const strike = t > 1.25 && progress < 1 && i === (typed * 7) % 11
+      ? Math.sin(Math.PI * (keystroke % 1)) : 0;
+    key.position.z = 0.55 - 0.10 * strike;
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "cyber_grid";
+  lastKey.position.z -= 0.11 * Math.sin(Math.PI * clamp((t-10.7)/0.6));
+  const a = -0.35 + 0.70 * smoothstep(0.4,1.3,t);
+  pointer.rotation.z = -a;
+  pointer.position.set(2.55 + 0.24*Math.sin(a), -1.06 + 0.24*Math.cos(a), 0.736);
+  const move = smoothstep(0.2, 6, t);
+  camera.position.set(lerp(portrait ? 3.6 : 4.6, 1.4, move), portrait ? 11 : 9.6, 10.4);
+  camera.lookAt(0, portrait ? 1.9 : 1.22, 0);
+  camera.fov = portrait ? 70 : 35;
+}
 
-  const getRepo = bindRepoPayload(stage, {
-    owner: "kaomei",
-    name: "explainer-video",
-    fullName: "kaomei/explainer-video",
-    stars: 32800,
-    language: "TypeScript",
-    license: "MIT",
-    installCmd: "npm i -g explainer-video",
+st.start(t => {
+  // The physical compositors use logical width/height, including after a live aspect switch.
+  st.width = st.W;
+  st.height = st.H;
+  arrange(t, st.isPortrait);
+  camera.updateProjectionMatrix();
+  world.renderToStage(st);
+  const act = Math.min(3, Math.floor(t / 5));
+  const REPO = getRepoPayload();
+  drawMonumentType(st, {
+    text: act === 0 ? REPO.name : acts[act][0], x: st.safe.left, y: st.safe.top + (st.isPortrait ? 50 : 6),
+    size: st.isPortrait ? 106 : 94, maxWidth: st.safe.w, alpha: 1,
+    color: "#14161C",
   });
-
-  const styleEl = document.createElement("style");
-  styleEl.textContent = `
-    .cli-root { position:absolute; inset:0; overflow:hidden; color:#F8FAFC; user-select:none; font-family:Inter,-apple-system,"SF Pro Display",sans-serif; }
-    .aurora-bg {
-      position:absolute; inset:-12%; filter:saturate(132%);
-      background:
-        radial-gradient(circle at 18% 22%, rgba(34,211,238,0.54) 0%, rgba(34,211,238,0) 46%),
-        radial-gradient(circle at 82% 26%, rgba(168,85,247,0.58) 0%, rgba(168,85,247,0) 48%),
-        radial-gradient(circle at 72% 82%, rgba(236,72,153,0.42) 0%, rgba(236,72,153,0) 46%),
-        radial-gradient(circle at 24% 80%, rgba(74,222,128,0.34) 0%, rgba(74,222,128,0) 45%),
-        linear-gradient(135deg, #0b1021 0%, #17153b 48%, #091526 100%);
-    }
-    .mesh-grid {
-      position:absolute; inset:0;
-      background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(circle at 50% 50%, black 45%, transparent 92%);
-    }
-    .mac-menubar {
-      position:absolute; top:0; left:0; right:0; height:36px; padding:0 28px;
-      background:rgba(11,16,33,0.62); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-      border-bottom:1px solid rgba(255,255,255,0.12);
-      display:flex; align-items:center; justify-content:space-between; font-size:14.5px; font-weight:600; color:rgba(248,250,252,0.90);
-    }
-    .glass-win {
-      position:absolute; display:flex; flex-direction:column; overflow:hidden; transform-origin:center center;
-      background:linear-gradient(160deg, rgba(13,19,38,0.86) 0%, rgba(8,12,26,0.94) 100%);
-      backdrop-filter:blur(28px) saturate(165%); -webkit-backdrop-filter:blur(28px) saturate(165%);
-      border-radius:24px; border:1.5px solid rgba(34,211,238,0.48);
-      box-shadow:0 32px 86px rgba(3,6,18,0.74), 0 0 52px rgba(34,211,238,0.18), inset 0 1px 0 rgba(255,255,255,0.24);
-    }
-    .win-bar {
-      height:50px; padding:0 20px; flex-shrink:0;
-      background:linear-gradient(90deg, rgba(30,41,59,0.72), rgba(15,23,42,0.72));
-      border-bottom:1px solid rgba(255,255,255,0.12);
-      display:flex; align-items:center; justify-content:space-between; gap:12px;
-    }
-    .traffic { display:flex; gap:9px; align-items:center; min-width:0; }
-    .dot { width:13px; height:13px; border-radius:50%; flex-shrink:0; }
-    .mono { font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace; }
-    .grad-banner {
-      background:linear-gradient(90deg, #22D3EE 0%, #A855F7 48%, #4ADE80 82%, #FACC15 100%);
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900; letter-spacing:-1px;
-    }
-    .warp-block {
-      background:rgba(15,23,42,0.82); border:1px solid rgba(34,211,238,0.34);
-      border-left:5px solid #22D3EE; border-radius:16px; padding:16px 22px; box-shadow:0 12px 32px rgba(0,0,0,0.32);
-    }
-    .pill-badge {
-      display:inline-flex; align-items:center; gap:7px; padding:6px 14px; border-radius:999px;
-      font-size:15px; font-weight:700; background:rgba(34,211,238,0.14); border:1px solid rgba(34,211,238,0.44); color:#E0F2FE; white-space:nowrap;
-    }
-    .hud-tag {
-      display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:8px;
-      font-size:14.5px; font-weight:800; background:rgba(11,16,33,0.82); border:1px solid rgba(56,189,248,0.38); color:#E2E8F0; white-space:nowrap;
-    }
-    .sub-grid { display:grid; gap:14px; }
-    .sub-card { background:rgba(17,24,45,0.80); border:1px solid rgba(168,85,247,0.36); border-radius:16px; padding:15px 18px; }
-    .bar-row { background:rgba(15,23,42,0.84); border:1px solid rgba(255,255,255,0.11); border-radius:15px; padding:14px 20px; display:flex; flex-direction:column; gap:10px; }
-    .bar-track { height:17px; border-radius:999px; background:rgba(255,255,255,0.09); overflow:hidden; }
-    .bar-fill { height:100%; border-radius:999px; box-shadow:0 0 22px rgba(74,222,128,0.55); }
-  `;
-  document.head.appendChild(styleEl);
-
-  const root = document.createElement("div");
-  root.className = "cli-root";
-  root.innerHTML = `
-    <div class="aurora-bg" id="aurora-bg"></div>
-    <div class="mesh-grid"></div>
-    <div class="mac-menubar" id="menubar">
-      <div style="display:flex;gap:20px;align-items:center;">
-        <span style="color:#22D3EE;font-weight:900;">◆ Ghostty // Warp</span>
-        <span>Workspace</span><span>Shaders</span><span>Audio</span><span>Benchmarks</span>
-      </div>
-      <div style="display:flex;gap:16px;align-items:center;">
-        <span style="color:#4ADE80;">● Metal M4 Max</span><span class="mono">60.0 FPS</span>
-      </div>
-    </div>
-    <div class="glass-win" id="term-win"></div>
-    <div class="glass-win" id="preview-win" style="display:none;border-color:rgba(34,211,238,0.62);"></div>
-    <div class="glass-win" id="cta-win" style="display:none;border-color:rgba(74,222,128,0.58);"></div>
-  `;
-  stage.domLayer.appendChild(root);
-
-  const auroraEl = root.querySelector("#aurora-bg");
-  const menuEl = root.querySelector("#menubar");
-  const termWin = root.querySelector("#term-win");
-  const previewWin = root.querySelector("#preview-win");
-  const ctaWin = root.querySelector("#cta-win");
-  const CMD_FULL = "npx explainer-video@latest render --style 3d-launch";
-
-  function buildSparkSvg(seed, t, stroke, fill) {
-    const pts = [];
-    const w = 240, h = 44;
-    for (let i = 0; i <= 16; i++) {
-      const x = (i / 16) * w;
-      const n = 0.5 + 0.42 * Math.sin(t * 4.2 + i * 0.65 + seed) + 0.18 * noise2D(i * 0.7, t * 1.8, seed);
-      pts.push(`${x.toFixed(1)},${clamp(h - n * h, 5, h - 5).toFixed(1)}`);
-    }
-    const poly = pts.join(" ");
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="display:block;overflow:visible;">
-      <polygon points="0,${h} ${poly} ${w},${h}" fill="${fill}" />
-      <polyline points="${poly}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>`;
-  }
-
-  // Deterministic 3D-Projected Rotating Geometric Crystal Prism + Wireframe Spatial Stage
-  const PRISM_VERTS = (() => {
-    const v = [{ x: 0, y: -96, z: 0 }]; // 0: top apex
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      v.push({ x: Math.cos(a) * 74, y: -32, z: Math.sin(a) * 74 }); // 1..6: upper hex ring
-    }
-    for (let i = 0; i < 6; i++) {
-      const a = ((i + 0.5) / 6) * Math.PI * 2;
-      v.push({ x: Math.cos(a) * 74, y: 32, z: Math.sin(a) * 74 }); // 7..12: lower twisted hex ring
-    }
-    v.push({ x: 0, y: 96, z: 0 }); // 13: bottom apex
-    return v;
-  })();
-
-  const PRISM_FACES = (() => {
-    const f = [];
-    for (let i = 0; i < 6; i++) {
-      const u0 = 1 + i;
-      const u1 = 1 + ((i + 1) % 6);
-      const l0 = 7 + i;
-      const l1 = 7 + ((i + 5) % 6);
-      f.push([0, u1, u0]);     // top crown facets
-      f.push([u0, u1, l0]);    // upper-mid crystal facets
-      f.push([u0, l0, l1]);    // lower-mid crystal facets
-      f.push([13, l1, l0]);    // bottom pavilion facets
-    }
-    return f;
-  })();
-
-  const CORE_OCTA = [
-    { x: 0, y: -42, z: 0 }, { x: 34, y: 0, z: 0 }, { x: 0, y: 0, z: 34 },
-    { x: -34, y: 0, z: 0 }, { x: 0, y: 0, z: -34 }, { x: 0, y: 42, z: 0 },
-  ];
-  const CORE_EDGES = [
-    [0, 1], [0, 2], [0, 3], [0, 4],
-    [5, 1], [5, 2], [5, 3], [5, 4],
-    [1, 2], [2, 3], [3, 4], [4, 1],
-  ];
-
-  function rotateProject3D(pt, rx, ry, rz, cx, cy, hoverY = 0) {
-    // Rotate Y
-    const cyR = Math.cos(ry), syR = Math.sin(ry);
-    let x1 = pt.x * cyR + pt.z * syR;
-    let z1 = -pt.x * syR + pt.z * cyR;
-    let y1 = pt.y;
-    // Rotate X
-    const cxR = Math.cos(rx), sxR = Math.sin(rx);
-    let y2 = y1 * cxR - z1 * sxR;
-    let z2 = y1 * sxR + z1 * cxR;
-    let x2 = x1;
-    // Rotate Z
-    const czR = Math.cos(rz), szR = Math.sin(rz);
-    let x3 = x2 * czR - y2 * szR;
-    let y3 = x2 * szR + y2 * czR + hoverY;
-    const fov = 450;
-    const camZ = 340;
-    const scale = fov / (camZ + z2);
-    return { x: cx + x3 * scale, y: cy + y3 * scale, z: z2 };
-  }
-
-  function buildStudioPrismSvg(t) {
-    const cx = 290, cy = 128;
-    const ry = t * 1.05;
-    const rx = 0.36 + Math.sin(t * 0.85) * 0.12;
-    const rz = Math.cos(t * 0.65) * 0.08;
-    const hoverY = Math.sin(t * 2.5) * 5.5;
-
-    const proj = PRISM_VERTS.map((v) => rotateProject3D(v, rx, ry, rz, cx, cy, hoverY));
-    const coreProj = CORE_OCTA.map((v) => rotateProject3D(v, -rx * 0.8, -ry * 1.65, -rz, cx, cy, hoverY));
-
-    // Painter's algorithm sort back-to-front + dynamic directional lighting
-    const facePolys = PRISM_FACES.map((idxList, fIdx) => {
-      const a = proj[idxList[0]], b = proj[idxList[1]], c = proj[idxList[2]];
-      const zAvg = (a.z + b.z + c.z) / 3;
-      const crossZ = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-      // Normal x-bias for cyan/violet/emerald iridescent studio shading
-      const nx = (b.y - c.y);
-      const isFront = crossZ < 0;
-      const tone = fIdx % 3 === 0
-        ? `rgba(34, 211, 238, ${isFront ? 0.30 : 0.11})`
-        : fIdx % 3 === 1
-        ? `rgba(168, 85, 247, ${isFront ? 0.28 : 0.10})`
-        : `rgba(74, 222, 128, ${isFront ? 0.24 : 0.09})`;
-      const stroke = isFront
-        ? (nx > 0 ? "rgba(186, 230, 253, 0.92)" : "rgba(233, 213, 255, 0.88)")
-        : "rgba(56, 189, 248, 0.30)";
-      const pts = `${a.x.toFixed(1)},${a.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
-      return { zAvg, isFront, tone, stroke, pts };
-    }).sort((m, n) => n.zAvg - m.zAvg);
-
-    const backFaces = facePolys.filter((f) => !f.isFront);
-    const frontFaces = facePolys.filter((f) => f.isFront);
-
-    const coreLines = CORE_EDGES.map(([i, j]) => {
-      const p1 = coreProj[i], p2 = coreProj[j];
-      return `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#FEF08A" stroke-width="2.2" stroke-opacity="0.92" />`;
-    }).join("");
-
-    const vertexDots = proj.map((pt, idx) => {
-      const r = idx === 0 || idx === 13 ? 4.4 : 3.1;
-      const col = idx % 2 === 0 ? "#22D3EE" : "#F8FAFC";
-      return `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${col}" />`;
-    }).join("");
-
-    // Perspective studio floor grid lines
-    const gridLines = [];
-    for (let g = -4; g <= 4; g++) {
-      const xTop = cx + g * 34;
-      const xBot = cx + g * 68;
-      gridLines.push(`<line x1="${xTop}" y1="186" x2="${xBot}" y2="252" stroke="rgba(56,189,248,0.18)" stroke-width="1.2" />`);
-    }
-    [194, 208, 226, 248].forEach((gy, gi) => {
-      const halfSpan = 150 + gi * 36;
-      gridLines.push(`<line x1="${cx - halfSpan}" y1="${gy}" x2="${cx + halfSpan}" y2="${gy}" stroke="rgba(168,85,247,0.18)" stroke-width="1.2" />`);
-    });
-
-    const ringSpin = (t * 42) % 360;
-
-    return `<svg viewBox="0 0 580 258" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible;">
-      <defs>
-        <radialGradient id="floorPool" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="rgba(34,211,238,0.42)" />
-          <stop offset="55%" stop-color="rgba(168,85,247,0.20)" />
-          <stop offset="100%" stop-color="rgba(15,23,42,0)" />
-        </radialGradient>
-        <radialGradient id="coreHalo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="rgba(250,204,21,0.55)" />
-          <stop offset="50%" stop-color="rgba(34,211,238,0.28)" />
-          <stop offset="100%" stop-color="rgba(34,211,238,0)" />
-        </radialGradient>
-      </defs>
-
-      <!-- Studio Floor Grid & Reflection Pool -->
-      ${gridLines.join("")}
-      <ellipse cx="${cx}" cy="214" rx="168" ry="34" fill="url(#floorPool)" />
-      <ellipse cx="${cx}" cy="214" rx="154" ry="31" fill="none" stroke="rgba(34,211,238,0.48)" stroke-width="2" stroke-dasharray="10 7" transform="rotate(${(ringSpin * 0.08).toFixed(1)} ${cx} 214)" />
-      <ellipse cx="${cx}" cy="214" rx="108" ry="21" fill="none" stroke="rgba(168,85,247,0.55)" stroke-width="1.8" stroke-dasharray="6 6" transform="rotate(${(-ringSpin * 0.12).toFixed(1)} ${cx} 214)" />
-
-      <!-- Tilted Orbital Gyro Ring Behind Prism -->
-      <ellipse cx="${cx}" cy="${cy}" rx="146" ry="44" fill="none" stroke="rgba(74,222,128,0.34)" stroke-width="1.8" stroke-dasharray="8 6" transform="rotate(${(-18 + Math.sin(t * 0.9) * 5).toFixed(1)} ${cx} ${cy})" />
-
-      <!-- Back Crystal Wireframe Facets -->
-      ${backFaces.map((f) => `<polygon points="${f.pts}" fill="${f.tone}" stroke="${f.stroke}" stroke-width="1.3" stroke-linejoin="round" />`).join("")}
-
-      <!-- Counter-Rotating Inner Energy Core Octahedron -->
-      <circle cx="${cx}" cy="${(cy + hoverY).toFixed(1)}" r="48" fill="url(#coreHalo)" />
-      ${coreLines}
-
-      <!-- Front Crystal Shaded & Wireframe Facets -->
-      ${frontFaces.map((f) => `<polygon points="${f.pts}" fill="${f.tone}" stroke="${f.stroke}" stroke-width="2.1" stroke-linejoin="round" />`).join("")}
-
-      <!-- Glowing 3D Vertex Nodes -->
-      ${vertexDots}
-
-      <!-- Studio Safe-Frame Viewfinder Corner Reticles -->
-      <path d="M 26 42 L 26 22 L 48 22 M 532 22 L 554 22 L 554 42 M 26 224 L 26 244 L 48 244 M 532 244 L 554 244 L 554 224" fill="none" stroke="rgba(148,163,184,0.48)" stroke-width="2" stroke-linecap="round" />
-    </svg>`;
-  }
-
-  // Live Timeline Audio Waveform Bars SVG
-  function buildLiveWaveformSvg(t, scrubPct) {
-    const bars = 40;
-    const w = 520, h = 42;
-    const slot = w / bars;
-    const barW = slot * 0.58;
-    const rects = [];
-    for (let i = 0; i < bars; i++) {
-      const pctPos = ((i + 0.5) / bars) * 100;
-      const env = 0.24 + 0.72 * Math.abs(Math.sin(t * 5.4 + i * 0.52)) * (0.52 + 0.48 * (0.5 + 0.5 * noise2D(i * 0.38, t * 2.6, 83)));
-      const bh = clamp(env * h, 6, h - 2);
-      const x = i * slot + (slot - barW) * 0.5;
-      const y = (h - bh) * 0.5;
-      const played = pctPos <= scrubPct;
-      const fill = played
-        ? (i % 3 === 0 ? "#22D3EE" : i % 3 === 1 ? "#A855F7" : "#4ADE80")
-        : "rgba(148, 163, 184, 0.28)";
-      rects.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.4" fill="${fill}" />`);
-    }
-    const headX = (scrubPct / 100) * w;
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" style="display:block;overflow:visible;">
-      ${rects.join("")}
-      <line x1="${headX.toFixed(1)}" y1="-3" x2="${headX.toFixed(1)}" y2="${h + 3}" stroke="#FACC15" stroke-width="2.6" />
-      <circle cx="${headX.toFixed(1)}" cy="-3" r="4" fill="#FACC15" />
-    </svg>`;
-  }
-
-  const blockBarText = (pct) => {
-    const n = Math.round(clamp(pct / 100, 0, 1) * 10);
-    return "[" + "█".repeat(n) + "░".repeat(10 - n) + "]";
-  };
-
-  stage.start((t) => {
-    const { W, H, isPortrait, safe } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-
-    auroraEl.style.transform = `translate(${(Math.sin(t * 0.55) * 3.5).toFixed(2)}%, ${(Math.cos(t * 0.45) * 3.0).toFixed(2)}%) scale(1.06)`;
-    menuEl.style.display = isPortrait ? "none" : "flex";
-
-    const HEADLINES = [
-      ["OPEN-SOURCE CLI v3.0 · WARP GLASS", "One Command. Studio Launch Film."],
-      ["16-THREAD PARALLEL ENGINE", "285ms WebGL + Voice + Audio Master"],
-      ["LIVE SPLIT WORKSPACE", "Instant 1080p60 Preview & MP4 Export"],
-      ["100% MIT · ZERO API COST", "Ready to Ship in Seconds"],
-    ];
-    const chipY = isPortrait ? 58 : 48;
-    stage.drawChip(HEADLINES[act][0], W * 0.5, chipY, {
-      align: "center", bg: "rgba(11, 16, 33, 0.82)", border: "#22D3EE", dotColor: "#4ADE80", color: "#E0F2FE", size: isPortrait ? 19 : 18,
-    });
-    const titleY = chipY + (isPortrait ? 88 : 82);
-    stage.drawText(HEADLINES[act][1], W * 0.5, titleY, {
-      size: isPortrait ? 50 : 56, weight: 900, letterSpacing: -1.8, color: "#FFFFFF", align: "center",
-      maxWidth: safe.w - 20, shadowBlur: 24, shadowColor: "rgba(11,16,33,0.75)", role: "headline",
-    });
-
-    // Strictly above bottom caption safe zone (y <= 854 on 16:9 [<864], y <= 1484 on 9:16 [<1497])
-    const stageTop = isPortrait ? titleY + 36 : titleY + 28;
-    const stageBottom = isPortrait ? 1484 : 852;
-    const stageH = stageBottom - stageTop;
-    const stageLeft = isPortrait ? safe.left - 8 : safe.left - 12;
-    const stageW = isPortrait ? safe.w + 16 : safe.w + 24;
-
-    termWin.style.display = "none";
-    previewWin.style.display = "none";
-    ctaWin.style.display = "none";
-
-    if (act === 0) {
-      const rp = getRepo();
-      const activeCmd = rp.isCustom ? rp.installCmd : CMD_FULL;
-      termWin.style.display = "flex";
-      const enter = spring(localT * 1.9, { stiffness: 175, damping: 18 });
-      const rx = lerp(10, 1.2, clamp(enter, 0, 1)) + Math.sin(t * 1.2) * 0.7;
-      const ry = lerp(-7, -1.0, clamp(enter, 0, 1)) + Math.cos(t * 0.9) * 0.9;
-      Object.assign(termWin.style, { left: `${stageLeft}px`, top: `${stageTop}px`, width: `${stageW}px`, height: `${stageH}px` });
-      termWin.style.transform = `perspective(1400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${lerp(0.92, 1, clamp(enter, 0, 1)).toFixed(3)})`;
-
-      const typed = activeCmd.slice(0, Math.floor(clamp((localT - 0.2) / 1.15, 0, 1) * activeCmd.length));
-      const cursor = Math.floor(t * 4) % 2 === 0 ? "█" : "&nbsp;";
-      const cardsAlpha = clamp((localT - 0.75) * 2.2, 0, 1);
-      const cmdSpans = typed
-        .split(" ")
-        .map((tok, i) => {
-          const col = i === 0 ? "#FACC15" : i === 1 ? "#22D3EE" : tok.startsWith("--") ? "#C084FC" : "#4ADE80";
-          return `<span style="color:${col};font-weight:800;">${tok}</span>`;
-        })
-        .join(" ");
-
-      termWin.innerHTML = `
-        <div class="win-bar">
-          <div class="traffic">
-            <span class="dot" style="background:#FB7185;"></span><span class="dot" style="background:#FACC15;"></span><span class="dot" style="background:#4ADE80;"></span>
-            <span class="mono" style="margin-left:12px;font-size:16px;color:#E2E8F0;font-weight:700;">⚡ warp-zsh — ~/studio/explainer-video</span>
-          </div>
-          <div style="display:flex;gap:10px;">
-            <span class="pill-badge mono" style="font-size:14px;">git:(main) ✓</span>
-            <span class="pill-badge mono" style="font-size:14px;border-color:rgba(168,85,247,0.5);color:#E9D5FF;background:rgba(168,85,247,0.16);">Node v22.9</span>
-          </div>
-        </div>
-        <div style="padding:${isPortrait ? "30px 26px" : "24px 36px"};display:flex;flex-direction:column;justify-content:space-between;flex:1;">
-          <div>
-            <div class="mono" style="font-size:${isPortrait ? 15 : 16}px;color:#22D3EE;letter-spacing:1.5px;margin-bottom:6px;opacity:0.9;">██████████████████████████████████████████████████████</div>
-            <div class="mono grad-banner" data-rc="title" style="font-size:${isPortrait ? 46 : 58}px;line-height:1.08;">███ ${rp.isCustom ? rp.name.toUpperCase() : "EXPLAINER CLI v3.0"}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;">
-              <span class="pill-badge">★ 50 Pure-Code Film Engines</span>
-              <span class="pill-badge" style="border-color:rgba(74,222,128,0.45);color:#BBF7D0;background:rgba(74,222,128,0.14);">● Three.js WebGL + CSS3 Spatial</span>
-              <span class="pill-badge" style="border-color:rgba(250,204,21,0.45);color:#FEF08A;background:rgba(250,204,21,0.14);">⚡ $0 Image API Cost</span>
-            </div>
-          </div>
-          <div class="warp-block" style="margin:${isPortrait ? "18px 0" : "14px 0"};">
-            <div class="mono" style="font-size:15px;color:#CBD5E1;margin-bottom:8px;display:flex;justify-content:space-between;">
-              <span>~/projects/launch-reel &nbsp;·&nbsp; <span style="color:#4ADE80;">ready</span></span>
-              <span style="color:#22D3EE;">1920×1080 + 1080×1920 · 60fps</span>
-            </div>
-            <div class="mono" data-rc="cmd" style="font-size:${isPortrait ? 26 : 32}px;line-height:1.35;word-break:break-all;">
-              <span style="color:#FACC15;font-weight:800;">$ </span>${cmdSpans}<span style="color:#22D3EE;">${cursor}</span>
-            </div>
-          </div>
-          <div class="sub-grid" style="grid-template-columns:${isPortrait ? "1fr" : "repeat(3, 1fr)"};opacity:${cardsAlpha.toFixed(2)};">
-            <div class="sub-card">
-              <div class="mono" style="color:#22D3EE;font-size:14.5px;font-weight:800;">[01] SCENE COMPILER</div>
-              <div style="font-size:${isPortrait ? 23 : 21}px;font-weight:800;margin-top:5px;">Deterministic 60fps AST</div>
-              <div style="color:#CBD5E1;font-size:15px;margin-top:4px;">Zero frame drift · Seeded PRNG</div>
-            </div>
-            <div class="sub-card" style="border-color:rgba(74,222,128,0.4);">
-              <div class="mono" style="color:#4ADE80;font-size:14.5px;font-weight:800;">[02] AUDIO MASTERING</div>
-              <div style="font-size:${isPortrait ? 23 : 21}px;font-weight:800;margin-top:5px;">-14 LUFS Studio Synth</div>
-              <div style="color:#CBD5E1;font-size:15px;margin-top:4px;">Procedural BGM + 8 SFX stems</div>
-            </div>
-            <div class="sub-card" style="border-color:rgba(250,204,21,0.4);">
-              <div class="mono" style="color:#FACC15;font-size:14.5px;font-weight:800;">[03] AUTO READCHECK</div>
-              <div style="font-size:${isPortrait ? 23 : 21}px;font-weight:800;margin-top:5px;">Dual-Aspect QA Gate</div>
-              <div style="color:#CBD5E1;font-size:15px;margin-top:4px;">16:9 YouTube + 9:16 Shorts</div>
-            </div>
-          </div>
-        </div>`;
-    } else if (act === 1) {
-      termWin.style.display = "flex";
-      Object.assign(termWin.style, { left: `${stageLeft}px`, top: `${stageTop}px`, width: `${stageW}px`, height: `${stageH}px` });
-      termWin.style.transform = `perspective(1400px) rotateX(${(Math.sin(t * 1.4) * 0.9).toFixed(2)}deg) rotateY(${(Math.cos(t * 1.1) * 1.2).toFixed(2)}deg)`;
-
-      const rows = [
-        { name: "Three.js WebGL", ms: "140ms", pct: Math.round(Easing.easeOutCubic(clamp(localT / 1.15, 0.18, 1)) * 100), grad: "linear-gradient(90deg,#22D3EE,#4ADE80)", col: "#22D3EE", sub: "PBR crystal shaders · 600 frames" },
-        { name: "Neural Voiceover", ms: "90ms", pct: Math.round(Easing.easeOutCubic(clamp((localT - 0.25) / 1.25, 0.10, 1)) * 100), grad: "linear-gradient(90deg,#A855F7,#22D3EE)", col: "#C084FC", sub: "Word-level sync cues · 48kHz PCM" },
-        { name: "-14 LUFS Master", ms: "55ms", pct: Math.round(Easing.easeOutCubic(clamp((localT - 0.5) / 1.35, 0.08, 1)) * 100), grad: "linear-gradient(90deg,#4ADE80,#FACC15)", col: "#4ADE80", sub: "Sidechain compression + SFX mix" },
-      ];
-
-      termWin.innerHTML = `
-        <div class="win-bar">
-          <div class="traffic">
-            <span class="dot" style="background:#FB7185;"></span><span class="dot" style="background:#FACC15;"></span><span class="dot" style="background:#4ADE80;"></span>
-            <span class="mono" style="margin-left:12px;font-size:16px;color:#4ADE80;font-weight:800;">⚡ PARALLEL RENDER PIPELINE · 16 WORKERS</span>
-          </div>
-          <span class="pill-badge mono" style="font-size:14.5px;border-color:#4ADE80;color:#BBF7D0;background:rgba(74,222,128,0.16);">THROUGHPUT 4,280 FPS</span>
-        </div>
-        <div style="padding:${isPortrait ? "26px 24px" : "20px 34px"};display:flex;flex-direction:column;justify-content:space-between;flex:1;">
-          <div style="display:flex;flex-direction:column;gap:${isPortrait ? "16px" : "12px"};">
-            ${rows.map((r, i) => `
-              <div class="bar-row">
-                <div class="mono" ${i === 0 ? 'data-rc="bar"' : ""} style="display:flex;justify-content:space-between;align-items:center;font-size:${isPortrait ? 21 : 23}px;font-weight:800;">
-                  <span style="color:${r.col};">${blockBarText(r.pct)} ${r.pct}% · <span style="color:#F8FAFC;">${r.name}</span> <span style="color:#FACC15;">${r.ms}</span></span>
-                  <span style="font-size:15px;color:#CBD5E1;display:${isPortrait ? "none" : "inline"};">${r.sub}</span>
-                </div>
-                <div class="bar-track"><div class="bar-fill" style="width:${r.pct}%;background:${r.grad};"></div></div>
-              </div>`).join("")}
-          </div>
-          <div class="sub-grid" style="grid-template-columns:${isPortrait ? "1fr" : "repeat(3, 1fr)"};margin-top:12px;">
-            <div class="sub-card" style="border-color:rgba(34,211,238,0.45);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <span class="mono" style="font-size:14.5px;color:#7DD3FC;font-weight:800;">GPU SHADER CORES</span>
-                <span class="mono" style="font-size:20px;color:#22D3EE;font-weight:900;">94.8%</span>
-              </div>
-              ${buildSparkSvg(11, t, "#22D3EE", "rgba(34,211,238,0.20)")}
-            </div>
-            <div class="sub-card" style="border-color:rgba(168,85,247,0.45);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <span class="mono" style="font-size:14.5px;color:#E9D5FF;font-weight:800;">CPU WORKER THREADS</span>
-                <span class="mono" style="font-size:20px;color:#C084FC;font-weight:900;">12.6 GB/s</span>
-              </div>
-              ${buildSparkSvg(29, t, "#A855F7", "rgba(168,85,247,0.20)")}
-            </div>
-            <div class="sub-card" style="border-color:rgba(74,222,128,0.45);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <span class="mono" style="font-size:14.5px;color:#BBF7D0;font-weight:800;">FRAME TIMING JITTER</span>
-                <span class="mono" style="font-size:20px;color:#4ADE80;font-weight:900;">0.00 ms</span>
-              </div>
-              ${buildSparkSvg(47, t, "#4ADE80", "rgba(74,222,128,0.20)")}
-            </div>
-          </div>
-        </div>`;
-    } else if (act === 2) {
-      termWin.style.display = "flex";
-      previewWin.style.display = "flex";
-      const pop = spring(localT * 1.85, { stiffness: 175, damping: 18 });
-      const gap = 22;
-
-      if (!isPortrait) {
-        const leftW = Math.round(stageW * 0.43);
-        const rightW = stageW - leftW - gap;
-        Object.assign(termWin.style, {
-          left: `${stageLeft}px`, top: `${stageTop}px`, width: `${leftW}px`, height: `${stageH}px`,
-          transform: "perspective(1350px) rotateY(2.2deg)",
-        });
-        Object.assign(previewWin.style, {
-          left: `${stageLeft + leftW + gap}px`, top: `${stageTop}px`, width: `${rightW}px`, height: `${stageH}px`,
-          transform: `perspective(1350px) rotateY(-2.2deg) scale(${lerp(0.88, 1, clamp(pop, 0, 1.02)).toFixed(3)})`,
-        });
-      } else {
-        const topH = 438;
-        const botH = stageH - topH - gap;
-        Object.assign(termWin.style, { left: `${stageLeft}px`, top: `${stageTop}px`, width: `${stageW}px`, height: `${topH}px`, transform: "none" });
-        Object.assign(previewWin.style, {
-          left: `${stageLeft}px`, top: `${stageTop + topH + gap}px`, width: `${stageW}px`, height: `${botH}px`,
-          transform: `scale(${lerp(0.91, 1, clamp(pop, 0, 1.02)).toFixed(3)})`,
-        });
-      }
-
-      termWin.innerHTML = `
-        <div class="win-bar">
-          <div class="traffic">
-            <span class="dot" style="background:#FB7185;"></span><span class="dot" style="background:#FACC15;"></span><span class="dot" style="background:#4ADE80;"></span>
-            <span class="mono" style="margin-left:10px;font-size:15.5px;color:#E2E8F0;font-weight:700;">build-complete — warp-zsh</span>
-          </div>
-          <span class="mono" style="color:#4ADE80;font-weight:800;font-size:14.5px;">EXIT 0 · 285ms</span>
-        </div>
-        <div class="mono" style="padding:${isPortrait ? "20px 24px" : "24px 26px"};display:flex;flex-direction:column;justify-content:space-between;flex:1;font-size:${isPortrait ? 18 : 18.5}px;line-height:1.6;">
-          <div>
-            <div style="color:#F8FAFC;font-weight:700;"><span style="color:#FACC15;">$</span> npx explainer-video render --style 3d-launch</div>
-            <div style="color:#38BDF8;margin-top:10px;">✓ Compiled 600 deterministic frames (0.48ms/f)</div>
-            <div style="color:#C084FC;">✓ Synced neural voice + -14.0 LUFS stereo stems</div>
-            <div style="color:#4ADE80;">✓ Readcheck 16:9 &amp; 9:16 passed (0 overlaps)</div>
-            ${!isPortrait ? `
-              <div style="margin-top:18px;padding:14px 16px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.30);display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px;">
-                <div><span style="color:#94A3B8;">CODEC</span><div style="color:#E2E8F0;font-weight:800;margin-top:2px;">H.264 High@L4.2</div></div>
-                <div><span style="color:#94A3B8;">AUDIO</span><div style="color:#E2E8F0;font-weight:800;margin-top:2px;">AAC 192k · 48kHz</div></div>
-              </div>
-            ` : ""}
-          </div>
-          <div style="background:rgba(74,222,128,0.14);border:1.5px solid #4ADE80;border-radius:16px;padding:${isPortrait ? "14px 18px" : "18px 20px"};">
-            <div data-rc="saved" style="color:#4ADE80;font-weight:900;font-size:${isPortrait ? 20 : 20.5}px;">✓ out/launch-1080p.mp4 · 4.2 MB</div>
-            <div style="color:#FEF08A;font-size:15.5px;margin-top:5px;">⚡ Live-linked to Studio Render Monitor →</div>
-          </div>
-        </div>`;
-
-      const scrubPct = Math.round(lerp(32, 86, p));
-      const frameIdx = Math.round(lerp(192, 516, p));
-      const curSec = String(Math.floor(frameIdx / 30)).padStart(2, "0");
-      const curFrm = String(frameIdx % 30).padStart(2, "0");
-
-      previewWin.innerHTML = `
-        <div class="win-bar">
-          <div class="traffic">
-            <span class="dot" style="background:#FB7185;"></span><span class="dot" style="background:#FACC15;"></span><span class="dot" style="background:#4ADE80;"></span>
-            <span style="margin-left:10px;font-weight:800;font-size:15.5px;color:#F8FAFC;">Studio Preview — launch-1080p.mp4</span>
-          </div>
-          <span class="pill-badge mono" data-rc="studio-spec" style="font-size:14.5px;padding:5px 13px;border-color:#22D3EE;color:#BAE6FD;background:rgba(34,211,238,0.18);">60 FPS · H.264 · 1080P</span>
-        </div>
-        <div style="position:relative;flex:1;background:radial-gradient(circle at 50% 38%, rgba(34,211,238,0.22), rgba(168,85,247,0.12) 44%, rgba(7,11,24,0.96) 78%);display:flex;flex-direction:column;justify-content:space-between;padding:${isPortrait ? "16px 20px" : "16px 22px"};gap:12px;">
-          <!-- Top Studio Viewport HUD Strip -->
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2;">
-            <div style="display:flex;gap:10px;align-items:center;">
-              <span class="hud-tag mono"><span style="color:#4ADE80;">●</span> SPATIAL SCENE 03</span>
-              <span class="hud-tag mono" style="border-color:rgba(168,85,247,0.45);color:#E9D5FF;">WIREFRAME + PBR</span>
-            </div>
-            <span class="hud-tag mono" style="border-color:rgba(250,204,21,0.45);color:#FEF08A;">FRM ${frameIdx} / 600</span>
-          </div>
-
-          <!-- Rotating 3D Geometric Crystal Prism + Spatial Scene Card -->
-          <div style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;">
-            ${buildStudioPrismSvg(t)}
-            <div style="position:absolute;left:8px;bottom:6px;background:rgba(9,14,28,0.86);border:1px solid rgba(34,211,238,0.36);border-radius:11px;padding:8px 13px;display:flex;gap:14px;align-items:center;">
-              <span class="mono" style="font-size:14px;color:#7DD3FC;font-weight:800;">CAM 35mm · f/1.8</span>
-              <span class="mono" style="font-size:14px;color:#4ADE80;font-weight:800;">BT.709 HDR</span>
-            </div>
-            <div style="position:absolute;right:8px;bottom:6px;background:rgba(9,14,28,0.86);border:1px solid rgba(168,85,247,0.42);border-radius:11px;padding:8px 13px;">
-              <span class="mono" style="font-size:14px;color:#E9D5FF;font-weight:800;">GPU 0.48ms · ZERO DROP</span>
-            </div>
-          </div>
-
-          <!-- Studio NLE Timeline + Live Audio Waveform Bars -->
-          <div style="background:rgba(8,12,26,0.92);border:1px solid rgba(56,189,248,0.28);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:9px;">
-            <div class="mono" style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;">
-              <span style="color:#7DD3FC;">♪ MASTER WAVEFORM · STEREO 48kHz</span>
-              <span style="color:#4ADE80;">-14.0 LUFS · 60 FPS · H.264 · 1080P</span>
-            </div>
-            ${buildLiveWaveformSvg(t, scrubPct)}
-            <div style="display:flex;align-items:center;gap:12px;">
-              <span class="mono" style="color:#4ADE80;font-weight:900;font-size:15px;">▶ PLAY</span>
-              <div style="flex:1;height:7px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;">
-                <div style="width:${scrubPct}%;height:100%;background:linear-gradient(90deg,#22D3EE,#A855F7,#4ADE80);"></div>
-              </div>
-              <span class="mono" data-rc="timecode" style="font-size:14.5px;color:#F8FAFC;font-weight:700;">00:${curSec}:${curFrm} / 00:20:00</span>
-            </div>
-          </div>
-        </div>`;
-    } else {
-      const rp = getRepo();
-      ctaWin.style.display = "flex";
-      const pop = spring(localT * 1.7, { stiffness: 165, damping: 17 });
-      Object.assign(ctaWin.style, { left: `${stageLeft}px`, top: `${stageTop}px`, width: `${stageW}px`, height: `${stageH}px` });
-      ctaWin.style.transform = `perspective(1400px) rotateX(${(Math.sin(t * 1.1) * 1.0).toFixed(2)}deg) scale(${lerp(0.9, 1, clamp(pop, 0, 1.02)).toFixed(3)})`;
-
-      ctaWin.innerHTML = `
-        <div class="win-bar">
-          <div class="traffic">
-            <span class="dot" style="background:#FB7185;"></span><span class="dot" style="background:#FACC15;"></span><span class="dot" style="background:#4ADE80;"></span>
-            <span class="mono" style="margin-left:12px;font-size:16px;color:#E2E8F0;font-weight:700;">${rp.isCustom ? `${rp.fullName} · ${rp.language}` : "explainer-video · Global CLI &amp; Agent Skill"}</span>
-          </div>
-          <span class="pill-badge mono" style="font-size:14.5px;border-color:#FACC15;color:#FEF08A;background:rgba(250,204,21,0.16);">${rp.isCustom ? rp.license : "v3.0 STABLE"}</span>
-        </div>
-        <div style="padding:${isPortrait ? "30px 26px" : "26px 44px"};display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;flex:1;">
-          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#FACC15;color:#FEF08A;background:rgba(250,204,21,0.16);">${rp.isCustom && rp.stars >= 50 ? `★ ${rp.stars.toLocaleString("en-US")} GitHub Stars` : rp.isCustom ? `★ ${rp.language} Stack` : "★ 32.8k GitHub Stars"}</span>
-            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#4ADE80;color:#BBF7D0;background:rgba(74,222,128,0.16);">⚖ ${rp.isCustom ? rp.license : "MIT"} Open Source</span>
-            <span class="pill-badge" style="font-size:${isPortrait ? 18 : 19}px;padding:9px 20px;border-color:#A855F7;color:#E9D5FF;background:rgba(168,85,247,0.18);">⚡ 16:9 + 9:16 Native</span>
-          </div>
-          <div style="width:100%;max-width:1180px;background:rgba(7,11,24,0.92);border:2px solid #22D3EE;border-radius:22px;padding:${isPortrait ? "26px 22px" : "26px 38px"};box-shadow:0 0 50px rgba(34,211,238,0.25);display:flex;flex-direction:${isPortrait ? "column" : "row"};align-items:center;justify-content:space-between;gap:20px;">
-            <div class="mono" data-rc="install" style="font-size:${isPortrait ? 29 : 36}px;font-weight:900;letter-spacing:-0.5px;">
-              <span style="color:#4ADE80;">$</span> <span style="color:#F8FAFC;">${rp.isCustom ? rp.installCmd : 'npm i -g <span class="grad-banner">explainer-video</span>'}</span>
-            </div>
-            <div class="mono" style="padding:12px 24px;border-radius:14px;background:linear-gradient(90deg,#22D3EE,#4ADE80);color:#06101E;font-weight:900;font-size:19px;">✓ READY TO RUN</div>
-          </div>
-          <div class="sub-grid" style="width:100%;grid-template-columns:${isPortrait ? "1fr" : "repeat(3, 1fr)"};text-align:left;">
-            <div class="sub-card"><div class="mono" style="color:#22D3EE;font-weight:800;font-size:15px;">ZERO DEPENDENCY HELL</div><div style="font-size:21px;font-weight:800;margin-top:6px;">Pure HTML5 + Three.js + GLSL</div></div>
-            <div class="sub-card" style="border-color:rgba(74,222,128,0.45);"><div class="mono" style="color:#4ADE80;font-weight:800;font-size:15px;">AI AGENT NATIVE</div><div style="font-size:21px;font-weight:800;margin-top:6px;">Claude Code · Antigravity · Codex</div></div>
-            <div class="sub-card" style="border-color:rgba(250,204,21,0.45);"><div class="mono" style="color:#FACC15;font-weight:800;font-size:15px;">STUDIO BROADCAST</div><div style="font-size:21px;font-weight:800;margin-top:6px;">60fps MP4 + -14 LUFS Audio</div></div>
-          </div>
-        </div>`;
-    }
-
-    drawCinemaAtmosphere(stage, t, { vignette: 0.24, lightLeak: act === 3 ? 0.22 : 0.08 });
-    drawStyledCaptions(stage, t, CAPTIONS, "terminal_cli", { bg: "rgba(7, 13, 28, 0.92)", accent: "#22D3EE", color: "#4ADE80" });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#A5F3FC", window: 0.16 });
-  });
+  const cue = captions[act];
+  if (t >= cue.start && t < cue.end) drawPhysicalCaption(st, cue.text, world.preset);
+});
 </script>
 </body>
 </html>

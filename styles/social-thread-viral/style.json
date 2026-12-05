@@ -9,11 +9,11 @@
   "taglineEn": "3D-angled social post thread paired with team chat excerpts and optical highlight zoom.",
   "taglineZh": "微倾三维视角呈现热门推文串、团队对话记录与关键细节放大批注。",
   "palette": [
-    "#090D16",
-    "#1D9BF0",
+    "#FBF9F5",
+    "#EAE5DC",
+    "#0284C7",
     "#F43F5E",
-    "#FACC15",
-    "#10B981"
+    "#14161C"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -34,9 +34,8 @@
     "9:16"
   ],
   "tech": [
-    "DOM Dark-Glass X UI",
-    "4-Bubble DM Receipts",
-    "1.35x Receipt Zoom",
-    "Canvas Marker FX"
+    "Folded paper geometry",
+    "Branching flight formation",
+    "Gallery daylight and soft shadows"
   ]
 }

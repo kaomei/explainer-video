@@ -9,11 +9,11 @@
   "taglineEn": "Log-scale intelligence-versus-cost scatter plot tracking frontier shifts and throughput bars.",
   "taglineZh": "在对数坐标系下动态呈现多模型能力与推理成本的帕累托前沿演进。",
   "palette": [
-    "#070B14",
-    "#38BDF8",
-    "#F43F5E",
-    "#10B981",
-    "#FACC15"
+    "#DCEAF7",
+    "#1E4E8C",
+    "#FFFFFF",
+    "#D4AF37",
+    "#0F172A"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Pareto Curve Spline",
-    "Shockwave Scatter",
-    "Grouped Speed Race",
-    "Executive Matrix"
+    "Fluted limestone shafts",
+    "Procedural veined marble",
+    "Brushed-gold solar crown",
+    "Shadow-casting plaza colonnade"
   ]
 }

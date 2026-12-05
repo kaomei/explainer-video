@@ -9,11 +9,11 @@
   "taglineEn": "Clean dark-mode editor showing a live algorithmic refactor alongside a collapsing latency flamegraph.",
   "taglineZh": "深色编辑器逐行呈现算法精简过程，右侧同步联动延迟骤降曲线。",
   "palette": [
-    "#0D1117",
-    "#F85149",
-    "#3FB950",
-    "#58A6FF",
-    "#D2A8FF"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#DC2626",
+    "#059669",
+    "#18181B"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,8 @@
     "9:16"
   ],
   "tech": [
-    "Live Git Diff",
-    "Syntax Highlight",
-    "CPU Flamegraph",
-    "220x Telemetry"
+    "Machined brass rail bench",
+    "Eight ejecting iron sorts",
+    "Four-to-one timed traversal"
   ]
 }

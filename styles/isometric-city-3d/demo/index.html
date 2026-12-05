@@ -1,442 +1,212 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>12 · Three.js Miniature Smart Supply-Chain City — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The elevated city</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, Easing, spring, springStagger, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawCard } from "/core/runtime/primitives.js";
-  import { createThreeStage, THREE } from "/core/runtime/three-helpers.js";
+  import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "city-popup", start: 0, end: 5.0 },
-    { id: "hub-dispatch", start: 5.0, end: 10.0 },
-    { id: "live-tracking", start: 10.0, end: 15.0 },
-    { id: "masterplan", start: 15.0, end: 20.0 },
+  const acts = [
+    ["The city in section","Plaster, balsa and an oak base.","Two brass lines circle a cluster of towers."],
+    ["Above the street","A viaduct on slender piers.","The railway leaves the streets below it open."],
+    ["Passing places","Two loops, two directions.","Carriages follow the curve one after another."],
+    ["One circuit","A return trip through the model.","Follow either train and it comes back to the arcade."],
   ];
-
-  const CAPTIONS = [
-    { start: 0.4, end: 4.7, text: "Modern urban logistics works like a precision clockwork miniature." },
-    { start: 5.2, end: 9.7, text: "Micro-fulfillment hubs dispatch autonomous pods within seconds of an order." },
-    { start: 10.3, end: 14.7, text: "Live routing packs 99.4 percent capacity for 14-minute neighborhood drops." },
-    { start: 15.3, end: 19.6, text: "Zero idle miles. Sunlit, quiet streets powered by one autonomous grid." },
-  ];
-
-  const EVENTS = [
-    { t: 0.35, sfx: "pop" },
-    { t: 0.95, sfx: "pop" },
-    { t: 1.55, sfx: "pop" },
-    { t: 5.0, sfx: "shutter" },
-    { t: 6.4, sfx: "ping" },
-    { t: 10.0, sfx: "shutter" },
-    { t: 11.2, sfx: "click" },
-    { t: 15.0, sfx: "shutter" },
-    { t: 16.4, sfx: "chime" },
-  ];
-
-  const stage = new ExplainerStage({
-    id: "isometric-city-3d", title: "Inside a 14-Minute Autonomous Urban Fulfillment Grid", duration: DURATION, fps: 30,
-    bg: "#DDF0FF", captions: CAPTIONS, events: EVENTS
+  const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+  const st = new ExplainerStage({
+    id: "isometric-city-3d", title: "The elevated city", duration: 20, fps: 30, bg: "#F2EFE9",
+    chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+    captions, events: [{ t: 5, sfx: "click" }, { t: 10, sfx: "click" }, { t: 15, sfx: "chime" }],
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "bento_warm";
+  st.minimalHud = new URLSearchParams(window.location.search).get("hud") !== "1";
+  st.meta.narration = captions.map(cue => cue.text).join(" ");
+  st.meta.bgm = "bento_warm";
+  // The physical renderer reads logical dimensions, including after a live aspect change.
+  Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+  const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 10, floorColor: "#ECE7DE" });
+  const { scene, camera } = world;
+  camera.zoom = 1.18;
+  const TAU = 2 * Math.PI;
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const three = createThreeStage(stage, {
-    orthographic: true, orthoSpan: 8.5, alpha: true, shadows: true, exposure: 1.12, skyLight: 0xffffff, groundLight: 0xbae6fd, hemiIntensity: 1.45, keyColor: 0xfffbeb, keyIntensity: 2.5, keyPos: [10, 16, 8],
-    rimColor: 0x38bdf8, rimIntensity: 1.2, rimPos: [-10, 8, -8], fillColor: 0xfed7aa, fillIntensity: 0.9, fillPos: [8, 4, 10]
-  });
-
-  const cityGroup = new THREE.Group();
-  three.scene.add(cityGroup);
-
-  const mat = (color, roughness = 0.48, metalness = 0.08) =>
-    new THREE.MeshStandardMaterial({ color, roughness, metalness });
-
-  const matPlinth = mat(0xcbd5e1, 0.7, 0.05);
-  const matSidewalk = mat(0xf8fafc, 0.65, 0.04);
-  const matRoad = mat(0x1e293b, 0.8, 0.05);
-  const matLane = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
-  const matOrange = mat(0xf97316, 0.35, 0.12);
-  const matEmerald = mat(0x10b981, 0.5, 0.06);
-  const matLeafLight = mat(0x34d399, 0.55, 0.04);
-  const matBlueGlass = mat(0x2563eb, 0.18, 0.62);
-  const matSkyGlass = mat(0x60a5fa, 0.2, 0.55);
-  const matWhiteWall = mat(0xffffff, 0.45, 0.05);
-  const matDarkTrim = mat(0x0f172a, 0.4, 0.25);
-  const matTrunk = mat(0x92400e, 0.85, 0.02);
-
-  function addBox(parent, w, h, d, material, x, y, z, shadow = true) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-      m.position.set(x, y, z);
-      m.castShadow = shadow;
-      m.receiveShadow = true;
-      parent.add(m);
-      return m;
+  function mesh(geometry, material, parent, x = 0, y = 0, z = 0) {
+    const part = new THREE.Mesh(geometry, material);
+    part.position.set(x, y, z);
+    part.castShadow = true;
+    part.receiveShadow = true;
+    parent.add(part);
+    return part;
   }
 
-  // 1. Base Architectural Diorama Plinth & Intersecting Grid Avenues
-  const plinthGroup = new THREE.Group();
-  cityGroup.add(plinthGroup);
-  addBox(plinthGroup, 11.8, 0.52, 11.8, matPlinth, 0, -0.34, 0, false);
-  addBox(plinthGroup, 11.3, 0.16, 11.3, matSidewalk, 0, 0, 0, false);
+  const cube = new THREE.BoxGeometry();
+  function block(parent, material, x, y, z, width, height, depth) {
+    const part = mesh(cube, material, parent, x, y, z);
+    part.scale.set(width, height, depth);
+    return part;
+  }
 
-  const AV = 2.45;
-  const RW = 1.24;
-  [-AV, AV].forEach((coord) => {
-    addBox(plinthGroup, RW, 0.03, 11.2, matRoad, coord, 0.085, 0, false);
-    addBox(plinthGroup, 11.2, 0.03, RW, matRoad, 0, 0.085, coord, false);
-    for (let d = -5.0; d <= 5.0; d += 0.85) {
-      if (Math.abs(Math.abs(d) - AV) < 0.55) continue;
-      addBox(plinthGroup, 0.07, 0.036, 0.36, matLane, coord, 0.09, d, false);
-      addBox(plinthGroup, 0.36, 0.036, 0.07, matLane, d, 0.09, coord, false);
+  const model = new THREE.Group();
+  scene.add(model);
+  const plaster = PhysicalMaterials.stone("#F5F0E5");
+  const terracotta = PhysicalMaterials.stone("#C2410C");
+  const slate = PhysicalMaterials.stone("#334155");
+  const asphalt = PhysicalMaterials.stone("#1E293B");
+  const brass = PhysicalMaterials.brushedMetal("#C89D54");
+  const berlinBlue = PhysicalMaterials.matteCeramic("#234E82");
+  const orange = PhysicalMaterials.matteCeramic("#D97706");
+  const glass = PhysicalMaterials.brushedMetal("#344652", 0.42, 0.32);
+
+  function timber(color, grainColor) {
+    const panel = document.createElement("canvas");
+    panel.width = 512; panel.height = 128;
+    const g = panel.getContext("2d");
+    g.fillStyle = color;
+    g.fillRect(0, 0, 512, 128);
+    g.strokeStyle = grainColor;
+    for (let i = 0; i < 105; i++) {
+      const y = i * 1.27, bow = Math.sin(i * 1.7) * 4;
+      g.globalAlpha = 0.11 + 0.12 * Math.sin(i * 0.24) ** 2;
+      g.lineWidth = 0.6 + 0.7 * Math.cos(i) ** 2;
+      g.beginPath(); g.moveTo(0,y);
+      g.bezierCurveTo(157,y+bow,346,y-bow,512,y); g.stroke();
     }
-  });
-
-  // Pop-up block registry for Act 0 springStagger
-  const popBlocks = [];
-  function makePopBlock(x, z, order) {
-    const g = new THREE.Group();
-    g.position.set(x, 0.08, z);
-    cityGroup.add(g);
-    popBlocks.push({ group: g, order });
-    return g;
+    const map = new THREE.CanvasTexture(panel);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.74 });
   }
+  const oak = timber("#AC7A4C","#482A1B"), balsa = timber("#E7C195","#906C48");
+  block(model, oak,0,0.22,0,11.4,0.44,7.7);
+  block(model, plaster,0,0.5,0,11.25,0.12,7.55);
+  const ground = 0.56;
 
-  // 2. Block A: Automated Fulfillment Factory Hub (West Block, x = -4.25, z = 0)
-  {
-    const hub = makePopBlock(-4.25, 0, 1);
-    addBox(hub, 1.85, 1.15, 3.3, matWhiteWall, 0, 0.575, 0);
-    addBox(hub, 1.9, 0.18, 3.36, matOrange, 0, 1.22, 0);
-    // Sawtooth skylights + solar array
-    [-0.95, 0, 0.95].forEach((sz) => {
-      const bay = addBox(hub, 1.55, 0.36, 0.72, matOrange, -0.05, 1.42, sz);
-      bay.rotation.x = 0.18;
-      addBox(hub, 1.35, 0.06, 0.52, matBlueGlass, -0.05, 1.61, sz + 0.05);
-    });
-    // 3 Dispatch loading dock doors facing x = -2.45 avenue
-    [-0.95, 0, 0.95].forEach((dz) => {
-      addBox(hub, 0.08, 0.58, 0.56, matDarkTrim, 0.92, 0.32, dz);
-      addBox(hub, 0.12, 0.1, 0.64, matOrange, 0.93, 0.66, dz);
-    });
-    // Rooftop comms beacon
-    addBox(hub, 0.12, 0.75, 0.12, matDarkTrim, -0.55, 1.65, -1.2);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), matOrange);
-    beacon.position.set(-0.55, 2.08, -1.2);
-    hub.add(beacon);
-  }
-
-  // 3. Block B: Central Smart-Logistics Glass Office Towers (Center Core, 0, 0)
-  {
-    const core = makePopBlock(0, 0, 2);
-    addBox(core, 3.35, 0.14, 3.35, matEmerald, 0, 0.07, 0);
-    addBox(core, 2.55, 0.24, 2.55, matSidewalk, 0, 0.15, 0);
-    // Tower 1 (Tall Sapphire Tower)
-    addBox(core, 1.25, 3.25, 1.25, matBlueGlass, -0.48, 1.78, -0.42);
-    for (let fy = 0.6; fy <= 3.1; fy += 0.45) {
-      addBox(core, 1.3, 0.06, 1.3, matWhiteWall, -0.48, fy, -0.42, false);
+  // Laminated balsa floor plates and plaster fins give each mass a readable scale.
+  function tower(x,z,w,d,h,levels,material) {
+    block(model, material,x,ground+h/2,z,w,h,d);
+    for (let i = 1; i <= levels; i++) {
+      block(model, plaster,x,ground+h*i/levels,z,w+0.12,0.075,d+0.12);
     }
-    addBox(core, 0.85, 0.22, 0.85, matWhiteWall, -0.48, 3.52, -0.42);
-    // Tower 2 (Stepped Sky-Glass Tower)
-    addBox(core, 1.12, 2.25, 1.12, matSkyGlass, 0.58, 1.28, 0.52);
-    for (let fy = 0.55; fy <= 2.2; fy += 0.42) {
-      addBox(core, 1.17, 0.055, 1.17, matWhiteWall, 0.58, fy, 0.52, false);
-    }
-    // Skybridge
-    addBox(core, 0.75, 0.22, 0.42, matWhiteWall, 0.06, 1.65, 0.05);
-  }
-
-  // 4. Helper for Charming 3D Miniature Trees + Green Park & Neighborhood Micro-Hubs
-  function addTree(parent, x, z, scale = 1, round = false) {
-    const t = new THREE.Group();
-    t.position.set(x, 0, z);
-    t.scale.setScalar(scale);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.36, 8), matTrunk);
-    trunk.position.y = 0.18;
-    trunk.castShadow = true;
-    t.add(trunk);
-    if (round) {
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), matLeafLight);
-      crown.position.y = 0.56;
-      crown.castShadow = true;
-      t.add(crown);
-    } else {
-      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.55, 10), matEmerald);
-      c1.position.y = 0.54;
-      c1.castShadow = true;
-      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.45, 10), matLeafLight);
-      c2.position.y = 0.84;
-      c2.castShadow = true;
-      t.add(c1, c2);
-    }
-    parent.add(t);
-  }
-
-  // East Central Park Block (x = +4.25, z = 0)
-  {
-    const park = makePopBlock(4.25, 0, 3);
-    addBox(park, 1.9, 0.14, 3.35, matEmerald, 0, 0.07, 0);
-    addBox(park, 0.45, 0.16, 3.1, matSidewalk, 0, 0.08, 0);
-    [[-0.55, -1.1, 1.05, false], [0.55, -1.0, 0.95, true], [-0.52, 0, 1.15, true],
-     [0.56, 0.1, 1.0, false], [-0.5, 1.1, 0.92, false], [0.52, 1.15, 1.08, true]].forEach(([tx, tz, sc, rd]) =>
-      addTree(park, tx, tz, sc, rd)
-    );
-  }
-
-  // North & South Retail / Residential Drop Blocks + Corner Mini-Parks
-  const outerBlocks = [
-    { x: 0, z: -4.25, w: 3.3, d: 1.8, h: 1.35, accent: matBlueGlass, order: 4 },
-    { x: 0, z: 4.25, w: 3.3, d: 1.8, h: 1.18, accent: matEmerald, order: 5 },
-    { x: -4.25, z: -4.25, w: 1.8, d: 1.8, h: 1.55, accent: matSkyGlass, order: 6 },
-    { x: 4.25, z: -4.25, w: 1.8, d: 1.8, h: 1.25, accent: matOrange, order: 6 },
-    { x: -4.25, z: 4.25, w: 1.8, d: 1.8, h: 1.1, accent: matEmerald, order: 7 },
-    { x: 4.25, z: 4.25, w: 1.8, d: 1.8, h: 1.45, accent: matBlueGlass, order: 7 },
-  ];
-  outerBlocks.forEach((b) => {
-    const grp = makePopBlock(b.x, b.z, b.order);
-      addBox(grp, b.w, 0.12, b.d, matEmerald, 0, 0.06, 0);
-      addBox(grp, b.w * 0.72, b.h, b.d * 0.72, matWhiteWall, -0.1, 0.12 + b.h * 0.5, 0);
-      addBox(grp, b.w * 0.75, 0.16, b.d * 0.75, b.accent, -0.1, 0.14 + b.h, 0);
-      addTree(grp, b.w * 0.34, b.d * 0.28, 0.82, b.order % 2 === 0);
-      addTree(grp, b.w * 0.34, -b.d * 0.28, 0.76, b.order % 2 === 1);
-  });
-
-  // 5. Six Autonomous 3D Delivery Vans Driving Smoothly Along Grid Avenues
-  function createDeliveryVan(bodyMat) {
-    const van = new THREE.Group();
-    addBox(van, 0.36, 0.32, 0.62, bodyMat, 0, 0.24, 0);
-    addBox(van, 0.32, 0.07, 0.54, matWhiteWall, 0, 0.42, -0.02);
-    addBox(van, 0.37, 0.13, 0.16, matDarkTrim, 0, 0.28, 0.24);
-    // Rooftop blue autonomous LiDAR sensor puck
-    const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.08, 12), matBlueGlass);
-    puck.position.set(0, 0.49, 0.08);
-    van.add(puck);
-    [[-0.18, 0.19], [0.18, 0.19], [-0.18, -0.19], [0.18, -0.19]].forEach(([wx, wz]) => {
-      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 12), matDarkTrim);
-      wheel.rotation.z = Math.PI * 0.5;
-      wheel.position.set(wx, 0.08, wz);
-      van.add(wheel);
-    });
-    cityGroup.add(van);
-    return van;
-  }
-
-  const ROUTES = [
-    [[-AV, -AV], [AV, -AV], [AV, AV], [-AV, AV]],
-    [[-AV, AV], [-AV, -AV], [-4.8, -AV], [-AV, -AV], [AV, -AV], [AV, AV]],
-    [[AV, AV], [-AV, AV], [-AV, -AV], [AV, -AV]],
-    [[-AV, 0], [-AV, AV], [AV, AV], [AV, -AV], [-AV, -AV]],
-    [[AV, -AV], [AV, 4.8], [AV, AV], [-AV, AV], [-AV, -AV]],
-    [[-AV, -AV], [-AV, AV], [4.8, AV], [AV, AV], [AV, -AV]],
-  ];
-
-  const vans = ROUTES.map((pts, i) => ({
-    mesh: createDeliveryVan(i % 2 === 0 ? matOrange : matEmerald), pts, speed: 0.21 + (i % 3) * 0.035,
-    offset: i * 0.17, color: i % 2 === 0 ? "#F97316" : "#10B981"
-  }));
-
-  function sampleLoop(pts, uRaw) {
-    const u = ((uRaw % 1) + 1) % 1;
-    const segs = pts.map((a, i) => {
-      const b = pts[(i + 1) % pts.length];
-      return { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
-    });
-    const total = segs.reduce((s, it) => s + it.len, 0);
-    let d = u * total;
-    for (const seg of segs) {
-      if (d <= seg.len || seg === segs[segs.length - 1]) {
-        const f = clamp(d / Math.max(0.001, seg.len), 0, 1);
-        return {
-          x: lerp(seg.a[0], seg.b[0], f), z: lerp(seg.a[1], seg.b[1], f),
-          yaw: Math.atan2(seg.b[0] - seg.a[0], seg.b[1] - seg.a[1])
-        };
+    for (const side of [-1,1]) {
+      for (let i = 1; i < 5; i++) {
+        block(model, balsa,x+w*(i/5-0.5),ground+h/2,z+side*d/2,0.047,h,0.07);
       }
-      d -= seg.len;
     }
-    return { x: pts[0][0], z: pts[0][1], yaw: 0 };
+    block(model, balsa,x+0.06,ground+h+0.10,z,w*0.69,0.17,d*0.72);
+  }
+  tower(-2.25,0.14,0.96,1.1,2.52,5,terracotta);
+  tower(-0.76,-0.10,1.05,1.16,4.15,9,slate);
+  // A fluted rotunda breaks the rectilinear skyline. The ribs are individual balsa slats.
+  const rotundaHeight = 3.4;
+  mesh(new THREE.CylinderGeometry(0.53,0.60,rotundaHeight,40),orange,model,0.77,ground+rotundaHeight/2,-0.13);
+  for (let i = 0; i < 20; i++) {
+    const a = TAU*i/20;
+    const rib = block(model,balsa,0.77+0.56*Math.cos(a),ground+rotundaHeight/2,-0.13+0.56*Math.sin(a),0.10,rotundaHeight,0.042);
+    rib.rotation.y = -a;
+  }
+  mesh(new THREE.CylinderGeometry(0.59,0.59,0.09,40),balsa,model,0.77,ground+rotundaHeight,-0.13);
+  mesh(new THREE.CylinderGeometry(0.30,0.42,0.21,40),plaster,model,0.77,ground+rotundaHeight+0.15,-0.13);
+  tower(2.32,0.08,1.10,1.03,2.05,4,terracotta);
+  tower(-4.55,-2.78,0.94,0.87,1.77,3,orange);
+  tower(3.95,-2.86,1.28,0.80,2.12,4,slate);
+  tower(4.79,2.85,0.64,0.68,1.12,3,orange);
+
+  // Cut the arch openings through the station, with daylight visible behind each bay.
+  const arcade = new THREE.Shape();
+  arcade.moveTo(-2.05,0);
+  for (let i = 0; i < 5; i++) {
+    const x = -1.96 + i*0.81;
+    arcade.lineTo(x,0); arcade.lineTo(x,0.35);
+    arcade.absarc(x+0.32,0.35,0.32,Math.PI,0,true);
+    arcade.lineTo(x+0.64,0);
+  }
+  arcade.lineTo(2.05,0); arcade.lineTo(2.05,0.91); arcade.lineTo(-2.05,0.91); arcade.closePath();
+  mesh(new THREE.ExtrudeGeometry(arcade,{ depth: 0.71, bevelEnabled: false }),plaster,model,-0.8,ground,2.68);
+  block(model,balsa,-0.8,ground+0.97,3.04,4.26,0.12,0.84);
+
+  const half = 2.56, level = 1.62;
+  // Distances are measured on the centreline, so each car keeps its spacing through a bend.
+  function railPoint(distance, r) {
+    const straight = 2*half, arc = Math.PI*r, length = 2*(straight+arc);
+    let s = THREE.MathUtils.euclideanModulo(distance,length);
+    if (s < straight) return v(-half+s,level,r);
+    s -= straight;
+    if (s < arc) return v(half+r*Math.sin(s/r),level,r*Math.cos(s/r));
+    s -= arc;
+    if (s < straight) return v(half-s,level,-r);
+    s -= straight;
+    return v(-half-r*Math.sin(s/r),level,-r*Math.cos(s/r));
+  }
+  // The asphalt follows the viaduct at street level around the central blocks.
+  const street = new THREE.Shape();
+  const median = new THREE.Path();
+  for (const [outline, r] of [[street, 2.57], [median, 1.32]]) {
+    outline.moveTo(-half, -r);
+    outline.lineTo(half, -r);
+    outline.absarc(half, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    outline.lineTo(-half, r);
+    outline.absarc(-half, 0, r, Math.PI / 2, 3 * Math.PI / 2, false);
+    outline.closePath();
+  }
+  street.holes.push(median);
+  const roadbed = new THREE.ShapeGeometry(street, 48).rotateX(-Math.PI / 2);
+  mesh(roadbed, asphalt, model, 0, ground + 0.006, 0);
+
+  const trains = [];
+  for (const [r, body, direction] of [[1.63,berlinBlue,1],[2.24,orange,-1]]) {
+    const length = 4*half + TAU*r;
+    for (const offset of [-0.12,0.12]) {
+      const outer = r+offset, railLength = 4*half + TAU*outer;
+      const pts = Array.from({length:120},(_,i) => railPoint(i/120*railLength,outer));
+      const rail = new THREE.CatmullRomCurve3(pts,true);
+      mesh(new THREE.TubeGeometry(rail,180,0.043,8,true),brass,model);
+    }
+    for (let i = 0; i < 24; i++) {
+      const s = length*i/24, pt = railPoint(s,r);
+      const angle = railPoint(s+0.01,r).sub(pt);
+      block(model,balsa,pt.x,level-0.085,pt.z,0.09,0.09,0.38).rotation.y = -Math.atan2(angle.z,angle.x);
+      if (i % 2 === 0) {
+        mesh(new THREE.CylinderGeometry(0.11,0.16,level-ground-0.1,10),plaster,model,pt.x,(level+ground-0.1)/2,pt.z);
+      }
+    }
+    const cars = [];
+    for (let i = 0; i < 3; i++) {
+      const car = new THREE.Group(); model.add(car); cars.push(car);
+      block(car,glass,0,0.09,0,0.55,0.12,0.24);
+      block(car,body,0,0.20,0,0.65,0.18,0.34);
+      block(car,glass,0,0.32,0,0.61,0.095,0.32);
+      block(car,plaster,0,0.397,0,0.63,0.065,0.34);
+      for (const x of [-0.17,0,0.17]) block(car,body,x,0.32,0,0.024,0.105,0.33);
+    }
+    trains.push({cars, r, direction});
   }
 
-  function drawPinLeader(ctx, pt, bx, by, color) {
-    ctx.save();
-      ctx.strokeStyle = "#1E293B";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(pt.x, pt.y);
-      ctx.lineTo(lerp(pt.x, bx, 0.5), by);
-      ctx.lineTo(bx, by);
-      ctx.stroke();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 7, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.restore();
-  }
-
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-
-    // Bright sunlit tilt-shift miniature sky backdrop
-    stage.wrapper.style.background =
-      "linear-gradient(180deg, #CFE9FF 0%, #E6F4FF 46%, #F8FAFC 100%)";
-
-    // Block-by-block spring pop-up in Act 0
-    const plinthSpring = clamp(spring(t * 1.6, { stiffness: 180, damping: 16 }), 0.01, 1.08);
-    plinthGroup.scale.set(plinthSpring, plinthSpring, plinthSpring);
-    popBlocks.forEach((b) => {
-      const s = act === 0
-        ? clamp(springStagger(t, b.order, 0.25, 0.16, { stiffness: 210, damping: 15 }), 0.001, 1.12)
-        : 1;
-      b.group.scale.set(1, s, 1);
-      b.group.visible = s > 0.02;
-    });
-
-    // Update 6 autonomous vans along grid avenues
-    const fleetActive = act === 0 ? clamp((t - 1.6) / 1.2, 0, 1) : 1;
-    vans.forEach((v) => {
-      const pose = sampleLoop(v.pts, v.offset + t * v.speed * 0.45);
-      v.mesh.position.set(pose.x, 0.1, pose.z);
-      v.mesh.rotation.y = pose.yaw;
-      v.mesh.scale.setScalar(fleetActive);
-      v.mesh.visible = fleetActive > 0.05;
-    });
-
-    // Orthographic Isometric Camera Choreography
-    let span = isPortrait ? 9.7 : 8.35;
-    let panX = 0;
-    let panZ = 0;
-    let lookY = isPortrait ? 0.55 : 0.45;
-    cityGroup.rotation.y = 0;
-
-    if (act === 0) {
-      span = (isPortrait ? 10.4 : 9.45) * lerp(1.06, 1.0, Easing.easeOutCubic(p));
-      cityGroup.rotation.y = lerp(-0.18, 0.04, Easing.easeOutCubic(p));
-      lookY = isPortrait ? 1.18 : 1.08;
-    } else if (act === 1) {
-      // Zoom & pan onto Automated Fulfillment Hub (x = -4.25, z = 0)
-      const zoomIn = Easing.easeOutCubic(clamp(localT / 1.1, 0, 1));
-      span = lerp(isPortrait ? 9.4 : 8.2, isPortrait ? 6.8 : 5.55, zoomIn);
-      panX = lerp(0, -2.15, zoomIn) + Math.sin(p * Math.PI) * 0.25;
-      panZ = lerp(-0.3, 0.45, p);
-      lookY = isPortrait ? 0.65 : 0.55;
-    } else if (act === 2) {
-      // Mid-altitude tracking shot following live dispatch pods
-      span = isPortrait ? 8.6 : 7.15;
-      panX = lerp(-0.8, 0.8, Easing.easeInOutCubic(p));
-      panZ = lerp(0.5, -0.4, Easing.easeInOutCubic(p));
-      cityGroup.rotation.y = lerp(0.05, 0.22, p);
-    } else {
-      // Full sunlit smart-city masterplan rotation
-      const pull = Easing.easeOutCubic(clamp(localT / 1.2, 0, 1));
-      span = lerp(isPortrait ? 8.6 : 7.2, isPortrait ? 9.75 : 8.45, pull);
-      cityGroup.rotation.y = 0.22 + localT * 0.14;
-      lookY = isPortrait ? 0.6 : 0.45;
-    }
-
-    three.camera.left = -span;
-    three.camera.right = span;
-    three.camera.top = span * (H / W);
-    three.camera.bottom = -span * (H / W);
-    three.camera.position.set(panX + 12.5, 11.2, panZ + 12.5);
-    three.camera.lookAt(panX, lookY, panZ);
-    three.camera.updateProjectionMatrix();
-
-    cityGroup.updateMatrixWorld(true);
-    three.render();
-
-    // Crisp Swiss-Editorial 2D Typography & 3D-Tracked Dispatch Pins
-    if (act === 0) {
-      const enter = spring(localT * 1.5, { stiffness: 170, damping: 17 });
-      const chipY = safe.top + 6;
-      stage.drawChip("ORTHOGRAPHIC 3D DIORAMA · SMART SUPPLY CHAIN", W * 0.5, chipY, {
-        align: "center", bg: "#1E293B", border: "#1E293B",
-        color: "#F8FAFC", dotColor: "#F97316", size: isPortrait ? 19 : 18
-      });
-      stage.drawText("14-Minute Urban Fulfillment Grid", W * 0.5, chipY + (isPortrait ? 106 : 110) + 16 * (1 - enter), {
-        size: isPortrait ? 54 : 66, weight: 900, letterSpacing: -1.8, color: "#0F172A",
-        align: "center", maxWidth: safe.w - 28, role: "headline"
-      });
-    } else if (act === 1) {
-      const hubAnchor = new THREE.Vector3(-3.35, 1.45, 0).applyMatrix4(cityGroup.matrixWorld);
-      const hubPt = three.project(hubAnchor);
-
-      const cardW = isPortrait ? safe.w - 20 : 490;
-      const cardH = 126;
-      const cardX = isPortrait ? W * 0.5 - cardW * 0.5 : safe.right - cardW;
-      const cardY = safe.top + 14;
-
-      drawPinLeader(ctx, hubPt, isPortrait ? W * 0.5 : cardX, cardY + cardH * 0.5, "#F97316");
-      drawCard(ctx, cardX, cardY, cardW, cardH, {
-        radius: 14, fill: "rgba(255, 255, 255, 0.94)", stroke: "#1E293B", strokeWidth: 2.5, accentTop: "#F97316",
-      });
-      stage.drawText("HUB-01 · AUTOMATED DOCK DISPATCH", cardX + 22, cardY + 48, {
-        size: isPortrait ? 24 : 25, weight: 900, color: "#0F172A", maxWidth: cardW - 44,
-      });
-      const dispatched = Math.min(24, 12 + Math.floor(localT * 2.8));
-      stage.drawText(`PICK-TO-POD: 22 SEC · ${dispatched} ACTIVE EV VANS`, cardX + 22, cardY + 92, {
-        size: 18, weight: 800, family: "ui-monospace, Menlo, monospace", color: "#2563EB", maxWidth: cardW - 44,
-      });
-    } else if (act === 2) {
-      stage.drawChip("LIVE 3D FLEET TELEMETRY · ZERO IDLE ROUTING", W * 0.5, safe.top + 8, {
-        align: "center", bg: "#1E293B", border: "#1E293B", color: "#FFFFFF", dotColor: "#10B981", size: isPortrait ? 19 : 18,
-      });
-
-      const v0World = new THREE.Vector3(0, 0.55, 0).applyMatrix4(vans[0].mesh.matrixWorld);
-      const v1World = new THREE.Vector3(0, 0.55, 0).applyMatrix4(vans[1].mesh.matrixWorld);
-      const p0 = three.project(v0World);
-      const p1 = three.project(v1World);
-
-      const pinA = isPortrait
-        ? { x: W * 0.5, y: safe.top + 82 }
-        : { x: safe.left + 235, y: safe.top + 96 };
-      const pinB = isPortrait
-        ? { x: W * 0.5, y: H * 0.71 }
-        : { x: safe.right - 235, y: safe.top + 148 };
-
-      drawPinLeader(ctx, p0, pinA.x, pinA.y + 20, "#F97316");
-      drawPinLeader(ctx, p1, pinB.x, pinB.y + 20, "#10B981");
-
-      stage.drawChip("14 MIN AVG DELIVERY · POD-01", pinA.x, pinA.y, {
-        align: "center", bg: "#FFFFFF", border: "#1E293B", color: "#0F172A", dotColor: "#F97316", size: 20,
-      });
-      stage.drawChip("99.4% ROUTE FILL · ECO-02", pinB.x, pinB.y, {
-        align: "center", bg: "#FFFFFF", border: "#1E293B", color: "#0F172A", dotColor: "#10B981", size: 20,
-      });
-    } else {
-      const topY = safe.top + 10;
-      stage.drawText("Autonomous City-Scale Logistics.", W * 0.5, topY + 46, {
-        size: isPortrait ? 52 : 62, weight: 900, letterSpacing: -1.8, color: "#0F172A",
-        align: "center", maxWidth: safe.w - 28, role: "headline"
-      });
-      const badges = [
-        { text: "14 MIN AVG DELIVERY", dot: "#F97316" },
-        { text: "99.4% ROUTE FILL", dot: "#10B981" },
-        { text: "100% ELECTRIC FLEET", dot: "#2563EB" },
-      ];
-      badges.forEach((b, idx) => {
-        const bx = isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 390;
-        const by = isPortrait ? topY + 92 + idx * 56 : topY + 90;
-        stage.drawChip(b.text, bx, by, {
-          align: "center", bg: "rgba(255,255,255,0.92)", border: "#1E293B",
-          color: "#0F172A", dotColor: b.dot, size: isPortrait ? 19 : 18
-        });
+  st.start(t => {
+    for (const {cars, r, direction} of trains) {
+      cars.forEach((car,i) => {
+        const s = direction*(1.6*t - i*0.73) + (direction > 0 ? 3 : 7.5);
+        const pt = railPoint(s,r), ahead = railPoint(s+0.02,r);
+        car.position.copy(pt);
+        car.rotation.y = -Math.atan2(ahead.z-pt.z,ahead.x-pt.x);
       });
     }
-
-    drawCinemaAtmosphere(stage, t, { vignette: 0.1 });
-    drawStyledCaptions(stage, t, CAPTIONS, "swiss_brutal", {
-      bg: "#1E293B", accent: "#F97316", color: "#F8FAFC",
+    const p = st.isPortrait, angle = (p ? 1.29 : 0.64) + 0.13*Math.sin(TAU*t/20);
+    const distance = p ? 24 : 17.8;
+    camera.fov = p ? 47 : 39;
+    camera.position.set(distance*Math.sin(angle),p ? 23 : 11.5,distance*Math.cos(angle));
+    camera.lookAt(0,p ? 1.65 : 0.42,0);
+    camera.updateProjectionMatrix();
+    world.renderToStage(st);
+    const act = Math.min(3, Math.floor(t / 5));
+    const [text, subtext, captionText] = acts[act];
+    drawMonumentType(st, {
+      text, subtext, x: st.safe.left + 8, y: st.safe.top + 12,
+      size: st.isPortrait ? 86 : 80, subSize: st.isPortrait ? 31 : 29,
+      maxWidth: st.safe.w - 16, serif: false, color: "#14161C", subColor: "#343638", alpha: 1,
     });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", {
-      color: "#F97316", secondary: "#1E293B", window: 0.2,
-    });
+    drawPhysicalCaption(st, captionText, world.preset);
   });
 </script>
 </body>

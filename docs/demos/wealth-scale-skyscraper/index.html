@@ -103,10 +103,11 @@ for (let i = 0; i < 32; i++) colonnade.push([-28 + i * 1.65, 1.25, -16, 0.28, 2.
 colonnade.push([-2.4, 2.57, -16, 53, 0.22, 1.9]);
 boxes(limestone, colonnade);
 
-const cubeX = -7.2, blockX = -3.5, midX = 1.5, towerX = 7.8;
+const towerX = 7.8, towerZ = -5.2, footprintScale = 1.6;
+const cubeX = -1.2, blockX = 1.0, midX = 4.2;
 const unitBase = 0.14;
 const baseParts = [];
-for (const [x, z, w] of [[cubeX, 1, 1.35], [blockX, 0, 2.45], [midX, -2, 3.65], [towerX, -5.2, 5.4]]) {
+for (const [x, z, w] of [[cubeX, 1, 1.35], [blockX, 0, 2.45], [midX, -0.6, 3.65], [towerX, towerZ, 5.4 * footprintScale]]) {
   baseParts.push([x, 0.07, z, w, 0.14, w]);
 }
 boxes(limestone, baseParts);
@@ -125,16 +126,40 @@ function bullionLot(x,z,width,rows,courseHeight) {
   stack.castShadow=stack.receiveShadow=true; scene.add(stack);
 }
 bullionLot(blockX,0,2,5,0.5);
-bullionLot(midX,-2,midWidth,10,1);
+bullionLot(midX,-0.6,midWidth,10,1);
+
+// Enamel fronts and gold denominations identify the three adjacent bullion lots.
+const slate = PhysicalMaterials.stone("#1E293B");
+function monolithFace(x, z, width, height, denomination) {
+  const front = z + width / 2;
+  solid(slate, x, unitBase, front, width * 0.96, height, 0.07);
+  solid(gold, x, unitBase + height - 0.06, front, width, 0.06, 0.09);
+  const plate = document.createElement("canvas");
+  plate.width = 512; plate.height = 192;
+  const g = plate.getContext("2d");
+  g.font = "bold 152px Georgia";
+  g.fillStyle = "#FFE096";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(denomination, 256, 98, 484);
+  const map = new THREE.CanvasTexture(plate);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const inscription = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.90, width * 0.90 * 192/512),
+    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  inscription.position.set(x, unitBase + height - width * 0.28, front + 0.04);
+  scene.add(inscription);
+}
+monolithFace(cubeX, 1, 1, 1, "$1M");
+monolithFace(blockX, 0, 2, 2.5, "$10M");
+monolithFace(midX, -0.6, midWidth, 10, "$100M");
 // A struck sun mark distinguishes the bullion from the ceramic cladding.
 const die = PhysicalMaterials.brushedMetal("#9c7136",0.70,0.40);
-const seal = mesh(new THREE.CylinderGeometry(0.087,0.087,0.007,32),die,cubeX,0.80,1.502);
+const seal = mesh(new THREE.CylinderGeometry(0.087,0.087,0.007,32),die,cubeX,0.42,1.540);
 seal.rotation.x = Math.PI / 2;
 const sunburst = new THREE.InstancedMesh(unit,gold,12);
 const ray = new THREE.Object3D();
 for(let i=0;i<12;i++) {
   const a=i*Math.PI/6;
-  ray.position.set(cubeX+0.046*Math.sin(a),0.80+0.046*Math.cos(a),1.508);
+  ray.position.set(cubeX+0.046*Math.sin(a),0.42+0.046*Math.cos(a),1.546);
   ray.rotation.z=-a; ray.scale.set(0.005,0.032,0.004); ray.updateMatrix();
   sunburst.setMatrixAt(i,ray.matrix);
 }
@@ -161,12 +186,12 @@ limb([0.065, 0.48, 0], [0.12, 0.39, 0.01], 0.024);
 limb([0.12, 0.39, 0.01], [0.16, 0.46, 0.02], 0.021);
 mesh(new THREE.SphereGeometry(0.062, 16, 12), bronze, 0.008, 0.591, 0, person);
 
-// Setbacks preserve the same nominal volume scale as the three smaller lots.
-const towerZ = -5.2;
+// Widen the architectural envelope around the original stepped tower.
 const tiers = [[4.6, 34], [3.6, 16], [2.48, (1000 - 4.6 ** 2 * 34 - 3.6 ** 2 * 16) / 2.48 ** 2]];
 let roof = unitBase;
 const fins = [], cornices = [], windows = [], cornerPiers = [];
-for (const [w, h] of tiers) {
+for (const [coreWidth, h] of tiers) {
+  const w = coreWidth * footprintScale;
   solid(glazing, towerX, roof, towerZ, w, h, w, 0.085);
   const y = roof + h / 2;
   for (let i = 0; i <= 8; i++) {
@@ -278,13 +303,13 @@ for (let ridge = 0; ridge < 2; ridge++) {
 
 const shots = [
   // Time, focal point, eye offset. Follow the same avenue from pavement to spire.
-  [1.4, [-7.55, 0.60, 1], [-2.8, 0.98, 4.4]],
-  [4.8, [-7.1, 0.78, 0.9], [-3.6, 1.15, 5.6]],
-  // Frame the plaza and the spire together through the scale comparison.
-  [7, [2, roof * 0.52, -2], [-52, 15, 92]],
-  [10.0, [3, roof * 0.52, -3], [-50, 16, 93]],
-  [12, [4, roof * 0.53, -3], [-52, 17, 99]],
-  [16, [5, roof * 0.54, -4], [-52, 18, 100]],
+  [1.4, [cubeX - 0.35, 0.60, 1], [-2.8, 0.98, 4.4]],
+  [4.8, [cubeX + 0.10, 0.78, 0.9], [-3.6, 1.15, 5.6]],
+  // Climb from the reference monoliths to the full tower reveal.
+  [7, [blockX, 2.1, 0], [-5.5, 2.4, 10]],
+  [10.0, [midX, 5.6, -0.6], [-12, 5, 24]],
+  [12, [towerX, roof * 0.50, towerZ], [-39, 12, 83]],
+  [16, [towerX, roof * 0.52, towerZ], [-40, 13, 82]],
   [20, [towerX, roof - 4, towerZ], [-15, 5, 31]]
 ];
 const path = column => new THREE.CatmullRomCurve3(shots.map(s => new THREE.Vector3(...s[column])));

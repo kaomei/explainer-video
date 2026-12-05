@@ -9,11 +9,11 @@
   "taglineEn": "A tungsten lamp follows three exhibits from a signed order to a verdict on the timing of a wire.",
   "taglineZh": "钨丝台灯依次照亮三份物证，从签署令追查汇款时间，直至裁决。",
   "palette": [
-    "#201611",
-    "#FFD291",
-    "#AD3A2C",
-    "#F9EACF",
-    "#987A5C"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#B45309",
+    "#DC2626",
+    "#18181B"
   ],
   "bgm": "docu_drone",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Articulated desk lamp",
-    "Tab-cut manila dossiers",
-    "Transfer ledger impression",
-    "Pivoting gavel"
+    "Three.js Physical World",
+    "Hinged manila dossiers",
+    "Turned walnut gavel",
+    "Window-blind cast shadows"
   ]
 }

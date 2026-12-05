@@ -3,505 +3,162 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Three promises, six months</title>
+  <title>Six months of quiet</title>
 </head>
 <body>
 <script type="module">
 import { ExplainerStage } from "/core/runtime/stage.js";
-import {
-  TAU, lerp, smoothstep, createRng, noise2D, withAlpha, Easing,
-} from "/core/runtime/motion.js";
-import {
-  resolveScene, drawCutTransition, drawStyledCaptions,
-} from "/core/runtime/cinema.js";
-import {
-  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-} from "/core/runtime/cinema-fx.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+import { TAU, smoothstep, lerp, createRng } from "/core/runtime/motion.js";
 
-const SHOTS = [
-  {
-    "start": 0,
-    "end": 4,
-    "heading": "Twelve pulls.",
-    "detail": "Attention divided",
-    "readout": "12 OPEN LOOPS"
-  },
-  {
-    "start": 4,
-    "end": 8,
-    "heading": "Close the loops.",
-    "detail": "Choose what stays",
-    "readout": "12 RINGS   →   3 AXES"
-  },
-  {
-    "start": 8,
-    "end": 12,
-    "heading": "Three promises.",
-    "detail": "Read · Make · Move",
-    "readout": "STREAK WINDOW   /   7 DAYS"
-  },
-  {
-    "start": 12,
-    "end": 16,
-    "heading": "Repeat daily.",
-    "detail": "One mark per day",
-    "readout": "DAILY RECORD   /   180 MARKS"
-  },
-  {
-    "start": 16,
-    "end": 20,
-    "heading": "Six months.",
-    "detail": "A practice compounds",
-    "readout": "MONTH 1                             MONTH 6"
-  }
+const acts = [
+  ["Too much noise", "A courtyard full of distractions.", "Every open loop wants a little of your day."],
+  ["Clear the space", "One decision at a time.", "Remove one recurring interruption."],
+  ["One practice", "Keep the same promise tomorrow.", "Give that time to something you want to learn."],
+  ["Six months", "One thing worth returning to.", "Leave room for it again tomorrow."],
 ];
-// cinema-fx expects the half-sine ease on this runtime's easing table.
-Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-const CUTS = SHOTS.slice(1).map(shot => shot.start);
-const CAPTIONS = [
-  {
-    "start": 0.2,
-    "end": 3.84,
-    "text": "A dozen little things want your attention."
-  },
-  {
-    "start": 4.12,
-    "end": 9.75,
-    "text": "Close the loops and keep three daily promises."
-  },
-  {
-    "start": 9.96,
-    "end": 15.83,
-    "text": "Read a page. Make something. Move your body."
-  },
-  {
-    "start": 16.13,
-    "end": 19.88,
-    "text": "Six months of marks can change the shape of a day."
-  }
-];
-const EVENTS = [
-  { t: 0.1, sfx: "riser" },
-  { t: 1.1, sfx: "sub_hit" },
-  { t: 4, sfx: "whoosh" },
-  { t: 6.8, sfx: "shutter" },
-  { t: 8, sfx: "impact" },
-  { t: 9.5, sfx: "pop" },
-  { t: 12, sfx: "ping" },
-  { t: 14.1, sfx: "pop" },
-  { t: 16, sfx: "sub_hit" },
-  { t: 19, sfx: "chime" }
-];
-
-const stage = new ExplainerStage({
-  id: "monk-mode-6months",
-  title: "Three promises, six months",
-  duration: 20,
-  fps: 30,
-  bg: "#101010",
-  captions: CAPTIONS,
-  events: EVENTS,
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "monk-mode-6months", title: "Six months of quiet", duration: 20, fps: 30, bg: "#F2EFE9", captions,
+  chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+  events: [{ t: 5, sfx: "whoosh" }, { t: 14.5, sfx: "chime" }],
 });
-stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-stage.meta.bgm = "docu_drone";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "docu_drone";
+// The physical renderer reads logical width and height on each aspect change.
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-const { ctx } = stage;
-const PAPER = "#F5F0E3";
-const INK = "#101010";
-const ACCENT = "#F5F0E3";
-const TYPE = "Georgia, serif";
-const MONO = "Menlo, Consolas, monospace";
-
-function line(points, color, width = 1) {
-  ctx.beginPath();
-  for (const [i, [x, y]] of points.entries()) {
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.lineWidth = width;
-  ctx.strokeStyle = color;
-  ctx.stroke();
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = part.receiveShadow = true;
+  part.position.set(x, y, z);
+  parent.add(part);
+  return part;
 }
 
-function disc(x, y, radius, color) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
-  ctx.fillStyle = color;
-  ctx.fill();
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 11, floorColor: "#D3CABB" });
+const { scene, sun } = world;
+sun.position.set(10, 6, -4);
+sun.color.set("#FFD796");
+world.hemi.intensity = 0.68;
+
+const curb = PhysicalMaterials.stone("#92897C");
+mesh(scene, new THREE.BoxGeometry(15.8, 0.32, 10.8), curb, 0, 0.16);
+// A bent rake stroke follows the rock, then straightens toward the garden edge.
+const sand = new THREE.PlaneGeometry(15.6, 10.6, 420, 260);
+sand.rotateX(-Math.PI / 2);
+const vertices = sand.attributes.position;
+const colors = [];
+for (let i = 0; i < vertices.count; i++) {
+  const x = vertices.getX(i), z = vertices.getZ(i);
+  const radius = Math.hypot((x - 0.4) * 0.88, z);
+  const furrow = Math.cos(TAU * (lerp(radius, Math.abs(z) + 0.28 * Math.abs(x), smoothstep(1.6, 5.4, radius)) / 0.27));
+  const ridge = (1 + furrow) * 0.5;
+  vertices.setY(i, 0.025 * ridge);
+  colors.push(0.82 + 0.16 * ridge, 0.72 + 0.19 * ridge, 0.58 + 0.18 * ridge);
+}
+sand.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+sand.computeVertexNormals();
+const grit = PhysicalMaterials.stone("#F2E9DA");
+grit.vertexColors = true;
+mesh(scene, sand, grit, 0, 0.33);
+
+const pillar = mesh(scene, new THREE.BoxGeometry(1.34, 4.2, 0.94),
+  PhysicalMaterials.stone("#18181B"), 0.4, 2.45);
+pillar.rotation.y = -0.21;
+
+// Two flags above the courtyard cut a diagonal lane in the grazing sunlight.
+const flag = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+for (const side of [-1, 1]) {
+  const cutter = mesh(scene, new THREE.BoxGeometry(3.4, 0.1, 14), flag,
+    8.1 + side * 3.6, 4.7, -3);
+  cutter.rotation.y = -0.58;
+  cutter.receiveShadow = false;
 }
 
-function layout() {
-  const { W, H, safe, isPortrait } = stage;
-  const left = safe.left + 24;
-  const right = safe.right - 24;
-  const top = safe.top + 28;
-  const bottom = H * (isPortrait ? 0.75 : 0.77) - 14;
-  const width = right - left;
-  const art = isPortrait
-    ? { x: left + 4, y: top + 270, w: width - 8, h: bottom - top - 395 }
-    : { x: left + width * 0.33, y: top + 42, w: width * 0.67, h: bottom - top - 151 };
-  return { left, right, top, bottom, width, art, isPortrait };
-}
-
-function label(text, x, y, size, maxWidth, opts = {}) {
-  stage.drawText(text, x, y, {
-    size,
-    maxWidth,
-    weight: 600,
-    color: PAPER,
-    family: TYPE,
-    baseline: "middle",
-    ...opts,
+const rng = createRng(84);
+const greys = ["#777269", "#938C82", "#5C5854"].map(col => PhysicalMaterials.stone(col));
+const cube = new THREE.BoxGeometry();
+const stones = Array.from({ length: 24 }, (_, i) => {
+  const angle = i * 2.399963 + rng() * 0.28;
+  const radius = 1.15 + 3.32 * i / 23;
+  const size = 0.36 + 0.51 * rng();
+  const part = mesh(scene, cube, greys[i % 3],
+    0.4 + Math.cos(angle) * radius, 0, Math.sin(angle) * radius * 0.74);
+  part.scale.setScalar(size);
+  return { part, size, yaw: rng() * TAU, start: 2.0 + 10 * (1 - i/23) + 0.38*rng() };
+});
+function animate(t) {
+  stones.forEach(({ part, size, yaw, start }) => {
+    const sink = smoothstep(start, start + 3.1, t);
+    const tremor = (1 - smoothstep(1, 7, t)) * Math.sin(t * 3.6 + yaw);
+    part.rotation.set(0.14 + 0.1 * tremor, yaw + 0.09 * tremor, -0.11);
+    part.position.y = 0.36 + size * (0.5 - sink * 1.65);
+    part.visible = sink < 1;
   });
 }
-
-const IVORY = "#F5F0E3";
-const GRAPHITE = "#AFA99B";
-const rng = createRng("twelve-interruptions");
-const rings = Array.from({ length: 12 }, (_, i) => ({
-  radius: 58 + 10.7 * i,
-  phase: rng() * TAU,
-  frequency: 3 + Math.floor(rng() * 5),
-  drift: 0.42 + rng() * 0.65,
-}));
-
-function accentFor(index) {
-  return index === 1 ? GRAPHITE : IVORY;
-}
-
-function orbitPoint(ring, angle, t) {
-  const tremor = noise2D(Math.cos(angle) * 3 + ring.phase, Math.sin(angle) * 3 + t * 0.58, 84);
-  const wobble = Math.sin(angle * ring.frequency + t * ring.drift + ring.phase);
-  const radius = ring.radius + 7 * wobble + 11 * tremor;
-  return [
-    radius * Math.cos(angle) + 14 * Math.sin(t * 0.6 + ring.phase),
-    radius * Math.sin(angle) * 0.91,
-  ];
-}
-
-function drawContours(t, collapse) {
-  for (const [i, ring] of rings.entries()) {
-    const lane = i % 3;
-    const fold = smoothstep(i * 0.019, 0.73 + i * 0.019, collapse);
-    const points = [];
-    const n = 128;
-    for (let step = 0; step <= n; step++) {
-      const u = step / n;
-      const xy = orbitPoint(ring, u * TAU, t);
-      // Folding each closed orbit onto both sides of its lever track
-      // keeps the seam closed all the way to the flat-line silhouette.
-      const trackX = -140 * Math.cos(u * TAU);
-      const trackY = (lane - 1) * 89 + Math.sin(u * TAU) * (2.5 - fold);
-      points.push([lerp(xy[0], trackX, fold), lerp(xy[1], trackY, fold)]);
-    }
-    const ink = i % 4 === 0 ? IVORY : GRAPHITE;
-    line(points, withAlpha(ink, i % 4 === 0 ? 0.94 : 0.4), i % 4 ? 1.1 : 2.4);
-    const head = Math.floor(((t * 0.086 * ring.drift + ring.phase) % 1) * n);
-    disc(...points[head], 2.2 + (i % 3), ink);
-  }
-}
-
-function glyph(lane, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  if (lane === 0) {
-    // An open book, viewed from the spine.
-    line([[-19, -12], [-5, -9], [0, -5], [5, -9], [19, -12],
-      [19, 10], [4, 12], [0, 16], [-4, 12], [-19, 10], [-19, -12]], IVORY, 2.3);
-    line([[0, -5], [0, 13]], IVORY, 1.8);
-  } else if (lane === 1) {
-    line([[-17, 16], [-11, -3], [9, -21], [18, -12],
-      [-2, 7], [-17, 16]], IVORY, 2.3);
-    line([[-10, -3], [-2, 6]], IVORY, 1.8);
-  } else {
-    disc(7, -15, 4.5, IVORY);
-    line([[-13, 0], [-3, -8], [4, -6], [12, 0], [19, -3]], IVORY, 2.5);
-    line([[4, -6], [-4, 4], [6, 10], [1, 19]], IVORY, 2.5);
-    line([[-4, 4], [-10, 13], [-19, 12]], IVORY, 2.5);
-  }
-  ctx.restore();
-}
-
-const protocols = [
-  { name: "Read", action: "One page", streak: 6, tint: "#ECD09A" },
-  { name: "Make", action: "One creation", streak: 4, tint: "#AAD8C8" },
-  { name: "Move", action: "One session", streak: 2, tint: "#CCBECF" },
-];
-
-function drawLevers(art, progress, t) {
-  const { x, y, w, h } = art;
-  const gap = 16;
-  const rowH = (h - 2 * gap) / 3;
-  protocols.forEach(({ name, action, streak, tint }, lane) => {
-    const top = y + lane * (rowH + gap);
-    const cy = top + rowH / 2;
-    const done = smoothstep(0.04 + lane * 0.21, 0.25 + lane * 0.21, progress);
-    drawLiquidGlassCard(ctx, x + 4, top, w - 8, rowH, {
-      accent: tint, sheenTime: t + lane / 3, glow: true, radius: 22,
-      shadowBlur: 14, tintTop: "#343632", tintBottom: "#151715"
-    });
-
-    const gx = x + w * 0.093;
-    const unit = Math.min(w * 0.0025, rowH * 0.012);
-    disc(gx, cy, unit * 25, withAlpha(tint, 0.13));
-    ctx.save();
-    ctx.translate(gx, cy);
-    ctx.scale(unit, unit);
-    glyph(lane, 0, 0);
-    ctx.restore();
-
-    const left = x + w * 0.19;
-    const right = x + w * 0.72;
-    label(name, left, top + rowH * 0.30, 53, w * 0.24, { weight: 500 });
-    label(action, right, top + rowH * 0.31, 25, w * 0.26,
-      { family: MONO, align: "right", color: tint });
-    const meterY = top + rowH * 0.64;
-    const knob = lerp(left, right, done);
-    ctx.save();
-    ctx.lineCap = "round";
-    line([[left, meterY], [right, meterY]], withAlpha(tint, 0.38), 20);
-    line([[left, meterY], [right, meterY]], INK, 15);
-    if (done > 0) line([[left, meterY], [knob, meterY]], tint, 9);
-    for (let i = 0; i <= 12; i++) {
-      const tick = lerp(left, right, i / 12);
-      line([[tick, meterY + 17], [tick, meterY + (i % 3 === 0 ? 26 : 21)]],
-        withAlpha(tint, i / 12 <= done ? 0.9 : 0.4), 2);
-    }
-    disc(knob, meterY, 16, INK);
-    disc(knob, meterY, 12, tint);
-    disc(knob - 3, meterY - 3, 4, IVORY);
-    ctx.restore();
-
-    // Each lit segment records one day. Today's control adds the next segment.
-    const cx = x + w * 0.865;
-    const radius = Math.min(w * 0.081, rowH * 0.35);
-    disc(cx, cy, radius * 1.08, INK);
-    for (let i = 0; i < 7; i++) {
-      const start = -Math.PI / 2 + TAU * i / 7 + 0.05;
-      const sweep = TAU / 7 - 0.10;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, start, start + sweep);
-      ctx.strokeStyle = i < streak ? tint : withAlpha(tint, 0.19);
-      ctx.lineWidth = radius * 0.13;
-      ctx.stroke();
-      if (i === streak && done > 0) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, start, start + sweep * done);
-        ctx.strokeStyle = tint;
-        ctx.stroke();
-      }
-    }
-    label(String(streak + Math.floor(done)), cx, cy - radius * 0.17, radius * 0.86, radius,
-      { align: "center", family: TYPE });
-    label("DAYS", cx, cy + radius * 0.44, radius * 0.31, radius * 1.35,
-      { align: "center", family: MONO, color: tint });
-  });
-}
-
-function dayMark(x, y, phase) {
-  const lean = lerp(3, 8, phase);
-  line([[x, y + 8], [x + lean, y - 8]], IVORY, 2.5);
-}
-
-function drawDiary(progress, t) {
-  const days = Math.floor(180 * smoothstep(0.02, 0.92, progress));
-  for (let month = 0; month < 6; month++) {
-    const y = -132 + month * 52;
-    const left = -251;
-    line([[left - 17, y + 19], [249, y + 19]], withAlpha(GRAPHITE, 0.25), 1);
-    for (let day = 0; day < 30; day++) {
-      const n = month * 30 + day;
-      const x = left + day * 16 + Math.floor(day / 5) * 4;
-      if (n < days) {
-        dayMark(x, y, (n % 5) / 4);
-      } else {
-        disc(x + 3, y, 1.9, GRAPHITE);
-      }
-      if (n === days) {
-        const halo = 6.2 + 1.5 * Math.sin(t * 6);
-        disc(x + 3, y, halo, withAlpha(IVORY, 0.28));
-      }
+function view(t, portrait) {
+  const still = smoothstep(8, 17, t);
+  const marks = [];
+  function silhouette(part, linger) {
+    part.updateMatrixWorld();
+    const corner = new THREE.Vector3();
+    if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
+    const {min,max} = part.geometry.boundingBox;
+    for (const x of [min.x,max.x]) for (const y of [min.y,max.y]) for (const z of [min.z,max.z]) {
+      corner.set(x,y,z).applyMatrix4(part.matrixWorld);
+      marks.push([lerp(corner.x,0.4,linger), Math.max(0.34,corner.y), lerp(corner.z,0,linger)]);
     }
   }
+  silhouette(pillar,0);
+  stones.forEach(({part,start}) => {
+    // Ease off a buried stone's framing mark so the final push-in stays continuous.
+    const linger = smoothstep(start + 1.7, start + 2.75, t);
+    if (linger < 1) silhouette(part,linger);
+  });
+  return { eye: [portrait ? 7 : 8.5, lerp(7.6, 5.7, still), 15 - still],
+    target: [0.4,1.7,0], marks };
 }
 
-function trajectory(u) {
-  const rise = Math.expm1(3.35 * u) / Math.expm1(3.35);
-  return [-253 + 506 * u, 141 - rise * 304];
-}
-
-function inkUnderCurve(trail, floor) {
-  // A feathered wash leaves the last month's steep slope legible behind the nib.
-  const first = trail[0];
-  const last = trail.at(-1);
-  const wash = ctx.createLinearGradient(0, -168, 0, floor);
-  wash.addColorStop(0, withAlpha(IVORY, 0.25));
-  wash.addColorStop(0.66, withAlpha(IVORY, 0.07));
-  wash.addColorStop(1, withAlpha(IVORY, 0.01));
-  ctx.fillStyle = wash;
-  ctx.beginPath();
-  ctx.moveTo(first[0], floor);
-  for (const point of trail) ctx.lineTo(...point);
-  ctx.lineTo(last[0], floor);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawTrajectory(shot, t) {
-  const tip = lerp(0.05, 1, smoothstep(0.02, 0.86, shot.progress));
-  const trail = [];
-  for (let i = 0; i <= 140; i++) trail.push(trajectory(tip * i / 140));
-  const floor = 160;
-  inkUnderCurve(trail, floor);
-  for (let month = 0; month < 6; month++) {
-    const u = month / 5;
-    const [x, y] = trajectory(u);
-    line([[x, floor + 5], [x, floor - 5]], GRAPHITE, 1.7);
-    if (u <= tip) {
-      ctx.setLineDash([3, 6]);
-      line([[x, floor - 8], [x, y]], withAlpha(IVORY, 0.36), 1);
-      ctx.setLineDash([]);
-      disc(x, y, 3, IVORY);
-    }
+const projected = new THREE.Vector3();
+function compose(t) {
+  const { camera } = world;
+  const portrait = st.isPortrait;
+  const { eye, target, marks } = view(t, portrait);
+  camera.position.set(...eye);
+  camera.lookAt(...target);
+  camera.clearViewOffset();
+  camera.aspect = st.W / st.H;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  for (const point of marks) {
+    projected.set(...point).project(camera);
+    left = Math.min(left, projected.x);
+    right = Math.max(right, projected.x);
+    bottom = Math.min(bottom, projected.y);
+    top = Math.max(top, projected.y);
   }
-  line([[-268, floor], [271, floor]], GRAPHITE, 1);
-  drawEnergyConduit(ctx, trail, t, {
-    color: IVORY,
-    width: 2.8,
-    pulses: 1,
-    speed: 0.52,
-  });
-  const point = trajectory(tip);
-  disc(...point, 9, IVORY);
-  disc(...point, 3, INK);
+  camera.zoom = Math.min((portrait ? 1.415 : 1.44) / (right - left), (portrait ? 1.18 : 1.25) / (top - bottom));
+  // Horizontal and vertical offsets reserve the top margin for type.
+  const x = (left + right) * camera.zoom / 4;
+  const y = -(top + bottom) * camera.zoom / 4 - (portrait ? 0.005 : 0.030);
+  camera.setViewOffset(st.W, st.H, x * st.W, y * st.H, st.W, st.H);
 }
 
-function drawIllustration(t, shot) {
-  const { index, progress } = shot;
-  const magnification = [1.21, 1.14, 1.45, 1.18, 1.24][index];
-  ctx.scale(magnification, magnification);
-  switch (index) {
-    case 0:
-      drawContours(t, 0);
-      break;
-    case 1:
-      ctx.rotate(0.11 * (1 - progress));
-      drawContours(t, progress);
-      break;
-    case 3:
-      drawDiary(progress, t);
-      break;
-    default:
-      drawTrajectory(shot, t);
-  }
-}
-
-function drawTitles(frame, shot, t) {
-  const { left, top, width, bottom, isPortrait } = frame;
-  const textWidth = isPortrait ? width : width * 0.32 - 18;
-  const titleY = isPortrait ? top + 112 : top + (bottom - top) * 0.38;
-  const ink = accentFor(shot.index);
-  label("SIX MONTHS / ATTENTION STUDY", left, top + 17, 21, width - 60, {
-    family: MONO,
-    color: ink,
-    letterSpacing: 2,
+st.start(t => {
+  animate(t);
+  compose(t);
+  world.renderToStage(st);
+  const [heading, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text: heading, subtext, x: st.safe.left + 8, y: st.safe.top + 3,
+    size: st.isPortrait ? 90 : 78, subSize: st.isPortrait ? 35 : 29,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.97 : 0.65),
+    serif: true, color: "#14161C", subColor: "#14161C", alpha: 1,
   });
-  const settle = smoothstep(0, 0.55, shot.localT);
-  label(shot.scene.heading, left, titleY + (1 - settle) * 12,
-    isPortrait ? 86 : 78, textWidth, {
-      weight: 500,
-      letterSpacing: -2,
-    });
-  label(shot.scene.detail, left, titleY + (isPortrait ? 98 : 94),
-    isPortrait ? 35 : 29, textWidth, {
-      weight: 500,
-      color: PAPER,
-    });
-  const stripY = bottom - 66;
-  drawLiquidGlassCard(ctx, left, stripY, width, 64, {
-    accent: ink,
-    radius: 2,
-    sheenTime: t,
-    glow: true,
-    shadowBlur: 8,
-    tintTop: withAlpha(INK, 0.90),
-    tintBottom: withAlpha(INK, 0.98),
-  });
-  label(shot.scene.readout, left + 23, stripY + 32,
-    isPortrait ? 26 : 24, width - 155, {
-      family: MONO,
-      color: ink,
-      letterSpacing: 0.7,
-    });
-  for (let i = 0; i < SHOTS.length; i++) {
-    const amount = i < shot.index ? 1 : i === shot.index ? shot.progress : 0;
-    const x = frame.right - 104 + i * 16;
-    ctx.fillStyle = withAlpha(ink, 0.18);
-    ctx.fillRect(x, stripY + 23, 8, 18);
-    ctx.fillStyle = ink;
-    ctx.fillRect(x, stripY + 41 - 18 * amount, 8, 18 * amount);
-  }
-}
-
-stage.start(t => {
-  ctx.save();
-  const { W, H } = stage;
-  const frame = layout();
-  const shot = resolveScene(t, SHOTS);
-  const ink = accentFor(shot.index);
-  drawSpotlightBackdrop(ctx, W, H, t, {
-    bgTop: INK,
-    bgBottom: "#090909",
-    primaryGlow: ink,
-    secondaryGlow: "#AFA99B",
-    glowAlpha: 0.07,
-    gridSpacing: 72,
-    gridAlpha: 0,
-    coneAlpha: 0.015,
-  });
-  drawBokehDust(ctx, W, H, t, {
-    seed: 84,
-    count: 18,
-    color: PAPER,
-    accent: ink,
-    alpha: 0.16,
-  });
-
-  // Only the illustration moves through the lens. Type is set on the film plane.
-  if (shot.index === 2) {
-    drawLevers(frame.art, shot.progress, t);
-  } else {
-    const camera = computeBeatCamera(t, CUTS, {
-      seed: 84,
-      pushZoom: 0.034,
-      punchZoom: 0.028,
-      driftX: 4,
-      driftY: 3,
-      punchShake: 1.5,
-    });
-    const art = frame.art;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(art.x, art.y, art.w, art.h);
-    ctx.clip();
-    stage.useCamera({ ...camera, rotate: camera.angle }, () => {
-      const scale = Math.min(art.w / 880, art.h / 540);
-      ctx.translate(art.x + art.w / 2, art.y + art.h / 2);
-      ctx.scale(scale, scale);
-      drawIllustration(t, shot);
-    });
-    ctx.restore();
-  }
-  drawTitles(frame, shot, t);
-  drawImpactFlash(stage, t, CUTS, { color: ink, strength: 0.19, window: 0.12 });
-  drawCutTransition(stage, t, CUTS, "iris", { window: 0.11, color: INK });
-  drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", {
-    y: stage.safe.bottom - 48,
-    size: stage.isPortrait ? 30 : 28,
-    color: PAPER,
-  });
-  ctx.restore();
+  drawPhysicalCaption(st, captionText, world.preset);
 });
 </script>
 </body>

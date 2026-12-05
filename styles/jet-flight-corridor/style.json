@@ -9,11 +9,11 @@
   "taglineEn": "An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.",
   "taglineZh": "斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。",
   "palette": [
-    "#152529",
-    "#80A999",
-    "#F47C5D",
-    "#D4B981",
-    "#E8F0D9"
+    "#DCEAF7",
+    "#1E4E8C",
+    "#FFFFFF",
+    "#D97706",
+    "#0F172A"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Triangulated relief model",
-    "Continuous profile-to-map rig",
-    "Drift-down intersection",
-    "Oxygen endurance clock"
+    "Faceted Himalayan relief with altitude snow line",
+    "Layered geological cut face",
+    "Swept-wing silver jet with twin nacelles",
+    "Tangent-following bank on a golden corridor"
   ]
 }

@@ -9,11 +9,11 @@
   "taglineEn": "Follow a deposit through five glass tiers until the bottom course gives way.",
   "taglineZh": "跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。",
   "palette": [
-    "#181419",
-    "#47716B",
-    "#F9BE56",
-    "#EF5362",
-    "#F4EBD5"
+    "#F5EDE0",
+    "#DFC9A6",
+    "#D4AF37",
+    "#DC2626",
+    "#1C1917"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Five-course glass masonry",
-    "Deposit packet paths",
-    "Procedural fracture lines",
-    "Analytic block trajectories"
+    "Four courses of gilded limestone",
+    "Hollow split-stone foundation",
+    "Staggered ballistic falls and floor contact",
+    "Low-angle desert shadow study"
   ]
 }

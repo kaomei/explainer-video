@@ -9,11 +9,11 @@
   "taglineEn": "One checkout stays in register as a laser handle strips away competing controls.",
   "taglineZh": "让同一笔订单始终对齐，用激光滑杆擦除争抢注意力的控件。",
   "palette": [
-    "#101322",
-    "#B7AAFF",
-    "#ACF3AE",
-    "#444661",
-    "#F5F3FC"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#94A3B8",
+    "#14161C"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -29,10 +29,10 @@
   "demoTitleEn": "The last click",
   "demoTitleZh": "最后一次点击",
   "tech": [
-    "Matched interface wipe",
-    "Laser handle",
-    "Checkout illustration",
-    "Conversion comparison"
+    "Optical glass transmission",
+    "Brushed brass end fittings",
+    "Position-driven block alignment",
+    "Daylight contact shadows"
   ],
   "duration": 20,
   "supports": [

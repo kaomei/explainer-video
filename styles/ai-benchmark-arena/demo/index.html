@@ -2,259 +2,194 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>The frontier moves</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The benchmark colonnade</title>
 </head>
 <body>
 <script type="module">
 import { ExplainerStage } from "/core/runtime/stage.js";
-import { TAU, clamp, lerp, Easing, withAlpha } from "/core/runtime/motion.js";
-import { drawCutTransition } from "/core/runtime/cinema.js";
+import { smoothstep, lerp, TAU } from "/core/runtime/motion.js";
 import {
-  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-} from "/core/runtime/cinema-fx.js";
+  THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption,
+} from "/core/runtime/physical-world.js";
 
-// The camera rig expects this easing on runtime versions predating its export.
-Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-
-const cuts = [4, 8, 12, 16];
-const mono = 'Menlo, Consolas, monospace';
-const sans = '"Helvetica Neue", Arial, sans-serif';
-const cyan = "#78E6FF", gold = "#FFDA76", slate = "#B2C3D6";
-const hits = ["ping", "impact", "shutter", "chime"];
-const narration = [
-  "Six contenders enter this simulated model arena.",
-  "The efficient frontier joins the highest scores available at each budget.",
-  "Frontier v4 enters at fourteen forty Elo with a lower token price.",
-  "It leads the field by sixty-eight Elo over the previous leader.",
-  "At eighty cents per million tokens, it costs ninety-two percent less than Atlas.",
+const acts = [
+  ["The field","Five models on one benchmark.","The five columns start from the same mark."],
+  ["First leader","Atlas sets the pace.","Atlas reaches 1,372 Elo in this simulated test."],
+  ["The challenger","Frontier v4 overtakes Atlas.","The fourth column rises past the leader."],
+  ["+68 Elo","Frontier v4 finishes at 1,440.","The crown marks the highest score in the field."],
 ];
-const field = [
-  { name: "Pico", cost: 0.12, elo: 1192 }, { name: "Iris", cost: 0.23, elo: 1248 },
-  { name: "Ember", cost: 0.61, elo: 1224 }, { name: "Vega", cost: 1.15, elo: 1308 },
-  { name: "Orbit", cost: 3.40, elo: 1280 }, { name: "Atlas", cost: 10.00, elo: 1372 },
-];
-const challenger = { name: "Frontier v4", cost: 0.80, elo: 1440 };
-const captions = narration.map((text, i) => ({ start: i * 4, end: (i + 1) * 4, text }));
-const stage = new ExplainerStage({
-  id: "ai-benchmark-arena", title: "The frontier moves", duration: 20, fps: 30, captions,
-  events: [{ t: 0.1, sfx: "sub_hit" }, ...cuts.map((t, i) => ({ t, sfx: hits[i] }))],
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "ai-benchmark-arena", title: "The benchmark colonnade", duration: 20, fps: 30, captions,
+  chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+  events: [{ t: 0.4, sfx: "sub_hit" }, { t: 5.2, sfx: "click" }, { t: 10.4, sfx: "riser" }, { t: 15.4, sfx: "chime" }],
 });
-stage.meta.narration = narration.join(" ");
-stage.meta.bgm = "editorial_pulse";
-const ctx = stage.ctx;
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "editorial_pulse";
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-// Use the same type metrics for drawing, fitting and runtime readcheck.
-function type(str, x, y, size, maxWidth, opts = {}) {
-  return stage.drawText(str, x, y, {
-    family: sans, weight: 700, size, maxWidth, baseline: "middle", ...opts,
-  });
+const world = createPhysicalWorld("stratosphere-noon", { shadowSpan: 10, floorColor: "#D4DFE8" });
+const sculpture = new THREE.Group();
+world.scene.add(sculpture);
+
+function part(parent, geometry, material, x, y, z) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-function efficient(models) {
-  let record = -Infinity;
-  return [...models].sort((a,b) => a.cost - b.cost).filter(model => {
-    if (model.elo <= record) return false;
-    record = model.elo;
-    return true;
-  });
-}
-
-function target(x, y, radius, t, lock) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(lock ? 0.06 * Math.sin(t * 2) : t * 0.56);
-  ctx.strokeStyle = lock ? gold : cyan;
-  ctx.lineWidth = 3;
-  for (let i = 0; i < 4; i++) {
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0.11, 0.93);
-    ctx.stroke();
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.fillRect(radius + 4, -1, 7, 2);
-    ctx.rotate(Math.PI / 2);
-  }
-  ctx.restore();
-}
-
-function arena(x, y, w, h, t, age, act) {
-  const lockOn = act === 2, accent = lockOn ? gold : cyan;
-  const left = x + w * 0.145, right = x + w * 0.92;
-  const high = y + h * 0.16, low = y + h * 0.78;
-  const eloY = elo => lerp(low, high, (elo - 1150) / 330);
-  const priceX = cost => lerp(left, right, Math.log10(cost / 0.1) / 2);
-  const position = m => [priceX(m.cost), eloY(m.elo)];
-  const axis = { family: mono, color: "#DEEDF4" };
-  type("ELO", x + w * 0.03, y + h * 0.06, 31, w * 0.30, axis);
-  for (const elo of [1150, 1300, 1450]) {
-    const py = eloY(elo);
-    type(String(elo), left - 14, py, 32, w * 0.115, { ...axis, align: "right" });
-    ctx.fillStyle = "rgba(175,221,239,0.24)";
-    ctx.fillRect(left, py, right - left, 2);
-  }
-  for (const price of [0.1, 1, 10]) {
-    const px = priceX(price);
-    ctx.fillStyle = "rgba(175,221,239,0.18)";
-    ctx.fillRect(px, high, 2, low - high);
-    type("$" + price, px, y + h * 0.85, 30, w * 0.17, { ...axis, align: "center" });
-  }
-  type("PRICE / 1M TOKENS  ·  LOG SCALE", left, y + h * 0.955, 30, w * 0.80, axis);
-  if (act >= 1) drawEnergyConduit(ctx, efficient(field).map(position), t, {
-    color: cyan, width: lockOn ? 3.5 : 6, dashed: lockOn, alpha: lockOn ? 0.58 : 1,
-    progress: lockOn ? 1 : clamp(0.2 + age / 1.15) });
-  if (lockOn) drawEnergyConduit(ctx, efficient([...field, challenger]).map(position), t, {
-    color: gold, width: 7, progress: clamp(0.3 + age / 1.3) });
-  for (const m of field) {
-    const [px, py] = position(m);
-    ctx.fillStyle = cyan;
-    ctx.beginPath(); ctx.arc(px, py, 9, 0, TAU); ctx.fill();
-  }
-  const lock = lockOn ? Easing.easeOutCubic(clamp(age / 1.2)) : 0;
-  const [tx, ty] = position(challenger);
-  const sx = lerp(lerp(left, right, 0.5 + 0.40 * Math.sin(t * 1.48)), tx, lock);
-  const sy = lerp(lerp(high, low, 0.5 + 0.29 * Math.cos(t * 1.3)), ty, lock);
-  const radius = Math.min(h, w) * 0.22;
-  const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, radius);
-  glow.addColorStop(0, withAlpha(accent, 0.4));
-  glow.addColorStop(1, withAlpha(accent, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(sx - radius, sy - radius, radius * 2, radius * 2);
-  target(sx, sy, lerp(44, 24, lock), t, lock > 0.96);
-  if (lockOn) {
-    ctx.fillStyle = gold;
-    ctx.beginPath(); ctx.arc(tx, ty, 9, 0, TAU); ctx.fill();
+const stone = PhysicalMaterials.stone("#F4F1E6");
+const gold = PhysicalMaterials.brushedMetal("#D4AF37");
+const deepBlue = PhysicalMaterials.matteCeramic("#1E4E8C");
+const marble = PhysicalMaterials.stone("#FFFFFF");
+const tile = document.createElement("canvas");
+tile.width = tile.height = 384;
+const g = tile.getContext("2d");
+const veins = g.createImageData(384, 384);
+for (let y = 0; y < 384; y++) {
+  for (let x = 0; x < 384; x++) {
+    const u = TAU * x / 384, v = TAU * y / 384;
+    const strata = 2 * u + v + 1.6 * Math.sin(u + v) + 0.22 * Math.sin(4 * u - 3 * v);
+    const line = Math.exp(-17 * Math.abs(Math.sin(strata))) * (0.6 + 0.4 * Math.cos(v));
+    const offset = 4 * (y * 384 + x);
+    veins.data.set([244 - 65 * line, 243 - 58 * line, 237 - 43 * line, 255], offset);
   }
 }
+g.putImageData(veins, 0, 0);
+marble.map = new THREE.CanvasTexture(tile);
+marble.map.wrapS = marble.map.wrapT = THREE.RepeatWrapping;
+marble.map.repeat.set(0.45, 0.45);
+marble.map.colorSpace = THREE.SRGBColorSpace;
 
-const contenders = [...field, challenger].sort((a, b) => b.elo - a.elo);
-function scoreBars(x, y, w, h, act) {
-  const models = act === 2 ? contenders : contenders.filter(m => m !== challenger);
-  const nameX = x + w * 0.04, priceX = x + w * 0.74, scoreX = x + w * 0.96;
-  const monoType = { family: mono, color: slate };
-  type("MODEL", nameX, y + h * 0.06, 27, w * 0.39, monoType);
-  type("$/1M", priceX, y + h * 0.06, 27, w * 0.18, { ...monoType, align: "right" });
-  type("ELO", scoreX, y + h * 0.06, 27, w * 0.17, { ...monoType, align: "right" });
-  const rowH = h * 0.85 / models.length;
-  models.forEach((m, i) => {
-    const row = y + h * 0.13 + (i + 0.34) * rowH, color = m === challenger ? gold : cyan;
-    const size = Math.min(50, rowH * 0.61);
-    type(m.name, nameX, row, size, w * 0.49, { weight: 800, color: m === challenger ? gold : "#E9F7FA" });
-    type("$" + m.cost.toFixed(2), priceX, row, size * 0.97, w * 0.23,
-      { family: mono, color: "#E9F7FA", align: "right" });
-    type(String(m.elo), scoreX, row, size, w * 0.18, { family: mono, align: "right", color,
-      shadowBlur: 9, shadowColor: withAlpha(color, 0.48) });
-    const barY = row + rowH * 0.34, thickness = Math.max(6, rowH * 0.10);
-    // The bar origin matches the 1150-Elo baseline on the adjacent plot.
-    const width = (scoreX - nameX) * (m.elo - 1150) / 330;
-    ctx.fillStyle = withAlpha(color, 0.12);
-    ctx.fillRect(nameX, barY, scoreX - nameX, thickness);
-    ctx.fillStyle = color;
-    ctx.fillRect(nameX, barY, width, thickness);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(nameX + width - 4, barY - 2, 4, thickness + 4);
-  });
+function terrace(width, depth, height, y, mat) {
+  const shape = new THREE.Shape();
+  const x = width / 2, z = depth / 2, cut = 0.65;
+  const outline = [[-x+cut,-z],[x-cut,-z],[x,-z+cut],[x,z-cut],[x-cut,z],[-x+cut,z],[-x,z-cut],[-x,-z+cut]];
+  outline.forEach(([a,b], i) => i ? shape.lineTo(a,b) : shape.moveTo(a,b));
+  shape.closePath();
+  const deck = part(sculpture, new THREE.ExtrudeGeometry(shape, {
+    depth: height, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 2,
+  }), mat, 0, y, 0);
+  deck.rotation.x = -Math.PI / 2;
+  return deck;
 }
+const foot = terrace(12.6, 4.45, 0.25, 0.04, marble);
+terrace(12.05, 3.95, 0.09, 0.35, deepBlue);
+terrace(11.95, 3.86, 0.30, 0.46, marble);
+const framingMeshes = [foot];
 
-function benchmarkBoard(safe, portrait, t, age, act) {
-  const x = safe.left + safe.w * 0.026, w = safe.w * 0.948;
-  const y = safe.top + safe.h * 0.08, h = safe.h * 0.864;
-  const color = act === 2 ? gold : cyan;
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: color, sheenTime: t, glow: true,
-    tintTop: "#173343", tintBottom: "#081523" });
-  const head = ["Six contenders", "Efficient frontier", challenger.name][act];
-  type(head, x + w * 0.037, y + h * 0.09, portrait ? 73 : 86, w * 0.54, { weight: 800, color });
-  type(act === 2 ? challenger.elo + " ELO" : "MODEL ARENA", x + w * 0.96, y + h * 0.09,
-    act === 2 ? 72 : 35, w * 0.36, { family: mono, color, align: "right", shadowBlur: 15,
-      shadowColor: withAlpha(color, 0.45) });
-  ctx.fillStyle = withAlpha(color, 0.32);
-  ctx.fillRect(x + w * 0.03, y + h * 0.17, w * 0.94, 2);
-  if (portrait) {
-    arena(x + w * 0.02, y + h * 0.18, w * 0.96, h * 0.32, t, age, act);
-    scoreBars(x, y + h * 0.52, w, h * 0.46, act);
-  } else {
-    arena(x + w * 0.014, y + h * 0.20, w * 0.45, h * 0.74, t, age, act);
-    ctx.fillStyle = withAlpha(color, 0.32);
-    ctx.fillRect(x + w * 0.48, y + h * 0.21, 2, h * 0.72);
-    scoreBars(x + w * 0.49, y + h * 0.19, w * 0.50, h * 0.78, act);
-  }
+function turning(parent, profile, mat, y) {
+  return part(parent, new THREE.LatheGeometry(profile.map(([r,h]) => new THREE.Vector2(r,h)), 80),
+    mat, 0, y, 0);
 }
-
-function leaderboard(x, y, w, h, t, age) {
-  const ranked = [...field, challenger].sort((a,b) => b.elo - a.elo).slice(0,3);
-  ranked.forEach((m, i) => {
-    const arrival = Easing.easeOutCubic(clamp((age - i * 0.18) / 0.85));
-    const bx = x + (1 - arrival) * 24, by = y + i * h / 3, bh = h / 3 - 14;
-    const color = i ? cyan : gold;
-    drawLiquidGlassCard(ctx, bx, by, w - 24, bh, { accent: color, sheenTime: t + i * 0.5, glow: true, radius: 12 });
-    type(m.name, bx + w * 0.045, by + bh * 0.46, 41, w * 0.49, { color, weight: 800 });
-    type(m.elo + " ELO", bx + w * 0.92, by + bh * 0.46, 30, w * 0.34,
-      { color, family: mono, align: "right" });
-    const length = (m.elo - 1150) / 315 * w * 0.82;
-    drawEnergyConduit(ctx, [[bx + w * 0.05, by + bh * 0.78], [bx + w * 0.05 + length, by + bh * 0.78]],
-      t, { color, width: 2.6, pulses: 1, progress: 0.04 + 0.96 * arrival });
-  });
+const shaftGeometry = new THREE.CylinderGeometry(0.61, 0.68, 1, 192, 1, true);
+const vertices = shaftGeometry.attributes.position;
+for (let i = 0; i < vertices.count; i++) {
+  const x = vertices.getX(i), z = vertices.getZ(i);
+  const flute = 1 - 0.095 * (0.5 + 0.5 * Math.cos(24 * Math.atan2(x,z)));
+  vertices.setXYZ(i, x * flute, vertices.getY(i) + 0.5, z * flute);
 }
+shaftGeometry.computeVertexNormals();
+const columns = [-4.58,-2.29,0,2.29,4.58].map((x,i) => {
+  const column = new THREE.Group();
+  column.position.set(x, 0.80, 0.58 - 0.046 * x * x);
+  sculpture.add(column);
+  turning(column, [[0,0],[0.90,0],[0.90,0.12],[0.75,0.18],[0.78,0.25],[0.68,0.35]], marble, 0);
+  turning(column, [[0.70,0],[0.72,0.035],[0.70,0.085]], gold, 0.31);
+  const shaft = part(column, shaftGeometry, stone, 0, 0.38, 0);
+  const capital = new THREE.Group();
+  column.add(capital);
+  turning(capital, [[0.60,0],[0.68,0.05],[0.68,0.12],[0.78,0.22],[0.81,0.24],[0.81,0.33],[0,0.33]], marble, 0);
+  const lip = turning(capital, [[0.80,0],[0.84,0.025],[0.84,0.085],[0.80,0.11],[0,0.11]], gold, 0.27);
+  framingMeshes.push(lip);
+  return { shaft, capital };
+});
 
-function costComparison(x, y, w, h, t, age) {
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: gold, sheenTime: t, glow: true });
-  type("PRICE PER MILLION TOKENS", x + w * 0.06, y + h * 0.14, 23, w * 0.88, { family: mono, color: slate });
-  for (const [i,m] of [field[5],challenger].entries()) {
-    const row = y + h * (0.37 + i * 0.35), color = i ? gold : cyan;
-    type(m.name, x + w * 0.06, row, 29, w * 0.50, { color });
-    type("$" + m.cost.toFixed(2), x + w * 0.93, row, 30, w * 0.32, { family: mono, align: "right", color });
-    const barY = row + h * 0.11, start = x + w * 0.06, span = w * 0.86;
-    ctx.fillStyle = withAlpha(color, 0.14);
-    ctx.fillRect(start, barY - 3, span, 6);
-    const fraction = i ? lerp(1, m.cost / field[5].cost, Easing.easeOutCubic(clamp(age / 1.75))) : 1;
-    drawEnergyConduit(ctx, [[start, barY], [start + span * fraction, barY]], t, { color, width: 5, pulses: 1 });
-  }
+// A gilt diadem with twelve raised points is seated on the winning capital.
+const crown = new THREE.Group();
+columns[3].capital.add(crown);
+crown.position.y = 0.38;
+turning(crown, [[0,0],[0.59,0],[0.66,0.13],[0.68,0.19],[0,0.19]], gold, 0);
+const crownWall = new THREE.CylinderGeometry(0.77, 0.64, 0.6, 48, 1, true);
+const rim = crownWall.attributes.position;
+for (let i = 0; i < rim.count; i++) {
+  const top = rim.getY(i) > 0;
+  const angle = Math.atan2(rim.getX(i), rim.getZ(i));
+  rim.setY(i, top ? 0.50 + 0.34 * Math.cos(12 * angle) : 0.15);
 }
+crownWall.computeVertexNormals();
+const crownGold = gold.clone();
+crownGold.side = THREE.DoubleSide;
+framingMeshes.push(part(crown, crownWall, crownGold, 0, 0, 0));
+const firstRise = [1.15, 1.92, 2.64, 1.54, 1.40];
+const finalRise = [0.30, 0.60, 0.92, 0.37, 0.52];
 
-stage.start(t => {
-  const { W, H, safe, isPortrait: p } = stage;
-  const act = Math.min(4, Math.floor(t / 4)), age = t - 4 * act;
-  const color = act >= 2 ? gold : cyan;
-  drawSpotlightBackdrop(ctx, W, H, t, { bgTop: "#090E18", bgBottom: "#102736", primaryGlow: cyan,
-    secondaryGlow: act >= 2 ? gold : "#324BBF", gridAlpha: 0.025, coneAlpha: 0.07 });
-  // Arena floor in perspective, with advancing illuminated crossbars.
-  const horizon = H * 0.66;
-  ctx.strokeStyle = "rgba(127,207,224,0.12)";
-  ctx.beginPath();
-  for (let i = -8; i <= 8; i++) {
-    ctx.moveTo(W * 0.53, horizon);
-    ctx.lineTo(W * (0.5 + i * 0.23), H);
+// Project the outer courses and moving tips. Their screen bounds drive the lens
+// shift, keeping the whole mechanism in shot even on a seek or aspect change.
+const corners = framingMeshes.map(mesh => {
+  mesh.geometry.computeBoundingBox();
+  const { min, max } = mesh.geometry.boundingBox;
+  const points = [];
+  for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) {
+    for (const z of [min.z, max.z]) points.push(new THREE.Vector3(x, y, z));
   }
-  for (let i = 0; i < 16; i++) {
-    const u = (i / 16 + t * 0.09) % 1, row = lerp(horizon, H, u * u);
-    ctx.moveTo(0, row); ctx.lineTo(W, row);
-  }
-  ctx.stroke();
-  drawBokehDust(ctx, W, H, t, { color: cyan, accent: color, seed: 2018, count: 48 });
-  const left = safe.left + (p ? 66 : 86), w = W - 2 * left;
-  const top = safe.top + (p ? 96 : 64), foot = H * (p ? 0.705 : 0.72);
-  stage.useCamera(computeBeatCamera(t, cuts, { pushZoom: 0.049, punchZoom: 0.033, driftX: 6, seed: 20 }), () => {
-    if (act < 3) {
-      type("SIMULATED EVAL", safe.left + safe.w * 0.04, safe.top + safe.h * 0.055, 25,
-        safe.w * 0.8, { family: mono, color: slate });
-      benchmarkBoard(safe, p, t, age, act);
-      return;
+  return { mesh, points };
+});
+const projected = new THREE.Vector3();
+function frameSculpture(t) {
+  const { camera } = world;
+  const portrait = st.isPortrait;
+  const angle = (portrait ? -0.74 : 0.25) - 0.10 * t / 20;
+  const distance = portrait ? 25 : 23;
+  camera.position.set(distance * Math.sin(angle), portrait ? 12.8 : 6.8, distance * Math.cos(angle));
+  camera.lookAt(0, 3.1, 0);
+  camera.clearViewOffset();
+  camera.aspect = st.W / st.H;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  sculpture.updateMatrixWorld(true);
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  for (const { mesh, points } of corners) {
+    for (const point of points) {
+      projected.copy(point).applyMatrix4(mesh.matrixWorld).project(camera);
+      left = Math.min(left, projected.x);
+      right = Math.max(right, projected.x);
+      bottom = Math.min(bottom, projected.y);
+      top = Math.max(top, projected.y);
     }
-    type("MODEL ARENA    /    SIMULATED EVAL", left, top, 23, w, { family: mono, color: slate });
-    const tw = p ? w : w * 0.40, ty = p ? top + 127 : top + 199;
-    type(act === 3 ? "+68 ELO" : "−92% cost", left, ty, 112, tw, { weight: 800, color });
-    type(act === 3 ? "over Atlas" : "1440 ELO", left, ty + 119, 78, tw, { weight: 600 });
-    const bx = p ? left : left + w * 0.44, by = top + (p ? 358 : 87);
-    const bw = W - left - bx, bh = p ? 482 : 431;
-    if (act === 3) leaderboard(bx, by, bw, bh, t, age);
-    else costComparison(bx, by, bw, bh, t, age);
-    const statement = act === 3 ? "Three highest-rated models in the field."
-      : "Eight cents on the dollar for a higher score.";
-    drawEnergyConduit(ctx, [[left, foot - 63], [left + w * 0.72, foot - 63],
-      [left + w * 0.74, foot - 72], [W-left, foot - 72]], t, { color, width: 2.5 });
-    type(statement, left, foot, 32, w, { weight: 500, color: "#E1EDF4" });
+  }
+  const centerX = portrait ? 0.50 : 0.578;
+  const centerY = 0.535;
+  camera.zoom = Math.min(1.44 / (right - left), 1.36 / (top - bottom));
+  const dx = (0.5 - centerX + (left + right) * camera.zoom / 4) * st.W;
+  const dy = (0.5 - centerY - (top + bottom) * camera.zoom / 4) * st.H;
+  camera.setViewOffset(st.W, st.H, dx, dy, st.W, st.H);
+}
+
+st.start(t => {
+  columns.forEach(({shaft, capital}, i) => {
+    const height = 1.48 + firstRise[i] * smoothstep(0.35 + i * 0.23, 5.5 + i * 0.20, t)
+      + finalRise[i] * smoothstep(5.5, 9.7, t)
+      + (i === 3 ? 3.18 * smoothstep(10.0, 14.9, t) : 0);
+    shaft.scale.y = height;
+    capital.position.y = shaft.position.y + height;
   });
-  drawCutTransition(stage, t, cuts, "glitch", { window: 0.14 });
-  drawImpactFlash(stage, t, cuts, { color, strength: 0.25 });
+  crown.scale.setScalar(lerp(0.001, 1, smoothstep(14.5, 15.75, t)));
+  frameSculpture(t);
+  world.renderToStage(st, { bgTop: "#95BBDE", bgBottom: "#DCEAF7" });
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left + 8, y: st.safe.top + 8,
+    size: st.isPortrait ? 88 : 86, subSize: st.isPortrait ? 34 : 30,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.96 : 0.50),
+    serif: true, color: "#14161C", subColor: "#263344", alpha: 1,
+  });
+  drawPhysicalCaption(st, captionText, world.preset);
 });
 </script>
 </body>

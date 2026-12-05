@@ -9,11 +9,11 @@
   "taglineEn": "Perspective-tilted frosted workspace with animated cursor choreography, Command-K modal, and live metrics.",
   "taglineZh": "三维透视悬浮工作台，融合光标交互动效、快捷命令面板与实时增长图表。",
   "palette": [
-    "#0B0720",
-    "#6366F1",
-    "#38BDF8",
-    "#EC4899",
-    "#F8FAFC"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#93C5FD",
+    "#14161C"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "CSS3 Perspective 3D",
-    "Backdrop Glass UI",
-    "⌘K Z-Elevation",
-    "Live SVG Telemetry"
+    "Refractive optical glass",
+    "Anodized aperture frames",
+    "Z-axis exploded assembly",
+    "Three.js daylight shadows"
   ]
 }

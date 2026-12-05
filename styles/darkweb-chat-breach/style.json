@@ -9,11 +9,11 @@
   "taglineEn": "A sealed transcript, three relay hops and a record count reconstructed from a fictional archive.",
   "taglineZh": "从加密记录、三跳中继到泄露总量，逐步重建一份虚构的取证档案。",
   "palette": [
-    "#061416",
-    "#89F2BF",
-    "#F59876",
-    "#255C58",
-    "#E8F5E9"
+    "#0F1117",
+    "#1B1F2A",
+    "#EF4444",
+    "#38BDF8",
+    "#F8FAFC"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -29,10 +29,10 @@
   "demoTitleEn": "Dead Letter Archive",
   "demoTitleZh": "死信档案",
   "tech": [
-    "Phosphor raster",
-    "Relay topography",
-    "Cipher-to-transcript reveal",
-    "Forensic counter"
+    "Hinged steel vault",
+    "Aperture-coupled crimson spill",
+    "Rolling archive cylinders",
+    "PCF soft contact shadows"
   ],
   "duration": 20,
   "supports": [

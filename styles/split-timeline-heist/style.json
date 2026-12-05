@@ -9,11 +9,11 @@
   "taglineEn": "Three-panel simultaneous telemetry feed—radar, comms audio, and pressure gauges—counting down to zero.",
   "taglineZh": "雷达轨迹、通讯声谱与核心指标三画面毫秒级同步推进，复盘关键时刻。",
   "palette": [
-    "#07090E",
-    "#EF4444",
-    "#FACC15",
-    "#38BDF8",
-    "#10B981"
+    "#0F1117",
+    "#1B1F2A",
+    "#D4AF37",
+    "#F43F5E",
+    "#F8FAFC"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "DOM Split-Screen",
-    "Millisecond Clock",
-    "3D Glass Monitors",
-    "Forensic Timeline"
+    "Open-bezel mechanical chronometers",
+    "Meshed brass gear trains",
+    "Converging steel switch rails",
+    "Synchronized zero-hour detents"
   ]
 }

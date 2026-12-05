@@ -2,216 +2,166 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>The daily upload myth</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The impact test</title>
 </head>
 <body>
 <script type="module">
 import { ExplainerStage } from "/core/runtime/stage.js";
-import { TAU, clamp, lerp, Easing, createRng, withAlpha } from "/core/runtime/motion.js";
-import { drawCutTransition } from "/core/runtime/cinema.js";
-import {
-  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-} from "/core/runtime/cinema-fx.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+import { lerp, smoothstep, clamp } from "/core/runtime/motion.js";
 
-// The camera rig expects this easing on runtime versions predating its export.
-Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-
-const cuts = [4, 8, 12, 16];
-const mono = 'Menlo, Consolas, monospace';
-const sans = '"Helvetica Neue", Arial, sans-serif';
-const red = "#FF523D", ivory = "#FFF1D7", lime = "#DAFF60";
-const hits = ["impact", "shutter", "ping", "sub_hit"];
-const narration = [
-  "What if you posted this same opening every day?",
-  "More uploads would repeat the same weak first three seconds.",
-  "In the first cut, the introduction comes before the payoff.",
-  "Put the result first. In this example, 78% stay to the end.",
-  "Change the opening. Then compare both cuts at the same timestamp.",
+const acts = [
+  ["The upload myth", "“Post more and people will stay.”"],
+  ["Impact test", "Repetition puts the opening under pressure."],
+  ["Inside the claim", "A weak opening still loses viewers."],
+  ["What holds", "Test a new opening on the same footage."],
 ];
-const captions = narration.map((text, i) => ({ start: i * 4, end: (i + 1) * 4, text }));
-const stage = new ExplainerStage({
-  id: "hook-myth-buster", title: "The daily upload myth", duration: 20, fps: 30, captions,
-  events: [{ t: 0.1, sfx: "sub_hit" }, ...cuts.map((t, i) => ({ t, sfx: hits[i] }))],
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = acts.map(([, text], i) => ({ text, start: i * 5 + 0.2, end: (i + 1) * 5 - 0.15 }));
+const st = new ExplainerStage({
+  id: "hook-myth-buster", title: "The impact test", duration: 20, chapters, captions,
+  events: [{ t: 5.5, sfx: "whoosh" }, { t: 7, sfx: "impact" }, { t: 10, sfx: "chime" }]
 });
-stage.meta.narration = narration.join(" ");
-stage.meta.bgm = "kinetic_drums";
-const ctx = stage.ctx;
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "kinetic_drums";
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 8 });
+const { scene, camera } = world;
+camera.zoom = 1.20;
 
-// Use the same type metrics for drawing, fitting and runtime readcheck.
-function type(str, x, y, size, maxWidth, opts = {}) {
-  return stage.drawText(str, x, y, {
-    family: sans, weight: 700, size, maxWidth, baseline: "middle", ...opts,
-  });
+function mesh(geometry, material, parent = scene) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = part.receiveShadow = true;
+  parent.add(part);
+  return part;
 }
 
-const rng = createRng(1313);
-const fracture = Array.from({ length: 12 }, (_, i) => {
-  const a = i * TAU / 12;
-  const edge = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
-  return { x: Math.cos(a) / edge, y: Math.sin(a) / edge, spin: rng() - 0.5 };
+// Mill the outside edges of a solid blank. Its local XY face points toward +Z.
+function billet(w, h, d, bevel) {
+  const x = w / 2 - bevel, y = h / 2 - bevel;
+  const profile = new THREE.Shape();
+  profile.moveTo(-x, -y);
+  profile.lineTo(x, -y);
+  profile.lineTo(x, y);
+  profile.lineTo(-x, y);
+  profile.closePath();
+  const depth = d - 2 * bevel;
+  return new THREE.ExtrudeGeometry(profile, {
+    depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel,
+    bevelSegments: 3, steps: 1,
+  }).translate(0, 0, -depth / 2);
+}
+
+const fracture = PhysicalMaterials.stone("#B91C1C");
+const concrete = PhysicalMaterials.stone("#BCB5A8");
+const brass = PhysicalMaterials.brushedMetal("#A37A34", 0.88, 0.28);
+const gold = PhysicalMaterials.brushedMetal("#D4A032", 0.89, 0.17);
+const steel = PhysicalMaterials.brushedMetal("#393B38");
+function block(w, h, d, bevel, material, x, y, z) {
+  const part = mesh(billet(w, h, d, bevel), material);
+  part.position.set(x, y, z);
+  return part;
+}
+block(8.0, 0.54, 3.0, 0.08, concrete, 0, 0.27, 0);
+block(7.6, 0.06, 2.7, 0.02, steel, 0, 0.55, 0);
+const post = block(0.19, 4.32, 0.23, 0.035, steel, -0.34, 2.72, -1.12);
+block(0.20, 0.19, 2.22, 0.035, steel, post.position.x, 4.83, -0.08);
+const hinge = mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.38, 40), brass);
+hinge.rotation.x = Math.PI / 2;
+hinge.position.set(post.position.x, 4.83, 0.96);
+const pendulum = new THREE.Group();
+pendulum.position.copy(hinge.position);
+scene.add(pendulum);
+const cable = mesh(new THREE.CylinderGeometry(0.027, 0.034, 2.7, 16), steel, pendulum);
+cable.position.y = -1.35;
+const ferrule = mesh(new THREE.CylinderGeometry(0.10, 0.13, 0.22, 32), brass, pendulum);
+ferrule.position.y = -2.61;
+const weight = mesh(new THREE.SphereGeometry(0.67, 64, 40), brass, pendulum);
+weight.position.y = -3.22;
+const seam = mesh(new THREE.TorusGeometry(0.668, 0.012, 8, 96), steel, weight);
+seam.rotation.x = Math.PI / 2;
+
+function lettering(word, color, background) {
+  const sheet = document.createElement("canvas");
+  sheet.width = 1024; sheet.height = 640;
+  const g = sheet.getContext("2d");
+  if (background) { g.fillStyle = background; g.fillRect(0, 0, sheet.width, sheet.height); }
+  g.fillStyle = color;
+  g.font = '800 ' + (word === "MYTH" ? 280 : 192) + 'px Arial, sans-serif';
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(word, 512, 324, 945);
+  const texture = new THREE.CanvasTexture(sheet);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const emblem = mesh(new THREE.PlaneGeometry(2.15, 1.35), new THREE.MeshBasicMaterial({
+  map: lettering("REALITY", "#3B280F"), transparent: true, depthWrite: false,
+}));
+const core = block(2.62, 2.33, 0.72, 0.17, gold, 0.29, 1.745, -0.42);
+emblem.position.set(core.position.x, core.position.y, -0.052);
+emblem.castShadow = false;
+
+const printed = PhysicalMaterials.stone("#FFFFFF");
+printed.map = lettering("MYTH", "#FFF4DF", "#334155");
+const halfW = 1.62, halfH = 1.42, frontZ = 0.58;
+const edge = [[-1,-1],[-0.29,-1],[0.44,-1],[1,-1],[1,-0.35],[1,0.47],
+  [1,1],[0.32,1],[-0.46,1],[-1,1],[-1,0.16],[-1,-0.57]];
+const hub = new THREE.Vector2(-0.68, 0.05);
+// A thin face and a return along each outside edge leave a visible hollow back.
+// All fronts sample the same printed surface, so the word fractures with the shell.
+const shards = edge.map(([u, v], i) => {
+  const [s, r] = edge[(i + 1) % edge.length];
+  const a = new THREE.Vector2(u * halfW, v * halfH), b = new THREE.Vector2(s * halfW, r * halfH);
+  const mid = hub.clone().add(a).add(b).divideScalar(3);
+  const profile = new THREE.Shape([hub, a, b]);
+  const face = new THREE.ExtrudeGeometry(profile, { depth: 0.095, bevelEnabled: false });
+  const coord = face.attributes.position, uv = face.attributes.uv;
+  for (let j = 0; j < coord.count; j++) uv.setXY(j, 0.5 + coord.getX(j)/(2*halfW), 0.5 + coord.getY(j)/(2*halfH));
+  face.translate(-mid.x, -mid.y, -0.095);
+  const shard = mesh(face, [printed, fracture]);
+  const rim = mesh(new THREE.BoxGeometry(a.distanceTo(b), 0.075, 0.44), fracture, shard);
+  rim.position.set((a.x+b.x)/2-mid.x,(a.y+b.y)/2-mid.y,-0.22);
+  rim.rotation.z = Math.atan2(b.y-a.y, b.x-a.x);
+  const origin = new THREE.Vector3(mid.x, 0.59 + halfH + mid.y, frontZ);
+  const side = mid.x < -0.24 ? -1 : 1;
+  const end = new THREE.Vector3(side * (1.20 + 0.48 * (i % 5)), 0, 0.40 + 0.54 * Math.sin(i*2.1));
+  return { shard, origin, end, side };
 });
-
-function mythPlate(x, y, w, h, age, breaking, t) {
-  const split = breaking ? 0.12 + 0.88 * Easing.easeOutCubic(clamp(age / 1.25))
-    : 0.12 * Easing.easeInOutCubic(clamp((age - 1.9) / 2.1));
-  const cx = x + w / 2, cy = y + h / 2;
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: red, sheenTime: t, glow: true });
-  for (let i = 0; i < fracture.length; i++) {
-    const a = fracture[i], b = fracture[(i + 1) % fracture.length];
-    ctx.save();
-    ctx.translate(cx + (a.x + b.x) * w * 0.022 * split, cy + (a.y + b.y) * h * 0.028 * split);
-    ctx.rotate(a.spin * 0.18 * split);
-    const paint = ctx.createLinearGradient(0, 0, a.x * w / 2, a.y * h / 2);
-    paint.addColorStop(0, breaking ? "#712923" : "#BF3528");
-    paint.addColorStop(1, i % 2 ? "#E95338" : "#F06E45");
-    ctx.fillStyle = paint;
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.06, h * 0.03);
-    ctx.lineTo(a.x * w * 0.46, a.y * h * 0.42);
-    ctx.lineTo(b.x * w * 0.46, b.y * h * 0.42);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+function arrange(t, portrait) {
+  const wind = smoothstep(0, 4.5, t);
+  // The weight meets the left edge of the slab at the end of the downswing.
+  const angle = lerp(-0.68, -1.12, wind) + 2.05 * smoothstep(4.95, 9.45, t);
+  const ring = Math.max(0, t - 9.45);
+  pendulum.rotation.z = angle - 0.22 * Math.exp(-0.42 * ring) * (1 - Math.cos(2.1 * ring));
+  for (const [i, { shard, origin, end, side }] of shards.entries()) {
+    const travel = clamp((t - 6.73 - i * 0.013) / (1.36 + (i % 4) * 0.1));
+    const ease = 1 - (1 - travel) ** 2;
+    shard.rotation.set(1.57 * ease, 0.5 * side * Math.sin(Math.PI * travel), side * (0.4 + i * 0.27) * ease, "YXZ");
+    shard.position.lerpVectors(origin, end, ease);
+    shard.position.y = lerp(origin.y, 0.59 + 0.018 * (i % 3), travel)
+      + (1.0 + 0.30 * (i % 4)) * 4 * travel * (1 - travel);
   }
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.055);
-  const stamp = breaking ? 1 + 0.24 * (1 - clamp(age / 0.24)) ** 2 : 1;
-  ctx.scale(stamp, stamp);
-  ctx.fillStyle = "#201817";
-  ctx.fillRect(-w * 0.34, -h * 0.22, w * 0.68, h * 0.44);
-  ctx.strokeStyle = breaking ? lime : ivory;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(-w * 0.325, -h * 0.198, w * 0.65, h * 0.396);
-  type(breaking ? "BUSTED" : "MYTH", 0, 0, h * 0.28, w * 0.57,
-    { align: "center", weight: 900, color: breaking ? lime : ivory });
-  ctx.restore();
+  const drift = smoothstep(8.8, 16, t);
+  camera.position.set(lerp(portrait ? 3.5 : 3.0, 1.75, drift), portrait ? 6.0 : 5.3, 14.3);
+  camera.lookAt(0, portrait ? 2.52 : 2.35, 0);
+  camera.fov = portrait ? 70 : 33;
 }
 
-const firstCut = [1, 0.97, 0.94, 0.55, 0.39, 0.32, 0.28, 0.25, 0.22];
-const recut = [1, 0.98, 0.94, 0.91, 0.87, 0.86, 0.82, 0.80, 0.78];
-function evidence(x, y, w, h, act, age, t) {
-  const compare = act === 3, accent = compare ? lime : red;
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent, glow: true, sheenTime: t,
-    tintTop: "#342522", tintBottom: "#151619" });
-  const left = x + w * 0.13, right = x + w * 0.94;
-  const high = y + h * 0.22, low = y + h * 0.68;
-  const row = value => lerp(low, high, value);
-  const monoType = { family: mono, color: ivory };
-  type("AUDIENCE REMAINING", x + w * 0.045, y + h * 0.10, 34, w * 0.45, monoType);
-  const badgeW = w * 0.38, badgeH = Math.min(h * 0.135, 100), bx = right - badgeW;
-  drawLiquidGlassCard(ctx, bx, y + h * 0.10 - badgeH / 2, badgeW, badgeH,
-    { accent, sheenTime: t, radius: badgeH / 2, tintTop: compare ? "#31451F" : "#562822" });
-  type(compare ? "+56 PTS" : "−78 PTS", bx + badgeW / 2, y + h * 0.10,
-    badgeH * 0.72, badgeW * 0.86, { color: compare ? lime : "#FF9E86", align: "center", weight: 900 });
-
-  for (const v of [0, 0.5, 1]) {
-    type(v * 100 + "%", left - 16, row(v), 26, w * 0.095, { ...monoType, align: "right" });
-    ctx.fillStyle = "rgba(255,241,215,0.20)";
-    ctx.fillRect(left, row(v), right - left, 2);
-  }
-  for (const seconds of [0, 15, 30]) {
-    const px = lerp(left, right, seconds / 30);
-    ctx.fillStyle = "rgba(255,241,215,0.10)";
-    ctx.fillRect(px, high, 2, low - high);
-    type(seconds + " s", px, y + h * 0.738, 26, w * 0.17, { ...monoType, align: "center" });
-  }
-  function trace(samples, color, progress) {
-    const pts = samples.map((v, i) => [lerp(left, right, i / (samples.length - 1)), row(v)]);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left - 15, high - 16, (right - left + 30) * progress, low - high + 32);
-    ctx.clip();
-    const fill = ctx.createLinearGradient(0, high, 0, low);
-    fill.addColorStop(0, withAlpha(color, 0.24));
-    fill.addColorStop(1, withAlpha(color, 0.01));
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.moveTo(left, low);
-    for (const [px, py] of pts) ctx.lineTo(px, py);
-    ctx.lineTo(right, low);
-    ctx.fill();
-    drawEnergyConduit(ctx, pts, t, { color, pulses: 2, width: 8, alpha: 1 });
-    for (const [px, py] of pts) {
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(px, py, 7, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
-  }
-  const reveal = 0.45 + 0.55 * Easing.easeOutCubic(clamp(age / 1.25));
-  trace(firstCut, red, compare ? 1 : reveal);
-  if (compare) trace(recut, lime, reveal);
-
-  const pills = compare ? [["INTRO FIRST", firstCut.at(-1), red], ["RESULT FIRST", recut.at(-1), lime]]
-    : [["AT OPEN", firstCut[0], ivory], ["AT 30 SEC", firstCut.at(-1), red]];
-  pills.forEach(([label, value, color], i) => {
-    const px = x + w * (0.035 + 0.475 * i), py = y + h * 0.80, pw = w * 0.455, ph = h * 0.16;
-    drawLiquidGlassCard(ctx, px, py, pw, ph, { accent: color, sheenTime: t + i, radius: ph / 2 });
-    type(label, px + pw * 0.08, py + ph / 2, 29, pw * 0.47, { ...monoType, color });
-    type(Math.round(value * 100) + "%", px + pw * 0.92, py + ph / 2,
-      Math.min(72, ph * 0.67), pw * 0.33, { color: ivory, align: "right", weight: 900 });
+st.start(t => {
+  // The physical compositors use logical width/height, including after a live aspect switch.
+  st.width = st.W;
+  st.height = st.H;
+  arrange(t, st.isPortrait);
+  camera.updateProjectionMatrix();
+  world.renderToStage(st);
+  const act = Math.min(3, Math.floor(t / 5));
+  drawMonumentType(st, {
+    text: acts[act][0], x: st.safe.left, y: st.safe.top + (st.isPortrait ? 50 : 6),
+    size: st.isPortrait ? 106 : 94, maxWidth: st.safe.w, alpha: 1,
+    color: "#14161C",
   });
-}
-
-function editStrip(x, y, w, h, t, age) {
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: lime, sheenTime: t, glow: true });
-  const shift = Easing.easeInOutCubic(clamp(age / 1.5));
-  // The payoff physically overtakes the intro on a second edit track.
-  for (const [i, label] of ["INTRO", "RESULT"].entries()) {
-    const a = i ? 1 - shift : shift;
-    const bx = x + w * (0.06 + 0.48 * a);
-    const by = y + h * (0.25 + (i ? -1 : 1) * 0.16 * Math.sin(shift * Math.PI));
-    ctx.fillStyle = i ? lime : "#BD5D50";
-    ctx.fillRect(bx, by, w * 0.40, h * 0.32);
-    type(label, bx + w * 0.20, by + h * 0.16, Math.min(38, w * 0.046), w * 0.32,
-      { align: "center", family: mono, color: "#151913" });
-  }
-  const wave = Array.from({ length: 84 }, (_, i) =>
-    [x + w * (0.06 + i / 83 * 0.88), y + h * (0.78 + 0.038 * Math.sin(2.7 * i + t) * Math.cos(i * 0.19))]);
-  drawEnergyConduit(ctx, wave, t, { color: lime, width: 2.5 });
-}
-
-stage.start(t => {
-  const { W, H, safe, isPortrait: p } = stage;
-  const act = Math.min(4, Math.floor(t / 4)), age = t - act * 4;
-  const accent = act < 3 ? red : lime;
-  drawSpotlightBackdrop(ctx, W, H, t, { bgTop: "#161310", bgBottom: "#241815", primaryGlow: red,
-    secondaryGlow: "#C69949", gridSpacing: 90, gridAlpha: 0.025, coneAlpha: 0.04 });
-  const left = safe.left + (p ? 64 : 88), right = W - left, width = right - left;
-  const top = safe.top + (p ? 87 : 55), bottom = H * (p ? 0.71 : 0.73);
-  // Moving sprocket holes give the case file the texture of a work print.
-  for (let i = -1; i < 30; i++) {
-    ctx.fillStyle = "rgba(247,218,178,0.12)";
-    ctx.fillRect(i * 84 + t * 28 % 84, H * 0.86, 34, 10);
-  }
-  drawBokehDust(ctx, W, H, t, { count: 38, color: ivory, accent, seed: 1301 });
-  stage.useCamera(computeBeatCamera(t, cuts, { pushZoom: 0.045, punchZoom: 0.034, driftX: 7, driftY: 5 }), () => {
-    type("RETENTION LAB   /   OPENING TEST", left, top, 23, width, { color: ivory, family: mono });
-    if (act === 2 || act === 3) {
-      const chartTop = top + (p ? 205 : 129);
-      type(act === 2 ? "Watch the drop-off." : "78% stayed.",
-        left, top + (p ? 102 : 67), p ? 82 : 79, width, { weight: 900, color: act === 2 ? ivory : lime });
-      evidence(left, chartTop, width, safe.bottom - (p ? 76 : 48) - chartTop, act, age, t);
-      return;
-    }
-    const column = p ? width : width * 0.43;
-    const titleY = p ? top + 126 : top + 211;
-    const heads = act === 0 ? ["Post every", "single day?"] : act === 1 ? ["Same intro.", "Same exit."]
-      : ["Lead with", "the result."];
-    heads.forEach((s, i) => type(s, left, titleY + i * (p ? 149 : 130),
-      p ? 129 : 110, column - 10, { color: i ? accent : ivory, weight: 900 }));
-    const boxX = p ? left : left + width * 0.48;
-    const boxY = top + (p ? 374 : 96);
-    const boxW = right - boxX, boxH = p ? 458 : 410;
-    if (act < 2) mythPlate(boxX, boxY, boxW, boxH, age, act === 1, t);
-    else editStrip(boxX, boxY, boxW, boxH, t, age);
-    drawEnergyConduit(ctx, [[left, bottom - 60], [left + width * 0.19, bottom - 60],
-      [left + width * 0.21, bottom - 70], [right, bottom - 70]], t, { color: accent, width: 2.4 });
-    type(narration[act], left, bottom, p ? 32 : 34, width, { color: ivory, weight: 500 });
-  });
-  drawCutTransition(stage, t, cuts, "shutter", { color: "#C44232", secondary: "#26211C", window: 0.13 });
-  drawImpactFlash(stage, t, cuts, { color: ivory, strength: 0.22 });
+  const cue = captions[act];
+  if (t >= cue.start && t < cue.end) drawPhysicalCaption(st, cue.text, world.preset);
 });
 </script>
 </body>

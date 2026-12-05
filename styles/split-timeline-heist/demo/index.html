@@ -2,383 +2,224 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Vault 06 | Five minutes on tape</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The zero-hour chronometers</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, smoothstep, createRng, withAlpha, Easing } from "/core/runtime/motion.js";
-  import { drawCutTransition } from "/core/runtime/cinema.js";
-  import {
-    computeBeatCamera,
-    drawBokehDust,
-    drawEnergyConduit,
-    drawImpactFlash,
-    drawLiquidGlassCard,
-    drawSpotlightBackdrop,
-  } from "/core/runtime/cinema-fx.js";
-  import { drawVignette } from "/core/runtime/primitives.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { smoothstep, lerp, TAU } from "/core/runtime/motion.js";
+import {
+  THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption,
+} from "/core/runtime/physical-world.js";
 
-  // Older motion runtimes omit the sine curve expected by computeBeatCamera.
-  Easing.easeOutSine ??= (u) => Math.sin((clamp(u) * Math.PI) / 2);
-  const cuts = [4, 8, 12, 16];
-  const mono = "Menlo, Consolas, monospace";
-  const sans = "Arial, Helvetica, sans-serif";
+const acts = [
+  ["Two clocks","One vault. Two recordings.","Security film and dispatch audio start at different times."],
+  ["The offset","The red hand carries the camera time.","The gold hand follows the dispatch recording."],
+  ["Closing time","The two records approach one event.","Both recordings pick up the vault alarm."],
+  ["Zero hour","Both hands reach the index together.","The alarm gives the two recordings a shared reference."],
+];
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "split-timeline-heist", title: "The zero-hour chronometers", duration: 20, fps: 30, captions,
+  chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+  events: [{ t: 0.3, sfx: "click" }, { t: 5.2, sfx: "shutter" }, { t: 10.3, sfx: "radar_ping" }, { t: 16.2, sfx: "click" }],
+});
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "kinetic_drums";
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-  const beats = [
-    ["The tapes agree", "Three recordings share one clock.", "click"],
-    ["Motion on camera", "CCTV picked up movement in the east gallery.", "shutter"],
-    ["A voice on the line", "The radio log broke its silence.", "ping"],
-    ["The vault alert", "At 02:13, the vault contact opened.", "impact"],
-    ["The minute after", "All three feeds recorded the same alarm.", "type_tick"],
-  ];
-  const captions = beats.map(([, text], i) => ({ start: i * 4, end: (i + 1) * 4, text }));
-  const stage = new ExplainerStage({
-    id: "split-timeline-heist",
-    title: "Vault 06 | Five minutes on tape",
-    duration: 20,
-    fps: 30,
-    captions,
-    chapters: beats.map(([label], i) => ({ start: i * 4, end: (i + 1) * 4, title: label })),
-    events: beats.map((beat, i) => ({ t: i * 4, sfx: beat[2] })),
+const world = createPhysicalWorld("noir-maquette", { shadowSpan: 8, floorColor: "#1B1F2A" });
+const sculpture = new THREE.Group();
+world.scene.add(sculpture);
+
+function part(parent, geometry, material, x, y, z) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+const brass = PhysicalMaterials.brushedMetal("#D4AF37", 0.79, 0.27);
+const bronze = PhysicalMaterials.brushedMetal("#87603D", 0.75, 0.36);
+const steel = PhysicalMaterials.brushedMetal("#BFCBD1", 0.84, 0.23);
+const blued = PhysicalMaterials.brushedMetal("#344960", 0.65, 0.33);
+const enamel = PhysicalMaterials.matteCeramic("#151D29");
+const slate = PhysicalMaterials.stone("#343943");
+const red = PhysicalMaterials.matteCeramic("#F43F5E");
+const goldHand = PhysicalMaterials.matteCeramic("#FFD254");
+const framingMeshes = [];
+function facePlate(parent, outline, depth, material, x,y,z, bevel = 0.018) {
+  const shape = new THREE.Shape(outline.map(([a,b]) => new THREE.Vector2(a,b)));
+  return part(parent, new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2,
+  }), material, x,y,z);
+}
+const slab = facePlate(sculpture, [[-5,-2.9],[4.7,-2.9],[5.15,-2.45],[5.15,2.2],
+  [4.65,2.7],[-4.65,2.7],[-5.15,2.2],[-5.15,-2.75]], 0.30, slate, 0,0.06,0,0.055);
+slab.rotation.x = -Math.PI / 2;
+framingMeshes.push(slab);
+function ring(parent, radius, tube, mat, x,y,z) {
+  return part(parent, new THREE.TorusGeometry(radius,tube,12,96), mat, x,y,z);
+}
+function disc(parent, radius, depth, mat, x,y,z) {
+  const mesh = part(parent, new THREE.CylinderGeometry(radius,radius,depth,72), mat, x,y,z);
+  mesh.rotation.x = Math.PI / 2;
+  return mesh;
+}
+function radialMarks(parent, count, radius, width, length, z, mat, skipFifths = false) {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(width,length,0.035), mat, count);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  for (let i = 0; i < count; i++) {
+    if (skipFifths && i % 5 === 0) continue;
+    const a = TAU * i / count;
+    dummy.position.set(radius*Math.sin(a),radius*Math.cos(a),z);
+    dummy.rotation.z = -a;
+    dummy.updateMatrix();
+    mesh.setMatrixAt(n++, dummy.matrix);
+  }
+  mesh.count = n;
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh);
+}
+function wheel(parent, x,y,r, teeth, mat, z) {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < teeth*4; i++) {
+    const a = TAU*i/(teeth*4);
+    const radius = r * (i%4 === 1 || i%4 === 2 ? 1 : 0.90);
+    const xy = [radius*Math.cos(a), radius*Math.sin(a)];
+    if (i === 0) shape.moveTo(...xy); else shape.lineTo(...xy);
+  }
+  shape.closePath();
+  // Pierced spokes leave the movement visible through both wheels.
+  for (let i = 0; i < 5; i++) {
+    const a = TAU*i/5;
+    const hole = new THREE.Path();
+    hole.absarc(r*0.48*Math.cos(a), r*0.48*Math.sin(a), r*0.235, 0,TAU, true);
+    shape.holes.push(hole);
+  }
+  const gear = part(parent, new THREE.ExtrudeGeometry(shape, {depth:0.05,bevelEnabled:false}), mat,x,y,z);
+  disc(parent, 0.055, 0.06, steel, x,y,z+0.075);
+  return gear;
+}
+function chronometer(x, handMaterial) {
+  const watch = new THREE.Group();
+  sculpture.add(watch);
+  watch.position.set(x,1.43,-0.78);
+  watch.rotation.x = -0.99;
+  part(sculpture, new THREE.CylinderGeometry(1.26,1.39,0.29,64), blued, x,0.53,-0.78);
+  const seat = part(sculpture, new THREE.TorusGeometry(1.19,0.13,12,72), bronze, x,0.70,-0.78);
+  seat.rotation.x = -Math.PI / 2;
+  disc(watch, 1.96, 0.32, bronze, 0,0,0);
+  disc(watch, 1.83, 0.12, enamel, 0,0,0.19);
+  ring(watch,1.86,0.12,brass,0,0,0.25);
+  ring(watch,1.68,0.029,steel,0,0,0.294);
+  ring(watch,1.35,0.033,bronze,0,0,0.28);
+  radialMarks(watch,60,1.56,0.025,0.115,0.31,steel,true);
+  radialMarks(watch,12,1.54,0.07,0.24,0.32,brass);
+  const gears = [wheel(watch,-0.51,0.13,0.66,24,brass,0.32),
+    wheel(watch,0.49,0.16,0.40,15,steel,0.32), wheel(watch,0.34,-0.62,0.43,16,bronze,0.32)];
+  facePlate(watch,[[-0.82,-0.48],[-0.69,-0.63],[0.69,0.56],[0.63,0.68]],0.05,blued,0,0,0.41);
+  facePlate(watch,[[-0.12,1.71],[0.12,1.71],[0,1.41]],0.032,handMaterial,0,0,0.36);
+  const hand = facePlate(watch,[[0,1.49],[-0.085,0.88],[-0.055,0.14],[-0.09,-0.29],
+    [0,-0.49],[0.09,-0.29],[0.055,0.14],[0.085,0.88]],0.045,handMaterial,0,0,0.52);
+  disc(watch,0.14,0.085,brass,0,0,0.59);
+  disc(watch,0.073,0.06,blued,0,0,0.65);
+  const neck = part(watch,new THREE.CylinderGeometry(0.18,0.18,0.23,24),bronze,0,2.0,0);
+  const knob = part(watch,new THREE.CylinderGeometry(0.34,0.32,0.25,32),brass,0,neck.position.y+0.19,0);
+  framingMeshes.push(knob);
+  return {watch,hand,gears};
+}
+const watches = [chronometer(-2.45,red), chronometer(2.45,goldHand)];
+
+// Each rail is swept along the same switch curve as its sleepers, maintaining gauge.
+for (const side of [-1,1]) {
+  const line = new THREE.CubicBezierCurve3(new THREE.Vector3(side*2.45,0.49,0.84),
+    new THREE.Vector3(side*2.45,0.49,1.86),new THREE.Vector3(0,0.49,1.72),new THREE.Vector3(0,0.49,2.78));
+  for (let i = 0; i < 8; i++) {
+    const u = i/9;
+    if (side === 1 && u > 0.72) continue;
+    const p = line.getPoint(u), v = line.getTangent(u);
+    const sleeper = part(sculpture,new THREE.BoxGeometry(0.59,0.065,0.11),bronze,p.x,0.415,p.z);
+    sleeper.rotation.y = Math.atan2(v.x,v.z);
+  }
+  for (const gauge of [-0.16,0.16]) {
+    const points = Array.from({length:28}, (_,i) => {
+      const u = i/27, p = line.getPoint(u), v = line.getTangent(u);
+      return p.add(new THREE.Vector3(v.z,0,-v.x).multiplyScalar(gauge));
+    });
+    part(sculpture,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),36,0.043,8,false),steel,0,0,0);
+  }
+}
+
+// Project the outer courses and moving tips. Their screen bounds drive the lens
+// shift, keeping the whole mechanism in shot even on a seek or aspect change.
+const corners = framingMeshes.map(mesh => {
+  mesh.geometry.computeBoundingBox();
+  const { min, max } = mesh.geometry.boundingBox;
+  const points = [];
+  for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) {
+    for (const z of [min.z, max.z]) points.push(new THREE.Vector3(x, y, z));
+  }
+  return { mesh, points };
+});
+const projected = new THREE.Vector3();
+function frameSculpture(t) {
+  const { camera } = world;
+  const portrait = st.isPortrait;
+  const angle = (portrait ? 0.04 : 0.14) - 0.14 * t / 20;
+  camera.position.set(18 * Math.sin(angle), portrait ? 27.0 : 15.8, 18 * Math.cos(angle));
+  camera.lookAt(0, 0.8, 0);
+  if (portrait) camera.rotateZ(-1.51);
+  camera.clearViewOffset();
+  camera.aspect = st.W / st.H;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  sculpture.updateMatrixWorld(true);
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  for (const { mesh, points } of corners) {
+    for (const point of points) {
+      projected.copy(point).applyMatrix4(mesh.matrixWorld).project(camera);
+      left = Math.min(left, projected.x);
+      right = Math.max(right, projected.x);
+      bottom = Math.min(bottom, projected.y);
+      top = Math.max(top, projected.y);
+    }
+  }
+  const centerX = portrait ? 0.50 : 0.59;
+  const centerY = portrait ? 0.505 : 0.535;
+  camera.zoom = Math.min(1.44 / (right - left), 1.36 / (top - bottom));
+  const dx = (0.5 - centerX + (left + right) * camera.zoom / 4) * st.W;
+  const dy = (0.5 - centerY - (top + bottom) * camera.zoom / 4) * st.H;
+  camera.setViewOffset(st.W, st.H, dx, dy, st.W, st.H);
+}
+
+st.start(t => {
+  const u = Math.min(t / 16.2, 1);
+  const remaining = (1-u) * (1-u) * (1+1.4*u);
+  watches.forEach(({watch,hand,gears}, i) => {
+    watch.rotation.z = st.isPortrait ? -1.51 : 0;
+    const angle = remaining * (i === 0 ? 1.68 : 2.32) * TAU;
+    hand.rotation.z = angle;
+    gears[0].rotation.z = angle * 0.75;
+    gears[1].rotation.z = 0.09 - angle * 0.75 * 24/15;
+    gears[2].rotation.z = angle * 0.75 * 24/16;
   });
-  stage.meta.narration = captions.map((c) => c.text).join(" ");
-  stage.meta.bgm = "kinetic_drums";
-  const ctx = stage.ctx;
-  const rng = createRng(2611);
-  const showCaptions = new URLSearchParams(location.search).get("nocap") !== "1";
-
-  function label(text, x, y, size, color, maxWidth, opts = {}) {
-    stage.drawText(text, x, y, {
-      family: mono,
-      weight: 600,
-      baseline: "middle",
-      size,
-      color,
-      maxWidth,
-      ...opts,
-    });
-  }
-
-  function line(x1, y1, x2, y2, color, width = 1) {
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.stroke();
-  }
-
-  function disc(x, y, r, fill) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-
-  const phosphor = "#96e3c5",
-    ice = "#a5cddb",
-    red = "#ff625d",
-    white = "#e8ece9";
-  const feeds = ["Gallery CCTV", "Vault contact", "Dispatch radio"];
-  const order = [
-    [0, 1, 2],
-    [0, 2, 1],
-    [2, 0, 1],
-    [1, 2, 0],
-    [0, 1, 2],
-  ];
-  const noise = Array.from({ length: 220 }, () => [rng(), rng(), rng()]);
-  const course = [
-    [0.17, 0.72],
-    [0.31, 0.72],
-    [0.31, 0.43],
-    [0.49, 0.43],
-    [0.49, 0.62],
-    [0.72, 0.62],
-    [0.79, 0.47],
-  ];
-  function blip(u) {
-    const distance = clamp(u) * (course.length - 1),
-      k = Math.min(course.length - 2, Math.floor(distance));
-    return course[k].map((v, n) => lerp(v, course[k + 1][n], distance - k));
-  }
-
-  function floorplan(x, y, w, h, t) {
-    const px = (u) => x + w * u,
-      py = (v) => y + h * v;
-    // Scaled floor-plan silhouettes preserve a consistent location across feed cuts.
-    for (const [u, v, b, d] of [
-      [0.07, 0.1, 0.23, 0.2],
-      [0.35, 0.1, 0.23, 0.22],
-      [0.64, 0.08, 0.27, 0.21],
-      [0.08, 0.38, 0.13, 0.22],
-      [0.57, 0.4, 0.12, 0.13],
-      [0.08, 0.82, 0.32, 0.12],
-      [0.51, 0.76, 0.39, 0.18],
-    ]) {
-      ctx.fillStyle = "#244038";
-      ctx.fillRect(px(u), py(v), w * b, h * d);
-      ctx.strokeStyle = "#a1c3b8";
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(px(u), py(v), w * b, h * d);
-      line(px(u) + 3, py(v) + 3, px(u + b) - 2, py(v) + 3, "#edfff192");
-    }
-    const cx = px(0.52),
-      cy = py(0.53),
-      r = Math.max(w, h) * 0.6;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(t * 0.83);
-    for (let k = 0; k < 14; k++) {
-      ctx.fillStyle = withAlpha(phosphor, 0.005 + k * 0.005);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, r, (k - 14) * 0.028, (k - 13) * 0.028);
-      ctx.fill();
-    }
-    line(0, 0, r, 0, "#a8ffcb9c", 1.8);
-    ctx.restore();
-    const u = smoothstep(1.5, 14, t);
-    const route = Array.from({ length: 36 }, (_, n) => blip((u * n) / 35)).map(([a, b]) => [px(a), py(b)]);
-    drawEnergyConduit(ctx, route, t, { color: t >= 12 ? red : phosphor, width: 2.5, pulses: 2, speed: 0.18 });
-    const [lx, ly] = route[route.length - 1];
-    disc(lx, ly, 5, "#f0fff3");
-    ctx.beginPath();
-    ctx.arc(lx, ly, 6 + ((t * 11) % 16), 0, TAU);
-    ctx.strokeStyle = phosphor;
-    ctx.stroke();
-  }
-
-  function contact(x, y, w, h, t) {
-    const cx = x + w * 0.5,
-      cy = y + h * 0.78,
-      rad = Math.min(w * 0.39, h * 0.67);
-    const level = 0.11 + 0.025 * Math.sin(t * 2.4) + 0.77 * smoothstep(11.75, 12.22, t);
-    for (let n = 0; n <= 40; n++) {
-      const a = Math.PI * (1 + n / 40),
-        len = n % 5 ? rad * 0.06 : rad * 0.16;
-      line(
-        cx + Math.cos(a) * (rad - len),
-        cy + Math.sin(a) * (rad - len),
-        cx + Math.cos(a) * rad,
-        cy + Math.sin(a) * rad,
-        n > 29 ? red : ice,
-        n % 5 ? 1.5 : 3,
-      );
-    }
-    const angle = Math.PI * (1 + level);
-    line(cx, cy, cx + Math.cos(angle) * rad * 0.89, cy + Math.sin(angle) * rad * 0.89, "#080e12", 7);
-    line(cx, cy, cx + Math.cos(angle) * rad * 0.89, cy + Math.sin(angle) * rad * 0.89, red, 3.5);
-    disc(cx, cy, 8, "#a4b5b4");
-    disc(cx, cy, 4, "#263733");
-    const pts = Array.from({ length: 76 }, (_, n) => {
-      const u = n / 75,
-        s = t - 4 + u * 4;
-      return [x + w * u, y + h * (0.92 - 0.07 * smoothstep(11.93, 12.04, s) - 0.012 * Math.sin(s * 32))];
-    });
-    drawEnergyConduit(ctx, pts, t, { color: t < 12 ? ice : red, width: 1.8, pulses: 1 });
-  }
-
-  function radio(x, y, w, h, t) {
-    const points = [],
-      mid = y + h * 0.5;
-    const envelope = (s) =>
-      0.09 +
-      0.48 * Math.exp(-Math.pow((s - 9.7) * 0.75, 2)) +
-      0.58 * Math.exp(-Math.pow((s - 12.3) * 1.2, 2)) +
-      0.21 * Math.pow(Math.sin(s * 1.3), 8);
-    for (let n = 0; n <= 135; n++) {
-      const u = n / 135,
-        s = t - (1 - u) * 4.7;
-      const amp = envelope(s) * (Math.sin(s * 36) + 0.5 * Math.sin(s * 64));
-      points.push([x + w * u, mid + amp * h * 0.36]);
-      if (n % 2 === 0)
-        line(
-          x + w * u,
-          mid - Math.abs(amp) * h * 0.4,
-          x + w * u,
-          mid + Math.abs(amp) * h * 0.4,
-          withAlpha(ice, 0.45),
-          2,
-        );
-    }
-    drawEnergyConduit(ctx, points, t, { color: ice, width: 1.8, pulses: 1, speed: 0.32 });
-    line(x + w * 0.84, y, x + w * 0.84, y + h, "#ffc197a6");
-  }
-
-  function eventTrace(x, y, w, h, t, feed) {
-    // All three strips share the five-minute time base and the 02:13 event cursor.
-    const points = [];
-    for (let n = 0; n <= 180; n++) {
-      const s = (t * n) / 180;
-      let value;
-      if (feed === 0) value = 0.12 + 0.54 * smoothstep(3.9, 9.7, s) + 0.16 * smoothstep(11.9, 12.2, s);
-      if (feed === 1) value = 0.15 + 0.64 * smoothstep(11.99, 12.05, s);
-      if (feed === 2) {
-        const burst =
-          0.29 * Math.exp(-Math.pow((s - 9.7) * 1.4, 2)) + 0.33 * Math.exp(-Math.pow((s - 12.3) * 1.3, 2));
-        value = 0.48 + (0.05 + burst) * Math.sin(s * 32);
-      }
-      points.push([x + (w * s) / 20, y + h * (0.9 - value * 0.8)]);
-    }
-    drawEnergyConduit(ctx, points, t, { color: feed === 1 ? red : phosphor, width: 3, pulses: 1 });
-    line(x + w * 0.6, y, x + w * 0.6, y + h, red, 2);
-    line(x + (w * t) / 20, y, x + (w * t) / 20, y + h, white);
-  }
-
-  function monitor(box, feed, main, t, archive) {
-    const { x, y, w, h } = box,
-      accent = feed === 1 && t >= 12 ? red : feed === 0 ? phosphor : ice;
-    drawLiquidGlassCard(ctx, x, y, w, h, {
-      radius: 8,
-      sheenTime: t,
-      glow: true,
-      accent,
-      tintTop: "#23302e",
-      tintBottom: "#101a1e",
-      shadowBlur: 15,
-    });
-    const head = main ? 63 : 49,
-      foot = main ? 44 : 19,
-      gx = x + 15,
-      gy = y + head,
-      gw = w - 30,
-      gh = h - head - foot;
-    disc(x + 23, y + head * 0.5, 4 + Math.sin(t * 5) * 0.8, accent);
-    label(feeds[feed], x + 39, y + head / 2, main ? 30 : 20, white, w - 93, { family: sans });
-    const pip = main ? 8 : 5;
-    for (let n = 0; n < 4; n++)
-      line(
-        x + w - 24 - n * 5,
-        y + head / 2 + pip,
-        x + w - 24 - n * 5,
-        y + head / 2 + pip - (4 - n) * 3,
-        accent,
-        2,
-      );
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(gx, gy, gw, gh);
-    ctx.clip();
-    ctx.fillStyle = "#0b171b";
-    ctx.fillRect(gx, gy, gw, gh);
-    for (let n = 0; n <= 20; n++) line(gx + (gw * n) / 20, gy, gx + (gw * n) / 20, gy + gh, "#94b5a723");
-    for (let n = 0; n <= 10; n++) line(gx, gy + (gh * n) / 10, gx + gw, gy + (gh * n) / 10, "#94b5a723");
-    if (archive) eventTrace(gx, gy, gw, gh, t, feed);
-    else [floorplan, contact, radio][feed](gx, gy, gw, gh, t);
-    for (let yy = gy; yy < gy + gh; yy += 5) line(gx, yy, gx + gw, yy, "#01070845");
-    for (const [u, v, k] of noise) {
-      ctx.fillStyle = withAlpha(white, k * 0.11);
-      ctx.fillRect(gx + gw * ((u + t * 0.016) % 1), gy + gh * v, 2 + k * 4, 1);
-    }
-    ctx.restore();
-    if (main) {
-      const status = archive
-        ? "02:13  /  ALARM"
-        : feed === 0
-          ? t < 4
-            ? "FRAME SYNC"
-            : "MOTION TRACE"
-          : feed === 1
-            ? t < 12
-              ? "CONTACT CLOSED"
-              : "CONTACT OPEN"
-            : "SPEECH ENVELOPE";
-      label(status, x + 20, y + h - 19, 16, accent, w - 52, { letterSpacing: 1.2 });
-    }
-  }
-
-  function timecode(t) {
-    const ms = Math.floor(t * 15000),
-      seconds = Math.floor(ms / 1000);
-    const pad = (n, l = 2) => String(n).padStart(l, "0");
-    return "02:" + pad(10 + Math.floor(seconds / 60)) + ":" + pad(seconds % 60) + "." + pad(ms % 1000, 3);
-  }
-
-  stage.start((t) => {
-    const { W, H, isPortrait: p, safe } = stage;
-    const i = Math.min(4, Math.floor(t / 4)),
-      age = t - i * 4;
-    const left = safe.left + 36,
-      w = safe.w - 72,
-      top = safe.top + 40,
-      bottom = H * (p ? 0.76 : 0.78);
-    drawSpotlightBackdrop(ctx, W, H, t, {
-      bgTop: "#10191c",
-      bgBottom: "#080c0e",
-      primaryGlow: ice,
-      secondaryGlow: i === 3 ? red : phosphor,
-      glowAlpha: 0.11,
-      coneAlpha: 0.028,
-      gridAlpha: 0.028,
-    });
-    // Tape transport ruler under the composited camera feeds.
-    for (let k = 0; k < 108; k++) {
-      const xx = ((k / 107) * W - t * 6 + W) % W;
-      line(xx, H * 0.855, xx, H * 0.855 + (k % 6 ? 9 : 24), "#84a09e50");
-    }
-    const y = top + (p ? 219 : 131),
-      h = bottom - 108 - y;
-    const big = p
-      ? { x: left + 24, y: y + 5, w: w - 48, h: h * 0.55 }
-      : { x: left + 27, y: y + 8, w: w * 0.615, h: h - 26 };
-    const sides = [0, 1].map((n) =>
-      p
-        ? { x: left + 24 + n * w * 0.492, y: y + h * 0.585, w: w * 0.453, h: h * 0.38 }
-        : { x: left + w * 0.675, y: y + 8 + n * h * 0.512, w: w * 0.302, h: h * 0.455 },
-    );
-    const cam = computeBeatCamera(t, cuts, {
-      pushZoom: 0.022,
-      punchZoom: 0.015,
-      driftX: 4,
-      driftY: 3,
-      punchShake: 2,
-      seed: 2606,
-    });
-    cam.x += p ? 0 : 6 * Math.sin(age * 0.9 + i);
-    cam.y -= p ? 7 : 2;
-    const archive = i === 4;
-    const panels = archive
-      ? feeds.map((_, n) =>
-          p
-            ? { x: left + 27, y: y + (h * n) / 3, w: w - 54, h: h / 3 - 25 }
-            : { x: left + 26 + ((w - 30) * n) / 3, y: y + 24, w: (w - 30) / 3 - 23, h: h - 62 },
-        )
-      : [big, ...sides];
-    // A slight time ramp keeps milliseconds legible during the compressed replay.
-    const tapeTime = t + 0.18 * Math.sin((t * Math.PI) / 2);
-    stage.useCamera(cam, () => {
-      panels.forEach((b, n) => monitor(b, archive ? n : order[i][n], archive || !n, tapeTime, archive));
-    });
-    drawBokehDust(ctx, W, H, t, { color: ice, accent: red, alpha: 0.16, count: 31, seed: 2606 });
-    drawVignette(ctx, W, H, 0.29);
-    label("VAULT 06   /   INCIDENT RECONSTRUCTION", left, top, 18, phosphor, w * 0.74, { letterSpacing: 2 });
-    label("UTC", left + w, top, 19, ice, w * 0.15, { align: "right" });
-    label(beats[i][0], left, top + 71, p ? 59 : 69, white, w * (p ? 1 : 0.6), { family: sans, weight: 800 });
-    label(
-      timecode(tapeTime),
-      p ? left : left + w,
-      top + (p ? 147 : 71),
-      p ? 47 : 52,
-      red,
-      w * (p ? 0.86 : 0.35),
-      { align: p ? "left" : "right", weight: 700, shadowColor: "#ff473f66", shadowBlur: 11 },
-    );
-    const railY = bottom - 74;
-    line(left, railY, left + w, railY, "#63716e", 2);
-    line(left, railY, left + (w * t) / 20, railY, red, 3);
-    for (let k = 0; k <= 5; k++) disc(left + (k * w) / 5, railY, 3, k <= t / 4 ? red : ice);
-    if (showCaptions)
-      label(captions[i].text, left, bottom - 35, p ? 25 : 30, white, w, { family: sans, role: "caption" });
-    drawCutTransition(stage, t, cuts, "glitch", { window: 0.16 });
-    drawImpactFlash(stage, t, cuts, {
-      color: i === 3 ? red : "#c7e5db",
-      window: i === 3 ? 0.24 : 0.12,
-      strength: i === 3 ? 0.44 : 0.2,
-    });
+  frameSculpture(t);
+  world.renderToStage(st);
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left + 8, y: st.safe.top + 8,
+    size: st.isPortrait ? 88 : 86, subSize: st.isPortrait ? 34 : 30,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.96 : 0.50),
+    serif: false, color: "#F8FAFC", subColor: "#DDE6EE", alpha: 1,
   });
+  drawPhysicalCaption(st, captionText, world.preset);
+});
 </script>
 </body>
 </html>

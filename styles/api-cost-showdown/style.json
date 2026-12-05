@@ -9,11 +9,11 @@
   "taglineEn": "Break a monthly software bill into four replaceable line items.",
   "taglineZh": "将月度软件账单拆为四笔可替换的订阅费。",
   "palette": [
-    "#171923",
-    "#FF9D79",
-    "#A6F3B2",
-    "#9888CE",
-    "#FFF4DB"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#18181B",
+    "#0284C7",
+    "#E11D48"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Thermal receipt geometry",
-    "Shard simulation",
-    "Ledger reconciliation",
-    "Savings counter"
+    "Parallel brass balance linkage",
+    "Damped impact response",
+    "Refractive crystal wafer",
+    "Die-stamped pricing"
   ]
 }

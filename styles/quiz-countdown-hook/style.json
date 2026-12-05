@@ -9,11 +9,11 @@
   "taglineEn": "Three folds, one hole, and five seconds to call the result.",
   "taglineZh": "三次对折，打一个孔。给你五秒猜展开后的图案。",
   "palette": [
-    "#18122D",
-    "#C6A3FF",
-    "#5BEBAD",
-    "#FFF5DA",
-    "#66508A"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#D97706",
+    "#14161C"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Hinged paper projection",
-    "Five-second dial",
-    "Glass answer bank",
-    "Layer-by-layer proof"
+    "Three.js physical world (gallery-daylight)",
+    "Pivoted brass metronome",
+    "Lettered hollow ceramic vessels",
+    "Hinged lid and rising illuminated sphere"
   ]
 }

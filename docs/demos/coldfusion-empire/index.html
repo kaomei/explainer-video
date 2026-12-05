@@ -1,821 +1,195 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>28 · Archival Corporate Rise & Collapse — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The weight of an empire</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "../../runtime/stage.js";
-  import { TAU, clamp, lerp, stagger, Easing, createRng, withAlpha } from "../../runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
-  import { drawRadialGlow, drawStamp } from "../../runtime/primitives.js";
+import { ExplainerStage } from "../../runtime/stage.js";
+import { smoothstep, lerp, TAU } from "../../runtime/motion.js";
+import {
+  THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption,
+} from "../../runtime/physical-world.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "timeline_wheel", start: 0, end: 5.0 },
-    { id: "mania_mountain", start: 5.0, end: 10.0 },
-    { id: "crimson_collapse", start: 10.0, end: 15.0 },
-    { id: "forensic_card", start: 15.0, end: 20.0 },
-  ];
+const acts = [
+  ["The foundation","An empire built in layers.","The first floors sit squarely over the footing."],
+  ["The ascent","Each floor adds another claim.","New wings extend beyond the base."],
+  ["$340 billion","The valuation at its peak.","The heaviest ornament sits furthest from support."],
+  ["Overextended","A fracture at the crown.","The gilded spire breaks along its weakest joint."],
+];
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "coldfusion-empire", title: "The weight of an empire", duration: 20, fps: 30, captions,
+  chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+  events: [{ t: 0.4, sfx: "stamp" }, { t: 5.4, sfx: "whoosh" }, { t: 10.5, sfx: "chime" }, { t: 15.35, sfx: "impact" }, { t: 16.0, sfx: "sub_hit" }],
+});
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "docu_drone";
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-  const CAPTIONS = [
-    { start: 0.3, end: 4.8, text: "Every historic corporate collapse begins with a decade of unquestioned applause." },
-    { start: 5.2, end: 9.8, text: "At peak euphoria, Wall Street crowned a three-hundred-forty-billion-dollar titan." },
-    { start: 10.2, end: 14.8, text: "Beneath the gold facade, thirty-two-to-one hidden debt shattered overnight." },
-    { start: 15.2, end: 19.7, text: "Empires rarely die from competition—they die from concealed leverage." },
-  ];
+const world = createPhysicalWorld("desert-monument", { shadowSpan: 10, floorColor: "#D8BD96" });
+const sculpture = new THREE.Group();
+world.scene.add(sculpture);
 
-  const EVENTS = [
-    { t: 0.3, sfx: "shutter" }, { t: 1.7, sfx: "click" }, { t: 3.3, sfx: "click" },
-    { t: 5.0, sfx: "whoosh" }, { t: 7.4, sfx: "riser" }, { t: 10.0, sfx: "impact" },
-    { t: 11.2, sfx: "sub_hit" }, { t: 15.0, sfx: "shutter" }, { t: 16.8, sfx: "stamp" },
-  ];
+function part(parent, geometry, material, x, y, z) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
 
-  const PAL = {
-    bg: "#14100E",
-    panel: "rgba(27, 20, 17, 0.90)",
-    panelDark: "rgba(18, 13, 11, 0.92)",
-    gold: "#F59E0B",
-    goldBright: "#FBBF24",
-    goldPale: "#FDE68A",
-    red: "#EF4444",
-    redBright: "#FB7185",
-    redPale: "#FECACA",
-    ivory: "#F5F5F4",
-    parchment: "#D6D3D1",
-    stone: "#A8A29E",
-  };
-  const SERIF = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
-  const MONO = 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace';
+world.sun.position.set(-14, 8.5, 10);
+world.sun.shadow.normalBias = 0.012;
+const ivory = PhysicalMaterials.stone("#F5EDE0");
+const travertine = PhysicalMaterials.stone("#DFC9A6");
+const brass = PhysicalMaterials.brushedMetal("#D4AF37");
+const bronze = PhysicalMaterials.brushedMetal("#786044", 0.64, 0.35);
+const recess = PhysicalMaterials.matteCeramic("#40372E");
+const exposed = PhysicalMaterials.stone("#C2410C");
 
-  const stage = new ExplainerStage({
-    id: "coldfusion-empire",
-    title: "Anatomy of a $340B Corporate Empire Collapse",
-    duration: DURATION,
-    fps: 30,
-    bg: PAL.bg,
-    captions: CAPTIONS,
-    events: EVENTS,
+function block(parent, width, height, depth, mat, x, y, z) {
+  return part(parent, new THREE.BoxGeometry(width, height, depth), mat, x,y,z);
+}
+const footing = block(sculpture, 6.5, 0.29, 4.55, travertine, -0.82, 0.145, 0);
+block(sculpture, 6.15, 0.10, 4.2, bronze, -0.82, 0.34, 0);
+block(sculpture, 5.98, 0.31, 4.08, ivory, -0.82, 0.545, 0);
+const framingMeshes = [footing];
+const courses = Array.from({length: 8}, (_, i) => {
+  const bay = new THREE.Group();
+  sculpture.add(bay);
+  const w = 4.85 - 0.24 * i;
+  const d = 3.25 - 0.15 * i;
+  block(bay, w - 0.18, 0.57, d - 0.16, recess, 0,0.37,0);
+  for (const side of [-1,1]) {
+    for (let j = 0; j <= 8; j++) {
+      block(bay, j % 4 === 0 ? 0.14 : 0.055, 0.52, 0.09,
+        j % 4 === 0 ? travertine : brass, (j / 8 - 0.5) * (w - 0.28), 0.37, side * (d / 2 - 0.07));
+    }
+    block(bay, 0.13, 0.54, d - 0.3, bronze, side * (w / 2 - 0.12), 0.37, 0);
+  }
+  block(bay, w+0.13, 0.12, d+0.12, brass, 0,0.065,0);
+  const ledge = block(bay, w+0.18, 0.26, d+0.14, ivory, 0,0.76,0);
+  block(bay, w+0.21, 0.047, d+0.17, brass, 0,0.907,0);
+  framingMeshes.push(ledge);
+  return bay;
+});
+
+// The two halves share a serrated boundary in elevation. The upper casting
+// pivots at its last tooth; the copper fracture face appears as the gap opens.
+const crown = new THREE.Group();
+sculpture.add(crown);
+const upper = new THREE.Group();
+crown.add(upper);
+const jointY = 0.98;
+upper.position.set(0.51, jointY, 0);
+function casting(parent, outline, depth, mat) {
+  const shape = new THREE.Shape(outline.map(([x,y]) => new THREE.Vector2(x,y)));
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.016, bevelSegments: 2,
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "docu_drone";
+  return part(parent, geometry, [mat, exposed], 0, 0, -depth / 2);
+}
+const fracture = [[-0.57,0.92],[-0.32,1.03],[-0.16,0.84],[0.03,1.10],[0.19,0.98],[0.34,1.13],[0.51,jointY]];
+block(crown, 1.85, 0.22, 1.62, brass, 0,0.11,0);
+block(crown, 1.59, 0.18, 1.40, ivory, 0,0.31,0);
+casting(crown, [[-0.70,0.40],[0.70,0.40], ...fracture.toReversed()], 0.88, brass);
+const upperOutline = [...fracture,[0.34,1.82],[0.16,2.30],[0,3.10],[-0.16,2.30],[-0.34,1.82]];
+const tip = casting(upper, upperOutline.map(([x,y]) => [x - 0.51, y - jointY]), 0.88, brass);
+framingMeshes.push(tip);
+for (const side of [-1,1]) {
+  block(upper, 0.055, 0.99, 0.038, bronze, -0.51+side*0.14, 1.59-jointY, 0.462);
+}
+const chips = [-0.24,0.04,0.27].map((x,i) => {
+  const chip = part(crown, new THREE.TetrahedronGeometry(0.11+i*0.022), exposed, x,jointY,0.42);
+  return chip;
+});
 
-  // Pre-seeded archival film scratch / fiber descriptors (100% deterministic)
-  const FILM_SCRATCHES = (() => {
-    const rng = createRng(8941);
-    const arr = [];
-    for (let i = 0; i < 9; i++) {
-      arr.push({
-        u: 0.08 + rng() * 0.84,
-        drift: (rng() - 0.5) * 18,
-        freq: 0.4 + rng() * 0.9,
-        alpha: 0.035 + rng() * 0.045,
-        yStart: rng() * 0.25,
-        yLen: 0.45 + rng() * 0.5,
-      });
-    }
-    return arr;
-  })();
-
-  // Warm Archival Dossier Gridlines + Microfiche Scanlines + Subtle 35mm Film Grain Lines
-  function drawArchivalFrame(ctx, W, H, safe, isPortrait, act, t) {
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, "#120E0C");
-    bgGrad.addColorStop(0.48, act === 2 ? "#1E1211" : "#1D1612");
-    bgGrad.addColorStop(1, "#100C0A");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    drawRadialGlow(
-      ctx, W * 0.5, H * 0.42, Math.max(W, H) * 0.58,
-      act === 2 ? PAL.red : PAL.gold,
-      act === 2 ? 0.20 : 0.22
-    );
-
-    const mx0 = safe.left + 4;
-    const mx1 = safe.right - 4;
-    const my0 = isPortrait ? 64 : 58;
-    // Strictly above bottom caption safe zone (852 < 864 on 16:9, 1484 < 1497 on 9:16)
-    const my1 = isPortrait ? 1484 : 852;
-    const mw = mx1 - mx0;
-    const mh = my1 - my0;
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(mx0, my0, mw, mh);
-    ctx.clip();
-
-    // 1. Warm Archival Dossier Ledger Gridlines
-    const step = isPortrait ? 48 : 52;
-    const tintMajor = act === 2 ? "rgba(251, 113, 133, 0.11)" : "rgba(245, 158, 11, 0.115)";
-    const tintMinor = act === 2 ? "rgba(231, 229, 228, 0.042)" : "rgba(245, 158, 11, 0.048)";
-    let gxIdx = 0;
-    for (let x = mx0; x <= mx1; x += step) {
-      ctx.strokeStyle = gxIdx % 3 === 0 ? tintMajor : tintMinor;
-      ctx.lineWidth = gxIdx % 3 === 0 ? 1.15 : 0.75;
-      ctx.beginPath();
-      ctx.moveTo(x + 0.5, my0);
-      ctx.lineTo(x + 0.5, my1);
-      ctx.stroke();
-      gxIdx++;
-    }
-    let gyIdx = 0;
-    for (let y = my0; y <= my1; y += step) {
-      ctx.strokeStyle = gyIdx % 3 === 0 ? tintMajor : tintMinor;
-      ctx.lineWidth = gyIdx % 3 === 0 ? 1.15 : 0.75;
-      ctx.beginPath();
-      ctx.moveTo(mx0, y + 0.5);
-      ctx.lineTo(mx1, y + 0.5);
-      ctx.stroke();
-      gyIdx++;
-    }
-
-    // 2. Optical microfiche registration crosshairs (+)
-    ctx.strokeStyle = act === 2 ? "rgba(251, 113, 133, 0.26)" : "rgba(245, 158, 11, 0.26)";
-    ctx.lineWidth = 1.2;
-    for (let x = mx0 + step * 3; x < mx1 - 40; x += step * 3) {
-      for (let y = my0 + step * 3; y < my1 - 40; y += step * 3) {
-        ctx.beginPath();
-        ctx.moveTo(x - 4, y);
-        ctx.lineTo(x + 4, y);
-        ctx.moveTo(x, y - 4);
-        ctx.lineTo(x, y + 4);
-        ctx.stroke();
-      }
-    }
-
-    // 3. Subtle horizontal microfiche scan-lines & vertical 35mm celluloid grain lines
-    ctx.fillStyle = "rgba(253, 230, 138, 0.016)";
-    for (let sy = my0; sy < my1; sy += 6) {
-      ctx.fillRect(mx0, sy, mw, 1);
-    }
-    FILM_SCRATCHES.forEach((sc, idx) => {
-      const sx = mx0 + sc.u * mw + Math.sin(t * sc.freq + idx) * sc.drift;
-      ctx.strokeStyle = act === 2
-        ? `rgba(254, 202, 202, ${sc.alpha.toFixed(3)})`
-        : `rgba(253, 230, 138, ${sc.alpha.toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(sx, my0 + sc.yStart * mh);
-      ctx.lineTo(sx, my0 + Math.min(1, sc.yStart + sc.yLen) * mh);
-      ctx.stroke();
-    });
-    ctx.restore();
-
-    // 4. Outer brass archival frame + corner L-brackets
-    ctx.save();
-    ctx.strokeStyle = withAlpha(act === 2 ? PAL.redBright : PAL.gold, 0.32);
-    ctx.lineWidth = 1.3;
-    ctx.strokeRect(mx0, my0, mw, mh);
-
-    ctx.strokeStyle = withAlpha(act === 2 ? PAL.redBright : PAL.goldBright, 0.72);
-    ctx.lineWidth = 2.2;
-    const bLen = 24;
-    [
-      [mx0, my0, 1, 1], [mx1, my0, -1, 1],
-      [mx0, my1, 1, -1], [mx1, my1, -1, -1],
-    ].forEach(([bx, by, sx, sy]) => {
-      ctx.beginPath();
-      ctx.moveTo(bx, by + sy * bLen);
-      ctx.lineTo(bx, by);
-      ctx.lineTo(bx + sx * bLen, by);
-      ctx.stroke();
-    });
-    ctx.restore();
-
-    return { x0: mx0 + 20, x1: mx1 - 20, y0: my0 + 16, y1: my1 - 16, w: mw - 40, h: mh - 32 };
+// Project the outer courses and moving tips. Their screen bounds drive the lens
+// shift, keeping the whole mechanism in shot even on a seek or aspect change.
+const corners = framingMeshes.map(mesh => {
+  mesh.geometry.computeBoundingBox();
+  const { min, max } = mesh.geometry.boundingBox;
+  const points = [];
+  for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) {
+    for (const z of [min.z, max.z]) points.push(new THREE.Vector3(x, y, z));
   }
-
-  //Diagonal hatch helper for debt / wipeout fracture zones
-  function fillDiagonalHatch(ctx, x, y, w, h, color, alpha = 0.28, spacing = 11) {
-    if (w <= 2 || h <= 2) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y, w, h);
-    ctx.clip();
-    ctx.strokeStyle = withAlpha(color, alpha);
-    ctx.lineWidth = 1.8;
-    for (let d = -h; d < w + h; d += spacing) {
-      ctx.beginPath();
-      ctx.moveTo(x + d, y + h);
-      ctx.lineTo(x + d + h, y);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Milestone Era Dossier Card (Supports 3-column Landscape & Full-Width Horizontal Portrait)
-  function drawMilestoneCard(ctx, stage, x, y, w, h, {
-    eraTag,
-    title,
-    sub,
-    accent = PAL.goldBright,
-    horizontal = false,
-    alpha = 1,
-  }) {
-    ctx.save();
-    ctx.globalAlpha = clamp(alpha, 0, 1);
-    ctx.fillStyle = PAL.panel;
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = withAlpha(accent, 0.58);
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = accent;
-    if (horizontal) {
-      ctx.fillRect(x, y, 6, h);
-    } else {
-      ctx.fillRect(x, y, w, 4);
-    }
-    ctx.restore();
-
-    if (horizontal) {
-      stage.drawText(eraTag, x + 22, y + 26, {
-        size: 15, weight: 800, family: MONO, color: accent, maxWidth: w * 0.45, alpha,
-      });
-      stage.drawText(title, x + 22, y + 62, {
-        size: 23, weight: 900, family: SERIF, color: PAL.ivory, maxWidth: w * 0.56, alpha,
-      });
-      stage.drawText(sub, x + w - 20, y + h * 0.54, {
-        size: 16.5, weight: 800, family: MONO, color: PAL.goldPale, align: "right", baseline: "middle", maxWidth: w * 0.40, alpha,
-      });
-    } else {
-      stage.drawText(eraTag, x + 18, y + 25, {
-        size: 15, weight: 800, family: MONO, color: accent, maxWidth: w - 36, alpha,
-      });
-      stage.drawText(title, x + 18, y + 59, {
-        size: 23, weight: 900, family: SERIF, color: PAL.ivory, maxWidth: w - 36, alpha,
-      });
-      stage.drawText(sub, x + 18, y + 89, {
-        size: 15.5, weight: 700, family: MONO, color: PAL.parchment, maxWidth: w - 36, alpha,
-      });
+  return { mesh, points };
+});
+const projected = new THREE.Vector3();
+function frameSculpture(t) {
+  const { camera } = world;
+  const portrait = st.isPortrait;
+  const angle = lerp(0.49, 0.26, smoothstep(1, 18, t));
+  const radius = portrait ? 24 : 27;
+  camera.position.set(radius * Math.sin(angle), portrait ? 9 : 10.5, radius * Math.cos(angle));
+  camera.lookAt(0.55, 4.5, 0);
+  camera.clearViewOffset();
+  camera.aspect = st.W / st.H;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  sculpture.updateMatrixWorld(true);
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  for (const { mesh, points } of corners) {
+    for (const point of points) {
+      projected.copy(point).applyMatrix4(mesh.matrixWorld).project(camera);
+      left = Math.min(left, projected.x);
+      right = Math.max(right, projected.x);
+      bottom = Math.min(bottom, projected.y);
+      top = Math.max(top, projected.y);
     }
   }
+  const centerX = portrait ? 0.50 : 0.614;
+  const centerY = portrait ? 0.535 : 0.54;
+  camera.zoom = Math.min(1.44 / (right - left), 1.36 / (top - bottom));
+  const dx = (0.5 - centerX + (left + right) * camera.zoom / 4) * st.W;
+  const dy = (0.5 - centerY - (top + bottom) * camera.zoom / 4) * st.H;
+  camera.setViewOffset(st.W, st.H, dx, dy, st.W, st.H);
+}
 
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-    const frame = drawArchivalFrame(ctx, W, H, safe, isPortrait, act, t);
-
-    // ACT 0: SPINNING GOLDEN ARCHIVAL TIMELINE WHEEL (1996 -> 2000 -> 2008)
-    if (act === 0) {
-      stage.drawChip("CASE FILE NO. 08-941 · 35MM ARCHIVAL DOSSIER", W * 0.5, frame.y0, {
-        align: "center", bg: "rgba(20, 16, 14, 0.92)", border: PAL.gold, color: PAL.goldBright, size: isPortrait ? 18 : 17, family: MONO,
-      });
-
-      const step1 = Easing.easeInOutCubic(clamp((localT - 1.35) / 0.75, 0, 1));
-      const step2 = Easing.easeInOutCubic(clamp((localT - 3.05) / 0.75, 0, 1));
-      const wheelPhase = step1 + step2;
-      const activeIdx = wheelPhase < 0.5 ? 0 : wheelPhase < 1.5 ? 1 : 2;
-      const eras = [
-        { yr: "1996", tag: "DEREGULATION & SILENT EXPANSION", stat: "$14B MARKET CAP", col: PAL.goldBright },
-        { yr: "2000", tag: "FORTUNE'S MOST ADMIRED TITAN", stat: "$340B PEAK EUPHORIA", col: PAL.goldBright },
-        { yr: "2008", tag: "THE MIDNIGHT INSOLVENCY", stat: "32:1 LEVERAGE WIPEOUT", col: PAL.redBright },
-      ];
-
-      const cx = W * 0.5;
-      const cy = frame.y0 + frame.h * (isPortrait ? 0.47 : 0.51);
-      const R = Math.min(frame.w * 0.34, frame.h * (isPortrait ? 0.26 : 0.34));
-      const rot = -wheelPhase * (TAU / 6) + Math.sin(t * 0.8) * 0.02;
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = withAlpha(PAL.gold, 0.72);
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, R, 0, TAU);
-      ctx.stroke();
-      ctx.strokeStyle = withAlpha(PAL.stone, 0.45);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 0.78, 0, TAU);
-      ctx.stroke();
-
-      for (let i = 0; i < 60; i++) {
-        const a = rot + (i / 60) * TAU;
-        const inner = i % 5 === 0 ? R * 0.86 : R * 0.93;
-        ctx.strokeStyle = i % 5 === 0 ? PAL.goldBright : withAlpha(PAL.stone, 0.5);
-        ctx.lineWidth = i % 5 === 0 ? 2.4 : 1.2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
-        ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
-        ctx.stroke();
-      }
-      ctx.fillStyle = eras[activeIdx].col;
-      ctx.beginPath();
-      ctx.moveTo(0, -R - 6);
-      ctx.lineTo(-11, -R - 24);
-      ctx.lineTo(11, -R - 24);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // Side dossier index cards on 16:9 so wings feel archival & purposeful
-      if (!isPortrait) {
-        eras.forEach((er, idx) => {
-          const isCur = idx === activeIdx;
-          const cardX = idx < 2 ? frame.x0 + 8 : frame.x1 - 318;
-          const cardY = idx === 0 ? cy - 118 : idx === 1 ? cy + 24 : cy - 48;
-          ctx.save();
-          ctx.fillStyle = isCur ? "rgba(42, 31, 24, 0.94)" : "rgba(22, 17, 14, 0.78)";
-          ctx.fillRect(cardX, cardY, 310, 82);
-          ctx.strokeStyle = isCur ? er.col : "rgba(168, 162, 158, 0.28)";
-          ctx.lineWidth = isCur ? 2 : 1.2;
-          ctx.strokeRect(cardX, cardY, 310, 82);
-          ctx.restore();
-          stage.drawText(`ARCHIVE // ${er.yr}`, cardX + 16, cardY + 28, {
-            size: 15, weight: 800, family: MONO, color: isCur ? er.col : PAL.stone, maxWidth: 278,
-          });
-          stage.drawText(er.stat, cardX + 16, cardY + 60, {
-            size: 19, weight: 900, family: SERIF, color: isCur ? PAL.ivory : PAL.parchment, maxWidth: 278,
-          });
-        });
-      }
-
-      const cur = eras[activeIdx];
-      stage.drawText(cur.yr, cx, cy + (isPortrait ? 28 : 34), {
-        size: isPortrait ? 90 : 104, weight: 900, family: SERIF, color: activeIdx === 2 ? "#FCA5A5" : PAL.ivory,
-        align: "center", maxWidth: R * 1.4, role: "headline",
-      });
-      stage.drawText(cur.tag, cx, frame.y1 - (isPortrait ? 26 : 14), {
-        size: isPortrait ? 22 : 25, weight: 800, family: MONO, color: cur.col,
-        align: "center", maxWidth: frame.w - 24,
-      });
-    }
-
-    // ACT 1: MONUMENTAL $340B EUPHORIA ASCENT + MILESTONE ERA CARDS + VALUATION BREAKDOWN BARS
-    if (act === 1) {
-      const zoom = lerp(1.0, 1.018, Easing.easeOutCubic(p));
-      stage.useCamera({ zoom, t }, () => {
-        stage.drawText("EXHIBIT A · MARKET EUPHORIA & CONCEALED MULTIPLES", frame.x0, frame.y0 + 18, {
-          size: isPortrait ? 17 : 17.5, weight: 800, family: MONO, color: PAL.goldBright, maxWidth: frame.w,
-        });
-        const capB = Math.round(lerp(47, 340, Easing.easeOutQuart(clamp(localT / 1.65, 0, 1))));
-        stage.drawText(`$${capB}B Peak Valuation`, frame.x0, frame.y0 + (isPortrait ? 78 : 78), {
-          size: isPortrait ? 52 : 58, weight: 900, family: SERIF, color: PAL.goldPale, maxWidth: isPortrait ? frame.w : frame.w * 0.65, role: "headline",
-        });
-
-        if (!isPortrait) {
-          stage.drawChip("WALL ST CONSENSUS: AAA · 118x P/E", frame.x1, frame.y0 + 26, {
-            align: "right", bg: "rgba(245, 158, 11, 0.16)", border: PAL.goldBright, color: PAL.goldPale, size: 17, family: MONO,
-          });
-        }
-
-        // 1. Milestone Era Dossier Cards (2019 IPO HYPE, PEAK LEVERAGE 14x, $340B EUPHORIA TOP)
-        const milestones = [
-          { eraTag: "ERA I · Q2 2019", title: "2019 IPO HYPE", sub: "$47B DEBUT · 12x OVERSUBSCRIBED", accent: PAL.goldBright },
-          { eraTag: "ERA II · Q4 2020", title: "PEAK LEVERAGE 14x", sub: "$98B HIDDEN IN SHELL SPVs", accent: PAL.gold },
-          { eraTag: "ERA III · Q3 2021", title: "LIQUIDITY ILLUSION", sub: "$340B CAP ON 4% REAL CASH", accent: PAL.redBright },
-        ];
-
-        let mainTop = 0;
-        if (!isPortrait) {
-          const cardY = frame.y0 + 102;
-          const cardH = 104;
-          const gap = 20;
-          const cardW = (frame.w - gap * 2) / 3;
-          milestones.forEach((ms, i) => {
-            const a = clamp((localT - i * 0.10) * 3.2, 0.25, 1);
-            drawMilestoneCard(ctx, stage, frame.x0 + i * (cardW + gap), cardY, cardW, cardH, { ...ms, horizontal: false, alpha: a });
-          });
-          mainTop = cardY + cardH + 18;
-        } else {
-          const cardY0 = frame.y0 + 104;
-          const cardH = 88;
-          const gap = 12;
-          milestones.forEach((ms, i) => {
-            const a = clamp((localT - i * 0.10) * 3.2, 0.25, 1);
-            drawMilestoneCard(ctx, stage, frame.x0, cardY0 + i * (cardH + gap), frame.w, cardH, { ...ms, horizontal: true, alpha: a });
-          });
-          mainTop = cardY0 + 3 * cardH + 2 * gap + 18;
-        }
-
-        const mainH = frame.y1 - mainTop;
-        const chartW = isPortrait ? frame.w : Math.round(frame.w * 0.61);
-        const chartH = isPortrait ? Math.round(mainH * 0.51) : mainH;
-
-        // 2. Left / Top Panel: Archival Valuation Mountain + Underlying Equity/Shadow-Debt Bars
-        ctx.save();
-        ctx.fillStyle = PAL.panelDark;
-        ctx.fillRect(frame.x0, mainTop, chartW, chartH);
-        ctx.strokeStyle = withAlpha(PAL.gold, 0.42);
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(frame.x0, mainTop, chartW, chartH);
-        ctx.restore();
-
-        stage.drawText("MARKET CAP ASCENT ($B) & CONCEALED DEBT STRATA", frame.x0 + 18, mainTop + 26, {
-          size: 16, weight: 800, family: MONO, color: PAL.goldBright, maxWidth: chartW - 36,
-        });
-
-        const plotX = frame.x0 + 82;
-        const plotW = chartW - 106;
-        const plotTop = mainTop + 50;
-        const plotBot = mainTop + chartH - 38;
-        const plotH = plotBot - plotTop;
-
-        const yTicks = [
-          { lbl: "$340B", f: 1.0 },
-          { lbl: "$170B", f: 0.5 },
-          { lbl: "$0B", f: 0.0 },
-        ];
-        yTicks.forEach((yt) => {
-          const gy = plotBot - yt.f * plotH;
-          ctx.save();
-          ctx.strokeStyle = "rgba(214, 211, 209, 0.16)";
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(plotX, gy);
-          ctx.lineTo(plotX + plotW, gy);
-          ctx.stroke();
-          ctx.restore();
-          stage.drawText(yt.lbl, plotX - 12, gy, {
-            size: 15, weight: 700, family: MONO, color: PAL.parchment, align: "right", baseline: "middle",
-          });
-        });
-
-        const profile = [
-          { yr: "'16", v: 0.10, debt: 0.03 },
-          { yr: "'17", v: 0.18, debt: 0.06 },
-          { yr: "'18", v: 0.30, debt: 0.11 },
-          { yr: "'19 IPO", v: 0.48, debt: 0.20 },
-          { yr: "'20 14x", v: 0.74, debt: 0.36 },
-          { yr: "'21 TOP", v: 0.96, debt: 0.52 },
-        ];
-        const climbP = Easing.easeOutCubic(clamp(localT / 1.9, 0.25, 1));
-        const slotW = plotW / profile.length;
-
-        // Stepped valuation & shadow-debt bars
-        profile.forEach((pt, idx) => {
-          const barReveal = clamp((climbP * profile.length - idx * 0.7), 0, 1);
-          if (barReveal <= 0.01) return;
-          const bx = plotX + idx * slotW + slotW * 0.16;
-          const bw = slotW * 0.68;
-          const totalBh = pt.v * plotH * barReveal;
-          const debtBh = pt.debt * plotH * barReveal;
-
-          ctx.save();
-          ctx.fillStyle = withAlpha(PAL.gold, 0.26);
-          ctx.fillRect(bx, plotBot - totalBh, bw, totalBh);
-          ctx.strokeStyle = withAlpha(PAL.goldBright, 0.45);
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(bx, plotBot - totalBh, bw, totalBh);
-
-          // Hidden debt underbelly strata in crimson hatch
-          ctx.fillStyle = "rgba(185, 28, 28, 0.34)";
-          ctx.fillRect(bx, plotBot - debtBh, bw, debtBh);
-          fillDiagonalHatch(ctx, bx, plotBot - debtBh, bw, debtBh, PAL.redBright, 0.35, 9);
-          ctx.restore();
-
-          if (!isPortrait || idx % 2 === 1) {
-            stage.drawText(pt.yr, bx + bw * 0.5, plotBot + 22, {
-              size: 14.5, weight: 700, family: MONO, color: idx >= 3 ? PAL.goldPale : PAL.parchment, align: "center", maxWidth: isPortrait ? slotW * 1.8 : slotW - 4,
-            });
-          }
-        });
-
-        // Glowing golden euphoria ridge curve
-        ctx.save();
-        ctx.beginPath();
-        let tipX = plotX, tipY = plotBot;
-        profile.forEach((pt, idx) => {
-          const px = plotX + (idx + 0.5) * slotW;
-          const py = plotBot - pt.v * plotH * climbP;
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-          tipX = px;
-          tipY = py;
-        });
-        ctx.strokeStyle = PAL.goldBright;
-        ctx.lineWidth = 4.5;
-        ctx.stroke();
-        ctx.restore();
-        drawRadialGlow(ctx, tipX, tipY, 64, PAL.goldBright, 0.45);
-
-        // 3. Right / Bottom Panel: Forensic Valuation Breakdown Bars
-        const brkX = isPortrait ? frame.x0 : frame.x0 + chartW + 20;
-        const brkY = isPortrait ? mainTop + chartH + 18 : mainTop;
-        const brkW = isPortrait ? frame.w : frame.w - chartW - 20;
-        const brkH = isPortrait ? mainH - chartH - 18 : mainH;
-
-        ctx.save();
-        ctx.fillStyle = PAL.panel;
-        ctx.fillRect(brkX, brkY, brkW, brkH);
-        ctx.strokeStyle = withAlpha(PAL.goldBright, 0.48);
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(brkX, brkY, brkW, brkH);
-        ctx.restore();
-
-        stage.drawText("FORENSIC VALUATION BREAKDOWN", brkX + 20, brkY + 26, {
-          size: 16, weight: 800, family: MONO, color: PAL.goldBright, maxWidth: brkW - 40,
-        });
-
-        const breakdown = [
-          { name: "REPORTED CAP", val: "$340B", frac: 1.0, col: PAL.goldBright, hatch: false },
-          { name: "PAPER MARKUPS", val: "$218B (64%)", frac: 0.64, col: PAL.gold, hatch: false },
-          { name: "HIDDEN SPV DEBT", val: "$98B (14x)", frac: 0.52, col: PAL.red, hatch: true },
-          { name: "AUDITED CASH", val: "$14B (4.1%)", frac: 0.08, col: "#34D399", hatch: false },
-        ];
-        const rowAreaTop = brkY + 46;
-        const rowStep = (brkH - 54) / breakdown.length;
-
-        breakdown.forEach((bd, idx) => {
-          const ry = rowAreaTop + idx * rowStep;
-          const grow = Easing.easeOutCubic(clamp((localT - 0.15 * idx) / 1.5, 0.2, 1));
-          const innerW = brkW - 40;
-
-          stage.drawText(bd.name, brkX + 20, ry + 18, {
-            size: 16, weight: 800, family: MONO, color: PAL.ivory, maxWidth: innerW * 0.62,
-          });
-          stage.drawText(bd.val, brkX + brkW - 20, ry + 18, {
-            size: 16.5, weight: 900, family: MONO, color: bd.col === PAL.red ? PAL.redBright : bd.col, align: "right", maxWidth: innerW * 0.36,
-          });
-
-          const barY = ry + 28;
-          const barH = Math.min(22, Math.max(14, rowStep - 38));
-          ctx.save();
-          ctx.fillStyle = "rgba(255,255,255,0.07)";
-          ctx.fillRect(brkX + 20, barY, innerW, barH);
-          ctx.fillStyle = bd.col;
-          ctx.fillRect(brkX + 20, barY, Math.max(8, innerW * bd.frac * grow), barH);
-          if (bd.hatch) {
-            fillDiagonalHatch(ctx, brkX + 20, barY, innerW * bd.frac * grow, barH, "#FFFFFF", 0.32, 8);
-          }
-          ctx.restore();
-        });
-      });
-    }
-
-    // ACT 2: CRIMSON COLLAPSE (-94% WIPEOUT) + LIQUIDITY FREEZE MILESTONE CARDS + FRACTURE BREAKDOWN BARS
-    if (act === 2) {
-      const shake = localT < 1.8 ? (1 - localT / 1.8) * 4.5 : 0.8;
-      stage.useCamera({ shake, t }, () => {
-        stage.drawText("EXHIBIT B · MARGIN CONTAGION & INSOLVENCY CASCADE", frame.x0, frame.y0 + 18, {
-          size: isPortrait ? 17 : 17.5, weight: 800, family: MONO, color: PAL.redBright, maxWidth: frame.w,
-        });
-        const dropPct = Math.round(lerp(38, 94, Easing.easeOutQuart(clamp(localT / 1.5, 0, 1))));
-        stage.drawText(`-${dropPct}% Wipeout (-$320B)`, frame.x0, frame.y0 + (isPortrait ? 78 : 78), {
-          size: isPortrait ? 50 : 58, weight: 900, family: SERIF, color: PAL.red, maxWidth: isPortrait ? frame.w : frame.w * 0.65, role: "headline",
-        });
-
-        if (!isPortrait) {
-          stage.drawChip("CREDIT RATING: D (DEFAULT) · TRADING HALTED", frame.x1, frame.y0 + 26, {
-            align: "right", bg: "rgba(127, 29, 29, 0.55)", border: PAL.redBright, color: PAL.redPale, size: 17, family: MONO,
-          });
-        }
-
-        // 1. Crisis Milestone Era Cards (PEAK LEVERAGE 14x -> 32x, LIQUIDITY FREEZE, EQUITY VAPORIZED)
-        const crisisCards = [
-          { eraTag: "TRIGGER I · RESTATEMENT", title: "PEAK LEVERAGE 14x→32x", sub: "HIDDEN SPV RECOURSE TRIGGERED", accent: PAL.goldBright },
-          { eraTag: "TRIGGER II · CONTAGION", title: "LIQUIDITY FREEZE", sub: "$18B BANK CREDIT PULLED IN 48H", accent: PAL.red },
-          { eraTag: "TRIGGER III · COLLAPSE", title: "$90.50 → $0.67 CRASH", sub: "$320B EQUITY VAPORIZED", accent: PAL.redBright },
-        ];
-
-        let mainTop = 0;
-        if (!isPortrait) {
-          const cardY = frame.y0 + 102;
-          const cardH = 104;
-          const gap = 20;
-          const cardW = (frame.w - gap * 2) / 3;
-          crisisCards.forEach((ms, i) => {
-            const a = clamp((localT - i * 0.08) * 3.5, 0.3, 1);
-            drawMilestoneCard(ctx, stage, frame.x0 + i * (cardW + gap), cardY, cardW, cardH, { ...ms, horizontal: false, alpha: a });
-          });
-          mainTop = cardY + cardH + 18;
-        } else {
-          const cardY0 = frame.y0 + 104;
-          const cardH = 88;
-          const gap = 12;
-          crisisCards.forEach((ms, i) => {
-            const a = clamp((localT - i * 0.08) * 3.5, 0.3, 1);
-            drawMilestoneCard(ctx, stage, frame.x0, cardY0 + i * (cardH + gap), frame.w, cardH, { ...ms, horizontal: true, alpha: a });
-          });
-          mainTop = cardY0 + 3 * cardH + 2 * gap + 18;
-        }
-
-        const mainH = frame.y1 - mainTop;
-        const cliffW = isPortrait ? frame.w : Math.round(frame.w * 0.56);
-        const cliffH = isPortrait ? Math.round(mainH * 0.49) : mainH;
-
-        // 2. Left / Top Panel: Fractured Golden Peak Plunging into Crimson Freefall + Sell Volume Bars
-        ctx.save();
-        ctx.fillStyle = PAL.panelDark;
-        ctx.fillRect(frame.x0, mainTop, cliffW, cliffH);
-        ctx.strokeStyle = withAlpha(PAL.redBright, 0.48);
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(frame.x0, mainTop, cliffW, cliffH);
-        ctx.restore();
-
-        stage.drawText("SHARE PRICE CLIFF ($90.50 → $0.67) & LIQUIDATION VOLUME", frame.x0 + 18, mainTop + 26, {
-          size: 16, weight: 800, family: MONO, color: PAL.redPale, maxWidth: cliffW - 36,
-        });
-
-        const px0 = frame.x0 + 74;
-        const pw = cliffW - 96;
-        const pyTop = mainTop + 50;
-        const pyBot = mainTop + cliffH - 34;
-        const ph = pyBot - pyTop;
-
-        [
-          { lbl: "$90", f: 0.92 },
-          { lbl: "$45", f: 0.46 },
-          { lbl: "$0", f: 0.0 },
-        ].forEach((tk) => {
-          const gy = pyBot - tk.f * ph;
-          ctx.save();
-          ctx.strokeStyle = "rgba(214, 211, 209, 0.14)";
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(px0, gy);
-          ctx.lineTo(px0 + pw, gy);
-          ctx.stroke();
-          ctx.restore();
-          stage.drawText(tk.lbl, px0 - 12, gy, {
-            size: 15, weight: 700, family: MONO, color: PAL.parchment, align: "right", baseline: "middle",
-          });
-        });
-
-        const summitX = px0 + pw * 0.36;
-        const summitY = pyBot - ph * 0.90;
-        const crashP = Easing.easeOutCubic(clamp(localT / 1.8, 0.22, 1));
-
-        // Pre-crash golden plateau
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(px0, pyBot);
-        ctx.lineTo(px0, pyBot - ph * 0.62);
-        ctx.lineTo(px0 + pw * 0.18, pyBot - ph * 0.78);
-        ctx.lineTo(summitX, summitY);
-        ctx.lineTo(summitX, pyBot);
-        ctx.closePath();
-        ctx.fillStyle = withAlpha(PAL.gold, 0.24);
-        ctx.fill();
-        ctx.strokeStyle = PAL.goldBright;
-        ctx.lineWidth = 3.2;
-        ctx.stroke();
-
-        // Fault-line vertical breach marker
-        ctx.strokeStyle = PAL.redBright;
-        ctx.setLineDash([6, 4]);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(summitX, pyTop);
-        ctx.lineTo(summitX, pyBot);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Crimson panic volume spikes along bottom
-        const volSpikes = [0.22, 0.48, 0.84, 0.65, 0.95, 0.76, 1.0, 0.88];
-        const remW = px0 + pw - summitX;
-        const vSlot = remW / volSpikes.length;
-        volSpikes.forEach((vs, vi) => {
-          if (vi / volSpikes.length > crashP) return;
-          const vh = vs * ph * 0.34;
-          ctx.fillStyle = "rgba(239, 68, 68, 0.34)";
-          ctx.fillRect(summitX + vi * vSlot + 3, pyBot - vh, Math.max(4, vSlot - 6), vh);
-        });
-
-        // Jagged crimson crash trajectory + fracture area fill
-        const cliffPts = [
-          [0.0, 0.90], [0.18, 0.56], [0.32, 0.63], [0.52, 0.28], [0.70, 0.33], [0.86, 0.08], [1.0, 0.02],
-        ];
-        ctx.beginPath();
-        let lastX = summitX, lastY = summitY;
-        cliffPts.forEach(([u, hf], idx) => {
-          if (u > crashP + 0.12) return;
-          const cu = Math.min(u, crashP);
-          lastX = summitX + cu * remW;
-          lastY = pyBot - hf * ph;
-          if (idx === 0) ctx.moveTo(lastX, lastY);
-          else ctx.lineTo(lastX, lastY);
-        });
-        ctx.strokeStyle = PAL.red;
-        ctx.lineWidth = 5.2;
-        ctx.stroke();
-        ctx.restore();
-        drawRadialGlow(ctx, lastX, lastY, 58, PAL.red, 0.52);
-
-        // 3. Right / Bottom Panel: Fracture & Creditor Wipeout Breakdown Bars
-        const fxX = isPortrait ? frame.x0 : frame.x0 + cliffW + 20;
-        const fxY = isPortrait ? mainTop + cliffH + 18 : mainTop;
-        const fxW = isPortrait ? frame.w : frame.w - cliffW - 20;
-        const fxH = isPortrait ? mainH - cliffH - 18 : mainH;
-
-        ctx.save();
-        ctx.fillStyle = PAL.panel;
-        ctx.fillRect(fxX, fxY, fxW, fxH);
-        ctx.strokeStyle = withAlpha(PAL.redBright, 0.52);
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(fxX, fxY, fxW, fxH);
-        ctx.restore();
-
-        stage.drawText("FRACTURE & CREDITOR WIPEOUT BREAKDOWN", fxX + 20, fxY + 26, {
-          size: 16, weight: 800, family: MONO, color: PAL.redPale, maxWidth: fxW - 40,
-        });
-
-        const fractures = [
-          { name: "EQUITY VALUE", stat: "-94.2% WIPEOUT", keep: 0.058, col: PAL.redBright },
-          { name: "SENIOR BONDS", stat: "19¢ ON $1 RECOVERED", keep: 0.19, col: PAL.goldBright },
-          { name: "PENSION FUNDS", stat: "-$2.1B IMPAIRED", keep: 0.11, col: PAL.red },
-          { name: "CASH LIQUIDITY", stat: "0.8% · FROZEN", keep: 0.03, col: PAL.redBright },
-        ];
-        const fTop = fxY + 46;
-        const fStep = (fxH - 54) / fractures.length;
-
-        fractures.forEach((fr, idx) => {
-          const ry = fTop + idx * fStep;
-          const innerW = fxW - 40;
-          const shrink = Easing.easeOutCubic(clamp((localT - idx * 0.12) / 1.5, 0.25, 1));
-          const curKeep = lerp(0.75, fr.keep, shrink);
-
-          stage.drawText(fr.name, fxX + 20, ry + 18, {
-            size: 16, weight: 800, family: MONO, color: PAL.ivory, maxWidth: innerW * 0.48,
-          });
-          stage.drawText(fr.stat, fxX + fxW - 20, ry + 18, {
-            size: 16, weight: 900, family: MONO, color: fr.col, align: "right", maxWidth: innerW * 0.50,
-          });
-
-          const barY = ry + 28;
-          const barH = Math.min(22, Math.max(14, fStep - 38));
-          const keepW = Math.max(8, innerW * curKeep);
-
-          ctx.save();
-          // Fractured vaporized zone (crimson hatch + dashed gold pre-crash outline)
-          ctx.fillStyle = "rgba(127, 29, 29, 0.26)";
-          ctx.fillRect(fxX + 20, barY, innerW, barH);
-          fillDiagonalHatch(ctx, fxX + 20 + keepW, barY, innerW - keepW, barH, PAL.redBright, 0.38, 9);
-          ctx.strokeStyle = withAlpha(PAL.gold, 0.42);
-          ctx.setLineDash([5, 4]);
-          ctx.strokeRect(fxX + 20, barY, innerW, barH);
-          ctx.setLineDash([]);
-
-          // Remaining survivor sliver
-          ctx.fillStyle = fr.col;
-          ctx.fillRect(fxX + 20, barY, keepW, barH);
-          ctx.restore();
-        });
-      });
-    }
-
-    // ACT 3: FORENSIC DOCUMENTARY LESSON CARD
-    if (act === 3) {
-      stage.drawChip("FORENSIC POST-MORTEM · EXHIBIT D-11", W * 0.5, frame.y0, {
-        align: "center", bg: "rgba(20, 16, 14, 0.94)", border: PAL.gold, color: PAL.goldPale, size: isPortrait ? 18 : 17, family: MONO,
-      });
-      stage.drawText("Hidden Leverage Kills Giants.", W * 0.5, frame.y0 + (isPortrait ? 94 : 92), {
-        size: isPortrait ? 52 : 62, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: frame.w - 20, role: "headline",
-      });
-
-      const findings = [
-        { v: "$340B", k: "EQUITY VALUE VAPORIZED", c: PAL.goldBright },
-        { v: "32 : 1", k: "CONCEALED DEBT LEVERAGE", c: PAL.redBright },
-        { v: "74 Days", k: "EUPHORIA PEAK TO ZERO", c: PAL.ivory },
-      ];
-      const boxTop = frame.y0 + (isPortrait ? 148 : 138);
-      const boxH = frame.y1 - boxTop - (isPortrait ? 86 : 36);
-
-      findings.forEach((fd, i) => {
-        const a = stagger(localT, i, 0.10, 0.14, 0.45);
-        const cw = isPortrait ? frame.w : (frame.w - 36) / 3;
-        const ch = isPortrait ? (boxH - 32) / 3 : boxH;
-        const cx = isPortrait ? frame.x0 : frame.x0 + i * (cw + 18);
-        const cy = isPortrait ? boxTop + i * (ch + 16) : boxTop;
-
-        ctx.save();
-        ctx.globalAlpha = a;
-        ctx.fillStyle = PAL.panel;
-        ctx.fillRect(cx, cy, cw, ch);
-        ctx.strokeStyle = withAlpha(fd.c, 0.58);
-        ctx.lineWidth = 2;
-        ctx.strokeRect(cx, cy, cw, ch);
-        ctx.fillStyle = fd.c;
-        ctx.fillRect(cx, cy, isPortrait ? 8 : cw, isPortrait ? ch : 6);
-        ctx.restore();
-
-        stage.drawText(fd.v, cx + cw * 0.5, cy + ch * (isPortrait ? 0.48 : 0.46), {
-          size: isPortrait ? 54 : 66, weight: 900, family: SERIF, color: fd.c, align: "center", maxWidth: cw - 36, alpha: a,
-        });
-        stage.drawText(fd.k, cx + cw * 0.5, cy + ch * (isPortrait ? 0.80 : 0.72), {
-          size: isPortrait ? 19 : 20, weight: 800, family: MONO, color: PAL.ivory, align: "center", maxWidth: cw - 36, alpha: a,
-        });
-      });
-
-      drawStamp(ctx, stage, isPortrait ? W * 0.5 : frame.x1 - 185, frame.y1 - (isPortrait ? 34 : 50), "CHAPTER 11", clamp((localT - 1.4) / 0.5, 0, 1), {
-        color: PAL.red, angle: -0.1, size: isPortrait ? 34 : 36,
-      });
-    }
-
-    drawCinemaAtmosphere(stage, t, {
-      vignette: 0.48,
-      sprockets: true,
-      letterbox: isPortrait ? 0 : 0.04,
-      lightLeak: 0.45,
-      grain: 0.42,
-    });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
-      y: isPortrait ? H - 255 : H - 104,
-    });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: act === 2 ? "#FCA5A5" : "#FDE68A", window: 0.22 });
+st.start(t => {
+  let height = 0.70;
+  const stretch = smoothstep(6.5, 13.8, t);
+  courses.forEach((bay, i) => {
+    const start = (i - 2) * 1.24 + 0.25;
+    const seated = smoothstep(start, start + 1.05, t);
+    bay.visible = seated > 0;
+    bay.scale.y = Math.max(0.0001, seated);
+    bay.position.set(-1.05 + i * 0.20 + stretch * Math.max(0, i - 2) * 0.43,
+      height, 0.10 * Math.sin(i * 0.85));
+    height += 0.932 * seated;
   });
+  crown.position.set(courses[7].position.x + 0.35, height, courses[7].position.z);
+  const crowned = smoothstep(9.8, 12.0, t);
+  crown.visible = crowned > 0;
+  crown.scale.setScalar(Math.max(0.0001, crowned));
+  const crack = smoothstep(15.1, 15.52, t);
+  const tilt = smoothstep(15.36, 16.88, t);
+  const settling = 0.09 * Math.sin((t-16.88)*9) * Math.exp(-3*Math.max(0,t-16.88));
+  upper.rotation.z = -0.09 * crack - 0.98 * tilt + (t > 16.88 ? settling : 0);
+  upper.position.x = 0.51 + 0.16 * crack;
+  upper.position.y = jointY - 0.11 * tilt;
+  chips.forEach((chip,i) => {
+    const fall = smoothstep(15.32 + i*0.09, 16.0+i*0.12, t);
+    chip.visible = fall > 0 && fall < 1;
+    chip.position.set(-0.24+i*0.25+fall*(0.35+i*0.16), jointY-1.3*fall*fall, 0.42+0.52*fall);
+    chip.rotation.z = i + fall*5;
+  });
+  frameSculpture(t);
+  world.renderToStage(st);
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left + 8, y: st.safe.top + 8,
+    size: st.isPortrait ? 88 : 86, subSize: st.isPortrait ? 34 : 30,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.96 : 0.50),
+    serif: true, color: "#14161C", subColor: "#263344", alpha: 1,
+  });
+  drawPhysicalCaption(st, captionText, world.preset);
+});
 </script>
 </body>
 </html>

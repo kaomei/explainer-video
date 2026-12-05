@@ -9,11 +9,11 @@
   "taglineEn": "A radar return drops away while two channels on the flight recorder keep writing.",
   "taglineZh": "雷达回波消失后，飞行记录器的两个通道仍在写入数据。",
   "palette": [
-    "#051611",
-    "#64F5AC",
-    "#FFBB56",
-    "#E4F7E7",
-    "#548777"
+    "#0F1117",
+    "#1B1F2A",
+    "#EA580C",
+    "#38BDF8",
+    "#F8FAFC"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Polar sweep afterglow",
-    "Interpolated aircraft track",
-    "Dual telemetry plot",
-    "Time-locked recorder replay"
+    "Enamelled steel recorder with reflective bands",
+    "Faceted terrain maquette",
+    "Emissive flight-path reconstruction",
+    "PCF soft hangar shadows"
   ]
 }

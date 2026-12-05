@@ -9,11 +9,11 @@
   "taglineEn": "Follow one pool through three mixer branches to a marina invoice.",
   "taglineZh": "沿资金池的三条混币分支追查一张码头发票。",
   "palette": [
-    "#031317",
-    "#32F5C8",
-    "#F7AD55",
-    "#E5FFF7",
-    "#417B80"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#DC2626",
+    "#D4AF37",
+    "#18181B"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Isometric vault",
-    "Split-and-merge packet routing",
-    "Yacht hull section",
-    "Ink seal impression"
+    "Three.js Physical World",
+    "Lathed collection funnel",
+    "Transmissive glass conduits",
+    "Time-of-flight coin routing"
   ]
 }

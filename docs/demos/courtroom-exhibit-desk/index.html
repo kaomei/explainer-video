@@ -1,487 +1,205 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nine minutes early · Spotlight Courtroom Exhibit</title>
+  <meta charset="UTF-8" />
+  <title>Nine minutes early · explainer-video</title>
 </head>
 <body>
 <script type="module">
 import { ExplainerStage } from "../../runtime/stage.js";
-import { TAU, clamp, lerp, Easing, createRng, noise2D, withAlpha } from "../../runtime/motion.js";
-import { resolveScene, drawCutTransition, drawStyledCaptions } from "../../runtime/cinema.js";
-import {
-  computeBeatCamera,
-  drawSpotlightBackdrop,
-  drawBokehDust,
-  drawLiquidGlassCard,
-  drawEnergyConduit,
-  drawImpactFlash,
-} from "../../runtime/cinema-fx.js";
+import { TAU, smoothstep, createRng } from "../../runtime/motion.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "../../runtime/physical-world.js";
 
-// The beat camera uses sine easing on runtime versions that predate its motion export.
-Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
-
-const ID = "courtroom-exhibit-desk";
-const DURATION = 20;
-const SEED = 1566;
-const [ink, accent, signal, paper, muted] = ["#201611","#FFD291","#AD3A2C","#F9EACF","#987A5C"];
-const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const DISPLAY = 'Georgia, serif';
-const CUTS = [3.3,6.65,10,13.35,16.7];
-const TITLES = [
-  "Three exhibits",
-  "The signed order",
-  "The transfer",
-  "Under oath",
-  "Nine minutes",
-  "The finding",
+const acts = [
+  ["Exhibit one", "The evidence table", "The clerk lays the signed order beside the transfer record.", "paper_flip"],
+  ["09:10", "The signed order", "The signature fixes the order at ten past nine.", "paper_flip"],
+  ["09:01", "The transfer record", "The wire had already cleared at one minute past nine.", "shutter"],
+  ["Nine minutes", "The finding", "The transfer preceded the order by nine minutes.", "stamp"],
 ];
-const SCENES = TITLES.map((title, i) => ({
-  title,
-  start: i === 0 ? 0 : CUTS[i - 1],
-  end: CUTS[i] ?? DURATION,
-}));
-const CAPTIONS = [
-  { start: 0.2, end: 3.15, text: "The court opened three exhibits." },
-  { start: 3.55, end: 6.5, text: "The order was signed at nine ten." },
-  { start: 7.15, end: 13.65, text: "The wire cleared nine minutes earlier." },
-  { start: 14.1, end: 19.8, text: "The records settled the sequence." },
-];
-const EVENTS = [
-  { t: 0, sfx: "sub_hit" },
-  { t: 3.3, sfx: "whoosh" },
-  { t: 6.65, sfx: "shutter" },
-  { t: 8.1, sfx: "pop" },
-  { t: 10, sfx: "ping" },
-  { t: 13.35, sfx: "riser" },
-  { t: 17.32, sfx: "impact" },
-  { t: 18.7, sfx: "chime" },
-];
-
-const stage = new ExplainerStage({
-  id: ID,
-  title: "Nine minutes early",
-  duration: DURATION,
-  fps: 30,
-  bg: ink,
-  chapters: SCENES,
-  captions: CAPTIONS,
-  events: EVENTS,
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = acts.map((act, i) => ({ text: act[2], start: i * 5, end: (i + 1) * 5 }));
+const st = new ExplainerStage({
+  id: "courtroom-exhibit-desk", title: "Nine minutes early", duration: 20, fps: 30,
+  bg: "#F2EFE9", chapters, captions,
+  events: acts.map((act, i) => ({ t: i * 5, sfx: act[3] })),
 });
-stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-stage.meta.bgm = "docu_drone";
+st.meta.bgm = "docu_drone";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 6 });
+const { scene, camera } = world;
 
-const ctx = stage.ctx;
-const rand = createRng(SEED);
+function part(geometry, material, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
 
-function path(points, color, width = 2, closed = false) {
-  ctx.beginPath();
-  for (const [i, [x, y]] of points.entries()) {
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
+const rng = createRng("quarter-sawn-oak");
+function wood(base, streak, repeat) {
+  const c = document.createElement("canvas");
+  c.width=512; c.height=256;
+  const g=c.getContext("2d");
+  g.fillStyle=base; g.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<760;i++){
+    const y=rng()*260-2, bend=rng()*2.5, start=rng()*512-128;
+    g.globalAlpha=0.07+rng()*0.20;
+    g.strokeStyle=streak;
+    g.lineWidth=0.35+rng()*1.3;
+    g.beginPath(); g.moveTo(start,y);
+    g.bezierCurveTo(start+70,y+bend,start+130,y-bend,start+192+rng()*120,y);
+    g.stroke();
   }
-  if (closed) {
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-  } else {
-    ctx.lineWidth = width;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-  }
+  const map=new THREE.CanvasTexture(c);
+  map.wrapS=map.wrapT=THREE.RepeatWrapping;
+  map.repeat.set(repeat,1); map.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({map,roughness:0.43,bumpMap:map,bumpScale:0.012});
+}
+const oak=wood("#BD8D59","#583A27",2);
+const walnut=wood("#593222","#23150E",1);
+const brass=PhysicalMaterials.brushedMetal("#B3904E");
+const manila=PhysicalMaterials.paper("#D7AF76");
+const buff=PhysicalMaterials.paper("#BE9461");
+const paper=PhysicalMaterials.paper("#FBF5E8");
+const amber=PhysicalMaterials.paper("#F4BE32");
+function block(w,h,d,material,x,y,z,parent=scene) {
+  return part(new THREE.BoxGeometry(w,h,d),material,x,y,z,parent);
+}
+function turned(profile,mat,x,y,z,parent=scene) {
+  return part(new THREE.LatheGeometry(profile.map(([r,h])=>new THREE.Vector2(r,h)),64),mat,x,y,z,parent);
+}
+const top=1.63;
+block(6.28,0.25,3.30,oak,0,top-0.125,0);
+block(5.68,0.23,2.76,walnut,0,top-0.35,0);
+for(const x of [-2.62,2.62]) for(const z of [-1.22,1.22]) {
+  block(0.23,1.23,0.23,walnut,x,0.615,z);
+  block(0.24,0.084,0.24,brass,x,0.06,z);
 }
 
-function disc(x, y, r, fill) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fillStyle = fill;
-  ctx.fill();
+// Printed surfaces belong to the paper and rotate with it.
+function printFace(w,h,base,draw) {
+  const c=document.createElement("canvas");
+  c.width=768; c.height=Math.round(c.width*h/w);
+  const g=c.getContext("2d");
+  g.fillStyle=base; g.fillRect(0,0,c.width,c.height);
+  draw(g,c.width,c.height);
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace;
+  const mat=PhysicalMaterials.paper("#FFFFFF");
+  mat.map=tex;
+  return mat;
 }
-
-function ring(x, y, r, color, width = 1, start = 0, end = TAU) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, start, end);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.stroke();
-}
-
-function panel(x, y, w, h, t, hue = accent) {
-  drawLiquidGlassCard(ctx, x, y, w, h, {
-    sheenTime: t,
-    glow: true,
-    accent: hue,
-    tintTop: withAlpha(ink, 0.96),
-    tintBottom: withAlpha(ink, 0.88),
-    radius: 8,
-    shadowBlur: 14,
-  });
-}
-
-function type(value, x, y, size, opts = {}) {
-  return stage.drawText(value, x, y, {
-    size,
-    weight: 700,
-    family: MONO,
-    baseline: "middle",
-    align: "center",
-    color: paper,
-    maxWidth: 810,
-    ...opts,
-  });
-}
-
-function conduit(points, t, color = accent, progress = 1, width = 2) {
-  drawEnergyConduit(ctx, points, t, {
-    color,
-    progress,
-    pulses: 2,
-    speed: 0.41,
-    width,
-    alpha: 0.88,
-  });
-}
-
-const manila = "#DEBE87";
-const graphite = "#392D22";
-const paperGrain = Array.from({length:116},()=>({
-  x: rand(),
-  y: rand(),
-  length: rand()*4+1,
-  density: rand()*0.11+0.025,
-}));
-
-function cardstock(x,y,w,h,tab,tone) {
-  const tabX = x+19+tab*(w-103)*0.46;
-  const edge = [
-    [x,y],[tabX,y],[tabX+8,y-12],[tabX+70,y-12],[tabX+80,y],
-    [x+w,y],[x+w,y+h],[x,y+h],
-  ];
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.46)";
-  ctx.shadowBlur = 9;
-  ctx.shadowOffsetY = 6;
-  path(edge,tone,1,true);
-  ctx.restore();
-  path([...edge,edge[0]],"#876D49",1);
-  for(const grain of paperGrain) {
-    const xx = x+grain.x*(w-6);
-    const yy = y+grain.y*h;
-    path([[xx,yy],[xx+grain.length,yy+0.4]],withAlpha(graphite,grain.density),0.8);
-  }
-  path([[x+7,y+h-5],[x+w-7,y+h-5]],withAlpha(graphite,0.24),1);
-}
-
-function poolOfLight(t) {
-  // The beam and its hotspot share the moving shade position.
-  const x = Math.sin(t*0.91)*177;
-  const y = -152;
-  const landing = x*0.81+56;
-  const wash = ctx.createRadialGradient(landing,70,7,landing,70,260);
-  const filament = 0.18 + 0.016*noise2D(t*7.5,1,SEED);
-  wash.addColorStop(0,withAlpha(accent,filament));
-  wash.addColorStop(0.65,withAlpha(accent,0.055));
-  wash.addColorStop(1,withAlpha(accent,0));
-  ctx.fillStyle = wash;
-  ctx.fillRect(-450,-170,900,350);
-  const ray = ctx.createLinearGradient(x,y,landing,133);
-  ray.addColorStop(0,withAlpha(accent,0.21));
-  ray.addColorStop(1,withAlpha(accent,0));
-  path([[x-20,y],[x+20,y],[landing+206,147],[landing-206,147]],ray,1,true);
-  path([[-380,-173],[-285,-158],[x-8,-177],[x,-162]],muted,4);
-  disc(-285,-158,6,accent);
-  path([[x-16,-168],[x+7,-170],[x+26,-152],[x-27,-151]],"#53402F",1,true);
-  path([[x-26,-151],[x+26,-152]],accent,3);
-}
-
-// In the vertical cut, move the subject and its readout to separate optical centres.
-function portraitPlane(x, y, destY, scale = 1) {
-  if (!stage.isPortrait) return;
-  ctx.translate(0, destY);
-  ctx.scale(scale, scale);
-  ctx.translate(-x, -y);
-}
-
-function folders(t,p) {
-  const offsets = [-225,0,225];
-  for (let i=0;i<3;i++) {
-    const x = stage.isPortrait ? (i-1)*84 : offsets[i];
-    const lift = i===1 ? -17 : 8;
-    const fileY = stage.isPortrait ? -309+i*169 : -83+lift;
-    ctx.save();
-    ctx.translate(x,fileY);
-    ctx.rotate((i-1)*(stage.isPortrait ? 0.17 : 0.065));
-    if (stage.isPortrait) ctx.scale(1.28,1.28);
-    cardstock(-102,0,204,191,i,["#CFAC74","#E1C48E","#C9AB79"][i]);
-    const slip = i===1 ? 15*Math.sin(p*Math.PI) : 0;
-    ctx.fillStyle = paper;
-    ctx.fillRect(-81,23-slip,162,92);
-    for(let row=0;row<4;row++) {
-      path([[-67,36+row*13-slip],[50-row*9,36+row*13-slip]],withAlpha(graphite,0.39),1.5);
+function documentFace(label,time) {
+  return printFace(2.1,1.28,"#F7F1E5",(g,w,h)=>{
+    g.fillStyle="#272524"; g.font="bold 64px Georgia"; g.fillText(label,45,96);
+    g.fillRect(45,119,w-90,3);
+    g.font="88px Georgia"; g.fillText(time,45,235);
+    g.strokeStyle="#A7927F"; g.lineWidth=2;
+    for(let i=0;i<3;i++){
+      g.beginPath();g.moveTo(45,280+i*35);g.lineTo(w-75-i*18,280+i*35);g.stroke();
     }
-    path([[-102,60],[-62,76],[102,61],[102,189],[-102,189]],manila,1,true);
-    // Stagger the printed file letters so they remain legible across the open fan.
-    const letterY = stage.isPortrait ? 73 : [32,105,152][i];
-    type(["A","B","C"][i],-58,letterY,34,{family:DISPLAY,color:graphite});
-    // The corresponding edge marks can be counted when a folder is only partly exposed.
-    for(let mark=0; mark<=i; mark++) {
-      ctx.fillStyle = signal;
-      ctx.fillRect(9+mark*15,103,8,43);
-    }
-    ctx.restore();
-  }
-  poolOfLight(t);
-  type("EXHIBIT INVENTORY",0,stage.isPortrait ? 351 : 155,24,{color:accent});
-}
-
-function signature(x,y,p) {
-  const points = [];
-  for(let i=0;i<=90;i++) {
-    const u = i/90;
-    if(u>p) break;
-    const h = 20*(1-u)+2;
-    points.push([x+u*122+4*Math.sin(u*45),y-Math.sin(u*35)*h-5*Math.sin(u*11)]);
-  }
-  if(points.length>1) path(points,graphite,2);
-}
-
-function order(t,p) {
-  cardstock(-286,-111,572,237,0,manila);
-  ctx.fillStyle = paper;
-  ctx.fillRect(-260,-94,520,194);
-  type("EXHIBIT A   /   RELEASE ORDER",0,-61,22,{color:graphite});
-  type("Signed at 09:10",0,9,49,{color:graphite,family:DISPLAY});
-  path([[-208,76],[-23,76]],muted,1);
-  signature(-190,70,clamp(p*1.75));
-  const hole = [[185,52],[205,52],[205,78],[185,78],[185,52]];
-  path(hole,signal,1.8);
-  path([[188,66],[193,72],[203,56]],signal,2);
-  poolOfLight(t);
-}
-
-function ledger(t,p) {
-  cardstock(-332,-115,664,252,1,manila);
-  ctx.fillStyle = paper;
-  ctx.fillRect(-315,-97,630,215);
-  type("EXHIBIT B   /   BANK LEDGER",0,-68,23,{color:graphite});
-  for(let i=0;i<4;i++) {
-    path([[-294,-36+i*44],[294,-36+i*44]],withAlpha(graphite,0.33),1);
-  }
-  path([[-97,-36],[-97,95]],withAlpha(graphite,0.35),1);
-  type("09:01     WIRE CLEARED",0,1,34,{color:graphite,maxWidth:555});
-  const pressure = clamp((p-0.23)*7);
-  if(pressure>0) {
-    ctx.save();
-    ctx.translate(141,75-13*(1-pressure));
-    ctx.rotate(-0.07);
-    ctx.strokeStyle = withAlpha(signal,pressure);
-    ctx.lineWidth = 3;
-    ctx.strokeRect(-114,-27,228,54);
-    type("POSTED",0,1,32,{color:signal,alpha:pressure});
-    ctx.restore();
-  }
-  poolOfLight(t);
-}
-
-function sworn(t,p) {
-  panel(-343,-124,686,251,t,accent);
-  cardstock(-316,-100,632,211,2,paper);
-  type("EXHIBIT C   /   SWORN ACCOUNT",0,-65,23,{color:graphite});
-  type("“I saw the order signed.”",0,4,45,{color:graphite,family:DISPLAY,maxWidth:570});
-  type("09:10    •    CLERK PRESENT",0,78,22,{color:signal});
-  const tab = 256+3*Math.sin(t);
-  path([[tab,-110],[tab,-79],[tab+6,-71],[tab+13,-77],[tab+13,-114]],muted,3);
-  poolOfLight(t);
-}
-
-function interval(t,p) {
-  const y = 16;
-  const end = 324;
-  const start = -324;
-  for(let i=0;i<10;i++) {
-    const x = lerp(start,end,i/9);
-    path([[x,y-12],[x,y+12]],muted,2);
-    if(i===0 || i===9) ring(x,y,16,accent,2);
-  }
-  conduit([[start,y],[end,y]],t,accent,clamp(p*1.55),4);
-  type("09:01    /    09:10",0,-77,49,{family:DISPLAY,color:paper});
-  type("WIRE CLEARS             ORDER SIGNED",0,93,23,{color:accent});
-}
-
-function gavel(t,p,local) {
-  const hit = 0.62;
-  const fall = clamp(local/hit);
-  const rebound = Math.max(0,local-hit);
-  const angle = lerp(-0.83,0.14,fall*fall)-0.17*Math.exp(-rebound*8)*Math.abs(Math.sin(rebound*23));
-  ctx.save();
-  portraitPlane(-185,45,-115,1.63);
-  ctx.translate(-239,106);
-  const wood = ctx.createLinearGradient(0,-10,0,28);
-  wood.addColorStop(0,"#946444");
-  wood.addColorStop(0.23,"#573421");
-  wood.addColorStop(1,"#302017");
-  ctx.fillStyle = wood;
-  ctx.beginPath();
-  ctx.ellipse(59,11,98,23,0,0,TAU);
-  ctx.fill();
-  ctx.translate(-88,-60);
-  ctx.rotate(angle);
-  path([[0,-7],[164,-12],[165,11],[0,7]],"#A27750",1,true);
-  disc(0,0,8,"#A27750");
-  ctx.translate(158,0);
-  ctx.fillStyle = wood;
-  ctx.fillRect(-37,-40,74,80);
-  for(const yy of [-44,-32,27,38]) {
-    ctx.fillStyle = yy===-32 || yy===27 ? accent : "#926A47";
-    ctx.fillRect(-43,yy,86,7);
-  }
-  ctx.restore();
-  ctx.save();
-  portraitPlane(-185,45,-115,1.63);
-  if(rebound>0 && rebound<0.7) {
-    const r = 17+65*rebound;
-    ring(-174,113,r,withAlpha(accent,0.45*(1-rebound/0.7)),2,0.14,Math.PI-0.14);
-  }
-  ctx.restore();
-  ctx.save();
-  portraitPlane(165,0,214,1.34);
-  type("THE FINDING",177,-72,23,{color:accent});
-  type("Premature wire",166,13,48,{family:DISPLAY,maxWidth:415});
-  path([[-27,66],[359,66]],signal,3);
-  ctx.restore();
-}
-
-function paintEvidence(act,t,local,p) {
-  switch(act) {
-    case 0:
-      folders(t,p);
-      break;
-    case 1:
-      order(t,p);
-      break;
-    case 2:
-      ledger(t,p);
-      break;
-    case 3:
-      sworn(t,p);
-      break;
-    case 4:
-      interval(t,p);
-      break;
-    default:
-      gavel(t,p,local);
-  }
-}
-
-function evidenceRail(act,t,p) {
-  const {safe,H,W} = stage;
-  const y = H*(stage.isPortrait ? 0.632 : 0.74);
-  const x = safe.left+30;
-  const right = safe.right-30;
-  const pitch = (right-x)/40;
-  path([[x,y],[right,y]],withAlpha(muted,0.63));
-  for(let i=0;i<=40;i++) {
-    const xx = x+pitch*i;
-    const major = i%5===0;
-    const height = major ? (stage.isPortrait ? 29 : 12) : 5;
-    path([[xx,y-height],[xx,y]],i/40<=t/DURATION ? accent : muted,major ? 2 : 1);
-  }
-  const head = lerp(x,right,t/DURATION);
-  path([[head-6,y+8],[head+6,y+8],[head,y+1]],signal,1,true);
-  if(stage.isPortrait) {
-    const items = ["Exhibit inventory","Release order","Bank ledger","Sworn testimony","Sequence of events","Court finding"];
-    type(items[act],W/2,y+94,30,{family:DISPLAY,color:accent});
-    path([[x,y+149],[right,y+149]],withAlpha(muted,0.46));
-  }
-}
-
-function editorialHeader(act, t) {
-  const { W, H, safe } = stage;
-  const left = safe.left + 26;
-  const right = safe.right - 26;
-  const top = safe.top + (stage.isPortrait ? 50 : 34);
-  const header = "THE EXHIBIT DESK  /  54";
-  type(header, left, top, stage.isPortrait ? 25 : 21, {
-    align: "left",
-    color: accent,
-    maxWidth: safe.w - 230,
+    g.strokeStyle="#AC3830";g.lineWidth=8;
+    g.beginPath();g.ellipse(w-145,h-80,65,37,-0.27,0,TAU);g.stroke();
   });
-  const barWidth = stage.isPortrait ? 125 : 195;
-  const barX = right - barWidth;
-  const segment = barWidth / SCENES.length;
-  for (let i = 0; i < SCENES.length; i++) {
-    const current = SCENES[i];
-    const fill = clamp((t - current.start) / (current.end - current.start));
-    ctx.fillStyle = withAlpha(paper, 0.16);
-    ctx.fillRect(barX + segment * i, top - 2, segment - 5, 4);
-    ctx.fillStyle = i === act ? signal : accent;
-    ctx.fillRect(barX + segment * i, top - 2, (segment - 5) * fill, 4);
-  }
-  type(TITLES[act], left, top + (stage.isPortrait ? 106 : 77), stage.isPortrait ? 85 : 81, {
-    align: "left",
-    family: DISPLAY,
-    weight: 600,
-    maxWidth: right - left - 12,
+}
+const folderShape=new THREE.Shape();
+const outline=[[-1.22,0],[0.37,0],[0.44,0.12],[1.04,0.12],[1.10,0],[1.22,0],
+  [1.22,-1.56],[1.16,-1.61],[-1.17,-1.61],[-1.22,-1.56]];
+outline.forEach(([x,y],i)=>i?folderShape.lineTo(x,y):folderShape.moveTo(x,y));
+folderShape.closePath();
+const cover=new THREE.ExtrudeGeometry(folderShape,{depth:0.014,bevelEnabled:false}).rotateX(-Math.PI/2);
+function dossier(x,z,yaw,raised,label,time) {
+  const group=new THREE.Group();
+  group.position.set(x,top+raised,z);group.rotation.y=yaw;scene.add(group);
+  part(cover,buff,0,0,0,group);
+  for(let i=0;i<4;i++) block(2.20,0.014,1.36,paper,i*0.01,0.026+i*0.016,0.80,group);
+  const printed=part(new THREE.PlaneGeometry(2.09,1.27).rotateX(-Math.PI/2),
+    documentFace(label,time),0.02,0.084,0.80,group);
+  printed.receiveShadow=true;
+  const hinge=new THREE.Group();
+  hinge.position.y=0.096; group.add(hinge);
+  part(cover,manila,0,0,0,hinge);
+  const seal = printFace(0.71,0.26,"#D7AF76",(g,w,h)=>{
+    g.fillStyle="#853F33";g.font="bold 136px Georgia";g.fillText("EXHIBIT",30,180);
+    g.strokeStyle="#853F33";g.lineWidth=8;g.strokeRect(12,16,w-24,h-32);
   });
-  path([[left, top + (stage.isPortrait ? 186 : 139)], [right, top + (stage.isPortrait ? 186 : 139)]],
-    withAlpha(muted, 0.65), 1);
+  part(new THREE.PlaneGeometry(0.71,0.26).rotateX(-Math.PI/2),seal,-0.54,0.016,1.17,hinge);
+  return hinge;
+}
+const wire=dossier(-1.02,-0.86,-0.14,0.013,"Wire transfer","09:01");
+const order=dossier(-1.13,-0.70,0.10,0.146,"Signed order","09:10");
+const orderFile=order.parent;
+
+const baseX=1.47, baseZ=0.29;
+turned([[0,0],[0.68,0],[0.73,0.06],[0.73,0.12],[0.65,0.16],
+  [0.60,0.17],[0.59,0.21],[0,0.21]],walnut,baseX,top,baseZ);
+const gavel=new THREE.Group();
+gavel.position.set(baseX+0.96,top+0.14,baseZ-1.21);
+gavel.rotation.y=-0.67;
+scene.add(gavel);
+const swing=new THREE.Group();
+gavel.add(swing);
+const handle=turned([[0,0],[0.10,0],[0.13,0.055],[0.145,0.14],[0.13,0.39],
+  [0.10,0.76],[0.076,1.12],[0.085,1.41],[0.13,1.54],[0,1.55]],walnut,0,0,0,swing);
+handle.rotation.x=Math.PI/2;
+const barrel=turned([[0,-0.54],[0.27,-0.54],[0.31,-0.50],[0.31,-0.40],[0.25,-0.35],
+  [0.21,-0.30],[0.22,-0.19],[0.275,-0.15],[0.275,0.15],[0.22,0.19],
+  [0.21,0.30],[0.25,0.35],[0.31,0.40],[0.31,0.50],[0.27,0.54],[0,0.54]],
+  walnut,0,0,1.55,swing);
+barrel.rotation.z=0.86;
+turned([[0.276,-0.075],[0.28,-0.068],[0.28,0.068],[0.276,0.075]],brass,0,0,0,barrel);
+
+const marker=new THREE.Group();marker.position.set(-2.45,top,1.23);marker.rotation.y=-0.13;scene.add(marker);
+const markerInk=printFace(0.85,0.73,"#F4BE32",(g,w,h)=>{
+  g.fillStyle="#1D1B17";g.textAlign="center";g.textBaseline="middle";
+  g.font="bold 370px Georgia";g.fillText("#1",w/2,h*0.55);
+});
+for(const side of [-1,1]){
+  const face=block(0.85,0.73,0.035,amber,0,0.346,side*0.12,marker);
+  face.rotation.x=-side*0.34;
+  if(side===1) part(new THREE.PlaneGeometry(0.84,0.72),markerInk,0,0,0.019,face);
 }
 
-// The image plane moves under the lens. The masthead and subtitle stay on the film gate.
-stage.start(t => {
-  const { W, H, safe } = stage;
-  const { index, localT, progress } = resolveScene(t, SCENES);
-  drawSpotlightBackdrop(ctx, W, H, t, {
-    bgTop: ink,
-    bgBottom: "#070909",
-    primaryGlow: accent,
-    secondaryGlow: signal,
-    glowAlpha: 0.14,
-    coneAlpha: 0.055,
-    gridAlpha: 0,
+// Window slats intercept the key light off set. Only their shadows enter the shot.
+world.sun.position.set(-5.6,9,4.8);
+world.sun.shadow.normalBias=0.008;
+const blinds=new THREE.Group(); scene.add(blinds);
+const shadowOnly=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+for(let i=0;i<7;i++){
+  const slat=block(9,0.065,0.18,shadowOnly,-3.65,6.6,0.36+i*0.74,blinds);
+  slat.rotation.y=0.35;
+}
+
+st.start(t => {
+  order.rotation.x = -1.71*smoothstep(3.9,6.5,t)*(1-smoothstep(8.8,10.3,t));
+  // Slide the signed order aside to uncover the earlier wire.
+  orderFile.position.x = -1.13 - 0.71*smoothstep(8.8,10.7,t);
+  orderFile.position.z = -0.70 - 0.52*smoothstep(8.8,10.7,t);
+  wire.parent.position.x = -1.02 + 1.14*smoothstep(8.8,10.9,t);
+  wire.parent.position.z = -0.86 + 0.63*smoothstep(8.8,10.9,t);
+  wire.rotation.x = -1.42*smoothstep(10.1,12.1,t);
+  const lift = smoothstep(14.2,16.9,t)*(1-smoothstep(16.9,17.32,t));
+  const rebound = smoothstep(17.32,17.46,t)*(1-smoothstep(17.46,17.78,t));
+  swing.rotation.x = -0.40 - 0.68*lift - 0.14*rebound;
+  const yaw=0.29-0.23*smoothstep(0,14,t);
+  const distance=st.isPortrait ? 16.7 : 13.7;
+  const pitch=0.51+0.11*smoothstep(4,12,t);
+  camera.fov=st.isPortrait ? 54 : 28.5;
+  camera.position.set(distance*Math.cos(pitch)*Math.sin(yaw),1.15+distance*Math.sin(pitch),distance*Math.cos(pitch)*Math.cos(yaw));
+  camera.lookAt(0,1.15,0);
+  camera.setViewOffset(st.W,st.H,st.isPortrait ? 0 : -st.W*0.10,-st.H*0.035,st.W,st.H);
+  world.renderToStage(st);
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left, y: st.safe.top,
+    size: st.isPortrait ? 102 : 92, subSize: st.isPortrait ? 34 : 28,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.97 : 0.44),
+    serif: true, color: "#14161C",
+    subColor: "#35312D", alpha: 1,
   });
-  drawBokehDust(ctx, W, H, t, {
-    seed: SEED,
-    count: 48,
-    color: paper,
-    accent,
-    alpha: 0.22,
-  });
-  const camera = computeBeatCamera(t, CUTS, {
-    seed: SEED,
-    pushZoom: 0.025,
-    punchZoom: 0.016,
-    driftX: 3.5,
-    driftY: 2.5,
-    punchShake: 1.8,
-  });
-  const planeScale = Math.min((safe.w - 105) / 900, stage.isPortrait ? 1 : 1.36);
-  stage.useCamera({ ...camera, rotate: camera.angle }, () => {
-    ctx.translate(W / 2, H * (stage.isPortrait ? 0.425 : 0.485));
-    ctx.scale(planeScale, planeScale);
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    paintEvidence(index, t, localT, progress);
-  });
-  editorialHeader(index, t);
-  evidenceRail(index, t, progress);
-  drawCutTransition(stage, t, CUTS, "shutter", {
-    window: 0.10,
-    color: muted,
-    secondary: ink,
-  });
-  drawImpactFlash(stage, t, CUTS, {
-    color: paper,
-    window: 0.12,
-    strength: 0.13,
-  });
-  drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
-    size: stage.isPortrait ? 33 : 32,
-    y: H * (stage.isPortrait ? 0.845 : 0.866),
-    accent,
-    color: paper,
-  });
+  drawPhysicalCaption(st, captionText, world.preset);
 });
 </script>
 </body>

@@ -9,11 +9,11 @@
   "taglineEn": "High-contrast yellow and carbon frames with chamfered type, telemetry matrices, and RGB cuts.",
   "taglineZh": "明黄与碳黑斜切构图，融合切角工业字体、矩阵扫描与色差转场。",
   "palette": [
-    "#FCEE0A",
-    "#09090B",
-    "#00F0FF",
-    "#FF003C",
-    "#FFFFFF"
+    "#0F1117",
+    "#1B1F2A",
+    "#F43F5E",
+    "#22D3EE",
+    "#F8FAFC"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "45° Chamfer Geometry",
-    "Cyber Yellow Hazard",
-    "Hex Breach Matrix",
-    "RGB Slice Glitch"
+    "Three.js Physical World",
+    "Beveled obsidian sections",
+    "Emissive crimson core",
+    "Polished stone reflection"
   ]
 }

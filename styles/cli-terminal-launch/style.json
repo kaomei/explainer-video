@@ -9,11 +9,11 @@
   "taglineEn": "Translucent terminal over an aurora desktop running a one-line build alongside a live preview window.",
   "taglineZh": "极光桌面上的半透明现代终端，演示一行命令并行构建与实时预览联动。",
   "palette": [
-    "#0B1021",
-    "#22D3EE",
-    "#A855F7",
-    "#4ADE80",
-    "#FACC15"
+    "#F2EFE9",
+    "#D4D4D8",
+    "#18181B",
+    "#EA580C",
+    "#059669"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,8 @@
     "9:16"
   ],
   "tech": [
-    "CSS3 Backdrop Blur",
-    "3D DOM Perspective",
-    "Live SVG Sparklines",
-    "Split-Screen Player"
+    "Anodized instrument enclosure",
+    "Key travel and live repo payload",
+    "Recessed CanvasTexture OLED"
   ]
 }

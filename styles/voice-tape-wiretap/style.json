@@ -9,11 +9,11 @@
   "taglineEn": "Twin reels, stereo phosphor and a grease-pencil splice reconstruct six words on a leaked tape.",
   "taglineZh": "双盘磁带、双声道荧光波形和蜡笔剪接标记，一起还原录音中的六个词。",
   "palette": [
-    "#15100D",
-    "#F3B85B",
-    "#F2664A",
-    "#FFF0D5",
-    "#92816F"
+    "#0F1117",
+    "#1B1F2A",
+    "#D4AF37",
+    "#EF4444",
+    "#F8FAFC"
   ],
   "bgm": "docu_drone",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Tangent tape transport",
-    "Stereo phosphor persistence",
-    "Word-timed transcript masks",
-    "Analog VU needles"
+    "Three.js Physical World",
+    "Pierced three-spoke reels",
+    "Tangent magnetic tape transport",
+    "Mechanical VU meter"
   ]
 }

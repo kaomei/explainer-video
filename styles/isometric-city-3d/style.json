@@ -9,11 +9,11 @@
   "taglineEn": "Sunlit orthographic 3D urban blocks with autonomous fleet routing and dispatch pins.",
   "taglineZh": "晴空等距三维街区模型，呈现仓储枢纽与车队路网的实时调度。",
   "palette": [
-    "#DDF0FF",
-    "#1E293B",
-    "#F97316",
-    "#10B981",
-    "#2563EB"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#D97706",
+    "#2563EB",
+    "#18181B"
   ],
   "bgm": "bento_warm",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Orthographic 3D",
-    "Tilt-Shift Maquette",
-    "Autonomous Fleet Pathing",
-    "3D-Tracked Pins"
+    "Sunlit-concrete physical world",
+    "Balsa and plaster scale model",
+    "Arc-length twin brass railways",
+    "Articulated miniature trains"
   ]
 }

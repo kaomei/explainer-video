@@ -1,325 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Neural Breach · Carrier 07</title>
+  <meta charset="UTF-8" />
+  <title>Fault line · explainer-video</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, Easing, lerp, smoothstep, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition } from "/core/runtime/cinema.js";
-  import { computeBeatCamera, drawSpotlightBackdrop, drawBokehDust, drawLiquidGlassCard,
-    drawEnergyConduit, drawImpactFlash } from "/core/runtime/cinema-fx.js";
-  import { drawRadialGlow, drawScanlines } from "/core/runtime/primitives.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { smoothstep } from "/core/runtime/motion.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
 
-  // Older motion.js builds omit the easing used by the shared camera rig.
-  Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-  const states = [
-    { start: 0,     title: ["Ghost", "carrier"],  cue: "A second pulse enters the relay.",        label: "CARRIER DETECTED", mag: 0.83, spin: 0.12 },
-    { start: 3.35,  title: ["Double", "signal"],  cue: "Two signatures share one channel.",        label: "PHASE CONFLICT", mag: 1.08, spin: -0.36 },
-    { start: 6.7,   title: ["Phase", "breach"],   cue: "The false pulse breaks formation.",      label: "BREACH ALERT", mag: 1.28, spin: 0.48 },
-    { start: 10,    title: ["Split", "the feed"], cue: "The relay isolates the stray signal.",     label: "ISOLATING", mag: 0.98, spin: -0.18 },
-    { start: 13.35, title: ["Key", "recovery"],   cue: "The fragments settle into sequence.",    label: "KEY ALIGNMENT", mag: 1.12, spin: 0.24 },
-    { start: 16.7,  title: ["Neural", "lock"],    cue: "The relay returns to a single pulse.",    label: "LINK SEALED", mag: 0.90, spin: 0 },
-  ];
-  const cuts = states.slice(1).map(s => s.start), scenes = states.map((s, i) => ({ ...s, end: states[i + 1]?.start ?? 20 }));
-  const captions = scenes.map(s => ({ start: s.start, end: s.end, text: s.cue }));
-  const stage = new ExplainerStage({ id: "cyberpunk-glitch", title: "Neural Breach · Carrier 07",
-    duration: 20, fps: 30, bg: "#040b10", captions, chapters: states.map(s => ({ start: s.start, title: s.title.join(" ") })),
-    events: states.map((s, i) => ({ t: s.start, sfx: ["sub_hit", "glitch", "impact", "glitch", "ping", "chime"][i] })),
+const acts = [
+  ["Obsidian", "A study in seven sections", "A hairline seam catches the light on the face of the stone.", "sub_hit"],
+  ["Shear", "The first displacement", "Each section slips sideways a little farther than the last.", "riser"],
+  ["Fault line", "Light inside the stone", "Crimson light spills through six open cuts.", "glitch"],
+  ["Closure", "The weight returns", "The sections settle around the last sliver of light.", "sub_hit"],
+];
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = acts.map((act, i) => ({ text: act[2], start: i * 5, end: (i + 1) * 5 }));
+const st = new ExplainerStage({
+  id: "cyberpunk-glitch", title: "Fault line", duration: 20, fps: 30,
+  bg: "#0F1117", chapters, captions,
+  events: acts.map((act, i) => ({ t: i * 5, sfx: act[3] })),
+});
+st.meta.bgm = "cyber_grid";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+const world = createPhysicalWorld("noir-maquette", { shadowSpan: 6 });
+const { scene, camera } = world;
+camera.zoom = 1.20;
+
+function part(geometry, material, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+const obsidian = PhysicalMaterials.stone("#272C36");
+obsidian.metalness = 0.33;
+obsidian.roughness = 0.24;
+obsidian.bumpScale = 0.009;
+const polished = PhysicalMaterials.brushedMetal("#303946",0.77,0.22);
+const hot = new THREE.MeshStandardMaterial({
+  color: 0x9F082C, emissive: 0xff002a, emissiveIntensity: 0.90, roughness: 0.26,
+});
+const sculpture = new THREE.Group();
+scene.add(sculpture);
+
+// A cut corner makes a narrow facet that keeps its highlight even on the dark side.
+function section(width, depth, height, bevel) {
+  const x = width / 2, z = depth / 2, cut = 0.12;
+  const outline = new THREE.Shape();
+  const corners = [[-x+cut,-z],[x-cut,-z],[x,-z+cut],[x,z-cut],
+    [x-cut,z],[-x+cut,z],[-x,z-cut],[-x,-z+cut]];
+  corners.forEach(([u,v],i) => i ? outline.lineTo(u,v) : outline.moveTo(u,v));
+  outline.closePath();
+  const geo = new THREE.ExtrudeGeometry(outline, {
+    depth: height, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2,
   });
-  stage.meta.narration = captions.map(c => c.text).join(" ");
-  stage.meta.bgm = "cyber_grid";
+  return geo.rotateX(-Math.PI / 2);
+}
+const cyanRim = new THREE.MeshStandardMaterial({
+  color: 0x08ddec, emissive: 0x00eaff, emissiveIntensity: 1.6, roughness: 0.24,
+});
+const crimsonRim = new THREE.MeshStandardMaterial({
+  color: 0xc21438, emissive: 0xff103d, emissiveIntensity: 1.5, roughness: 0.24,
+});
+const rimBand = section(1.99,1.15,0.020,0.012);
+const skin = section(1.94,1.10,0.49,0.023);
+const liner = section(1.72,0.91,0.036,0.012);
+const slabs = Array.from({length:7}, (_,i) => {
+  const slab = new THREE.Group();
+  sculpture.add(slab);
+  part(skin, [polished,obsidian], 0,0,0,slab);
+  part(rimBand, cyanRim, 0,0.483,0,slab);
+  part(rimBand, crimsonRim, 0,-0.012,0,slab);
+  if (i < 6) part(liner, hot, 0,0.511,0,slab);
+  return slab;
+});
+const core = part(section(0.34,0.46,1,0.025), hot, 0,0.12,0,sculpture);
+world.floor.material.transparent = true;
+world.floor.material.opacity = 0.90;
+world.floor.material.roughness = 0.22;
+world.floor.material.metalness = 0.38;
+const reflection = sculpture.clone(true);
+reflection.scale.y = -1;
+reflection.traverse(mesh => { mesh.castShadow = mesh.receiveShadow = false; });
+scene.add(reflection);
+const spill = new THREE.PointLight(0xff163b, 0, 5);
+spill.position.set(0.15,0.34,0.10);
+scene.add(spill);
+world.rim.color.set("#22D3EE");
+world.rim.intensity = 1.8;
+const faceLight = new THREE.DirectionalLight(0xabc5e5,1.25);
+faceLight.position.set(-3,4,7);
+scene.add(faceLight);
 
-  const cyan = "#45f7ee", red = "#ff4768", yellow = "#fff02f", green = "#6ff698", white = "#e6fcfa";
-  const mono = 'Menlo, Consolas, monospace';
-  const display = '"Helvetica Neue", Arial, sans-serif';
-  const lockTimes = [3.0, 5.85, 8.65, 10.78, 12.9, 14.55, 16.2, 17.65];
-  const codeword = [0x7c, 0x03, 0xda, 0x2e, 0x9b, 0xa8, 0x18, 0xf4];
-  const hex = n => n.toString(16).toUpperCase().padStart(2, "0");
-  function path(ctx, points, closed = false) {
-    ctx.beginPath();
-    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    if (closed) ctx.closePath();
-  }
-
-  // Project each axial slice independently. Perspective compression keeps distant rings tightly packed.
-  function tunnel(ctx, W, H, cx, cy, r, t, index) {
-    const rings = [];
-    const advance = (t * (0.49 + index * 0.026)) % 1;
-    for (let i = 0; i < 17; i++) {
-      const z = i + 1.07 - advance;
-      const scale = 3.1 / (0.38 + z * 0.65);
-      const rad = r * scale * 1.16;
-      const bend = 0.21 * Math.sin(t * 0.56 + z * 0.24);
-      const x = cx + W * 0.035 * scale * Math.sin(z * 0.34 + t * 0.33);
-      const y = cy + H * 0.023 * scale * Math.cos(z * 0.31 - t * 0.30);
-      rings.push(Array.from({ length: 6 }, (_, j) => {
-        const a = j * TAU / 6 + bend + 0.05 * Math.sin(t);
-        return [x + rad * Math.cos(a) * 1.43, y + rad * Math.sin(a)];
-      }));
-    }
-    for (let i = rings.length - 2; i >= 0; i--) {
-      const ring = rings[i], far = rings[i + 1];
-      for (let k = 0; k < 6; k++) {
-        const n = (k + 1) % 6;
-        path(ctx, [ring[k], ring[n], far[n], far[k]], true);
-        ctx.fillStyle = withAlpha((i + k) % 3 ? "#0c202b" : "#163440", 0.27);
-        ctx.fill();
-        path(ctx, [ring[k], far[k]]);
-        ctx.strokeStyle = withAlpha(cyan, 0.15 + 0.15 / (1 + i * 0.11));
-        ctx.lineWidth = i < 4 ? 2.4 : 1.1;
-        ctx.stroke();
-        if (i % 3 === 0) {
-          const [ax, ay] = ring[k], [bx, by] = ring[n];
-          path(ctx, [[lerp(ax,bx,0.22),lerp(ay,by,0.22)], [lerp(ax,bx,0.41),lerp(ay,by,0.41)]]);
-          ctx.strokeStyle = withAlpha(k % 2 ? red : cyan, 0.57);
-          ctx.lineWidth = 2.8;
-          ctx.stroke();
-        }
-      }
-      path(ctx, ring, true);
-      ctx.strokeStyle = withAlpha(cyan, 0.13 + 0.20 / (i + 1));
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-  }
-
-  function rotor(ctx, r, t, index, split, outline = null) {
-    ctx.save();
-    const spin = states[index].spin + t * 0.10;
-    ctx.rotate(spin);
-    const tilt = 0.77 + 0.16 * Math.sin(t * 0.63);
-    ctx.scale(1, tilt);
-    const accent = index >= 4 ? green : index === 2 ? red : yellow;
-    // Stepped extrusions on twelve independent radial jaws expose the dark opening.
-    for (let i = 0; i < 12; i++) {
-      const a = i * TAU / 12, twist = 0.05 + 0.09 * Math.sin(t * 0.78);
-      const open = (0.39 + 0.13 * split + 0.06 * Math.sin(t * 1.1)) * r;
-      const outer = r * (0.84 + 0.11 * (i % 3 === 0) + split * (i % 2 ? 0.09 : 0.01));
-      const polar = (angle, radius) => [Math.cos(angle) * radius, Math.sin(angle) * radius];
-      const pts = [polar(a + twist, open), polar(a - 0.08, outer), polar(a + 0.24, outer),
-        polar(a + 0.45, open + r * 0.08), polar(a + 0.36, open)];
-      if (outline) {
-        path(ctx, pts, true);
-        ctx.strokeStyle = outline;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        continue;
-      }
-      path(ctx, pts.map(([x,y]) => [x + 4,y + r * 0.09]), true);
-      ctx.fillStyle = "#08262e";
-      ctx.fill();
-      ctx.strokeStyle = withAlpha(cyan, 0.51);
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-      const finish = ctx.createLinearGradient(...pts[0], ...pts[2]);
-      finish.addColorStop(0, "#294852");
-      finish.addColorStop(0.46, i % 3 === 0 ? accent : "#99bbbf");
-      finish.addColorStop(0.53, i % 3 === 0 ? "#8b8550" : "#43616d");
-      finish.addColorStop(1, "#122b38");
-      path(ctx, pts, true);
-      ctx.fillStyle = finish;
-      ctx.fill();
-      ctx.strokeStyle = withAlpha(i % 3 === 0 ? accent : cyan, 0.86);
-      ctx.lineWidth = 1.7;
-      ctx.stroke();
-      path(ctx, [polar(a + 0.09, outer * 0.74), polar(a + 0.08, outer * 0.90)]);
-      ctx.strokeStyle = white;
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function oscSignal(u, t, threat) {
-    const cycle = (u * 3.1 - t * 0.70 + 30) % 1;
-    const spike = Math.exp(-((cycle - 0.53) ** 2) / 0.0019) - 0.57 * Math.exp(-((cycle - 0.59) ** 2) / 0.0009);
-    return spike + threat * (0.28 * Math.sin(u * 61 + t * 6.6) + 0.15 * Math.sin(u * 149 - t * 10));
-  }
-
-  // Four equatorial facets rotate behind two offset poles. The source fragments share this shape.
-  function carrier(ctx, x, y, radius, angle, tint) {
-    const belt = Array.from({ length: 4 }, (_, k) => {
-      const a = angle + k * TAU / 4;
-      return { point: [x + radius * Math.cos(a), y + radius * 0.38 * Math.sin(a)], depth: Math.sin(a) };
-    });
-    const order = [0, 1, 2, 3].sort((a, b) =>
-      (belt[a].depth + belt[(a + 1) % 4].depth) - (belt[b].depth + belt[(b + 1) % 4].depth));
-    for (const i of order) {
-      const a = belt[i].point, b = belt[(i + 1) % 4].point;
-      for (const side of [-1, 1]) {
-        path(ctx, [a,b,[x + side * radius * 0.13,y + side * radius * 1.34]], true);
-        const value = (1 + Math.cos(angle + i * TAU / 4 + side * 0.7)) / 2;
-        ctx.fillStyle = value > 0.87 ? white : value < 0.22 ? "#245062" : tint;
-        ctx.fill();
-        ctx.strokeStyle = withAlpha(white, 0.55);
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-    }
-  }
-
-  function renderCore(ctx, r, t, index, breach, cutAge) {
-    drawRadialGlow(ctx, 0, 0, r * 1.46, index < 4 ? cyan : green, 0.23);
-    rotor(ctx, r, t, index, breach);
-    // Channel-separated copies of the actual geometry, confined to moving raster slices.
-    if (cutAge < 0.31 && index > 0) {
-      const shift = (1 - cutAge / 0.31) * r * 0.19;
-      for (let k = 0; k < 4; k++) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(-1.5 * r, (-0.8 + k * 0.44 + 0.09 * Math.sin(t * 41 + k)) * r, 3 * r, 0.13 * r);
-        ctx.clip();
-        for (const [channel, color] of [[-1, red], [0, green], [1, "#4787ff"]]) {
-          ctx.save();
-          ctx.translate(channel * shift, 0);
-          rotor(ctx, r, t, index, breach, color);
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-    }
-    const tint = index >= 4 ? green : index === 2 ? red : yellow;
-    // The outer decoder latches each of the eight sectors on the same frame as its matrix byte.
-    for (let i = 0; i < lockTimes.length; i++) {
-      const a = (i / 8 - 0.25) * TAU;
-      const radius = r * (1.20 + 0.06 * Math.sin(t * 1.8 + i) * Number(t < lockTimes[i]));
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, a + 0.045, a + TAU / 8 - 0.045);
-      ctx.strokeStyle = t >= lockTimes[i] ? withAlpha(green, 0.88) : withAlpha(index === 2 ? red : cyan, 0.34);
-      ctx.lineWidth = t >= lockTimes[i] ? 3.5 : 1.6;
-      ctx.stroke();
-    }
-    for (let i = 0; i < 62; i++) {
-      const a = TAU * i / 62 - t * 0.16;
-      const rat = i % 6 ? 1.08 : 1.145;
-      path(ctx, [[1.05 * r * Math.cos(a), 1.05 * r * Math.sin(a)],[rat * r * Math.cos(a), rat * r * Math.sin(a)]]);
-      ctx.strokeStyle = withAlpha(i % 6 ? cyan : tint, i % 6 ? 0.38 : 0.88);
-      ctx.lineWidth = i % 6 ? 1.4 : 3;
-      ctx.stroke();
-    }
-    const y = Math.sin(t * 1.1) * r * 0.034;
-    for (const k of [2,1,0]) {
-      const a = t * 0.49 + k * TAU / 3, d = breach * r * 0.34;
-      const x = Math.cos(a) * d, yy = y + Math.sin(a) * d * 0.69;
-      const rad = r * (k === 0 ? 0.225 - 0.09 * breach : 0.115 * breach);
-      if (rad <= 1) continue;
-      const col = k === 2 ? red : k === 1 ? cyan : tint;
-      drawRadialGlow(ctx, x, yy, rad * 2.35, col, 0.58);
-      if (index === 2 || index === 3) {
-        const spread = rad * 1.62;
-        ctx.strokeStyle = withAlpha(col, 0.70);
-        ctx.lineWidth = 2;
-        for (const side of [-1,1]) {
-          path(ctx, [[x + side * spread, yy - spread],[x + side * (spread + 5), yy - spread],
-            [x + side * (spread + 5), yy + spread],[x + side * spread, yy + spread]]);
-          ctx.stroke();
-        }
-      }
-      carrier(ctx, x, yy, rad, a * 1.9, col);
-    }
-    drawEnergyConduit(ctx, [[-1.65*r,0.37*r],[-1.28*r,0.37*r],[-1.02*r,0.085*r],[-0.48*r,0.085*r]],
-      t, { color: cyan, width: 2.3, pulses: 2, speed: 0.73 });
-    drawEnergyConduit(ctx, [[0.53*r,0],[1.05*r,0],[1.29*r,-0.26*r],[1.63*r,-0.26*r]],
-      t, { color: tint, width: 2.1, pulses: 2, speed: 0.93 });
-  }
-
-  function instruments(st, t, x, y, w, h, threat, index) {
-    const { ctx, isPortrait: p } = st, pad = 24;
-    const tint = index >= 4 ? green : index === 2 ? red : yellow;
-    drawLiquidGlassCard(ctx, x, y, w, h, { radius: 7, sheenTime: t, glow: true, accent: tint,
-      tintTop: "rgba(11,30,35,.98)", tintBottom: "rgba(3,11,18,.97)", shadowBlur: 20 });
-    const matrixW = w * (p ? 0.53 : 0.48), divider = x + matrixW;
-    ctx.fillStyle = withAlpha(cyan, 0.34);
-    ctx.fillRect(divider, y + 18, 1.5, h - 36);
-    const label = { family: mono, size: p ? 21 : 20, weight: 600, color: cyan, baseline: "top" };
-    st.drawText("KEY FRAGMENTS", x + pad, y + 17, { ...label, maxWidth: matrixW - 2 * pad });
-    st.drawText("THREAT WAVE", divider + pad, y + 17, { ...label, maxWidth: w - matrixW - 2 * pad });
-    const colW = (matrixW - 2 * pad) / 4, firstRow = y + (p ? 69 : 60), rowStep = p ? 65 : 57;
-    codeword.forEach((target, i) => {
-      const locked = t >= lockTimes[i], tick = Math.floor(t * 9);
-      const value = locked ? target : (target + 37 * tick + 17 * (i + 1) * tick) & 255;
-      const xx = x + pad + (i % 4) * colW, yy = firstRow + Math.floor(i / 4) * rowStep;
-      ctx.fillStyle = withAlpha(locked ? green : cyan, locked ? 0.85 : 0.25);
-      ctx.fillRect(xx, yy + 2, 3, p ? 29 : 25);
-      st.drawText(hex(value), xx + 12, yy, { family: mono, size: p ? 32 : 28, baseline: "top",
-        weight: locked ? 700 : 400, maxWidth: colW - 34, color: locked ? green : "#b5c9d3", role: "telemetry" });
-    });
-    const left = divider + pad, width = w - matrixW - 2 * pad;
-    const graphY = y + 56, graphH = h - 75;
-    ctx.fillStyle = "#07151c";
-    ctx.fillRect(left, graphY, width, graphH);
-    ctx.strokeStyle = withAlpha(cyan, 0.16);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 0; i <= 10; i++) { const gx = left + width * i / 10; ctx.moveTo(gx,graphY); ctx.lineTo(gx,graphY+graphH); }
-    for (let j = 1; j <= 3; j++) { const gy = graphY + graphH * j / 4; ctx.moveTo(left,gy); ctx.lineTo(left+width,gy); }
-    ctx.stroke();
-    const trace = Array.from({ length: 210 }, (_, i) => {
-      const u = i / 209;
-      return [left + u * width, graphY + graphH * (0.60 - 0.36 * oscSignal(u, t, threat))];
-    });
-    path(ctx, trace);
-    ctx.strokeStyle = tint;
-    ctx.lineWidth = 2.6;
-    ctx.shadowColor = tint;
-    ctx.shadowBlur = 6;
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    const scan = left + width * ((t * 0.74) % 1);
-    ctx.fillStyle = withAlpha(cyan, 0.48);
-    ctx.fillRect(scan, graphY, 1.4, graphH);
-  }
-
-  stage.start((t, st) => {
-    const { W, H, ctx, isPortrait: p, safe } = st;
-    const { index, scene, localT } = resolveScene(t, scenes);
-    const threat = smoothstep(1.1, 7.1, t) * (1 - smoothstep(10.1, 17.4, t));
-    const left = safe.left + 26, right = safe.right - 26, top = safe.top + 20;
-    const bottom = H * (p ? 0.76 : 0.78) - 20;
-    const cx = W * (p ? 0.54 : 0.715), cy = H * (p ? 0.448 : 0.356);
-    const r = (p ? W * 0.206 : H * 0.175) * scene.mag;
-    drawSpotlightBackdrop(ctx, W, H, t, { bgTop: "#030910", bgBottom: "#081318", primaryGlow: "#17777a",
-      secondaryGlow: "#544571", glowAlpha: 0.27, gridAlpha: 0, coneAlpha: 0 });
-    const cam = computeBeatCamera(t, cuts, { pushZoom: 0.077, punchZoom: 0.077, driftX: 12, driftY: 5, punchShake: 3.8 });
-    st.useCamera({ ...cam, rotate: cam.angle, x: cam.x + Math.sin(t * 0.46) * 12 }, () => {
-      tunnel(ctx, W, H, cx, cy, r * 1.45, t, index);
-      drawBokehDust(ctx, W, H, t, { count: 48, color: cyan, accent: red, alpha: 0.49, seed: 4007 });
-      ctx.translate(cx, cy);
-      renderCore(ctx, r, t, index, threat, localT);
-    });
-    // Exposure falls off behind the type; the tunnel stays visible through the falloff.
-    const veil = p ? ctx.createLinearGradient(0,0,0,H*0.34) : ctx.createLinearGradient(0,0,W*0.69,0);
-    veil.addColorStop(0, "rgba(2,8,13,.9)");
-    veil.addColorStop(0.62, "rgba(2,8,13,.76)");
-    veil.addColorStop(1, "rgba(2,8,13,0)");
-    ctx.fillStyle = veil;
-    ctx.fillRect(0, 0, W, H);
-    drawScanlines(ctx, W, H, 0.038, 5);
-
-    const enter = 1 - smoothstep(0, 0.51, localT), textW = p ? right - left : safe.w * 0.51;
-    const tagW = p ? 381 : 334, tagH = p ? 57 : 49;
-    drawLiquidGlassCard(ctx, left, top, tagW, tagH, { radius: 3, accent: index === 2 ? red : yellow,
-      sheenTime: t, glow: true, shadowBlur: 10, tintTop: "rgba(51,52,30,.94)", tintBottom: "rgba(21,23,19,.97)" });
-    ctx.fillStyle = index >= 4 ? green : index === 2 ? red : yellow;
-    ctx.fillRect(left + 13, top + 13, 5, tagH - 26);
-    st.drawText(scene.label, left + 33, top + 11, { size: p ? 25 : 23, weight: 700, family: mono,
-      letterSpacing: 1.0, color: white, baseline: "top", maxWidth: tagW - 52 });
-    const titleY = top + (p ? 86 : 74), size = p ? 112 : 102;
-    scene.title.forEach((line, i) => st.drawText(line.toUpperCase(), left + enter * (i ? 18 : 5), titleY + i * (size + 20), {
-      family: display, weight: 900, size, letterSpacing: -2, maxWidth: textW - 22, baseline: "top",
-      color: i ? yellow : white, role: "headline",
-    }));
-    st.drawText(scene.cue, left, titleY + 2 * (size + 20) + 9, {
-      family: mono, weight: 500, size: p ? 31 : 27, color: white, baseline: "top", maxWidth: textW, role: "caption",
-    });
-    const h = p ? 212 : 177;
-    instruments(st, t, left, bottom - h, right - left, h, threat, index);
-    drawImpactFlash(st, t, cuts, { color: index === 2 ? red : cyan, strength: 0.23, window: 0.13 });
-    drawCutTransition(st, t, cuts, "glitch", { window: 0.15 });
+st.start(t => {
+  const split = smoothstep(2.4,10.2,t) * (1 - smoothstep(15.4,19.7,t));
+  const slip = smoothstep(4,11,t) * (1 - smoothstep(14.9,19.5,t));
+  slabs.forEach((slab,i) => {
+    const phase = i * 0.86 + t * 0.28;
+    slab.position.set(slip * (0.48 * Math.sin(phase) + (i-3) * 0.11),
+      0.04 + i * (0.555 + split * 0.23), slip * 0.12 * Math.cos(phase));
+    slab.rotation.y = slip * 0.18 * Math.sin(phase);
+    reflection.children[i].position.copy(slab.position);
+    reflection.children[i].rotation.copy(slab.rotation);
   });
+  core.scale.y = slabs[6].position.y;
+  reflection.children[7].scale.copy(core.scale);
+  spill.intensity = 1 + split * 13;
+  const height = 1.96 + split * 0.65;
+  const yaw = -0.48 + t * 0.029;
+  const distance = st.isPortrait ? 9.24 + split * 2.16 : 10.1 + split * 2.7;
+  camera.fov = st.isPortrait ? 42 : 32;
+  camera.position.set(distance * Math.sin(yaw),height + 2.15,distance * Math.cos(yaw));
+  camera.lookAt(0,height,0);
+  camera.setViewOffset(st.W,st.H,st.isPortrait ? 0 : -st.W * 0.105,st.H * 0.007,st.W,st.H);
+  world.renderToStage(st);
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left, y: st.safe.top,
+    size: st.isPortrait ? 102 : 92, subSize: st.isPortrait ? 34 : 28,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.97 : 0.44),
+    serif: false, color: "#F8FAFC",
+    subColor: "#E2E8F0", alpha: 1,
+  });
+  drawPhysicalCaption(st, captionText, world.preset);
+});
 </script>
 </body>
 </html>

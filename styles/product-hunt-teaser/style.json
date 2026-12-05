@@ -9,11 +9,11 @@
   "taglineEn": "Before-and-after workflow contrast, 3D product card flip, maker quotes, and launch-day milestone lockup.",
   "taglineZh": "从繁琐旧流程对比切入三维产品翻转亮相、真实口碑墙与首发勋章定格。",
   "palette": [
-    "#FFF7F4",
-    "#FF6154",
-    "#111827",
-    "#F59E0B",
-    "#10B981"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#EA580C",
+    "#D4AF37",
+    "#18181B"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "DOM 3D Card Flip",
-    "Spring Upvote Pulse",
-    "Maker Review Wall",
-    "Canvas Confetti"
+    "Hinged split-flap digits",
+    "Brushed terracotta and brass",
+    "Ballistic upvote tokens",
+    "Three.js trophy lift"
   ]
 }

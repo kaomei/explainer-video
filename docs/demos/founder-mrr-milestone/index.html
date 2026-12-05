@@ -1,622 +1,186 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fieldnote • The first $50,000</title>
-  </head>
-  <body>
-    <script type="module">
-      import { ExplainerStage } from "../../runtime/stage.js";
-      import {
-        TAU,
-        clamp,
-        lerp,
-        Easing,
-        spring,
-        createRng,
-        noise2D,
-        withAlpha,
-      } from "../../runtime/motion.js";
-      import {
-        resolveScene,
-        drawStyledCaptions,
-        drawCutTransition,
-      } from "../../runtime/cinema.js";
-      import {
-        computeBeatCamera,
-        drawSpotlightBackdrop,
-        drawBokehDust,
-        drawLiquidGlassCard,
-        drawEnergyConduit,
-        drawImpactFlash,
-      } from "../../runtime/cinema-fx.js";
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fieldnote · The Ascent</title>
+  <script type="importmap">{"imports":{"three":"../../vendor/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../../runtime/stage.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "../../runtime/physical-world.js";
+import { lerp, smoothstep } from "../../runtime/motion.js";
+import { RoundedBoxGeometry } from "/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-      // cinema-fx uses this curve on the catalog runtime that predates its motion export.
-      Easing.easeOutSine ??= (u) => Math.sin((clamp(u) * Math.PI) / 2);
+const acts = [
+  ["First renewal", "Fieldnote’s subscription story", "One customer comes back for a second month."],
+  ["Month by month", "Recurring revenue", "Each new subscription lifts the monthly run rate."],
+  ["Twelve steps", "An annual run rate takes shape", "Twelve times monthly recurring revenue gives ARR."],
+  ["$100K ARR", "The annualized milestone", "About $8,333 a month carries Fieldnote to the arch."],
+];
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "founder-mrr-milestone", title: document.title, duration: 20, fps: 30, bg: "#DCEAF7", captions,
+  chapters: acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 })),
+  events: [{ t: 0.15, sfx: "pop" }, { t: 5.15, sfx: "whoosh" }, { t: 10.15, sfx: "riser" }, { t: 15.15, sfx: "chime" }],
+});
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "editorial_pulse";
+st.minimalHud = new URLSearchParams(location.search).get("hud") !== "1";
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-      const CHAPTERS = [
-        { start: 0, end: 4, title: "First dollar" },
-        { start: 4, end: 8, title: "Incoming payments" },
-        { start: 8, end: 12, title: "The climb" },
-        { start: 12, end: 16, title: "Retention" },
-        { start: 16, end: 20, title: "The milestone" },
-      ];
-      const CUTS = CHAPTERS.slice(1).map((chapter) => chapter.start);
-      const CAPTIONS = [
-        { start: 0.3, end: 3.8, text: "The first subscriber paid forty dollars." },
-        { start: 4.2, end: 7.8, text: "Then two payments landed back to back." },
-        {
-          start: 8.3,
-          end: 15.6,
-          text: "Revenue climbed. Churn held below two percent.",
-        },
-        {
-          start: 16.3,
-          end: 19.7,
-          text: "Fieldnote reached fifty thousand dollars a month.",
-        },
-      ];
-      const EVENTS = [
-        { t: 0.1, sfx: "sub_hit" },
-        { t: 1.18, sfx: "ping" },
-        { t: 4, sfx: "whoosh" },
-        { t: 4.45, sfx: "pop" },
-        { t: 5.55, sfx: "pop" },
-        { t: 8, sfx: "shutter" },
-        { t: 12, sfx: "impact" },
-        { t: 15.5, sfx: "riser" },
-        { t: 16, sfx: "sub_hit" },
-        { t: 18.6, sfx: "chime" },
-      ];
+const world = createPhysicalWorld("stratosphere-noon", { floorY: -1.55, shadowSpan: 13, fogDensity: 0.012 });
+const { scene, camera } = world;
+world.sun.position.set(-7, 14, 8);
+// Keep contact shadows beneath the clouds while the sky fills the frame.
+world.floor.material = new THREE.ShadowMaterial({ opacity: 0.18 });
+const hero = new THREE.Group();
+hero.rotation.y = -0.88;
+scene.add(hero);
+const marble = PhysicalMaterials.stone("#FFFFFF");
+const sideTrim = PhysicalMaterials.matteCeramic("#D97706");
+const coping = PhysicalMaterials.matteCeramic("#fbfaf3");
+const gold = PhysicalMaterials.brushedMetal("#D4AF37", 0.88, 0.25);
+const honey = PhysicalMaterials.brushedMetal("#bf8936", 0.82, 0.35);
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const object = new THREE.Mesh(geometry, material);
+  object.position.set(x, y, z);
+  object.castShadow = true;
+  object.receiveShadow = true;
+  parent.add(object);
+  return object;
+}
 
-      const stage = new ExplainerStage({
-        id: "founder-mrr-milestone",
-        title: "Fieldnote • The first $50,000",
-        duration: 20,
-        fps: 30,
-        bg: "#091335",
-        chapters: CHAPTERS,
-        captions: CAPTIONS,
-        events: EVENTS,
-      });
-      stage.meta.narration = CAPTIONS.map((cue) => cue.text).join(" ");
-      stage.meta.bgm = "editorial_pulse";
-      stage.wrapper.style.background = stage.meta.bg;
-      const { ctx } = stage;
-      const sans = "Helvetica Neue, Arial, sans-serif";
-      const mono = "Menlo, Consolas, monospace";
+const cloudStone = new THREE.MeshStandardMaterial({ color: "#f6fbff", roughness: 1, flatShading: false });
+const cloudShape = new THREE.SphereGeometry(1, 26, 16);
+const clouds = new THREE.InstancedMesh(cloudShape, cloudStone, 34 * 4);
+clouds.castShadow = true;
+clouds.receiveShadow = true;
+scene.add(clouds);
+const puff = new THREE.Object3D();
+for (let i = 0; i < 34; i++) {
+  const a = i * 2.39996;
+  const r = 8.5 + (i % 6) * 2.8;
+  const x = r * Math.cos(a), z = r * Math.sin(a);
+  for (let j = 0; j < 4; j++) {
+    puff.position.set(x + j * 0.94, -1.88 + 0.21 * Math.sin(i * 2.2 + j), z + 0.64 * Math.cos(j * 2.4));
+    puff.scale.set(1.65 + 0.38 * Math.sin(i + j), 0.68 + 0.25 * Math.cos(i * 2 + j), 1.53);
+    puff.updateMatrix();
+    clouds.setMatrixAt(i * 4 + j, puff.matrix);
+  }
+}
 
-      function type(text, x, y, size, maxWidth, options = {}) {
-        stage.drawText(text, x, y, {
-          size,
-          maxWidth,
-          family: sans,
-          weight: 600,
-          baseline: "middle",
-          ...options,
-        });
-      }
+// Each narrow bay is open through its width; looking along the flank reveals
+// a rhythm of real apertures below the rising flight.
+const run = 0.75, rise = 0.37, width = 2.48;
+const steps = [];
+for (let i = 0; i < 12; i++) {
+  const z = (5.5 - i) * run;
+  const height = (i + 1) * rise;
+  const base = -1.38;
+  const capY = height - 0.36;
+  const side = new THREE.Shape();
+  const half = run / 2, opening = 0.24;
+  side.moveTo(-half, base);
+  side.lineTo(-opening, base);
+  side.lineTo(-opening, capY - 0.58);
+  side.absarc(0, capY - 0.58, opening, Math.PI, 0, true);
+  side.lineTo(opening, base);
+  side.lineTo(half, base);
+  side.lineTo(half, capY);
+  side.lineTo(-half, capY);
+  side.closePath();
+  const bay = mesh(hero, new THREE.ExtrudeGeometry(side, { depth: width - 0.20, bevelEnabled: false, curveSegments: 12 }),
+    [sideTrim, marble], -(width - 0.20) / 2, 0, z);
+  bay.rotation.y = Math.PI / 2;
+  const tread = mesh(hero, new RoundedBoxGeometry(width, 0.39, run - 0.008, 2, 0.035), coping);
+  tread.position.z = z;
+  steps.push({ tread, bay, height, base, capY });
+}
 
-      const ink = "#091335";
-      const iris = "#8075FF";
-      const mint = "#69E9D0";
-      const cold = "#BDD7FF";
-      const white = "#F7F9FF";
-      const usd = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const summit = new THREE.Group();
+summit.position.z = -4.125;
+hero.add(summit);
+const doorway = new THREE.Shape();
+const outer = 1.14, inner = 0.78, springLine = 1.50;
+doorway.moveTo(-outer, 0);
+doorway.lineTo(-outer, springLine);
+doorway.absarc(0, springLine, outer, Math.PI, 0, true);
+doorway.lineTo(outer, 0);
+doorway.lineTo(inner, 0);
+doorway.lineTo(inner, springLine);
+doorway.absarc(0, springLine, inner, 0, Math.PI, false);
+doorway.lineTo(-inner, 0);
+doorway.closePath();
+const portal = new THREE.ExtrudeGeometry(doorway, {
+  depth: 0.27, bevelEnabled: true, bevelSegments: 3, bevelSize: 0.045, bevelThickness: 0.045, curveSegments: 48,
+});
+mesh(summit, portal, gold, 0, 0, -0.14);
+for (const x of [-0.96, 0.96]) {
+  mesh(summit, new THREE.BoxGeometry(0.48, 0.15, 0.48), honey, x, 0.075);
+  mesh(summit, new THREE.BoxGeometry(0.47, 0.10, 0.42), honey, x, springLine);
+}
+// A small physical dedication curves with the crown of the arch.
+const dedication = document.createElement("canvas");
+dedication.width = 768;
+dedication.height = 640;
+const g = dedication.getContext("2d");
+g.font = "bold 54px Georgia, serif";
+g.fillStyle = "#362610";
+g.textAlign = "center";
+g.textBaseline = "middle";
+const letters = "$100K ARR";
+for (let i = 0; i < letters.length; i++) {
+  const a = (i - (letters.length - 1) / 2) * 0.132;
+  g.save();
+  g.translate(384 + Math.sin(a) * 302, 448 - Math.cos(a) * 302);
+  g.rotate(a);
+  g.fillText(letters[i], 0, 0);
+  g.restore();
+}
+const map = new THREE.CanvasTexture(dedication);
+map.colorSpace = THREE.SRGBColorSpace;
+const engraving = new THREE.Mesh(new THREE.PlaneGeometry(2.44, 2.44 * 640 / 768),
+  new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+engraving.position.set(0, springLine + 128 * 2.44 / 768, 0.18);
+summit.add(engraving);
 
-      // A step in the ledger is recognized on the same frame as its payment toast.
-      const receipts = [
-        { at: 4.45, amount: 60, customer: "Studio June" },
-        { at: 5.55, amount: 100, customer: "Plain Works" },
-      ];
-      const growth = [
-        [0, 200],
-        [0.12, 980],
-        [0.22, 1720],
-        [0.3, 1680],
-        [0.42, 4400],
-        [0.52, 6200],
-        [0.64, 12500],
-        [0.71, 11900],
-        [0.82, 19400],
-        [0.93, 26100],
-        [1, 32000],
-      ];
-      function valueOnCurve(u) {
-        const end = growth.findIndex((point) => point[0] >= u);
-        if (end < 1) return growth[end < 0 ? growth.length - 1 : 0][1];
-        const [a, b] = [growth[end - 1], growth[end]];
-        return lerp(a[1], b[1], (u - a[0]) / (b[0] - a[0]));
-      }
+function stageSculpture(t) {
+  steps.forEach(({ tread, bay, height, base, capY }, i) => {
+    const start = 0.35 + i * 1.24;
+    const lift = smoothstep(start, start + 1.02, t);
+    const level = lerp(0.24 + 0.04 * i, height, lift);
+    tread.position.y = level - 0.195;
+    bay.scale.y = (level - 0.36 - base) / (capY - base);
+    bay.position.y = base * (1 - bay.scale.y);
+  });
+  // The arch rises with the twelfth tread, its feet always on the landing.
+  summit.position.y = steps[11].tread.position.y + 0.195;
+  clouds.position.x = -0.18 + 0.32 * smoothstep(0, 20, t);
+  const portrait = st.isPortrait;
+  const distance = portrait ? 28.5 : (16.5 + 4.1 * smoothstep(1, 14, t) + 2.5 * smoothstep(13.99, 15.02, t));
+  const bearing = (portrait ? -0.22 : -0.12) + smoothstep(0, 18, t) * 0.1;
+  camera.zoom = 1.22;
+  camera.fov = portrait ? 37 : 33;
+  camera.position.set(distance * Math.sin(bearing), 4.4 + distance * 0.19, distance * Math.cos(bearing));
+  camera.lookAt(0, portrait ? lerp(1.6, 3.15, smoothstep(2, 15, t)) : lerp(0.72, 2.46, smoothstep(2, 15, t)), 0);
+  // Leave room below the first tread throughout the landscape push-in.
+  camera.setViewOffset(st.W, st.H, 0, portrait ? 0 : st.H * 0.035, st.W, st.H);
+}
 
-      function revenue(t) {
-        if (t < 4) return 40 * Easing.easeOutCubic((t - 1.18) / 0.65);
-        if (t < 8)
-          return receipts.reduce(
-            (sum, r) => sum + r.amount * Easing.easeOutCubic((t - r.at) / 0.38),
-            40,
-          );
-        if (t < 12) return valueOnCurve(clamp((t - 8) / 4));
-        if (t < 16) return lerp(32000, 43750, Easing.easeInOutCubic((t - 12) / 4));
-        return lerp(43750, 50000, Easing.easeInOutCubic((t - 16) / 2.6));
-      }
 
-      const headlines = [
-        "The first payment.",
-        "Two more desks.",
-        "The line bends.",
-        "They stayed.",
-        "A $50K month.",
-      ];
-      const annotations = [
-        "One monthly plan",
-        "New subscriptions",
-        "Twelve-month growth",
-        "Churn <1.8%",
-        "Milestone closed",
-      ];
-      const rand = createRng("fieldnote-foil");
-      const foil = Array.from({ length: 86 }, () => ({
-        x: rand(),
-        y: rand(),
-        depth: 0.3 + rand() * 0.7,
-        spin: rand() * TAU,
-        warm: rand() > 0.6,
-      }));
-
-      function layout() {
-        const { W, H, safe, isPortrait: tall } = stage;
-        const left = safe.left + (tall ? 36 : 42);
-        const right = safe.right - (tall ? 36 : 42);
-        const top = safe.top + 28;
-        const height = H * (tall ? 0.75 : 0.77) - top - 22;
-        return { left, right, top, height, width: right - left, mid: W / 2, tall };
-      }
-
-      function disk(x, y, r, color) {
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, TAU);
-        ctx.fillStyle = color;
-        ctx.fill();
-      }
-
-      // The fluted brass edge is visible only along the near half of the coin.
-      function token(x, y, radius, t, rotation, topCoin) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(-0.18 + Math.sin(t * 0.75) * 0.045);
-        ctx.scale(1, 0.46);
-        const lip = radius * 0.16;
-        const metal = ctx.createLinearGradient(-radius, 0, radius, 0);
-        metal.addColorStop(0, "#29256F");
-        metal.addColorStop(0.22, iris);
-        metal.addColorStop(0.48, "#E9F8FF");
-        metal.addColorStop(0.58, "#626CE0");
-        metal.addColorStop(1, "#232764");
-        ctx.fillStyle = metal;
-        ctx.beginPath();
-        ctx.arc(0, lip, radius, 0, Math.PI);
-        ctx.lineTo(-radius, 0);
-        ctx.arc(0, 0, radius, Math.PI, 0, true);
-        ctx.closePath();
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = withAlpha(ink, 0.47);
-        for (let n = 1; n < 72; n++) {
-          const a = (n * Math.PI) / 72;
-          const px = radius * Math.cos(a);
-          const py = radius * Math.sin(a);
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px, py + lip);
-          ctx.stroke();
-        }
-        const face = ctx.createLinearGradient(-radius, -radius, radius, radius);
-        face.addColorStop(0, topCoin ? "#DDDFFF" : "#8896E9");
-        face.addColorStop(0.36, iris);
-        face.addColorStop(0.78, "#4654AE");
-        face.addColorStop(1, cold);
-        disk(0, 0, radius, face);
-        ctx.strokeStyle = withAlpha(white, 0.8);
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.91, 0, TAU);
-        ctx.stroke();
-        if (topCoin) {
-          ctx.rotate(rotation);
-          // Fieldnote's folding-page device, die-cut into the zinc master.
-          for (let band = 0; band < 3; band++) {
-            const y0 = (band - 1) * radius * 0.25;
-            ctx.fillStyle = band === 0 ? white : cold;
-            ctx.beginPath();
-            ctx.moveTo(-radius * 0.42, y0 + radius * 0.09);
-            ctx.lineTo(radius * 0.08, y0 - radius * 0.18);
-            ctx.lineTo(radius * 0.43, y0 - radius * 0.02);
-            ctx.lineTo(-radius * 0.1, y0 + radius * 0.25);
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-      }
-
-      function mintStack(box, t, age, finale) {
-        const { x, y, w, h } = box;
-        const r = Math.min(w * 0.34, h * 0.58);
-        const count = finale ? 6 : 3;
-        const base = y + h * (finale ? 0.73 : 0.67);
-        ctx.save();
-        for (let i = 0; i < count; i++) {
-          const settle = spring(age + 0.35 - i * 0.085);
-          const cy = base - i * r * 0.13 - (1 - settle) * r * 0.5;
-          token(
-            x + w / 2 + (i % 2) * r * 0.025,
-            cy,
-            r,
-            t,
-            0.12 * Math.sin(t * 0.8),
-            i === count - 1,
-          );
-        }
-        ctx.restore();
-      }
-
-      function rollingAmount(value, x, y, nominal, maxWidth, t) {
-        const integer = Math.floor(value);
-        const text = "$" + usd.format(integer);
-        ctx.save();
-        ctx.font = "normal 700 " + nominal + "px " + mono;
-        const size = Math.min(
-          nominal,
-          (nominal * (maxWidth - 4)) / ctx.measureText(text).width,
-        );
-        ctx.font = "normal 700 " + size.toFixed(1) + "px " + mono;
-        ctx.textBaseline = "middle";
-        ctx.textAlign = "left";
-        const pitch = size * 0.96;
-        const activity = clamp(Math.abs(value - revenue(Math.max(0, t - 0.06))) / 2);
-        const columns = Array.from(text, (glyph, index) => {
-          const digitsAfter = text.slice(index + 1).replace(/\D/g, "").length;
-          const power = 10 ** digitsAfter;
-          const fraction = (value / power) % 1;
-          const roll = /\d/.test(glyph)
-            ? activity * (power === 1 ? fraction : clamp((fraction - 0.91) / 0.09))
-            : 0;
-          const left = x + ctx.measureText(text.slice(0, index)).width;
-          return { glyph, left, width: ctx.measureText(glyph).width, roll };
-        });
-        // Register the complete metric once. The stationary glyphs go on the
-        // faceplate; only the columns approaching a carry move behind its slots.
-        ctx.save();
-        ctx.beginPath();
-        for (const c of columns.filter((c) => c.roll < 0.015)) {
-          ctx.rect(c.left - 1, y - pitch * 0.5, c.width + 2, pitch);
-        }
-        ctx.clip();
-        type(text, x, y, size, maxWidth, {
-          family: mono,
-          weight: 700,
-          color: white,
-          role: "metric",
-        });
-        ctx.restore();
-        ctx.fillStyle = white;
-        for (const c of columns.filter((c) => c.roll >= 0.015)) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(c.left, y - pitch * 0.5, c.width + 1, pitch);
-          ctx.clip();
-          ctx.fillText(c.glyph, c.left, y - pitch * c.roll);
-          ctx.fillText(
-            String((Number(c.glyph) + 1) % 10),
-            c.left,
-            y + pitch * (1 - c.roll),
-          );
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      // The first payments precede the climb. Place all ARR flags at their
-      // first MRR crossing on this same twelve-month history.
-      const openingMonth = 1 / 12;
-      const history = [
-        [0, 40],
-        ...growth.map(([u, value]) => [lerp(openingMonth, 1, u), value]),
-      ];
-      const milestones = [1000, 10000, 50000, 100000].map(arr => {
-        const mrr = arr / 12;
-        const end = history.findIndex(([, value]) => value >= mrr);
-        const [u0, v0] = history[end - 1];
-        const [u1, v1] = history[end];
-        return { u: lerp(u0, u1, (mrr - v0) / (v1 - v0)), mrr, label: "$" + arr / 1000 + "K ARR" };
-      });
-
-      function graph(box, t, progress) {
-        const left = box.x + 83;
-        const right = box.x + box.w - 29;
-        const top = box.y + 54;
-        const floor = box.y + box.h - 52;
-        const px = u => lerp(left, right, u);
-        const py = mrr => lerp(floor, top, mrr / 32000);
-        const axis = { family: mono, weight: 700, color: cold };
-        type("MRR ($)", left, top - 36, 23, 160, axis);
-        for (const value of [0, 8000, 16000, 24000, 32000]) {
-          const yy = py(value);
-          ctx.fillStyle = withAlpha(cold, value ? 0.49 : 0.82);
-          ctx.fillRect(left, yy, right - left, value ? 1.6 : 2.8);
-          type(value ? "$" + value / 1000 + "K" : "$0", left - 12, yy, 21, 74, {
-            ...axis, align: "right",
-          });
-        }
-        for (let month = 0; month <= 12; month++) {
-          const xx = px(month / 12);
-          ctx.fillStyle = withAlpha(cold, month % 3 ? 0.17 : 0.42);
-          ctx.fillRect(xx, top, month % 3 ? 1 : 1.7, floor - top + 7);
-          if (month % 6 === 0) type("Month " + month, xx, floor + 30, 21, 140, {
-            ...axis, align: month === 12 ? "right" : month === 0 ? "left" : "center",
-          });
-        }
-
-        const points = history.map(([u, mrr]) => [px(u), py(mrr)]);
-        ctx.beginPath();
-        ctx.moveTo(left, floor);
-        for (const point of points) ctx.lineTo(...point);
-        ctx.lineTo(right, floor);
-        ctx.closePath();
-        const fill = ctx.createLinearGradient(left, floor, right, top);
-        fill.addColorStop(0, "rgba(13,168,121,0.18)");
-        fill.addColorStop(0.58, "rgba(22,208,153,0.59)");
-        fill.addColorStop(1, "rgba(78,227,255,0.86)");
-        ctx.fillStyle = fill;
-        ctx.fill();
-
-        ctx.save();
-        ctx.beginPath();
-        points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = "#7AF5DA";
-        ctx.shadowColor = "#26E6AB";
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = 7;
-        ctx.stroke();
-        ctx.restore();
-        const cursor = lerp(openingMonth, 1, progress);
-        const tip = [px(cursor), py(valueOnCurve(progress))];
-        const live = points.filter((_, index) => history[index][0] < cursor);
-        drawEnergyConduit(ctx, [...live, tip], t, { color: "#B9FFF0", width: 8, pulses: 1 });
-        disk(...tip, 16 + 2 * Math.sin(t * 4), withAlpha(mint, 0.36));
-        disk(...tip, 7, white);
-
-        const pins = milestones.map(({ u, mrr, label }, index) => ({
-          x: px(u), y: py(mrr), flagY: lerp(floor, top, 0.23 + index * 0.19),
-          reached: u <= cursor, label,
-        }));
-        for (const { x, y, flagY, reached } of pins) {
-          const rim = reached ? mint : cold;
-          ctx.fillStyle = rim;
-          ctx.fillRect(x - 1.3, flagY, 2.6, y - flagY);
-          disk(x, y, 5, rim);
-        }
-        pins.forEach(({ x, flagY, reached, label }) => {
-          const rim = reached ? mint : cold;
-          const flagW = label.length * 12 + 19;
-          ctx.beginPath();
-          ctx.moveTo(x, flagY - 17);
-          ctx.lineTo(x + flagW, flagY - 17);
-          ctx.lineTo(x + flagW - 7, flagY);
-          ctx.lineTo(x + flagW, flagY + 17);
-          ctx.lineTo(x, flagY + 17);
-          ctx.closePath();
-          ctx.fillStyle = reached ? mint : "#1D3455";
-          ctx.fill();
-          ctx.strokeStyle = rim;
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          type(label, x + 7, flagY, 20, flagW - 22, {
-            family: mono, weight: 700, color: reached ? ink : white,
-          });
-        });
-      }
-
-      function cohort(box, t, age) {
-        const cx = box.x + box.w / 2;
-        const cy = box.y + box.h / 2;
-        const r = Math.min(box.w * 0.28, box.h * 0.43);
-        const rise = 0.62 + 0.38 * Easing.easeOutCubic(age / 1.4);
-        for (let ring = 0; ring < 4; ring++) {
-          const radius = r * (1 - ring * 0.2);
-          const end = -Math.PI / 2 + TAU * (0.983 - ring * 0.035) * rise;
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, -Math.PI / 2, -Math.PI / 2 + TAU);
-          ctx.strokeStyle = withAlpha(cold, 0.11);
-          ctx.lineWidth = r * 0.105;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(cx, cy, radius, -Math.PI / 2, end);
-          ctx.strokeStyle = [mint, iris, cold, white][ring];
-          ctx.stroke();
-          disk(cx + Math.cos(end) * radius, cy + Math.sin(end) * radius, 3, white);
-        }
-        for (let i = 0; i < 72; i++) {
-          const a = (TAU * i) / 72;
-          const outer = r * (i % 6 ? 1.11 : 1.16);
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * r * 1.08, cy + Math.sin(a) * r * 1.08);
-          ctx.lineTo(cx + Math.cos(a) * outer, cy + Math.sin(a) * outer);
-          ctx.lineWidth = 1.5;
-          ctx.strokeStyle = withAlpha(mint, 0.42);
-          ctx.stroke();
-        }
-      }
-
-      function payment(x, y, w, h, t, receipt) {
-        const dt = t - receipt.at;
-        if (dt < 0) return;
-        const settle = spring(dt, { stiffness: 240, damping: 17 });
-        const left = x + (1 - settle) * 32;
-        const top = y + (1 - settle) * 12;
-        drawLiquidGlassCard(ctx, left, top, w, h, {
-          tintTop: "rgba(45,54,107,0.97)",
-          tintBottom: "rgba(18,26,65,0.96)",
-          accent: mint,
-          sheenTime: t,
-          glow: true,
-          radius: 17,
-        });
-        const cy = top + h / 2;
-        disk(left + 39, cy, 17, mint);
-        ctx.beginPath();
-        ctx.moveTo(left + 31, cy);
-        ctx.lineTo(left + 37, cy + 5);
-        ctx.lineTo(left + 47, cy - 7);
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        type(
-          receipt.customer + "  +$" + receipt.amount + "/mo",
-          left + 75,
-          cy,
-          27,
-          w - 95,
-          { color: white, weight: 600 },
-        );
-      }
-
-      function confetti(t, age) {
-        const { W, H } = stage;
-        for (const bit of foil) {
-          const py = ((bit.y + age * (0.08 + bit.depth * 0.11)) % 1) * H;
-          const px = bit.x * W + Math.sin(bit.spin + age * 2) * 36;
-          const flip = Math.cos(t * (2 + bit.depth) + bit.spin);
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(bit.spin + age * 0.5);
-          ctx.fillStyle = withAlpha(bit.warm ? cold : mint, 0.22 + bit.depth * 0.42);
-          ctx.fillRect(-2, -4, flip * 8, 3 + 8 * bit.depth);
-          ctx.restore();
-        }
-      }
-
-      function backdrop(t, last) {
-        const { W, H } = stage;
-        drawSpotlightBackdrop(ctx, W, H, t, {
-          bgTop: ink,
-          bgBottom: "#0B102B",
-          primaryGlow: iris,
-          secondaryGlow: last ? mint : "#3443BF",
-          glowAlpha: 0.39,
-          coneAlpha: 0,
-          gridAlpha: 0.026,
-          gridSpacing: 84,
-        });
-        // Invoice guilloché grows from the lower-right corner of the stock.
-        ctx.lineWidth = 1.2;
-        for (let i = 0; i < 24; i++) {
-          const offset = i * 9;
-          ctx.strokeStyle = withAlpha(cold, 0.07 + i * 0.0015);
-          ctx.beginPath();
-          ctx.moveTo(-60, H * 0.92 + offset);
-          ctx.bezierCurveTo(
-            W * 0.5,
-            H * (0.98 + 0.02 * Math.sin(t * 0.4)),
-            W * 0.75,
-            H * 0.45 + offset,
-            W + 30,
-            H * 0.39 + offset,
-          );
-          ctx.stroke();
-        }
-        drawBokehDust(ctx, W, H, t, {
-          count: 37,
-          seed: 9607,
-          color: cold,
-          accent: iris,
-          alpha: 0.32,
-        });
-      }
-
-      stage.start((t) => {
-        const beat = resolveScene(t, CHAPTERS);
-        const i = beat.index;
-        const f = layout();
-        const y = (u) => f.top + f.height * u;
-        const amount = revenue(t);
-        const art = f.tall
-          ? { x: f.left + 10, y: y(0.45), w: f.width - 20, h: f.height * 0.4 }
-          : { x: f.mid + 4, y: y(0.13), w: f.width / 2 - 24, h: f.height * 0.71 };
-        const copyWidth = f.tall ? f.width : f.width * 0.52 - 16;
-        backdrop(t, i === 4);
-        if (i === 4) confetti(t, beat.localT);
-        const cam = computeBeatCamera(t, CUTS, {
-          seed: 96,
-          punchZoom: 0.039,
-          pushZoom: 0.03,
-          driftX: 4,
-          driftY: 3,
-        });
-        stage.useCamera(cam, () => {
-          if (i === 0 || i === 4) mintStack(art, t, beat.localT, i === 4);
-          if (i === 2) graph(art, t, beat.progress);
-          if (i === 3) cohort(art, t, beat.localT);
-        });
-        type(
-          "FIELDNOTE    /    MONTHLY RECURRING REVENUE",
-          f.left,
-          y(0.04),
-          21,
-          f.width,
-          {
-            family: mono,
-            color: mint,
-            letterSpacing: 1.4,
-          },
-        );
-        type(headlines[i], f.left, y(0.19), f.tall ? 78 : 76, copyWidth, {
-          color: white,
-          weight: 500,
-          letterSpacing: -2.5,
-        });
-        rollingAmount(
-          amount,
-          f.left,
-          y(f.tall ? 0.34 : 0.42),
-          f.tall ? 140 : 146,
-          copyWidth,
-          t,
-        );
-        if (i === 1) {
-          const w = Math.min(art.w - 68, 590);
-          const x = art.x + (art.w - w) / 2;
-          receipts.forEach((r, k) => payment(x, y(0.59 + k * 0.16), w, 74, t, r));
-        }
-        const footer = annotations[i] + (i === 3 ? "   /   MONTHLY" : "   /   MRR");
-        const chipW = Math.min(f.width - 24, i === 3 ? 382 : 440);
-        drawLiquidGlassCard(ctx, f.left, y(0.94) - 30, chipW, 60, {
-          tintTop: "rgba(24,39,80,0.92)",
-          tintBottom: "rgba(12,22,54,0.96)",
-          radius: 30,
-          accent: mint,
-          sheenTime: t,
-          glow: true,
-        });
-        type(footer, f.left + 25, y(0.94), 22, chipW - 50, {
-          family: mono,
-          color: mint,
-        });
-        drawImpactFlash(stage, t, CUTS, { color: cold, strength: 0.22, window: 0.16 });
-        drawCutTransition(stage, t, CUTS, "shutter", {
-          color: iris,
-          secondary: ink,
-          window: 0.09,
-        });
-        drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
-          y: stage.safe.bottom - 35,
-          size: f.tall ? 29 : 28,
-          color: white,
-          accent: mint,
-        });
-      });
-    </script>
-  </body>
+st.start(t => {
+  stageSculpture(t);
+  world.renderToStage(st, { bgTop: "#0F2952", bgBottom: "#3B82F6" });
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left, y: st.safe.top, size: st.isPortrait ? 92 : 86,
+    subSize: st.isPortrait ? 34 : 30, maxWidth: st.safe.w, color: "#FFFFFF",
+    subColor: "#F1F5F9", alpha: 1,
+  });
+  drawPhysicalCaption(st, captionText, world.preset);
+});
+</script>
+</body>
 </html>

@@ -1,628 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>29 · Emerald & Gold Cashflow Flywheel — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The compounding snowball</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, smoothstep, spring, stagger, Easing, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawDotGrid, drawRadialGlow, drawCard } from "/core/runtime/primitives.js";
-
-  const DURATION = 20;
-  const SCENES = [
-    { id: "sankey_pipes", start: 0, end: 5.0 },
-    { id: "flywheel_spin", start: 5.0, end: 10.0 },
-    { id: "escape_crossover", start: 10.0, end: 15.0 },
-    { id: "vault_pillars", start: 15.0, end: 20.0 },
+  import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+  import { noise2D } from "/core/runtime/motion.js";
+  const acts = [
+    ["Principal","A small start at the crest.","The first turn picks up a skin of snow."],
+    ["Roll it forward","Each layer stays on the ball.","Reinvested gains become part of the principal."],
+    ["Gains on gains","The same slope, a bigger base.","Each new layer wraps around all the earlier ones."],
+    ["Twelvefold","From seed to boulder.","At the foot of the slope, the radius is twelve times larger."],
   ];
-
-  const CAPTIONS = [
-    { start: 0.3, end: 4.8, text: "Wealth begins the moment your cashflow splits away from lifestyle leaks." },
-    { start: 5.2, end: 9.8, text: "Every reinvested dividend feeds the flywheel—accelerating principal over decades." },
-    { start: 10.2, end: 14.8, text: "At crossover, passive monthly yield overtakes living costs forever." },
-    { start: 15.2, end: 19.7, text: "Anchor four enduring asset pillars—and let compounding work for life." },
-  ];
-
-  const EVENTS = [
-    { t: 0.3, sfx: "whoosh" }, { t: 1.4, sfx: "pop" }, { t: 5.0, sfx: "shutter" },
-    { t: 6.2, sfx: "riser" }, { t: 8.4, sfx: "ping" }, { t: 10.0, sfx: "whoosh" },
-    { t: 12.1, sfx: "chime" }, { t: 15.0, sfx: "impact" }, { t: 16.5, sfx: "chime" },
-  ];
-
-  const PAL = {
-    bg: "#051B14", gold: "#FBBF24", emerald: "#34D399", forest: "#065F46", ivory: "#F8FAFC",
-  };
-  const SERIF = 'Georgia, "Times New Roman", serif';
-  const MONO = 'ui-monospace, "SF Mono", Menlo, Monaco, monospace';
-
-  const stage = new ExplainerStage({
-    id: "wealth-compounding", title: "Engineering the Financial Escape Velocity Flywheel",
-    duration: DURATION, fps: 30, bg: PAL.bg, captions: CAPTIONS, events: EVENTS,
+  const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+  const st = new ExplainerStage({
+    id: "wealth-compounding", title: "The compounding snowball", duration: 20, fps: 30, bg: "#DCEAF7",
+    chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+    captions, events: [{ t: 5, sfx: "click" }, { t: 10, sfx: "click" }, { t: 15, sfx: "chime" }],
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "bento_warm";
+  st.minimalHud = new URLSearchParams(window.location.search).get("hud") !== "1";
+  st.meta.narration = captions.map(cue => cue.text).join(" ");
+  st.meta.bgm = "bento_warm";
+  // The physical renderer reads logical dimensions, including after a live aspect change.
+  Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+  const world = createPhysicalWorld("stratosphere-noon", { shadowSpan: 12, floorColor: "#394C63" });
+  const { scene, camera } = world;
+  scene.fog.color.set("#6484A3");
+  const TAU = 2 * Math.PI;
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  function bezierPt(p0, c1, c2, p3, u) {
-    const inv = 1 - u;
-    return {
-      x: inv ** 3 * p0.x + 3 * inv ** 2 * u * c1.x + 3 * inv * u ** 2 * c2.x + u ** 3 * p3.x,
-      y: inv ** 3 * p0.y + 3 * inv ** 2 * u * c1.y + 3 * inv * u ** 2 * c2.y + u ** 3 * p3.y,
-    };
+  function mesh(geometry, material, parent, x = 0, y = 0, z = 0) {
+    const part = new THREE.Mesh(geometry, material);
+    part.position.set(x, y, z);
+    part.castShadow = true;
+    part.receiveShadow = true;
+    parent.add(part);
+    return part;
   }
 
-  function drawSankeyPipe(ctx, p0, p3, width, progress, color, vertical, t, droplets = 6) {
-    const p = clamp(progress, 0, 1);
-    if (p <= 0.01) return;
-    const c1 = vertical ? { x: p0.x, y: lerp(p0.y, p3.y, 0.5) } : { x: lerp(p0.x, p3.x, 0.5), y: p0.y };
-    const c2 = vertical ? { x: p3.x, y: lerp(p0.y, p3.y, 0.5) } : { x: lerp(p0.x, p3.x, 0.5), y: p3.y };
-
-    ctx.save();
-    ctx.beginPath();
-    const steps = 40;
-    for (let i = 0; i <= steps; i++) {
-      const pt = bezierPt(p0, c1, c2, p3, (i / steps) * p);
-      if (i === 0) ctx.moveTo(pt.x, pt.y);
-      else ctx.lineTo(pt.x, pt.y);
-    }
-    ctx.lineCap = "round";
-    ctx.strokeStyle = withAlpha(color, 0.24);
-    ctx.lineWidth = width + 14;
-    ctx.stroke();
-    ctx.strokeStyle = withAlpha(color, 0.78);
-    ctx.lineWidth = width;
-    ctx.stroke();
-
-    for (let d = 0; d < droplets; d++) {
-      const u = ((t * 0.48 + d / droplets) % 1) * p;
-      const dp = bezierPt(p0, c1, c2, p3, u);
-      ctx.beginPath();
-      ctx.arc(dp.x, dp.y, Math.max(4, width * 0.22), 0, TAU);
-      ctx.fillStyle = "#FFFBEB";
-      ctx.fill();
-    }
-    ctx.restore();
+  function rod(parent, a, b, radius, material) {
+    const axis = b.clone().sub(a);
+    const part = mesh(new THREE.CylinderGeometry(radius, radius, axis.length(), 16), material, parent);
+    part.position.copy(a).lerp(b, 0.5);
+    part.quaternion.setFromUnitVectors(v(0, 1, 0), axis.normalize());
+    return part;
   }
 
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
+  const snow = PhysicalMaterials.stone("#FCFDFF");
+  const runSurface = PhysicalMaterials.stone("#475569");
+  const cedar = PhysicalMaterials.stone("#80553F");
+  const slate = PhysicalMaterials.stone("#283847");
+  const brass = PhysicalMaterials.brushedMetal("#D4AF37");
+  const ridge = new THREE.Group();
+  scene.add(ridge);
 
-    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
-    bgGrad.addColorStop(0, "#082C21");
-    bgGrad.addColorStop(0.6, PAL.bg);
-    bgGrad.addColorStop(1, "#020E0A");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
-    drawDotGrid(ctx, W, H, { spacing: 46, radius: 1.3, color: "rgba(251, 191, 36, 0.10)" });
-    drawRadialGlow(ctx, W * 0.5, H * 0.38, Math.max(W, H) * 0.42, PAL.gold, 0.12);
-
-    const botLimit = isPortrait ? Math.round(H * 0.77) : Math.round(H * 0.794);
-
-    // ACT 0: LIQUID-GOLD BEZIER SANKEY CASHFLOW PIPES
-    if (act === 0) {
-      const topY = safe.top + 8;
-      stage.drawChip("CASHFLOW ARCHITECTURE · SANKEY CAPITAL SPLIT", W * 0.5, topY, {
-        align: "center", bg: "rgba(6, 95, 70, 0.55)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
-      });
-      stage.drawText("Redirect The Golden Stream", W * 0.5, topY + (isPortrait ? 96 : 92), {
-        size: isPortrait ? 52 : 60, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
-      });
-
-      const flowP = Easing.easeOutCubic(clamp(localT / 2.2, 0.05, 1));
-      if (!isPortrait) {
-        const srcBox = { x: safe.left, y: 390, w: 360, h: 170 };
-        const invBox = { x: safe.right - 430, y: 255, w: 430, h: 185 };
-        const leakBox = { x: safe.right - 430, y: 545, w: 430, h: 185 };
-
-        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w, y: srcBox.y + 62 }, { x: invBox.x, y: invBox.y + 92 }, 32, flowP, PAL.gold, false, t, 7);
-        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w, y: srcBox.y + 118 }, { x: leakBox.x, y: leakBox.y + 92 }, 46, flowP, PAL.forest, false, t * 0.6, 5);
-
-        drawCard(ctx, srcBox.x, srcBox.y, srcBox.w, srcBox.h, { fill: "rgba(6, 48, 36, 0.94)", stroke: PAL.gold, strokeWidth: 2.2 });
-        stage.drawText("GROSS MONTHLY INFLOW", srcBox.x + 26, srcBox.y + 52, { size: 18, weight: 800, family: MONO, color: PAL.gold, maxWidth: srcBox.w - 52 });
-        stage.drawText("$10,000", srcBox.x + 26, srcBox.y + 126, { size: 56, weight: 900, family: SERIF, color: PAL.ivory, maxWidth: srcBox.w - 52 });
-
-        drawCard(ctx, invBox.x, invBox.y, invBox.w, invBox.h, { fill: "rgba(6, 78, 59, 0.92)", stroke: PAL.emerald, strokeWidth: 2.5 });
-        stage.drawText("35% INVESTED CAPITAL", invBox.x + 26, invBox.y + 48, { size: 19, weight: 800, family: MONO, color: PAL.emerald, maxWidth: invBox.w - 52 });
-        stage.drawText("$3,500 / mo", invBox.x + 26, invBox.y + 114, { size: 48, weight: 900, family: SERIF, color: PAL.gold, maxWidth: invBox.w - 52 });
-        stage.drawText("COMPOUNDING ASSETS", invBox.x + 26, invBox.y + 156, { size: 17, weight: 700, family: MONO, color: PAL.ivory, maxWidth: invBox.w - 52 });
-
-        drawCard(ctx, leakBox.x, leakBox.y, leakBox.w, leakBox.h, { fill: "rgba(5, 27, 20, 0.90)", stroke: "rgba(248,250,252,0.22)", strokeWidth: 1.5 });
-        stage.drawText("65% CONSUMPTION LEAK", leakBox.x + 26, leakBox.y + 48, { size: 19, weight: 800, family: MONO, color: "rgba(248,250,252,0.65)", maxWidth: leakBox.w - 52 });
-        stage.drawText("-$6,500 / mo", leakBox.x + 26, leakBox.y + 114, { size: 46, weight: 900, family: SERIF, color: "rgba(248,250,252,0.78)", maxWidth: leakBox.w - 52 });
-        stage.drawText("DEPRECIATING OUTFLOW", leakBox.x + 26, leakBox.y + 156, { size: 17, weight: 700, family: MONO, color: "rgba(248,250,252,0.55)", maxWidth: leakBox.w - 52 });
-      } else {
-        const srcBox = { x: safe.left + 110, y: topY + 150, w: safe.w - 220, h: 175 };
-        const destY = botLimit - 240;
-        const dw = (safe.w - 24) * 0.5;
-        const invBox = { x: safe.left, y: destY, w: dw, h: 220 };
-        const leakBox = { x: safe.left + dw + 24, y: destY, w: dw, h: 220 };
-
-        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w * 0.35, y: srcBox.y + srcBox.h }, { x: invBox.x + dw * 0.5, y: invBox.y }, 30, flowP, PAL.gold, true, t, 7);
-        drawSankeyPipe(ctx, { x: srcBox.x + srcBox.w * 0.68, y: srcBox.y + srcBox.h }, { x: leakBox.x + dw * 0.5, y: leakBox.y }, 42, flowP, PAL.forest, true, t * 0.6, 5);
-
-        drawCard(ctx, srcBox.x, srcBox.y, srcBox.w, srcBox.h, { fill: "rgba(6, 48, 36, 0.94)", stroke: PAL.gold, strokeWidth: 2.2 });
-        stage.drawText("GROSS MONTHLY INFLOW", W * 0.5, srcBox.y + 52, { size: 18, weight: 800, family: MONO, color: PAL.gold, align: "center", maxWidth: srcBox.w - 40 });
-        stage.drawText("$10,000 / mo", W * 0.5, srcBox.y + 130, { size: 52, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: srcBox.w - 40 });
-
-        drawCard(ctx, invBox.x, invBox.y, invBox.w, invBox.h, { fill: "rgba(6, 78, 59, 0.94)", stroke: PAL.emerald, strokeWidth: 2.5 });
-        stage.drawText("35% INVESTED", invBox.x + dw * 0.5, invBox.y + 52, { size: 19, weight: 800, family: MONO, color: PAL.emerald, align: "center", maxWidth: dw - 32 });
-        stage.drawText("$3,500", invBox.x + dw * 0.5, invBox.y + 126, { size: 48, weight: 900, family: SERIF, color: PAL.gold, align: "center", maxWidth: dw - 32 });
-        stage.drawText("COMPOUND ENGINE", invBox.x + dw * 0.5, invBox.y + 180, { size: 17, weight: 700, family: MONO, color: PAL.ivory, align: "center", maxWidth: dw - 32 });
-
-        drawCard(ctx, leakBox.x, leakBox.y, leakBox.w, leakBox.h, { fill: "rgba(5, 27, 20, 0.92)", stroke: "rgba(248,250,252,0.22)", strokeWidth: 1.5 });
-        stage.drawText("65% LEAKED", leakBox.x + dw * 0.5, leakBox.y + 52, { size: 19, weight: 800, family: MONO, color: "rgba(248,250,252,0.65)", align: "center", maxWidth: dw - 32 });
-        stage.drawText("-$6,500", leakBox.x + dw * 0.5, leakBox.y + 126, { size: 46, weight: 900, family: SERIF, color: "rgba(248,250,252,0.78)", align: "center", maxWidth: dw - 32 });
-        stage.drawText("CONSUMPTION", leakBox.x + dw * 0.5, leakBox.y + 180, { size: 17, weight: 700, family: MONO, color: "rgba(248,250,252,0.55)", align: "center", maxWidth: dw - 32 });
-      }
-    }
-
-    // ACT 1: SPINNING EMERALD & GOLD COMPOUNDING FLYWHEEL
-    if (act === 1) {
-      const cx = isPortrait ? W * 0.5 : safe.left + safe.w * 0.32;
-      const cy = isPortrait ? safe.top + 430 : H * 0.47;
-      const R = isPortrait ? 215 : 225;
-      const spinAngle = localT * 1.4 + localT * localT * 0.55; // smooth angular acceleration!
-
-      drawRadialGlow(ctx, cx, cy, R * 1.5, PAL.emerald, 0.28);
-
-      // Overhead Yield Recirculation Feedback Arc
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = withAlpha(PAL.gold, 0.45);
-      ctx.lineWidth = 4;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.arc(0, 0, R + 42, -Math.PI * 0.85, Math.PI * 0.15);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      for (let d = 0; d < 8; d++) {
-        const u = (localT * (0.45 + p * 0.5) + d / 8) % 1;
-        const a = lerp(Math.PI * 0.15, -Math.PI * 0.85, u);
-        const rad = lerp(R + 42, R * 0.45, Math.pow(u, 2.2));
-        ctx.beginPath();
-        ctx.arc(Math.cos(a) * rad, Math.sin(a) * rad, 6, 0, TAU);
-        ctx.fillStyle = PAL.gold;
-        ctx.fill();
-      }
-
-      // Rotating 16-blade Emerald & Gold Turbine Flywheel
-      ctx.rotate(spinAngle);
-      ctx.strokeStyle = PAL.gold;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(0, 0, R, 0, TAU);
-      ctx.stroke();
-
-      for (let b = 0; b < 16; b++) {
-        const ba = (b / 16) * TAU;
-        ctx.save();
-        ctx.rotate(ba);
-        ctx.fillStyle = b % 2 === 0 ? PAL.gold : PAL.emerald;
-        ctx.beginPath();
-        ctx.moveTo(R * 0.42, -6);
-        ctx.lineTo(R * 0.92, -14);
-        ctx.lineTo(R * 0.92, 6);
-        ctx.lineTo(R * 0.42, 8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      ctx.fillStyle = PAL.bg;
-      ctx.beginPath();
-      ctx.arc(0, 0, R * 0.42, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = PAL.emerald;
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.restore();
-
-      stage.drawText("PRINCIPAL", cx, cy + 7, {
-        size: 20, weight: 900, family: MONO, color: PAL.gold, align: "center", maxWidth: R * 0.72,
-      });
-
-      // Right / Bottom Compounding Horizon Panel
-      const px = isPortrait ? safe.left : safe.left + safe.w * 0.56;
-      const py = isPortrait ? cy + R + 95 : safe.top + 88;
-      const pw = isPortrait ? safe.w : safe.w * 0.44;
-      const stageIdx = localT < 1.6 ? 0 : localT < 3.2 ? 1 : 2;
-      const yrs = [
-        { y: "YEAR 01", val: "$44,800", sub: "SEED PRINCIPAL · 6% YIELD SHARE" },
-        { y: "YEAR 10", val: "$682,000", sub: "MOMENTUM BUILDS · 44% YIELD SHARE" },
-        { y: "YEAR 25", val: "$4.82M", sub: "COMPOUND SURGE · 83% PURE YIELD" },
-      ];
-
-      stage.drawChip("REINVESTED DIVIDEND FLYWHEEL", isPortrait ? W * 0.5 : px, isPortrait ? safe.top + 8 : py, {
-        align: isPortrait ? "center" : "left", bg: "rgba(6, 95, 70, 0.6)", border: PAL.emerald, color: PAL.emerald, size: 18,
-      });
-
-      const active = yrs[stageIdx];
-      const baseTextY = isPortrait ? py + 36 : py + 115;
-      const align = isPortrait ? "center" : "left";
-      const anchorX = isPortrait ? W * 0.5 : px;
-      stage.drawText(active.y, anchorX, baseTextY, {
-        size: 26, weight: 800, family: MONO, color: PAL.emerald, align, maxWidth: pw,
-      });
-      stage.drawText(active.val, anchorX, baseTextY + (isPortrait ? 92 : 108), {
-        size: isPortrait ? 78 : 92, weight: 900, family: SERIF, color: PAL.gold, align, maxWidth: pw, role: "headline",
-      });
-      stage.drawText(active.sub, anchorX, baseTextY + (isPortrait ? 148 : 168), {
-        size: isPortrait ? 20 : 21, weight: 700, family: MONO, color: PAL.ivory, align, maxWidth: pw,
-      });
-
-      const pillY = baseTextY + (isPortrait ? 195 : 225);
-      const pillGap = isPortrait ? 265 : 230;
-      ["YR 1 · 1.0×", "YR 10 · 3.4×", "YR 25 · 14.2×"].forEach((lbl, idx) => {
-        const bx = isPortrait ? W * 0.5 + (idx - 1) * pillGap : px + idx * pillGap;
-        stage.drawChip(lbl, bx, pillY, {
-          align: isPortrait ? "center" : "left",
-          bg: idx === stageIdx ? "rgba(251, 191, 36, 0.24)" : "rgba(6, 95, 70, 0.35)",
-          border: idx === stageIdx ? PAL.gold : "rgba(255,255,255,0.2)",
-          color: idx === stageIdx ? PAL.gold : PAL.ivory,
-          size: 17,
-        });
-      });
-    }
-
-    // ACT 2: CROSSOVER POINT REVEAL (FINANCIAL ESCAPE VELOCITY)
-    if (act === 2) {
-      const topY = safe.top + 8;
-      stage.drawChip("THE WEALTH INFLECTION · PASSIVE INCOME > EXPENSES", W * 0.5, topY, {
-        align: "center", bg: "rgba(6, 95, 70, 0.6)", border: PAL.gold, color: PAL.gold, size: isPortrait ? 19 : 18,
-      });
-      stage.drawText("Financial Escape Velocity", W * 0.5, topY + (isPortrait ? 94 : 88), {
-        size: isPortrait ? 52 : 60, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
-      });
-
-      const chartTopY = topY + (isPortrait ? 138 : 124);
-      const cBox = { x: safe.left, y: chartTopY, w: safe.w, h: botLimit - chartTopY };
-      drawCard(ctx, cBox.x, cBox.y, cBox.w, cBox.h, {
-        radius: 20, fill: "rgba(5, 34, 25, 0.90)", stroke: "rgba(52, 211, 153, 0.42)", strokeWidth: 2,
-      });
-
-      const px0 = cBox.x + (isPortrait ? 50 : 66);
-      const px1 = cBox.x + cBox.w - (isPortrait ? 50 : 66);
-      const pyTop = cBox.y + (isPortrait ? 52 : 44);
-      const pyBot = cBox.y + cBox.h - 56;
-      const ph = pyBot - pyTop;
-
-      const burnNorm = 0.38;
-      const expY = pyBot - ph * burnNorm;
-      const curveP = Easing.easeOutCubic(clamp(localT / 2.45, 0.08, 1));
-      const linearNorm = (u) => 0.05 + 0.25 * u;
-      const compNorm = (u) => 0.05 + 0.87 * Math.pow(u, 2.22);
-      const linearAt = (u) => pyBot - linearNorm(u) * ph;
-      const yieldAt = (u) => pyBot - compNorm(u) * ph;
-
-      // Upper-left Live Metric Card geometry (used to cleanly clip vertical milestone guides behind it)
-      const mCard = {
-        x: cBox.x + 28,
-        y: cBox.y + 24,
-        w: isPortrait ? 510 : 548,
-        h: isPortrait ? 164 : 156,
-      };
-
-      // Subtle horizontal chart grid & X-axis baseline
-      ctx.save();
-      for (let g = 0; g <= 4; g++) {
-        const gy = lerp(pyTop, pyBot, g / 4);
-        ctx.strokeStyle = g === 4 ? "rgba(52, 211, 153, 0.38)" : "rgba(248, 250, 252, 0.06)";
-        ctx.lineWidth = g === 4 ? 1.6 : 1;
-        ctx.beginPath();
-        ctx.moveTo(px0, gy);
-        ctx.lineTo(px1, gy);
-        ctx.stroke();
-      }
-
-      // Vertical Year Milestone Guides (YR 5, YR 10, YR 20, YR 30)
-      const milestones = [
-        { label: "YR 5", u: 5 / 30 },
-        { label: "YR 10", u: 10 / 30 },
-        { label: "YR 20", u: 20 / 30 },
-        { label: "YR 30", u: 0.985 },
-      ];
-      for (const ms of milestones) {
-        const mx = lerp(px0, px1, ms.u);
-        const reached = curveP >= ms.u - 0.02;
-        const guideTop = mx < mCard.x + mCard.w + 14 ? mCard.y + mCard.h + 12 : pyTop + 4;
-        ctx.strokeStyle = reached ? "rgba(52, 211, 153, 0.24)" : "rgba(248, 250, 252, 0.09)";
-        ctx.lineWidth = 1.3;
-        ctx.setLineDash([5, 6]);
-        ctx.beginPath();
-        ctx.moveTo(mx, guideTop);
-        ctx.lineTo(mx, pyBot);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.strokeStyle = reached ? PAL.emerald : "rgba(248, 250, 252, 0.28)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(mx, pyBot);
-        ctx.lineTo(mx, pyBot + 7);
-        ctx.stroke();
-      }
-
-      // 1. Rich Luminous Gradient Area Fill & Stroke under Linear Savings Line
-      const segs = 64;
-      ctx.beginPath();
-      ctx.moveTo(px0, pyBot);
-      for (let i = 0; i <= segs; i++) {
-        const u = (i / segs) * curveP;
-        ctx.lineTo(lerp(px0, px1, u), linearAt(u));
-      }
-      ctx.lineTo(lerp(px0, px1, curveP), pyBot);
-      ctx.closePath();
-      const linGrad = ctx.createLinearGradient(0, linearAt(1), 0, pyBot);
-      linGrad.addColorStop(0, "rgba(52, 211, 153, 0.34)");
-      linGrad.addColorStop(0.55, "rgba(16, 185, 129, 0.14)");
-      linGrad.addColorStop(1, "rgba(5, 27, 20, 0.02)");
-      ctx.fillStyle = linGrad;
-      ctx.fill();
-
-      ctx.beginPath();
-      for (let i = 0; i <= segs; i++) {
-        const u = (i / segs) * curveP;
-        const x = lerp(px0, px1, u);
-        const y = linearAt(u);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.24)";
-      ctx.lineWidth = 9;
-      ctx.lineCap = "round";
-      ctx.stroke();
-      ctx.strokeStyle = PAL.emerald;
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      // 2. Rich Luminous Gradient Area Fill & Stroke under Exponential Compounding Curve
-      ctx.beginPath();
-      ctx.moveTo(px0, pyBot);
-      for (let i = 0; i <= segs; i++) {
-        const u = (i / segs) * curveP;
-        ctx.lineTo(lerp(px0, px1, u), yieldAt(u));
-      }
-      ctx.lineTo(lerp(px0, px1, curveP), pyBot);
-      ctx.closePath();
-      const compGrad = ctx.createLinearGradient(0, pyTop, 0, pyBot);
-      compGrad.addColorStop(0, "rgba(251, 191, 36, 0.50)");
-      compGrad.addColorStop(0.38, "rgba(245, 158, 11, 0.26)");
-      compGrad.addColorStop(0.75, "rgba(16, 185, 129, 0.10)");
-      compGrad.addColorStop(1, "rgba(5, 27, 20, 0.01)");
-      ctx.fillStyle = compGrad;
-      ctx.fill();
-
-      // Living Expense Burn Rate Threshold Line
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.58)";
-      ctx.lineWidth = 2.6;
-      ctx.setLineDash([9, 7]);
-      ctx.beginPath();
-      ctx.moveTo(px0, expY);
-      ctx.lineTo(px1, expY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Exponential Curve Glow + Crisp Gold Core Stroke
-      ctx.beginPath();
-      for (let i = 0; i <= segs; i++) {
-        const u = (i / segs) * curveP;
-        const x = lerp(px0, px1, u);
-        const y = yieldAt(u);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.26)";
-      ctx.lineWidth = 13;
-      ctx.lineCap = "round";
-      ctx.stroke();
-      ctx.strokeStyle = PAL.gold;
-      ctx.lineWidth = 5;
-      ctx.stroke();
-
-      // Milestone intersection dots & live curve tip beacons
-      for (const ms of milestones) {
-        if (curveP < ms.u) continue;
-        const mx = lerp(px0, px1, ms.u);
-        ctx.fillStyle = PAL.emerald;
-        ctx.beginPath();
-        ctx.arc(mx, linearAt(ms.u), 4.5, 0, TAU);
-        ctx.fill();
-
-        ctx.fillStyle = "#FEF3C7";
-        ctx.strokeStyle = PAL.gold;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(mx, yieldAt(ms.u), 5.5, 0, TAU);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      const tipX = lerp(px0, px1, curveP);
-      const tipY = yieldAt(curveP);
-      drawRadialGlow(ctx, tipX, tipY, 34, PAL.gold, 0.48);
-      ctx.fillStyle = "#FFFBEB";
-      ctx.beginPath();
-      ctx.arc(tipX, tipY, 6.5, 0, TAU);
-      ctx.fill();
-      ctx.restore();
-
-      // Year Milestone Axis Labels (YR 5, YR 10, YR 20, YR 30)
-      for (const ms of milestones) {
-        const mx = lerp(px0, px1, ms.u);
-        const reached = curveP >= ms.u - 0.02;
-        stage.drawText(ms.label, mx, pyBot + 34, {
-          size: isPortrait ? 17 : 18,
-          weight: 800,
-          family: MONO,
-          color: reached ? PAL.emerald : "rgba(248, 250, 252, 0.52)",
-          align: "center",
-        });
-      }
-
-      // Monthly Burn Reference Label & Linear Savings Label
-      stage.drawText("MONTHLY BURN · $6,200 / MO", px0 + 6, expY - 16, {
-        size: isPortrait ? 17 : 18, weight: 800, family: MONO, color: PAL.ivory, maxWidth: (px1 - px0) * 0.48,
-      });
-
-      if (curveP > 0.72) {
-        const linAlpha = smoothstep(0.72, 0.92, curveP);
-        stage.drawText("LINEAR SAVINGS · $4,900/MO", px1 - 10, linearAt(0.96) + (isPortrait ? 88 : 34), {
-          size: 16, weight: 800, family: MONO, color: PAL.emerald, align: "right", alpha: linAlpha,
-        });
-      }
-
-      // 3. Glowing Crossover Point Callout Badge (exact intersection compNorm(uCross) === burnNorm)
-      const uCross = Math.pow((burnNorm - 0.05) / 0.87, 1 / 2.22); // ~0.646 (Year ~19.4)
-      if (curveP >= uCross) {
-        const crossEnter = smoothstep(uCross, uCross + 0.08, curveP);
-        const crossX = lerp(px0, px1, uCross);
-        const pulse = 0.85 + 0.15 * Math.sin(t * 4.5);
-        drawRadialGlow(ctx, crossX, expY, 92 * pulse, PAL.gold, 0.62 * crossEnter);
-
-        ctx.save();
-        ctx.globalAlpha = crossEnter;
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(crossX, expY, 20 + 4 * Math.sin(t * 4.5), 0, TAU);
-        ctx.stroke();
-
-        const badgeX = clamp(crossX - (isPortrait ? 30 : 10), cBox.x + 220, cBox.x + cBox.w - 220);
-        const badgeY = expY - (isPortrait ? 94 : 88);
-        ctx.strokeStyle = PAL.gold;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(crossX, expY - 13);
-        ctx.lineTo(badgeX, badgeY + 38);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(crossX, expY, 10.5, 0, TAU);
-        ctx.fillStyle = PAL.ivory;
-        ctx.fill();
-        ctx.strokeStyle = PAL.gold;
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        ctx.restore();
-
-        stage.drawChip("★ CROSSOVER POINT · YR 19.4", badgeX, badgeY, {
-          align: "center",
-          bg: "rgba(5, 27, 20, 0.96)",
-          border: PAL.gold,
-          color: PAL.gold,
-          dotColor: "#FEF08A",
-          size: isPortrait ? 18 : 19,
-          alpha: crossEnter,
-        });
-      }
-
-      // 4. Sleek Live Metric Card (PASSIVE YIELD > MONTHLY BURN) in Clean Upper-Left Chart Space
-      drawCard(ctx, mCard.x, mCard.y, mCard.w, mCard.h, {
-        radius: 16,
-        fill: "rgba(4, 24, 18, 0.94)",
-        stroke: "rgba(251, 191, 36, 0.56)",
-        strokeWidth: 1.8,
-        accentTop: PAL.gold,
-      });
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(mCard.x + 26, mCard.y + 34, 5, 0, TAU);
-      ctx.fillStyle = curveP >= uCross ? PAL.emerald : PAL.gold;
-      ctx.fill();
-      ctx.restore();
-
-      stage.drawText("PASSIVE YIELD > MONTHLY BURN", mCard.x + 40, mCard.y + 40, {
-        size: isPortrait ? 17 : 18,
-        weight: 800,
-        family: MONO,
-        color: PAL.emerald,
-        maxWidth: mCard.w - 60,
-      });
-
-      const liveYieldVal = Math.round(lerp(900, 14800, Math.pow(curveP, 2.05)) / 100) * 100;
-      const ratioStr = (liveYieldVal / 6200).toFixed(1);
-      stage.drawText(`$${liveYieldVal.toLocaleString()} / mo`, mCard.x + 24, mCard.y + 100, {
-        size: isPortrait ? 40 : 44,
-        weight: 900,
-        family: SERIF,
-        color: PAL.gold,
-        maxWidth: mCard.w - 48,
-      });
-      stage.drawText(`YR 30 COMPOUNDED (${ratioStr}× BURN) · VS $4,900 LINEAR`, mCard.x + 24, mCard.y + 138, {
-        size: 16,
-        weight: 700,
-        family: MONO,
-        color: "rgba(248, 250, 252, 0.86)",
-        maxWidth: mCard.w - 48,
-      });
-    }
-
-    // ACT 3: 4-PILLAR SOVEREIGN ALLOCATION VAULT
-    if (act === 3) {
-      const topY = safe.top + 8;
-      stage.drawChip("ENDURING PORTFOLIO VAULT · 4-PILLAR ALLOCATION", W * 0.5, topY, {
-        align: "center", bg: "rgba(6, 95, 70, 0.6)", border: PAL.emerald, color: PAL.emerald, size: isPortrait ? 19 : 18,
-      });
-      stage.drawText("Own The Assets That Pay Forever.", W * 0.5, topY + (isPortrait ? 96 : 94), {
-        size: isPortrait ? 48 : 60, weight: 900, family: SERIF, color: PAL.ivory, align: "center", maxWidth: safe.w - 20, role: "headline",
-      });
-
-      const pillars = [
-        { pct: 45, label: "INDEX CORE", col: PAL.emerald },
-        { pct: 25, label: "REAL ASSETS", col: PAL.gold },
-        { pct: 20, label: "T-BILL YIELD", col: PAL.emerald },
-        { pct: 10, label: "ASYMMETRY", col: PAL.gold },
-      ];
-      const baseLine = botLimit - 66;
-      const maxColH = baseLine - (topY + (isPortrait ? 245 : 215));
-      const slotW = safe.w / pillars.length;
-
-      // Golden vault plinth
-      ctx.fillStyle = PAL.forest;
-      ctx.fillRect(safe.left, baseLine, safe.w, 10);
-      ctx.fillStyle = PAL.gold;
-      ctx.fillRect(safe.left, baseLine, safe.w, 3);
-
-      pillars.forEach((pl, i) => {
-        const rise = spring(Math.max(0, localT - i * 0.14) * 1.4, { stiffness: 150, damping: 17 });
-        const colW = slotW * 0.68;
-        const cx = safe.left + (i + 0.5) * slotW;
-        const bx = cx - colW * 0.5;
-        const colH = Math.max(44, (pl.pct / 48) * maxColH * clamp(rise, 0, 1.05));
-        const by = baseLine - colH;
-
-        const cg = ctx.createLinearGradient(bx, by, bx, baseLine);
-        cg.addColorStop(0, withAlpha(pl.col, 0.85));
-        cg.addColorStop(1, "rgba(6, 95, 70, 0.35)");
-        ctx.fillStyle = cg;
-        ctx.fillRect(bx, by, colW, colH);
-        ctx.strokeStyle = pl.col;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(bx, by, colW, colH);
-        ctx.fillStyle = PAL.gold;
-        ctx.fillRect(bx - 4, by, colW + 8, 8);
-
-        stage.drawText(`${pl.pct}%`, cx, by - 18, {
-          size: isPortrait ? 34 : 42, weight: 900, family: SERIF, color: pl.col, align: "center", maxWidth: slotW - 16,
-        });
-        stage.drawText(pl.label, cx, baseLine + 40, {
-          size: isPortrait ? 18 : 20, weight: 800, family: MONO, color: PAL.ivory, align: "center", maxWidth: slotW - 14,
-        });
-      });
-    }
-
-    drawCinemaAtmosphere(stage, t, { vignette: 0.38, lightLeak: 0.16 });
-    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
-      bgTop: "rgba(6, 95, 70, 0.62)",
-      bgBottom: "rgba(5, 27, 20, 0.92)",
-      border: "rgba(251, 191, 36, 0.5)",
-      color: PAL.ivory,
+  // The central ski run is planar. Outside it the cross section breaks into cornices and rock.
+  const slope = 0.34;
+  const surface = x => 2.48 - slope * x;
+  const section = [[-2.25, 0], [-2.5, 0.34], [-2.18, 0.68], [-1.75, 0.93],
+    [-1.48, 1], [-0.85, 1], [0.85, 1], [1.52, 0.98], [1.86, 0.91], [2.1, 0.70],
+    [2.02, 0.63], [2.30, 0.45], [2.22, 0.35], [2.46, 0]];
+  const vertices = [], faces = [[], [], []];
+  const terrain = new THREE.BufferGeometry();
+  for (let i = 0; i <= 36; i++) {
+    const x = -6.3 + i * 12.6 / 36;
+    section.forEach(([z, h], j) => {
+      const edge = Math.abs(z) > 1.48;
+      const cut = edge ? noise2D(x * 1.8, j * 0.41, 43) : 0;
+      vertices.push(x, Math.max(0, surface(x) * h + cut * 0.32 * h), z + cut * 0.32);
+      if (i === 36 || j === section.length - 1) return;
+      const a = i * section.length + j, b = a + section.length;
+      const layer = (j >= 3 && j <= 7) ? 0 : [2, 9, 11].includes(j) ? 1 : 2;
+      faces[layer].push(a, a + 1, b, b, a + 1, b + 1);
     });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#FDE68A", window: 0.18 });
+  }
+  // Close the two cut faces of the mountain specimen.
+  for (const i of [0, 36]) {
+    const start = i * section.length;
+    for (let j = 1; j < section.length - 1; j++) {
+      faces[1].push(start, start + j, start + j + 1);
+    }
+  }
+  terrain.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  let indexOffset = 0;
+  faces.forEach((indices, material) => {
+    terrain.addGroup(indexOffset, indices.length, material);
+    indexOffset += indices.length;
+  });
+  terrain.setIndex(faces.flat());
+  terrain.computeVertexNormals();
+  [runSurface, cedar, slate].forEach(m => { m.side = THREE.DoubleSide; });
+  mesh(terrain, [runSurface, cedar, slate], ridge);
+
+  // Two survey pennants give the viewer a fixed physical scale.
+  for (const x of [-5.45, 4.8]) {
+    const y = surface(x), z = -1.0;
+    rod(ridge, v(x,y,z), v(x,y+0.74,z), 0.025, brass);
+    const flag = new THREE.Shape();
+    flag.moveTo(0,0); flag.lineTo(0.47,-0.11); flag.lineTo(0,-0.22); flag.closePath();
+    mesh(new THREE.ShapeGeometry(flag), brass, ridge, x,y+0.74,z);
+  }
+
+  // Continuous alpine horizons keep the downhill portrait shot inside the same valley.
+  for (const [radius, baseline, tint] of [[49, 2.8, "#536D92"], [37, 0.9, "#3E5571"]]) {
+    const peaks = new THREE.CylinderGeometry(radius, radius - 4, 1, 180, 1, true);
+    const pos = peaks.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const folded = Math.abs(noise2D(x * 0.10, z * 0.10, 53));
+      const crags = noise2D(x * 0.28, z * 0.28, 17);
+      pos.setY(i, pos.getY(i) > 0 ? baseline + 6 * folded + crags : -1.8);
+    }
+    peaks.computeVertexNormals();
+    const finish = PhysicalMaterials.stone(tint);
+    finish.side = THREE.DoubleSide;
+    finish.flatShading = true;
+    const mountain = mesh(peaks, finish, scene);
+    mountain.castShadow = false;
+  }
+
+  // A cut face exposes successive deposited layers. Their spacing stays fixed in world units.
+  const ball = new THREE.Group();
+  ridge.add(ball);
+  const cutAngle = 0.88;
+  const crust = new THREE.SphereGeometry(1, 80, 48, 0, TAU, cutAngle, Math.PI - cutAngle);
+  const points = crust.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i), y = points.getY(i), z = points.getZ(i);
+    const relief = 0.014 * Math.sin(15*x + 4*y) * Math.sin(12*z - 3*y) * Math.min(1, 8 * Math.abs(y - Math.cos(cutAngle)));
+    points.setXYZ(i,x*(1+relief),y*(1+relief),z*(1+relief));
+  }
+  crust.computeVertexNormals();
+  const shell = mesh(crust, snow, ball);
+  shell.rotation.x = Math.PI/2;
+  const ice = PhysicalMaterials.paper("#E4F1F7");
+  const liveRadius = { value: 0.16 };
+  ice.onBeforeCompile = shader => {
+    shader.uniforms.liveRadius = liveRadius;
+    shader.vertexShader = "varying vec2 cutXY;\n" + shader.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\ncutXY = position.xy;");
+    shader.fragmentShader = "uniform float liveRadius; varying vec2 cutXY;\n" + shader.fragmentShader.replace("#include <color_fragment>", `
+      #include <color_fragment>
+      float a = atan(cutXY.y, cutXY.x);
+      float r = length(cutXY) * liveRadius;
+      float contour = r * (1.0 + 0.034*sin(3.0*a) + 0.019*sin(7.0*a));
+      float layer = smoothstep(0.66,0.95,cos(38.0*contour));
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.32,.55,.72),layer*.72);
+      diffuseColor.rgb = mix(vec3(.31,.48,.62),diffuseColor.rgb,smoothstep(.065,.09,r));
+    `);
+  };
+  mesh(new THREE.CircleGeometry(Math.sin(cutAngle), 88), ice, ball, 0,0,Math.cos(cutAngle));
+
+  st.start(t => {
+    const u = Math.min(1, t / 19);
+    const travel = u * u * (2 - u);
+    const x = -5.5 + 10.4 * travel;
+    const radius = 0.16 * 12 ** travel;
+    const normalLength = Math.hypot(1, slope);
+    ball.position.set(x + radius*slope/normalLength, surface(x) + radius/normalLength, 0);
+    ball.scale.setScalar(radius);
+    // Integrate ds/r along the incline so the growing contact patch rolls without sliding.
+    ball.rotation.z = -10.4 * normalLength * (1 - 12 ** -travel) / (0.16 * Math.log(12));
+    liveRadius.value = radius;
+
+    const p = st.isPortrait;
+    camera.fov = p ? 47 : 30.6;
+    camera.position.set(p ? 21 : 5.5, p ? 15 : 8.1, p ? 8 : 19);
+    camera.lookAt(0, 2.1, 0);
+    camera.updateProjectionMatrix();
+    world.renderToStage(st, { bgTop: "#1E3A8A", bgBottom: "#60A5FA" });
+    const act = Math.min(3, Math.floor(t / 5));
+    const [text, subtext, captionText] = acts[act];
+    drawMonumentType(st, {
+      text, subtext, x: st.safe.left + 8, y: st.safe.top + 12,
+      size: st.isPortrait ? 86 : 80, subSize: st.isPortrait ? 31 : 29,
+      maxWidth: st.safe.w - 16, serif: false, color: "#FFFFFF", subColor: "#F1F5F9", alpha: 1,
+    });
+    drawPhysicalCaption(st, captionText, world.preset, { isLight: false });
   });
 </script>
 </body>

@@ -9,11 +9,11 @@
   "taglineEn": "Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.",
   "taglineZh": "三张玻璃套餐卡围绕账期开关展开，最后以专业版订阅数推算月经常性收入。",
   "palette": [
-    "#0B1421",
-    "#B4EADA",
-    "#FFC279",
-    "#485B7B",
-    "#F3F8EF"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#2563EB",
+    "#D4AF37",
+    "#14161C"
   ],
   "bgm": "bento_warm",
   "bestForEn": [
@@ -29,10 +29,10 @@
   "demoTitleEn": "The annual switch",
   "demoTitleZh": "切换到年付",
   "tech": [
-    "Projected glass tiers",
-    "Magnetic field lines",
-    "Billing toggle",
-    "Cohort MRR model"
+    "Fluted architectural plinths",
+    "Gilded magnetic collector",
+    "Curved silver bead trajectories",
+    "Daylight contact shadows"
   ],
   "duration": 20,
   "supports": [

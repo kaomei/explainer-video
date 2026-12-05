@@ -9,11 +9,11 @@
   "taglineEn": "Film-perforated documentary timeline tracing a valuation ascent, market fracture, and post-mortem.",
   "taglineZh": "带胶片齿孔与暖色漏光的纪实时间轴，复盘企业估值登顶与转折始末。",
   "palette": [
-    "#14100E",
-    "#F59E0B",
-    "#EF4444",
-    "#E7E5E4",
-    "#78716C"
+    "#F5EDE0",
+    "#DFC9A6",
+    "#D4AF37",
+    "#C2410C",
+    "#1C1917"
   ],
   "bgm": "docu_drone",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "35mm Film Sprockets",
-    "Rotary Era Dial",
-    "Toppling Debt Physics",
-    "Tungsten Light Leak"
+    "Cantilevered ivory courses",
+    "Brushed brass facade fins",
+    "Interlocking fracture geometry",
+    "Low desert sun and long shadows"
   ]
 }

@@ -2,242 +2,140 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Profile of a lookup</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The lookup bench</title>
 </head>
 <body>
 <script type="module">
 import { ExplainerStage } from "../../runtime/stage.js";
-import { TAU, clamp, lerp, Easing, createRng, withAlpha } from "../../runtime/motion.js";
-import { drawCutTransition } from "../../runtime/cinema.js";
-import {
-  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-} from "../../runtime/cinema-fx.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "../../runtime/physical-world.js";
+import { lerp, smoothstep, clamp } from "../../runtime/motion.js";
 
-// The camera rig expects this easing on runtime versions predating its export.
-Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-
-const cuts = [4, 8, 12, 16];
-const mono = 'Menlo, Consolas, monospace';
-const sans = '"Helvetica Neue", Arial, sans-serif';
-const red = "#FF6557", amber = "#FFB85C", green = "#6BF7AA", muted = "#ADC4BD";
-const hits = ["sub_hit", "type_tick", "impact", "chime"];
-const narration = [
-  "Each requested ID scans the same table of unique rows.",
-  "The nested scan burns 420 milliseconds in the sample profile.",
-  "Build a hash map once. Each ID now gets one average constant-time lookup.",
-  "The batch falls from 420 milliseconds to 3.8 milliseconds.",
-  "The index trades extra storage for about 111 times the throughput in this sample.",
+const acts = [
+  ["Eight passes", "Eight iron blocks crowd the carriage."],
+  ["Strip the bed", "The old blocks lift clear of the track."],
+  ["Two guides", "Two polished guides take their place."],
+  ["4× faster", "The same trip takes one second instead of four."],
 ];
-const captions = narration.map((text, i) => ({ start: i * 4, end: (i + 1) * 4, text }));
-const stage = new ExplainerStage({
-  id: "cinema-code-diff", title: "Profile of a lookup", duration: 20, fps: 30, captions,
-  events: [{ t: 0.1, sfx: "sub_hit" }, ...cuts.map((t, i) => ({ t, sfx: hits[i] }))],
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = acts.map(([, text], i) => ({ text, start: i * 5 + 0.2, end: (i + 1) * 5 - 0.15 }));
+const st = new ExplainerStage({
+  id: "cinema-code-diff", title: "The lookup bench", duration: 20, chapters, captions,
+  events: [{ t: 5.2, sfx: "impact" }, { t: 10.8, sfx: "shutter" }, { t: 15.1, sfx: "whoosh" }]
 });
-stage.meta.narration = narration.join(" ");
-stage.meta.bgm = "editorial_pulse";
-const ctx = stage.ctx;
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "editorial_pulse";
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 8 });
+const { scene, camera } = world;
 
-// Use the same type metrics for drawing, fitting and runtime readcheck.
-function type(str, x, y, size, maxWidth, opts = {}) {
-  return stage.drawText(str, x, y, {
-    family: sans, weight: 700, size, maxWidth, baseline: "middle", ...opts,
-  });
+function mesh(geometry, material, parent = scene) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = part.receiveShadow = true;
+  parent.add(part);
+  return part;
 }
 
-const before = [
-  "return ids.map(id =>", "  rows.find(row =>", "    row.id === id));",
-];
-const after = [
-  "const index = new Map(", "  rows.map(r => [r.id, r]));", "return ids.map(id => index.get(id));",
-];
-const rng = createRng(3201);
-const packets = Array.from({ length: 36 }, (_, i) =>
-  ({ phase: rng(), depth: 0.4 + rng() * 0.6, lane: i % 6 }));
-
-function memoryBus(x, y, w, h, t, indexed) {
-  const forks = indexed ? 4 : 6;
-  for (let i = 0; i < forks; i++) {
-    const v = i / (forks - 1) - 0.5;
-    const pts = [[x, y], [x + w * 0.27, y], [x + w * 0.49, y + v * h], [x + w, y + v * h]];
-    drawEnergyConduit(ctx, pts, t + i * 0.17, { color: indexed ? green : amber, width: 1.8, pulses: 1, speed: 0.47, alpha: 0.48 });
-  }
-  for (const q of packets) {
-    const u = (q.phase + t * (0.2 + q.depth * 0.20)) % 1;
-    const lane = (q.lane % forks) / (forks - 1) - 0.5;
-    const py = y + lane * h * clamp((u - 0.27) / 0.22);
-    ctx.fillStyle = withAlpha(indexed ? green : red, 0.38 + 0.62 * q.depth);
-    ctx.fillRect(x + w * u, py - 2, 4 + 13 * q.depth, 3.5);
-  }
+// Mill the outside edges of a solid blank. Its local XY face points toward +Z.
+function billet(w, h, d, bevel) {
+  const x = w / 2 - bevel, y = h / 2 - bevel;
+  const profile = new THREE.Shape();
+  profile.moveTo(-x, -y);
+  profile.lineTo(x, -y);
+  profile.lineTo(x, y);
+  profile.lineTo(-x, y);
+  profile.closePath();
+  const depth = d - 2 * bevel;
+  return new THREE.ExtrudeGeometry(profile, {
+    depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel,
+    bevelSegments: 3, steps: 1,
+  }).translate(0, 0, -depth / 2);
 }
 
-function sourcePane(x, y, w, h, t, indexed) {
-  const color = indexed ? green : red;
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: color, glow: true, sheenTime: t, radius: 12,
-    tintTop: indexed ? "#183330" : "#342527", tintBottom: "#0B151A" });
-  const inset = w * 0.045, right = x + w - inset;
-  type("lookup.ts", x + inset, y + h * 0.12, 28, w * 0.46, { family: mono, color: muted });
-  type(indexed ? "+ INDEX" : "− SCAN", right, y + h * 0.12, 27, w * 0.37,
-    { family: mono, align: "right", color });
-  ctx.fillStyle = withAlpha(color, 0.4);
-  ctx.fillRect(x + inset, y + h * 0.23, w - 2 * inset, 2);
-
-  const lines = indexed ? after : before;
-  const focus = indexed ? 2 : 1, codeX = x + w * 0.12;
-  const codeSize = Math.min(37, h * 0.125);
-  lines.forEach((line, i) => {
-    const row = y + h * (0.35 + 0.177 * i);
-    if (i === focus) {
-      ctx.fillStyle = withAlpha(color, 0.15);
-      ctx.fillRect(x + 9, row - h * 0.08, w - 18, h * 0.16);
-      ctx.fillStyle = color;
-      ctx.fillRect(x + 9, row - h * 0.08, 5, h * 0.16);
-    }
-    type(String(i + 1), x + inset, row, codeSize * 0.77, w * 0.05, { family: mono, color: muted });
-    type(line, codeX, row, codeSize, right - codeX, { color: i === focus ? color : "#E0EBE6",
-      family: mono, weight: 600 });
-  });
-  memoryBus(x + inset, y + h * 0.88, w - 2 * inset, h * 0.09, t, indexed);
+const brass = PhysicalMaterials.brushedMetal("#AE8234", 0.88, 0.25);
+const iron = PhysicalMaterials.brushedMetal("#333737", 0.75, 0.38);
+const silver = PhysicalMaterials.brushedMetal("#C1CDD1", 0.96, 0.10);
+const emerald = PhysicalMaterials.brushedMetal("#04865D", 0.89, 0.12);
+const gold = PhysicalMaterials.brushedMetal("#E4A520", 0.84, 0.14);
+const enamel = PhysicalMaterials.matteCeramic("#9D3026");
+const bed = PhysicalMaterials.stone("#BCB7AB");
+function blank(w, h, d, bevel, material, x, y, z, parent = scene) {
+  const part = mesh(billet(w, h, d, bevel), material, parent);
+  part.position.set(x, y, z);
+  return part;
 }
-
-const scanMs = 420, indexMs = 3.8;
-function benchmark(x, y, w, h, t) {
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: green, sheenTime: t, glow: true,
-    tintTop: "#17352E", tintBottom: "#0D1819" });
-  const inset = w * 0.04, colW = w * 0.435;
-  type("SAMPLE BENCHMARK", x + inset, y + h * 0.15, 29, w * 0.54, { family: mono, color: muted });
-  type("111× SPEEDUP", x + w - inset, y + h * 0.15, 39, w * 0.34,
-    { align: "right", color: green, weight: 800 });
-  // Each metric has a shared zero and scale for its two implementations.
-  const metrics = [
-    { label: "Latency", unit: "ms", values: [scanMs, indexMs], digits: 1 },
-    { label: "Throughput", unit: "batch/s", values: [1000 / scanMs, 1000 / indexMs], digits: 1 },
-  ];
-  metrics.forEach(({ label, unit, values, digits }, i) => {
-    const cx = x + inset + i * w * 0.485;
-    type(label + " · " + unit, cx, y + h * 0.35, 33, colW, { color: "#EDFFF4" });
-    values.forEach((value, j) => {
-      const color = j ? green : red, row = y + h * (0.54 + 0.25 * j), barY = row + h * 0.072;
-      type(j ? "INDEX" : "SCAN", cx, row, 23, colW * 0.40, { color, family: mono });
-      type(String(Number(value.toFixed(digits))), cx + colW, row, 32, colW * 0.50,
-        { family: mono, align: "right", color: "#EDFFF4" });
-      ctx.fillStyle = withAlpha(color, 0.17);
-      ctx.fillRect(cx, barY, colW, h * 0.048);
-      const bw = colW * value / Math.max(...values);
-      ctx.fillStyle = color;
-      ctx.fillRect(cx, barY, bw, h * 0.048);
-      ctx.fillStyle = "#E8FFF4";
-      ctx.fillRect(cx + ((t * 0.57) % 1) * Math.max(0, bw - 3), barY, Math.min(bw, 3), h * 0.048);
-    });
-  });
+blank(9.1, 0.48, 4.18, 0.11, bed, 0, 0.24, -0.25);
+blank(8.7, 0.19, 1.85, 0.055, iron, 0, 0.57, 0.53);
+for (const z of [0.85, 0.22]) {
+  const rail = mesh(new THREE.CylinderGeometry(0.13, 0.13, 8.35, 48), brass);
+  rail.rotation.z = Math.PI / 2;
+  rail.position.set(0, 0.83, z);
 }
-
-function diffView(x, y, w, h, t, portrait) {
-  const benchH = h * (portrait ? 0.28 : 0.35), gap = portrait ? 26 : 21;
-  const ideH = h - benchH - gap, inset = 14;
-  // Extruded back edge keeps the editor glass raised above the profiler.
-  drawLiquidGlassCard(ctx, x + 8, y + 9, w, ideH, { accent: muted, radius: 17, tintBottom: "#294740" });
-  drawLiquidGlassCard(ctx, x, y, w, ideH, { accent: green, sheenTime: t, radius: 17 });
-  const paneW = portrait ? w - 2 * inset : (w - 3 * inset) / 2;
-  const paneH = portrait ? (ideH - 3 * inset) / 2 : ideH - 2 * inset;
-  sourcePane(x + inset, y + inset, paneW, paneH, t, false);
-  sourcePane(x + inset + (portrait ? 0 : paneW + inset),
-    y + inset + (portrait ? paneH + inset : 0), paneW, paneH, t, true);
-  benchmark(x, y + ideH + gap, w, benchH, t);
-}
-
-// Each strip is a stack frame. Child intervals are contained in their parent;
-// the outlines retain the old time scale as samples retreat to the origin.
-const stacks = [
-  [[0,1]], [[0.015,0.84],[0.867,0.12]],
-  [[0.03,0.53],[0.58,0.25],[0.887,0.078]],
-  [[0.055,0.29],[0.36,0.17],[0.61,0.18]], [[0.09,0.19],[0.39,0.10]],
-];
-function profile(x, y, w, h, t, ratio, capture) {
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: capture ? red : green, sheenTime: t, glow: true, radius: 14 });
-  type("CPU   /   SAMPLED STACKS", x + w * 0.055, y + h * 0.12, 22, w * 0.88, { color: muted, family: mono });
-  const x0 = x + w * 0.06, width = w * 0.88;
-  stacks.forEach((level, depth) => level.forEach(([offset, span], i) => {
-    const fy = y + h * (0.71 - depth * 0.088), fh = h * 0.078;
-    ctx.fillStyle = "rgba(255,135,99,0.10)";
-    ctx.fillRect(x0 + offset * width, fy, span * width, fh);
-    const fill = ctx.createLinearGradient(0, fy, 0, fy + fh);
-    const colors = capture || ratio > 0.4 ? [amber, "#E6543F"] : [green, "#248B76"];
-    fill.addColorStop(0, colors[(i + depth) % 2]);
-    fill.addColorStop(1, colors[(i + depth + 1) % 2]);
-    ctx.fillStyle = fill;
-    ctx.fillRect(x0 + offset * width * ratio, fy, Math.max(1, span * width * ratio), fh);
-  }));
-  const scan = x0 + width * ((t * 0.32) % 1);
-  ctx.fillStyle = "rgba(236,255,247,0.48)";
-  ctx.fillRect(scan, y + h * 0.28, 2, h * 0.53);
-  type("0 ms", x0, y + h * 0.90, 21, w * 0.3, { family: mono, color: muted });
-  type("420 ms", x0 + width, y + h * 0.90, 21, w * 0.32, { family: mono, color: muted, align: "right" });
-}
-
-function indexBanks(x, y, w, h, t) {
-  drawLiquidGlassCard(ctx, x, y, w, h, { accent: green, sheenTime: t, glow: true });
-  type("HASH INDEX   /   RESIDENT", x + w * 0.06, y + h * 0.13, 22, w * 0.85, { family: mono, color: green });
-  const bankX = x + w * 0.67;
-  memoryBus(x + w * 0.07, y + h * 0.53, w * 0.59, h * 0.42, t, true);
-  for (let i = 0; i < 4; i++) {
-    const by = y + h * (0.32 + i * 0.14);
-    const light = 0.45 + 0.42 * Math.cos(t * 4.4 - i * 1.57);
-    ctx.fillStyle = withAlpha(green, 0.27 + light * 0.45);
-    ctx.fillRect(bankX, by - 14, w * 0.24, 28);
-    ctx.fillStyle = "#DEFFF0";
-    ctx.fillRect(bankX, by - 14, 5, 28);
+for (const x of [-4.07, 4.07]) {
+  blank(0.22, 0.58, 1.42, 0.055, brass, x, 0.94, 0.53);
+  for (const z of [1.04, 0.02]) {
+    const bolt = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 6), silver);
+    bolt.position.set(x, 1.24, z);
   }
 }
-
-stage.start(t => {
-  const { W, H, safe, isPortrait: p } = stage;
-  const act = Math.min(4, Math.floor(t / 4)), age = t - 4 * act;
-  const progress = Easing.easeInOutCubic(clamp((age - 0.28) / 2.6));
-  const ms = act === 3 ? lerp(scanMs, indexMs, progress) : scanMs;
-  const optimized = act >= 2;
-  const color = optimized ? green : red;
-  drawSpotlightBackdrop(ctx, W, H, t, { bgTop: "#0A1115", bgBottom: "#0D201E", primaryGlow: color,
-    secondaryGlow: "#246977", gridAlpha: 0.04, coneAlpha: 0.045 });
-  drawBokehDust(ctx, W, H, t, { color: muted, accent: color, seed: 3209, count: 34 });
-  const left = safe.left + (p ? 61 : 86), w = W - 2 * left;
-  const top = safe.top + (p ? 98 : 61), foot = H * (p ? 0.705 : 0.724);
-  stage.useCamera(computeBeatCamera(t, cuts, { pushZoom: 0.047, punchZoom: 0.034, seed: 32, driftX: 7 }), () => {
-    type("PERFORMANCE ENGINEERING    /    CPU PROFILE", left, top, 22, w, { family: mono, color: muted });
-    if (act === 2) {
-      const ideTop = top + (p ? 184 : 119);
-      type("Scan → index", left, top + (p ? 97 : 66), p ? 79 : 74, w * 0.68, { color: "#ECFFF5" });
-      type("O(1) LOOKUP", left + w, top + (p ? 97 : 66), 37, w * 0.28,
-        { family: mono, color: green, align: "right" });
-      diffView(left, ideTop, w, safe.bottom - (p ? 72 : 49) - ideTop, t, p);
-      return;
-    }
-    const tw = p ? w : w * 0.396;
-    const ty = p ? top + 134 : top + 198;
-    const head = ["O(n²)", scanMs + " ms", "", ms.toFixed(1) + " ms", "111×"][act];
-    type(head, left, act === 3 ? top + 100 : ty, act === 3 ? 86 : (p ? 138 : 121), tw, { weight: 800, color });
-    const names = ["Nested search", "Batch latency", "", "Batch latency", "Batch speedup"];
-    if (act === 3) {
-      type("BATCH LATENCY", left + w, top + 100, 28, w * 0.39,
-        { family: mono, align: "right", color: muted });
-    } else {
-      type(names[act], left, ty + 124, 53, tw, { family: mono, color: "#E4ECE8" });
-    }
-    const bx = p || act === 3 ? left : left + w * 0.44;
-    const by = act === 3 ? top + (p ? 226 : 176) : top + (p ? 374 : 99);
-    const bw = W - left - bx, bh = act === 3 ? (p ? 680 : 340) : (p ? 470 : 417);
-    if (act === 0) sourcePane(bx, by, bw, bh, t, false);
-    else if (act === 1 || act === 3) profile(bx, by, bw, bh, t, ms / scanMs, act === 1);
-    else indexBanks(bx, by, bw, bh, t);
-    const notes = ["Every ID scans the same rows.", "The wide stack is the repeated scan.",
-      "Build once. Look up each ID by key.", "Same batch. Same profiling scale.", "The index costs extra memory."];
-    const pts = Array.from({ length: 70 }, (_, i) => [left + w * i / 69, foot - 62 -
-      (optimized ? 3 : 13) * Math.abs(Math.sin(i * 0.29 - t * 3) * Math.cos(i * 1.9 + t))]);
-    drawEnergyConduit(ctx, pts, t, { color, width: 2.6, pulses: 3 });
-    type(notes[act], left, foot, 34, w, { weight: 500, color: "#DFEEE8" });
+// A letterpress sort with an open throat, so the sphere travels beneath its crown.
+function guide(w, material, accent) {
+  const sort = new THREE.Group();
+  scene.add(sort);
+  blank(w, 1.13, 0.35, 0.055, material, 0, 0.565, -0.64, sort);
+  blank(w, 0.37, 1.42, 0.07, material, 0, 1.16, -0.035, sort);
+  blank(w * 0.64, 0.035, 0.11, 0.014, accent, 0, 1.35, 0.32, sort);
+  return sort;
+}
+const legacy = Array.from({ length: 8 }, () => guide(0.70, iron, enamel));
+const replacement = [guide(0.46, silver, emerald), guide(0.46, emerald, silver)];
+const ball = mesh(new THREE.SphereGeometry(0.38, 48, 32), gold);
+const band = mesh(new THREE.TorusGeometry(0.376, 0.012, 8, 72), brass, ball);
+band.rotation.y = Math.PI / 2;
+function arrange(t, portrait) {
+  legacy.forEach((sort, i) => {
+    const p = clamp((t - 5.16 - i * 0.23) / 1.18);
+    const s = smoothstep(0, 1, p);
+    sort.position.set(-3.22 + i * 0.92 + 0.13 * Math.sin(i * 3) * s,
+      lerp(0.67, 0.49, s) + 1.12 * 4 * p * (1 - p), lerp(0.53, -1.53, s));
+    sort.rotation.set(0.50 * Math.sin(p * Math.PI * 2), (0.17 * Math.cos(i * 2)) * s, 0.16 * Math.sin(p * Math.PI));
   });
-  drawCutTransition(stage, t, cuts, "glitch", { window: 0.16 });
-  drawImpactFlash(stage, t, cuts, { color: optimized ? green : amber, strength: 0.24 });
+  replacement.forEach((sort, i) => {
+    const p = smoothstep(10.05 + i * 0.48, 11.65 + i * 0.48, t);
+    sort.visible = p > 0;
+    sort.scale.setScalar(0.01 + 0.99 * p);
+    sort.position.set(-2.65 + i * 5.30, lerp(2.55, 0.67, p), 0.53);
+    sort.rotation.y = 0.56 * (1-p);
+  });
+  // Identical endpoints. The original outward stroke takes four seconds.
+  // A return stroke re-homes the sphere while the guides are being exchanged.
+  let stroke = clamp((t - 0.55) / 4);
+  if (t >= 8) stroke = 1 - smoothstep(8, 10, t);
+  if (t >= 15) {
+    const cycle = (t - 15) % 2.6;
+    stroke = cycle < 1.3 ? clamp(cycle) : 1 - clamp(cycle - 1.3);
+  }
+  ball.position.set(lerp(-3.52, 3.52, stroke), 1.23, 0.53);
+  ball.rotation.z = -ball.position.x / 0.38;
+  camera.position.set(portrait ? 7.8 : 5.0, portrait ? 10.8 : 8.2, 13.4);
+  camera.lookAt(0, portrait ? 1.3 : 1.0, -0.15);
+  camera.fov = portrait ? 68 : 29;
+}
+
+st.start(t => {
+  // The physical compositors use logical width/height, including after a live aspect switch.
+  st.width = st.W;
+  st.height = st.H;
+  arrange(t, st.isPortrait);
+  camera.updateProjectionMatrix();
+  world.renderToStage(st);
+  const act = Math.min(3, Math.floor(t / 5));
+  drawMonumentType(st, {
+    text: acts[act][0], x: st.safe.left, y: st.safe.top + (st.isPortrait ? 50 : 6),
+    size: st.isPortrait ? 106 : 94, maxWidth: st.safe.w, alpha: 1,
+    color: "#14161C",
+  });
+  const cue = captions[act];
+  if (t >= cue.start && t < cue.end) drawPhysicalCaption(st, cue.text, world.preset);
 });
 </script>
 </body>

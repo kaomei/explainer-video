@@ -218,7 +218,7 @@ async function main() {
   const targetWithPayload = `${templateId}?payload=${encoded}`;
   const aspects = aspectArg === "both" ? ["16:9", "9:16"] : [aspectArg];
 
-  console.log(`\n  ◆ explainer-video v3.0.0 — Instant Repo-to-Film Compiler`);
+  console.log(`\n  ◆ explainer-video v4.0.0 — Instant Repo-to-Film Compiler`);
   console.log(`    Repository  ${payload.fullName}${payload.stars ? ` (★ ${payload.stars.toLocaleString("en-US")})` : ""} · ${payload.language} · ${payload.license}`);
   console.log(`    Tagline     ${payload.tagline}`);
   console.log(`    Template    ${templateId}`);

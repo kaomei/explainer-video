@@ -9,11 +9,11 @@
   "taglineEn": "Domain-warped liquid shader resolving from organic turbulence into coherent wave interference.",
   "taglineZh": "流体片元着色器从有机湍流平滑收敛为双源相干波纹，配大字视觉标题。",
   "palette": [
-    "#050816",
-    "#00F5D4",
-    "#7B2CBF",
-    "#FF007F",
-    "#F8FAFC"
+    "#0F1117",
+    "#1B1F2A",
+    "#38BDF8",
+    "#E2E8F0",
+    "#F59E0B"
   ],
   "bgm": "minimal_zen",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Domain-Warped FBM",
-    "Wave Interference",
-    "Fresnel Iridescence",
-    "Frosted Keynote UI"
+    "Three.js Physical World",
+    "Instanced silver beads",
+    "Radial standing-wave nodes",
+    "Machined steel and brass"
   ]
 }

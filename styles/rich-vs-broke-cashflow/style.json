@@ -9,11 +9,11 @@
   "taglineEn": "Watch a pay envelope split between a red drain and a dividend-driven return wheel.",
   "taglineZh": "同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。",
   "palette": [
-    "#12191E",
-    "#55E4A5",
-    "#FF645E",
-    "#FAEDC0",
-    "#EFB94C"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#059669",
+    "#E11D48",
+    "#14161C"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Split transmission",
-    "Ratchet flywheel",
-    "Depreciation chute",
-    "Return conduits"
+    "Sculpted twin marble runs",
+    "Slotted liability drain",
+    "Brass bucket wheel with synchronized pickup",
+    "Reinvested spheres on a closed return path"
   ]
 }

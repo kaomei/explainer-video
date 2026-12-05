@@ -1,413 +1,222 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>03 · Spatial Command-K & Aurora Glass — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Command in brass</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, spring, springStagger, Easing, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawRadialGlow, drawWorldMap, lonLatToXY, drawRouteArc } from "/core/runtime/primitives.js";
-  import { createShaderBackdrop } from "/core/runtime/shaders.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "spotlight", start: 0.0, end: 5.0 },
-    { id: "results", start: 5.0, end: 10.0 },
-    { id: "shockwave", start: 10.0, end: 15.0 },
-    { id: "bento", start: 15.0, end: 20.0 },
-  ];
+const acts = [
+  ["Command K","Two keys share a contact.","Two keycaps hover on separate brass springs."],
+  ["Contact","The last millimetre closes the switch.","Press the command key, then the K."],
+  ["Fan out","Five paths leave the switch.","The signal travels from the contact to each block."],
+  ["Release","The springs return to rest.","As the keys rise, the five paths go quiet."],
+];
+const chapters = acts.map(([title], i) => ({ title, start: 5 * i, end: 5 * (i + 1) }));
+const captions = acts.map(([, , text], i) => ({ text, start: 5 * i + 0.25, end: 5 * i + 4.85 }));
+const st = new ExplainerStage({
+  id: "spatial-command-k", title: "Command in brass", duration: 20, fps: 30,
+  bg: "#F2EFE9", chapters, captions,
+  events: [[5.8,"click"],[7.15,"click"],[10.25,"ping"],[16.1,"click"]].map(([t, sfx]) => ({ t, sfx })),
+});
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "cyber_grid";
 
-  const CAPTIONS = [
-    { start: 0.4, end: 4.7, text: "Summon your entire cloud workflow from one spatial Command-K bar." },
-    { start: 5.2, end: 9.7, text: "Instant fuzzy actions fan out over live GPU aurora glass at 60fps." },
-    { start: 10.2, end: 14.7, text: "One click ships to 310 global edge nodes in eighty milliseconds." },
-    { start: 15.2, end: 19.6, text: "Linear-grade product launch films—rendered purely from code." },
-  ];
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 7 });
+const { camera, scene } = world;
+camera.zoom = 1.18;
+const M = PhysicalMaterials;
+const hero = new THREE.Group();
+scene.add(hero);
+const TAU = Math.PI * 2;
+const ease = (t, a, b) => THREE.MathUtils.smoothstep(t, a, b);
 
-  const EVENTS = [
-    { t: 0.3, sfx: "pop" },
-    { t: 1.1, sfx: "type_tick" },
-    { t: 2.3, sfx: "type_tick" },
-    { t: 5.0, sfx: "whoosh" },
-    { t: 6.2, sfx: "click" },
-    { t: 8.2, sfx: "ping" },
-    { t: 10.0, sfx: "riser" },
-    { t: 10.72, sfx: "sub_hit" },
-    { t: 15.0, sfx: "impact" },
-    { t: 16.1, sfx: "chime" },
-  ];
+function mesh(geometry, material, parent, x = 0, y = 0, z = 0) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = true;
+  part.receiveShadow = true;
+  part.position.set(x, y, z);
+  parent.add(part);
+  return part;
+}
 
-  const stage = new ExplainerStage({
-    id: "spatial-command-k", title: "Ship Global Infrastructure From One ⌘K Bar", duration: DURATION, fps: 30,
-    bg: "#120826", captions: CAPTIONS, events: EVENTS
+function group(parent, x = 0, y = 0, z = 0) {
+  const assembly = new THREE.Group();
+  assembly.position.set(x, y, z);
+  parent.add(assembly);
+  return assembly;
+}
+
+function outline(w, h, r) {
+  const s = new THREE.Shape();
+  const x = w / 2, y = h / 2;
+  s.moveTo(-x + r, -y);
+  s.lineTo(x - r, -y);
+  s.quadraticCurveTo(x, -y, x, -y + r);
+  s.lineTo(x, y - r);
+  s.quadraticCurveTo(x, y, x - r, y);
+  s.lineTo(-x + r, y);
+  s.quadraticCurveTo(-x, y, -x, y - r);
+  s.lineTo(-x, -y + r);
+  s.quadraticCurveTo(-x, -y, -x + r, -y);
+  return s;
+}
+
+function milled(shape, depth, bevel = 0.035) {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: 3, curveSegments: 20,
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "cyber_grid";
+  return geometry.translate(0, 0, -depth / 2);
+}
 
-  // Flowing Aurora Silk Mesh-Gradient Fragment Shader
-  const AURORA_FRAG = `
-    void main() {
-      vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
-      float t = u_time * 0.38;
+function flat(w, d, h, radius, bevel = 0.035) {
+  return milled(outline(w, d, radius), h, bevel).rotateX(-Math.PI / 2);
+}
 
-      vec2 q = vec2(fbm(uv * 1.6 + vec2(t * 0.55, -t * 0.35)), fbm(uv * 1.6 + vec2(-t * 0.4, t * 0.5)));
-      vec2 r = vec2(
-        fbm(uv * 2.1 + 1.8 * q + vec2(1.7, 9.2) + 0.35 * t),
-        fbm(uv * 2.1 + 1.8 * q + vec2(8.3, 2.8) - 0.28 * t)
-      );
+const brass = M.brushedMetal("#BE862C", 0.82, 0.27);
+const silver = M.brushedMetal("#9EA5A8");
+const ceramic = M.matteCeramic("#FAF7EF");
+const ink = M.matteCeramic("#18181B");
+const tileFinishes = [ink, M.matteCeramic("#2563EB"), M.matteCeramic("#EA580C")];
+const quarterTurn = Math.PI / 2;
+mesh(flat(7.45, 4.55, 0.52, 0.34), M.stone("#D6CFC1"), hero, 0, 0.31, 0);
 
-      float silk1 = smoothstep(0.15, 0.88, 0.5 + 0.5 * sin(uv.y * 3.4 + r.x * 4.8 - t * 1.4));
-      float silk2 = smoothstep(0.20, 0.92, 0.5 + 0.5 * cos(uv.x * 2.9 - r.y * 4.4 + t * 1.1));
-      float silk3 = smoothstep(0.35, 0.95, fbm(uv * 2.6 + r * 2.2 - t * 0.45));
+function rod(parent, start, end, radius, material) {
+  const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
+  const delta = b.clone().sub(a);
+  const part = mesh(new THREE.CylinderGeometry(radius, radius, delta.length(), 12), material, parent);
+  part.position.copy(a).lerp(b, 0.5);
+  part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+  return part;
+}
 
-      vec3 base = vec3(0.071, 0.031, 0.149);
-      vec3 col = base;
-      col += u_c2 * silk1 * (0.44 + 0.12 * u_params.z);
-      col += u_c1 * silk2 * (0.40 + 0.14 * u_params.z);
-      col += u_c3 * silk3 * (0.34 + 0.16 * u_params.z);
-
-      // Physical GPU shockwave ripple during Act 2 deploy click
-      if (u_params.y > 0.001) {
-        float d = length(uv - vec2(0.0, 0.18));
-      float ring = exp(-pow((d - u_params.x) * 14.0, 2.0)) * u_params.y;
-      col += mix(u_c1, u_c3, 0.45) * ring * 1.35;
-      }
-
-      float vig = smoothstep(1.38, 0.22, length(uv * vec2(0.85, 0.95)));
-      col *= mix(0.52, 1.08, vig);
-      col += (hash21(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.018;
-      gl_FragColor = vec4(col, 1.0);
+// The command glyph is bent wire inlaid flush with the ceramic face.
+function keyLegend(parent, command) {
+  const face = group(parent, 0, 0.333);
+  face.rotation.x = -Math.PI / 2;
+  const line = (a,b) => rod(face, [...a,0], [...b,0], 0.048, ink);
+  if (command) {
+    const s = 0.22, r = 0.17;
+    for (const sign of [-1, 1]) {
+      line([-s-r, sign*s], [s+r, sign*s]);
+      line([sign*s,-s-r], [sign*s,s+r]);
     }
-  `;
-
-  const aurora = createShaderBackdrop(stage, AURORA_FRAG, { c1: "#38BDF8", c2: "#C084FC", c3: "#F43F5E", renderScale: 0.75 });
-
-  function drawGlassPanel(ctx, x, y, w, h, {
-    radius = 24, tint = "rgba(255, 255, 255, 0.10)", bottomTint = "rgba(18, 8, 38, 0.72)",
-    border = "rgba(255, 255, 255, 0.28)", glowColor = null, alpha = 1
-  } = {}) {
-    ctx.save();
-    ctx.globalAlpha *= clamp(alpha, 0, 1);
-    ctx.shadowBlur = 36;
-    ctx.shadowOffsetY = 16;
-    ctx.shadowColor = glowColor ? withAlpha(glowColor, 0.34) : "rgba(6, 3, 16, 0.58)";
-
-    const g = ctx.createLinearGradient(x, y, x, y + h);
-    g.addColorStop(0, tint);
-    g.addColorStop(1, bottomTint);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, radius);
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    ctx.strokeStyle = border;
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    // Top specular glass highlight line
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.52)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x + radius, y + 1);
-    ctx.lineTo(x + w - radius, y + 1);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawVectorCursor(ctx, x, y, clickScale = 1) {
-    ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(clickScale, clickScale);
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
-      ctx.fillStyle = "#F8FAFC";
-      ctx.strokeStyle = "#120826";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(0, 34);
-      ctx.lineTo(9.5, 25.5);
-      ctx.lineTo(16.5, 40);
-      ctx.lineTo(22.5, 37);
-      ctx.lineTo(15.5, 22.5);
-      ctx.lineTo(27, 22.5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-  }
-
-  const QUERY_STR = "Deploy global edge cluster...";
-  const COMMAND_RESULTS = [
-    { title: "⚡ Ship in 80ms", desc: "310 Edge PoPs · Zero Cold Start · Auto TLS", key: "⏎ ENTER", col: "#38BDF8" },
-    { title: "🌐 Sync Multi-Region KV", desc: "Sub-millisecond CRDT global replication", key: "⌘ 2", col: "#C084FC" },
-    { title: "🛡️ Arm Edge AI Firewall", desc: "Adaptive L7 shield & token rate guard", key: "⌘ 3", col: "#F43F5E" },
-    { title: "📡 Tail 60fps Live Traces", desc: "Distributed OpenTelemetry stream viewer", key: "⌘ 4", col: "#38BDF8" },
-  ];
-
-  const EDGE_CITIES = [
-    [-74, 40.7],   // NYC
-    [-0.1, 51.5],  // London
-    [8.6, 50.1],   // Frankfurt
-    [139.7, 35.7], // Tokyo
-    [103.8, 1.3],  // Singapore
-    [-46.6, -23.5] // Sao Paulo
-  ];
-
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT } = resolveScene(t, SCENES);
-
-    // Compute shockwave state for Act 2 click at localT = 0.72s (t = 10.72s)
-    const clickDt = act === 2 ? localT - 0.72 : -1;
-    const shockP = clickDt > 0 ? clamp(clickDt / 2.2, 0, 1) : 0;
-    const shockAmp = clickDt > 0 ? Math.pow(1 - shockP, 1.6) : 0;
-    aurora.render(t, { params: [shockP * 1.45, shockAmp, act === 2 ? 1.0 : 0.4, isPortrait ? 1 : 0] });
-
-    if (act === 0) {
-      // Act 0: Spring Command-K spotlight cold open + live typing
-      const pop = spring(localT * 1.55, { stiffness: 175, damping: 16 });
-      const chipY = isPortrait ? safe.top + 18 : safe.top + 14;
-      stage.drawChip("SPATIAL AURORA GLASS · GPU SHADER", W * 0.5, chipY, {
-        align: "center", bg: "rgba(56, 189, 248, 0.16)", border: "rgba(192, 132, 252, 0.5)",
-        color: "#F8FAFC", dotColor: "#38BDF8", size: isPortrait ? 20 : 18, alpha: clamp(localT * 2.5, 0, 1)
-      });
-      stage.drawText("One Shortcut. Global Reach.", W * 0.5, chipY + 114 + 22 * (1 - pop), {
-        size: isPortrait ? 56 : 70, weight: 900, letterSpacing: -2, color: "#F8FAFC",
-        align: "center", maxWidth: safe.w - 24, alpha: clamp(localT * 2.2, 0, 1), role: "headline"
-      });
-
-      const barW = isPortrait ? safe.w - 20 : 1020;
-      const barH = 114;
-      const barX = W * 0.5 - barW * 0.5;
-      const barY = (isPortrait ? H * 0.47 : H * 0.50) - barH * 0.5 + 42 * (1 - pop);
-
-      drawRadialGlow(ctx, W * 0.5, barY + barH * 0.5, barW * 0.52, "#38BDF8", 0.22 * clamp(pop, 0, 1));
-      drawGlassPanel(ctx, barX, barY, barW, barH, {
-        radius: 30, tint: "rgba(255,255,255,0.16)", bottomTint: "rgba(18,8,38,0.78)",
-        border: "rgba(56,189,248,0.55)", glowColor: "#38BDF8", alpha: clamp(pop, 0, 1)
-      });
-
-      // Glowing ⌘K keycap
-      const keyPulse = 0.5 + 0.5 * Math.sin(t * 9);
-      drawGlassPanel(ctx, barX + 24, barY + 23, 94, 68, {
-        radius: 16, tint: "rgba(56,189,248,0.28)", bottomTint: "rgba(192,132,252,0.24)",
-        border: `rgba(248,250,252,${0.45 + 0.35 * keyPulse})`,
-      });
-      stage.drawText("⌘K", barX + 71, barY + 57, {
-        size: 28, weight: 900, color: "#F8FAFC", align: "center", baseline: "middle", maxWidth: 80,
-      });
-
-      const typedCount = Math.floor(clamp((localT - 0.65) / 2.8, 0, 1) * QUERY_STR.length);
-      const caret = Math.floor(t * 4) % 2 === 0 ? "│" : "";
-      const shown = `${QUERY_STR.slice(0, typedCount)}${caret}`;
-      stage.drawText(shown, barX + 142, barY + 57, { size: isPortrait ? 28 : 33, weight: 600, color: "#F8FAFC", align: "left", baseline: "middle", maxWidth: barW - 172 });
-
-      stage.drawText("↑↓ Navigate   ·   ⏎ Ship to 310 PoPs   ·   ESC Close", W * 0.5, barY + barH + 54, {
-        size: isPortrait ? 20 : 21, weight: 600, color: "rgba(248, 250, 252, 0.78)",
-        align: "center", maxWidth: safe.w - 40, alpha: clamp((localT - 0.8) * 2, 0, 1)
-      });
-    } else if (act === 1) {
-      // Act 1: 4 spatial command results fan out + keyboard highlight steps through & locks row 0
-      const barW = isPortrait ? safe.w - 20 : 1040;
-      const barX = W * 0.5 - barW * 0.5;
-      const topY = isPortrait ? safe.top + 64 : 138;
-      const barH = 88;
-
-      drawGlassPanel(ctx, barX, topY, barW, barH, {
-        radius: 24, tint: "rgba(255,255,255,0.16)", border: "rgba(192,132,252,0.52)", glowColor: "#C084FC",
-      });
-      stage.drawText("⌘K", barX + 48, topY + 44, {
-        size: 24, weight: 900, color: "#38BDF8", align: "center", baseline: "middle", maxWidth: 64,
-      });
-      stage.drawText(QUERY_STR, barX + 98, topY + 44, {
-        size: isPortrait ? 25 : 28, weight: 700, color: "#F8FAFC", align: "left", baseline: "middle", maxWidth: barW - 130,
-      });
-
-      // Selection steps 0 -> 1 -> 2 -> 3 -> locks back onto 0 ("⚡ Ship in 80ms")
-      let selIdx = 0;
-      if (localT >= 0.7 && localT < 1.35) selIdx = 1;
-      else if (localT >= 1.35 && localT < 2.0) selIdx = 2;
-      else if (localT >= 2.0 && localT < 2.65) selIdx = 3;
-      else if (localT >= 2.65) selIdx = 0;
-
-      const rowH = isPortrait ? 136 : 122;
-      const gap = 16;
-      COMMAND_RESULTS.forEach((item, idx) => {
-        const fan = springStagger(localT, idx, 0.06, 0.09, { stiffness: 190, damping: 18 });
-        if (fan <= 0.02) return;
-        const ry = topY + barH + 22 + idx * (rowH + gap) + 26 * (1 - fan);
-        const isSel = idx === selIdx;
-
-        drawGlassPanel(ctx, barX, ry, barW, rowH, {
-          radius: 22, tint: isSel ? "rgba(56, 189, 248, 0.24)" : "rgba(255, 255, 255, 0.08)", bottomTint: isSel ? "rgba(192, 132, 252, 0.28)" : "rgba(18, 8, 38, 0.68)",
-          border: isSel ? item.col : "rgba(255, 255, 255, 0.18)", glowColor: isSel ? item.col : null, alpha: clamp(fan, 0, 1)
-        });
-
-        if (isSel) { ctx.fillStyle = item.col;
-      ctx.beginPath();
-      ctx.roundRect(barX + 10, ry + 18, 6, rowH - 36, 4);
-      ctx.fill(); }
-
-        stage.drawText(item.title, barX + 34, ry + (isPortrait ? 46 : 42), { size: isPortrait ? 26 : 27, weight: 800, color: "#F8FAFC", maxWidth: barW - 210, alpha: clamp(fan, 0, 1) });
-        stage.drawText(item.desc, barX + 34, ry + (isPortrait ? 92 : 84), {
-          size: isPortrait ? 19 : 20, weight: 500, color: "rgba(248, 250, 252, 0.76)",
-          maxWidth: barW - 210, alpha: clamp(fan, 0, 1)
-        });
-        stage.drawText(item.key, barX + barW - 30, ry + rowH * 0.5, {
-          size: 19, weight: 800, family: "ui-monospace, Menlo, monospace", color: isSel ? "#38BDF8" : "rgba(248,250,252,0.58)",
-          align: "right", baseline: "middle", maxWidth: 140, alpha: clamp(fan, 0, 1)
-        });
-      });
-    } else if (act === 2) {
-      // Act 2: Cursor clicks "⚡ Ship in 80ms" -> concentric shockwaves + live globe edge counters
-      const btnY = isPortrait ? safe.top + 16 : 94;
-      const clicked = localT >= 0.72;
-      stage.drawChip(clicked ? "⚡ DEPLOYED IN 80MS · ALL GREEN" : "⚡ Ship in 80ms", W * 0.5, btnY, {
-        align: "center", bg: clicked ? "rgba(244, 63, 94, 0.28)" : "rgba(56, 189, 248, 0.24)", border: clicked ? "#F43F5E" : "#38BDF8",
-        color: "#F8FAFC", dotColor: clicked ? "#38BDF8" : "#C084FC", size: isPortrait ? 22 : 21
-      });
-
-      // Concentric 2D vector shockwave rings
-      if (clicked) {
-        ["#38BDF8", "#C084FC", "#F43F5E"].forEach((col, rIdx) => {
-          const rp = clamp((clickDt - rIdx * 0.14) / 1.65, 0, 1);
-      if (rp <= 0 || rp >= 1) return;
-      ctx.save();
-      ctx.strokeStyle = withAlpha(col, (1 - rp) * 0.72);
-      ctx.lineWidth = 4 * (1 - rp * 0.6);
-      ctx.beginPath();
-      ctx.arc(W * 0.5, btnY + 24, 36 + rp * Math.max(W, H) * 0.65, 0, TAU);
-      ctx.stroke();
-      ctx.restore();
-        });
-      }
-
-      // Frosted-glass global edge deployment map
-      const mapReveal = Easing.easeOutCubic(clamp((localT - 0.55) / 0.7, 0, 1));
-      const mapBox = isPortrait
-        ? { x: safe.left + 8, y: safe.top + 104, w: safe.w - 16, h: 560 }
-        : { x: safe.left + 70, y: 172, w: safe.w - 140, h: 486 };
-
-      if (mapReveal > 0.02) {
-        drawGlassPanel(ctx, mapBox.x, mapBox.y, mapBox.w, mapBox.h, {
-          radius: 28, tint: "rgba(255,255,255,0.10)", bottomTint: "rgba(18,8,38,0.78)",
-          border: "rgba(56,189,248,0.38)", alpha: mapReveal
-        });
-        const innerMap = { x: mapBox.x + 24, y: mapBox.y + 24, w: mapBox.w - 48, h: mapBox.h - 48 };
-        drawWorldMap(ctx, innerMap, { fill: "rgba(192, 132, 252, 0.16)", stroke: "rgba(56, 189, 248, 0.52)", graticule: "rgba(248, 250, 252, 0.06)" });
-
-        const origin = lonLatToXY(-122.4, 37.7, innerMap);
-        EDGE_CITIES.forEach(([lon, lat], cIdx) => {
-          const dst = lonLatToXY(lon, lat, innerMap);
-          const arcP = clamp((localT - 0.85 - cIdx * 0.16) / 1.1, 0, 1);
-          drawRouteArc(ctx, origin, dst, arcP, { color: cIdx % 2 === 0 ? "#38BDF8" : "#F43F5E", lift: 0.22, lineWidth: 3.2 });
-        });
-      }
-
-      // Live edge counters below map
-      const stats = [
-        { k: "GLOBAL LATENCY", v: `${Math.round(lerp(240, 80, clamp((localT - 0.8) / 1.6, 0, 1)))} ms`, col: "#38BDF8" },
-        { k: "EDGE REGIONS", v: `${Math.round(lerp(12, 310, clamp((localT - 0.8) / 1.8, 0, 1)))} PoPs`, col: "#C084FC" },
-        { k: " COLD STARTS", v: "0.00%", col: "#F43F5E" },
-      ];
-      const stripY = mapBox.y + mapBox.h + 24;
-      const cardW = (mapBox.w - 32) / 3;
-      const cardH = isPortrait ? 156 : 142;
-      stats.forEach((st, i) => {
-        const sx = mapBox.x + i * (cardW + 16);
-        drawGlassPanel(ctx, sx, stripY, cardW, cardH, {
-          radius: 22, border: withAlpha(st.col, 0.5), alpha: mapReveal,
-        });
-        stage.drawText(st.k.trim(), sx + cardW * 0.5, stripY + 42, {
-          size: isPortrait ? 15 : 16, weight: 800, color: st.col, align: "center", maxWidth: cardW - 24, alpha: mapReveal,
-        });
-        stage.drawText(st.v, sx + cardW * 0.5, stripY + 104, {
-          size: isPortrait ? 34 : 42, weight: 900, color: "#F8FAFC", align: "center", maxWidth: cardW - 24, alpha: mapReveal,
-        });
-      });
-
-      // Animated vector mouse cursor gliding & clicking button
-      const curMove = Easing.easeOutQuart(clamp(localT / 0.68, 0, 1));
-      const curFade = clamp(1 - (localT - 1.55) * 2.2, 0, 1);
-      if (curFade > 0.02) {
-        const cx = lerp(W * 0.72, W * 0.5 + 48, curMove);
-      const cy = lerp(H * 0.58, btnY + 26, curMove);
-      const squish = Math.abs(localT - 0.72) < 0.1 ? 0.84 : 1.0;
-      ctx.save();
-      ctx.globalAlpha = curFade;
-      drawVectorCursor(ctx, cx, cy, squish);
-      ctx.restore();
-      }
-    } else {
-      // Act 3: Linear / Raycast-grade Spatial Glass Bento Hero Lockup
-      const enter = Easing.easeOutCubic(clamp(localT / 0.85, 0, 1));
-      const topY = isPortrait ? safe.top + 8 : 78;
-      stage.drawChip("RAYCAST & LINEAR GRADE LAUNCH REELS", W * 0.5, topY, {
-        align: "center", bg: "rgba(192, 132, 252, 0.20)", border: "rgba(56, 189, 248, 0.5)",
-        color: "#F8FAFC", dotColor: "#F43F5E", size: isPortrait ? 19 : 18, alpha: enter
-      });
-      stage.drawText("Ship At The Speed Of ⌘K.", W * 0.5, topY + 104, {
-        size: isPortrait ? 54 : 68, weight: 900, letterSpacing: -2, color: "#F8FAFC",
-        align: "center", maxWidth: safe.w - 24, alpha: enter, role: "headline"
-      });
-
-      const bento = [
-        { tag: "INSTANT PALETTE", stat: "< 16 ms", desc: "Spring-driven fuzzy command bar", col: "#38BDF8" },
-        { tag: "AURORA SHADER", stat: "60 FPS", desc: "Live WebGL1 silk mesh backdrop", col: "#C084FC" },
-        { tag: "GLOBAL EDGE", stat: "310 PoPs", desc: "16:9 & 9:16 pure-code video export", col: "#F43F5E" },
-      ];
-
-      bento.forEach((b, idx) => {
-        const bp = springStagger(localT, idx, 0.15, 0.12, { stiffness: 175, damping: 17 });
-        if (bp <= 0.02) return;
-        const alpha = clamp(bp, 0, 1);
-        const bw = isPortrait ? safe.w - 16 : (safe.w - 48) / 3;
-        const bh = isPortrait ? 286 : 450;
-        const bx = isPortrait ? safe.left + 8 : safe.left + idx * (bw + 24);
-        const by = isPortrait ? topY + 170 + idx * (bh + 22) + 24 * (1 - bp) : 256 + 28 * (1 - bp);
-
-        drawGlassPanel(ctx, bx, by, bw, bh, {
-          radius: 28, border: withAlpha(b.col, 0.55), glowColor: b.col, alpha,
-        });
-
-        // Decorative glowing emblem ring inside each Bento card
-        const ringY = isPortrait ? by + 84 : by + 135;
-        const ringX = isPortrait ? bx + bw - 95 : bx + bw * 0.5;
-        drawRadialGlow(ctx, ringX, ringY, 68, b.col, 0.34 * alpha);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = b.col;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(ringX, ringY, 34 + 4 * Math.sin(t * 3 + idx), 0, TAU);
-        ctx.stroke();
-        ctx.restore();
-
-        const tx = isPortrait ? bx + 34 : bx + bw * 0.5;
-        const tAlign = isPortrait ? "left" : "center";
-        const maxTW = isPortrait ? bw - 190 : bw - 56;
-        stage.drawText(b.tag, tx, isPortrait ? by + 62 : by + 248, {
-          size: 17, weight: 800, letterSpacing: 1, color: b.col, align: tAlign, maxWidth: maxTW, alpha,
-        });
-        stage.drawText(b.stat, tx, isPortrait ? by + 148 : by + 332, {
-          size: isPortrait ? 56 : 64, weight: 900, letterSpacing: -1.8, color: "#F8FAFC", align: tAlign, maxWidth: maxTW, alpha,
-        });
-        stage.drawText(b.desc, tx, isPortrait ? by + 218 : by + 394, {
-          size: 21, weight: 500, color: "rgba(248, 250, 252, 0.80)", align: tAlign, maxWidth: maxTW, alpha,
-        });
-      });
+    for (let j = 0; j < 4; j++) {
+      const a = j * quarterTurn;
+      const arc = mesh(new THREE.TorusGeometry(r, 0.048, 10, 30, 3 * quarterTurn), ink, face);
+      arc.position.set((s+r) * (Math.cos(a)-Math.sin(a)), (s+r) * (Math.cos(a)+Math.sin(a)), 0);
+      arc.rotation.z = a - quarterTurn;
     }
+  } else {
+    line([-0.25,-0.48], [-0.25,0.48]);
+    line([-0.25,-0.07], [0.33,0.48]);
+    line([-0.13,0.06], [0.36,-0.48]);
+  }
+}
 
-    drawCinemaAtmosphere(stage, t, { vignette: 0.28, lightLeak: act === 3 ? 0.24 : 0.08 });
-    drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial");
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#E0F2FE", window: 0.18 });
+const keys = [-1.32, 1.32].map((x,i) => {
+  const z = 0.86;
+  mesh(flat(2.32, 1.96, 0.2, 0.23), silver, hero, x, 0.71, z);
+  mesh(new THREE.CylinderGeometry(0.53, 0.65, 0.19, 56), brass, hero, x, 0.89, z);
+  mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.12, 40), silver, hero, x, 1.48, z);
+  const turns = Array.from({ length: 113 }, (_, j) => {
+    const u = j / 112, a = TAU * 4 * u;
+    return new THREE.Vector3(0.39 * Math.cos(a), u, 0.39 * Math.sin(a));
   });
+  const spring = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(turns), 144, 0.06, 10, false),
+    brass, hero, x, 0.96, z);
+  const cap = group(hero, x, 2.32, z);
+  mesh(flat(2.28, 1.98, 0.16, 0.24), silver, cap, 0, -0.15);
+  mesh(flat(2.1, 1.8, 0.34, 0.23, 0.12), ceramic, cap, 0, 0.04);
+  keyLegend(cap, i === 0);
+  return { cap, spring };
+});
+
+const signal = new THREE.MeshStandardMaterial({
+  color: "#E6A32F", emissive: "#D97706", emissiveIntensity: 0.74, metalness: 0.45, roughness: 0.28,
+});
+const hub = [0, 1.96, -0.55];
+rod(hero,[0,0.93,hub[2]],hub,0.115,silver);
+mesh(new THREE.CylinderGeometry(0.36, 0.45, 0.38, 40), brass, hero, 0, 0.81, hub[2]);
+mesh(new THREE.SphereGeometry(0.19, 24, 16), signal, hero, ...hub);
+const targets = [[-3.2,2.04,-0.83],[-1.73,2.93,-1.48],[0,3.40,-1.75],
+  [1.73,2.93,-1.48],[3.2,2.04,-0.83]];
+
+function relief(tile, i) {
+  const line = (a, b) => rod(tile, [...a,0.21], [...b,0.21], 0.036, ceramic);
+  const ring = (x, y, r) => mesh(new THREE.TorusGeometry(r, 0.036, 10, 36), ceramic, tile, x, y, 0.21);
+  if (i === 0) { ring(-0.07, 0.07, 0.18); line([0.06,-0.06],[0.23,-0.23]); }
+  if (i === 1) {
+    for (const d of [-0.08,0.08]) {
+      const pts = [[-0.15+d,-0.15+d],[0.15+d,-0.15+d],[0.15+d,0.15+d],[-0.15+d,0.15+d]];
+      pts.forEach((p,j) => line(p,pts[(j+1)%4]));
+    }
+  }
+  if (i === 2) {
+    const arrow = new THREE.Shape();
+    arrow.moveTo(-0.13,0.22); arrow.lineTo(0.22,0); arrow.lineTo(-0.13,-0.22); arrow.closePath();
+    mesh(milled(arrow, 0.03, 0.008), ceramic, tile, 0, 0, 0.21);
+  }
+  if (i === 3) { line([-0.14,-0.22],[-0.14,0.22]); line([-0.14,-0.02],[0.17,0.18]); ring(0.18,0.20,0.054); }
+  if (i === 4) { line([0,-0.2],[0,0.23]); line([-0.17,0.05],[0,0.23]); line([0,0.23],[0.17,0.05]); }
+}
+const paths = targets.map(([x,y,z], i) => {
+  const tile = group(hero, x, y, z);
+  tile.rotation.y = x * 0.085;
+  mesh(milled(outline(0.96, 0.94, 0.19), 0.29, 0.055), tileFinishes[Math.min(i, 4 - i)], tile);
+  relief(tile, i);
+  const ray = rod(hero, hub, [x,y-0.4,z], 0.033, signal);
+  const receiver = mesh(new THREE.CylinderGeometry(0.092,0.073,0.12,20), brass, tile, 0,-0.515,0);
+  return {tile, ray, receiver, y};
+});
+
+const emitter = new THREE.Vector3(...hub);
+const endpoint = new THREE.Vector3(), beamVector = new THREE.Vector3();
+const upAxis = new THREE.Vector3(0,1,0);
+st.start(t => {
+  keys.forEach(({cap, spring}, i) => {
+    const press = ease(t, 5.35 + i * 1.15, 5.85 + i * 1.15) - ease(t, 15.4 + i * 0.34, 16.1 + i * 0.34);
+    cap.position.y = 2.32 - 0.59 * press;
+    spring.scale.y = cap.position.y - 0.23 - 0.96;
+  });
+  paths.forEach(({tile, ray, receiver, y}, i) => {
+    const arrival = 9.7 + i * 0.45;
+    const travel = ease(t, arrival, arrival + 0.64) - ease(t, 15.35 + i * 0.13, 15.98 + i * 0.13);
+    ray.visible = travel > 0;
+    tile.rotation.x = -0.14 - 0.18 * travel;
+    tile.position.y = y + 0.11 * travel;
+    receiver.getWorldPosition(endpoint);
+    beamVector.subVectors(endpoint, emitter);
+    ray.scale.y = travel * beamVector.length() / ray.geometry.parameters.height;
+    ray.quaternion.setFromUnitVectors(upAxis, beamVector.normalize());
+    ray.position.copy(emitter).lerp(endpoint, travel / 2);
+  });
+  const yaw = 0.18 - 0.40 * ease(t, 0, 16);
+  const distance = st.isPortrait ? 23.4 : 13.1;
+  camera.fov = st.isPortrait ? 40 : 35;
+  camera.position.set(distance * Math.sin(yaw), 2.1 + 0.60 * distance, distance * Math.cos(yaw));
+  camera.lookAt(0, st.isPortrait ? 1.65 : 1.71, -0.1);
+  camera.updateProjectionMatrix();
+
+  // The physical-world compositor uses logical width and height in both formats.
+  st.width = st.W;
+  st.height = st.H;
+  world.renderToStage(st);
+  const act = Math.min(3, Math.floor(t / 5));
+  const [text, subtext] = acts[act];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left + 4, y: st.safe.top + 4, size: st.isPortrait ? 94 : 82,
+    subSize: st.isPortrait ? 32 : 29, color: "#14161C", subColor: "#383B40",
+    maxWidth: st.safe.w - 8, alpha: 1,
+  });
+  const cue = captions[act];
+  if (t >= cue.start && t < cue.end) drawPhysicalCaption(st, cue.text, world.preset);
+});
 </script>
 </body>
 </html>

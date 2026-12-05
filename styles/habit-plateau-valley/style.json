@@ -9,11 +9,11 @@
   "taglineEn": "Watch a slow practice curve carve a valley beneath a straight-line forecast.",
   "taglineZh": "沿练习曲线穿过预期线下方的低谷，直到积累显现。",
   "palette": [
-    "#14262C",
-    "#9FD0AD",
-    "#EFA86C",
-    "#E4D799",
-    "#EDF2DD"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#0284C7",
+    "#EA580C",
+    "#18181B"
   ],
   "bgm": "docu_drone",
   "bestForEn": [
@@ -29,10 +29,9 @@
   "demoTitleEn": "The quiet part of practice",
   "demoTitleZh": "练习中安静的那一段",
   "tech": [
-    "Sampled exponential curve",
-    "Clipped contour hatching",
-    "Crossing solver",
-    "Moving graph cursor"
+    "Bevel-cut transmissive ice",
+    "Interlocking fracture faces",
+    "Radial meltwater wavefront"
   ],
   "duration": 20,
   "supports": [

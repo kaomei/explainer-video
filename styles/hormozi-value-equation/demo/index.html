@@ -3,504 +3,179 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Build a 100× offer on the board</title>
+  <title>The weight of an offer</title>
 </head>
 <body>
 <script type="module">
 import { ExplainerStage } from "/core/runtime/stage.js";
-import {
-  TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha, Easing,
-} from "/core/runtime/motion.js";
-import {
-  resolveScene, drawCutTransition, drawStyledCaptions,
-} from "/core/runtime/cinema.js";
-import {
-  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-} from "/core/runtime/cinema-fx.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+import { smoothstep, lerp, clamp } from "/core/runtime/motion.js";
 
-const SHOTS = [
-  {
-    "start": 0,
-    "end": 4,
-    "heading": "The fraction.",
-    "detail": "One offer, four controls",
-    "readout": "BASELINE   /   ALL FACTORS AT 1"
-  },
-  {
-    "start": 4,
-    "end": 8,
-    "heading": "Dream outcome ↑",
-    "detail": "Make the goal matter",
-    "readout": "NUMERATOR   /   OUTCOME"
-  },
-  {
-    "start": 8,
-    "end": 12,
-    "heading": "Likelihood ↑",
-    "detail": "Make success credible",
-    "readout": "NUMERATOR   /   PERCEIVED LIKELIHOOD"
-  },
-  {
-    "start": 12,
-    "end": 16,
-    "heading": "Delay & effort ↓",
-    "detail": "Remove the friction",
-    "readout": "DENOMINATOR   /   DELAY × SACRIFICE"
-  },
-  {
-    "start": 16,
-    "end": 20,
-    "heading": "Perceived value",
-    "detail": "Illustrative value index",
-    "readout": "FINAL MIX   /   5 × 2 ÷ (0.5 × 0.2)"
-  }
+const acts = [
+  ["Dream Outcome", "What would the result be worth?", "The gold sphere is the result your buyer wants."],
+  ["Time Delay", "Bring the first win closer.", "The first weight falls when the wait gets shorter."],
+  ["Friction", "Make the next step easier.", "The second falls when the buyer has less to do."],
+  ["10× Value", "Outcome and odds stay the same.", "Here, wait × effort falls to one tenth of its starting value."],
 ];
-// cinema-fx expects the half-sine ease on this runtime's easing table.
-Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-const CUTS = SHOTS.slice(1).map(shot => shot.start);
-const CAPTIONS = [
-  {
-    "start": 0.18,
-    "end": 3.85,
-    "text": "What makes an offer feel more valuable?"
-  },
-  {
-    "start": 4.13,
-    "end": 11.83,
-    "text": "Raise the outcome and the odds of success."
-  },
-  {
-    "start": 12.12,
-    "end": 15.85,
-    "text": "Cut the wait and the work it takes."
-  },
-  {
-    "start": 16.1,
-    "end": 19.88,
-    "text": "On this board, four changes yield a hundredfold gain."
-  }
-];
-const EVENTS = [
-  { t: 0.1, sfx: "sub_hit" },
-  { t: 1.6, sfx: "shutter" },
-  { t: 4, sfx: "whoosh" },
-  { t: 6.9, sfx: "pop" },
-  { t: 8, sfx: "ping" },
-  { t: 12, sfx: "impact" },
-  { t: 13.6, sfx: "riser" },
-  { t: 16, sfx: "whoosh" },
-  { t: 18.8, sfx: "chime" }
-];
-
-const stage = new ExplainerStage({
-  id: "hormozi-value-equation",
-  title: "Build a 100× offer on the board",
-  duration: 20,
-  fps: 30,
-  bg: "#201020",
-  captions: CAPTIONS,
-  events: EVENTS,
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "hormozi-value-equation", title: "The weight of an offer", duration: 20, fps: 30, bg: "#FBF9F5", captions,
+  chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+  events: [{ t: 6.8, sfx: "stamp" }, { t: 12.1, sfx: "stamp" }, { t: 15.2, sfx: "whoosh" }],
 });
-stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-stage.meta.bgm = "kinetic_drums";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "kinetic_drums";
+// The physical renderer reads logical width and height on each aspect change.
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-const { ctx } = stage;
-const PAPER = "#FFF4DD";
-const INK = "#201020";
-const ACCENT = "#FCBC51";
-const TYPE = "'Arial', sans-serif";
-const MONO = "Menlo, Consolas, monospace";
-
-function line(points, color, width = 1) {
-  ctx.beginPath();
-  for (const [i, [x, y]] of points.entries()) {
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.lineWidth = width;
-  ctx.strokeStyle = color;
-  ctx.stroke();
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = part.receiveShadow = true;
+  part.position.set(x, y, z);
+  parent.add(part);
+  return part;
 }
 
-function disc(x, y, radius, color) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
-  ctx.fillStyle = color;
-  ctx.fill();
+const world = createPhysicalWorld("gallery-daylight", { shadowSpan: 9 });
+const { scene } = world;
+const brass = PhysicalMaterials.brushedMetal("#B78B47", 0.82, 0.27);
+const bright = PhysicalMaterials.brushedMetal("#F2C443", 0.78, 0.18);
+const basalt = PhysicalMaterials.stone("#282932");
+const red = PhysicalMaterials.matteCeramic("#E11D48");
+const marble = PhysicalMaterials.stone("#D7CFC2");
+
+function casting(parent, outline, depth, material, z = 0) {
+  const shape = new THREE.Shape(outline.map(([x,y]) => new THREE.Vector2(x,y)));
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelSize: 0.045,
+    bevelThickness: 0.045, bevelSegments: 2 });
+  return mesh(parent, geo, material, 0, 0, z - depth / 2);
 }
-
-function layout() {
-  const { W, H, safe, isPortrait } = stage;
-  const left = safe.left + 24;
-  const right = safe.right - 24;
-  const top = safe.top + 28;
-  const bottom = H * (isPortrait ? 0.75 : 0.77) - 14;
-  const width = right - left;
-  const art = isPortrait
-    ? { x: left + 4, y: top + 270, w: width - 8, h: bottom - top - 395 }
-    : { x: left + width * 0.33, y: top + 42, w: width * 0.67, h: bottom - top - 151 };
-  return { left, right, top, bottom, width, art, isPortrait };
+function spindle(parent, x, y, z, radius, length, material) {
+  const pin = mesh(parent, new THREE.CylinderGeometry(radius, radius, length, 40), material, x, y, z);
+  pin.rotation.x = Math.PI / 2;
 }
-
-function label(text, x, y, size, maxWidth, opts = {}) {
-  stage.drawText(text, x, y, {
-    size,
-    maxWidth,
-    weight: 600,
-    color: PAPER,
-    family: TYPE,
-    baseline: "middle",
-    ...opts,
-  });
+mesh(scene, new THREE.CylinderGeometry(1.13, 1.32, 0.34, 64), marble, 0, 0.17);
+for (const z of [-0.43, 0.43]) {
+  casting(scene, [[-0.77,0.34],[-0.22,2.49],[0,2.65],[0.22,2.49],[0.77,0.34]], 0.21, brass, z);
 }
+const pivotY = 2.4;
+spindle(scene, 0, pivotY, 0, 0.22, 1.24, bright);
+spindle(scene, 0, pivotY, 0.64, 0.09, 0.08, red);
+const lever = new THREE.Group();
+scene.add(lever);
+lever.position.y = pivotY;
+casting(lever, [[-3.9,0.09],[-0.6,0.23],[0.6,0.23],[3.9,0.09],[3.9,-0.08],[0,-0.23],[-3.9,-0.08]], 0.35, brass);
 
-const AMBER = "#FCBC51";
-const ROSE = "#ED6398";
-const MINT = "#8DDBCF";
-const CONTROLS = [
-  { name: "Dream Outcome", target: 5, start: 4.15, end: 7.1, color: AMBER },
-  { name: "Perceived Likelihood", target: 2, start: 8.12, end: 11.12, color: AMBER },
-  { name: "Time Delay", target: 0.5, start: 12.1, end: 15.0, color: ROSE },
-  { name: "Effort & Sacrifice", target: 0.2, start: 12.8, end: 16.9, color: ROSE },
-];
-const rng = createRng("offer-console");
-const brushed = Array.from({ length: 45 }, () => ({
-  x: rng() * 656 - 328,
-  y: rng() * 404 - 202,
-  length: 2 + rng() * 12,
-}));
-
-function accentFor(index) {
-  return index === 3 ? ROSE : index === 4 ? MINT : AMBER;
+function pan(x) {
+  const pan = new THREE.Group();
+  lever.add(pan);
+  pan.position.x = x;
+  spindle(pan, 0, 0, 0, 0.15, 0.59, bright);
+  mesh(pan, new THREE.CylinderGeometry(0.095,0.14,0.55,24), brass, 0,0.27);
+  const dish = new THREE.LatheGeometry([[0,0],[0.55,0],[0.94,0.09],[1.05,0.17],
+    [1.03,0.22],[0.81,0.15],[0,0.13]].map(p => new THREE.Vector2(...p)), 64);
+  mesh(pan, dish, bright, 0,0.52);
+  return pan;
 }
-
-function factorsAt(t) {
-  return CONTROLS.map(control => {
-    const move = smoothstep(control.start, control.end, t);
-    return lerp(1, control.target, move);
-  });
-}
-
-function valueAt(t) {
-  const [outcome, likelihood, delay, effort] = factorsAt(t);
-  return (outcome * likelihood) / (delay * effort);
-}
-
-function engraving(x, y, width, height, color) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, width, height, 9);
-  ctx.fillStyle = "#201622";
-  ctx.fill();
-  ctx.strokeStyle = withAlpha(color, 0.63);
-  ctx.lineWidth = 1.3;
-  ctx.stroke();
-}
-
-function machinedFrame(t, index) {
-  const col = accentFor(index);
-  engraving(-346, -211, 692, 422, col);
-  for (const brush of brushed) {
-    line([[brush.x, brush.y], [brush.x + brush.length, brush.y]], withAlpha(PAPER, 0.15), 0.8);
-  }
-  for (const x of [-330, 330]) {
-    for (const y of [-194, 194]) {
-      disc(x, y, 4.6, withAlpha(col, 0.62));
-      line([[x - 2, y + 2], [x + 2, y - 2]], INK, 1.6);
+const dream = pan(-3.6), burden = pan(3.6);
+const sphere = mesh(dream, new THREE.SphereGeometry(0.79,64,40), bright, 0,1.44);
+const weights = [-1, 1].map(side => {
+  const group = new THREE.Group();
+  scene.add(group);
+  mesh(group, new THREE.BoxGeometry(0.73, 1.16, 0.98), basalt);
+  mesh(group, new THREE.BoxGeometry(0.75, 0.085, 1), brass, 0, 0.32);
+  if (side < 0) {
+    // A clock is cast into the first weight. The second has a knurled face.
+    mesh(group, new THREE.TorusGeometry(0.18, 0.018, 8, 36), brass, 0, -0.03, 0.50);
+    const hand = mesh(group, new THREE.BoxGeometry(0.025,0.15,0.026), brass, 0.035,0.03,0.51);
+    hand.rotation.z = -0.45;
+  } else {
+    for (let i = -2; i <= 2; i++) {
+      const ridge = mesh(group, new THREE.BoxGeometry(0.033,0.43,0.055), basalt, i*0.105,-0.08,0.50);
+      ridge.rotation.z = -0.24;
     }
   }
-  const drift = noise2D(t * 0.4, 0.8, 85);
-  line([[-303, -204], [-90 + drift * 40, -204]], withAlpha(col, 0.69), 1.4);
+  return { group, side };
+});
+const hub = new THREE.Vector3();
+function animate(t) {
+  const tilt = -0.26 + 0.15 * smoothstep(6,8.4,t) + 0.16 * smoothstep(11,13,t)
+    - 0.27 * smoothstep(14.9,15.45,t);
+  lever.rotation.z = tilt;
+  dream.rotation.z = burden.rotation.z = -tilt;
+  burden.getWorldPosition(hub);
+  weights.forEach(({group, side}, i) => {
+    const release = i === 0 ? 5.8 : 10.9;
+    const slide = smoothstep(release, release + 0.86, t);
+    const fall = clamp((t - release - 0.72) / 0.72);
+    const endX = 3.6 + side * 1.88;
+    group.position.set(lerp(hub.x + side * 0.39, endX, slide), lerp(hub.y + 1.24, 0.375, fall * fall),
+      0.72 * slide + (0.35 + 0.20 * i) * fall);
+    group.rotation.z = -side * Math.PI * 0.5 * smoothstep(0,1,fall);
+  });
+  // Expand the takeoff and apex over the final beat as a slow-motion shot.
+  const flight = clamp((t - 15.24) / 4.76);
+  sphere.position.y = 1.44 + 3.45 * flight * (2 - flight);
 }
-
-function fader(index, value, t, focused) {
-  const control = CONTROLS[index];
-  const x = index % 2 === 0 ? -151 : 151;
-  const y = index < 2 ? -108 : 50;
-  const length = 218;
-  const lo = Math.min(1, control.target);
-  const hi = Math.max(1, control.target);
-  const fraction = (value - lo) / (hi - lo);
-  const thumb = x - length / 2 + length * fraction;
-  const dim = focused ? 1 : 0.64;
-  engraving(x - length / 2 - 12, y - 22, length + 24, 44, control.color);
-  for (let k = 0; k <= 20; k++) {
-    const tickX = x - length / 2 + k * length / 20;
-    const tickH = k % 5 === 0 ? 7 : 3;
-    line([[tickX, y + 8], [tickX, y + 8 + tickH]], withAlpha(PAPER, 0.54), 1);
+function view(t, portrait) {
+  const marks = [[0,0,1.32]];
+  const ball = sphere.getWorldPosition(new THREE.Vector3());
+  for (const sign of [-1,1]) {
+    marks.push([ball.x + sign*0.79,ball.y,0],[ball.x,ball.y+sign*0.79,0]);
+    for (const pan of [dream,burden]) {
+      const p = pan.getWorldPosition(new THREE.Vector3());
+      marks.push([p.x+sign*1.05,p.y+0.69,0],[p.x,p.y+0.69,sign*1.05]);
+    }
   }
-  line([[x - length / 2, y], [x + length / 2, y]], withAlpha(PAPER, 0.31), 2);
-  const home = index < 2 ? x - length / 2 : x + length / 2;
-  const path = [[home, y], [thumb, y]];
-  drawEnergyConduit(ctx, path, t, {
-    color: control.color,
-    width: 2.6,
-    speed: 0.7,
-    pulses: 1,
-  });
-  ctx.fillStyle = withAlpha(control.color, dim);
-  ctx.fillRect(thumb - 7, y - 14, 14, 28);
-  line([[thumb, y - 8], [thumb, y + 8]], INK, 2);
-}
-
-function formulaRow(names, y, color) {
-  label(names, 0, y, 25, 589, {
-    family: TYPE,
-    align: "center",
-    color,
-    weight: 700,
-    role: "formula",
-  });
-}
-
-function needleGauge(t) {
-  const value = valueAt(t);
-  const amount = clamp(Math.log10(value) / 2);
-  const cx = -222;
-  const cy = 195;
-  const radius = 72;
-  const a0 = Math.PI * 1.09;
-  const sweep = Math.PI * 0.82;
-  for (let i = 0; i <= 40; i++) {
-    const u = i / 40;
-    const angle = a0 + sweep * u;
-    const outer = i % 5 === 0 ? radius + 4 : radius;
-    const inner = i % 5 === 0 ? radius - 6 : radius - 3;
-    const color = u <= amount ? MINT : withAlpha(PAPER, 0.38);
-    line([
-      [cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner],
-      [cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer],
-    ], color, 1.8);
+  for (const {group} of weights) {
+    const {min,max} = new THREE.Box3().setFromObject(group);
+    for (const x of [min.x,max.x]) for (const y of [min.y,max.y]) {
+      for (const z of [min.z,max.z]) marks.push([x,y,z]);
+    }
   }
-  const angle = a0 + sweep * amount;
-  line([[cx, cy], [cx + Math.cos(angle) * 62, cy + Math.sin(angle) * 62]], MINT, 2.7);
-  disc(cx, cy, 5.5, MINT);
+  return { eye: [portrait ? 6.3 : 3.8, 6.9, 18.5 - t * 0.07], target: [0,2.4,0],
+    marks };
 }
 
-function history(t) {
-  const x = 134;
-  const y = 183;
-  const width = 147;
-  const height = 65;
-  for (let row = 0; row <= 2; row++) {
-    line([[x, y - height * row / 2], [x + width, y - height * row / 2]],
-      withAlpha(MINT, 0.2), 1);
+const projected = new THREE.Vector3();
+function compose(t) {
+  const { camera } = world;
+  const portrait = st.isPortrait;
+  const { eye, target, marks } = view(t, portrait);
+  camera.position.set(...eye);
+  camera.lookAt(...target);
+  camera.clearViewOffset();
+  camera.aspect = st.W / st.H;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  for (const point of marks) {
+    projected.set(...point).project(camera);
+    left = Math.min(left, projected.x);
+    right = Math.max(right, projected.x);
+    bottom = Math.min(bottom, projected.y);
+    top = Math.max(top, projected.y);
   }
-  const trace = [];
-  for (let step = 0; step <= 72; step++) {
-    const seconds = t * step / 72;
-    trace.push([x + width * seconds / 20, y - height * Math.log10(valueAt(seconds)) / 2]);
-  }
-  line(trace, MINT, 2.4);
-  disc(...trace.at(-1), 3.5, PAPER);
+  camera.zoom = Math.min(1.44 / (right - left), 1.18 / (top - bottom));
+  // Horizontal and vertical offsets reserve the top margin for type.
+  const x = (left + right) * camera.zoom / 4;
+  const y = -(top + bottom) * camera.zoom / 4 - (portrait ? 0.005 : 0.030);
+  camera.setViewOffset(st.W, st.H, x * st.W, y * st.H, st.W, st.H);
 }
 
-function ratioMark(value) {
-  if (value >= 99.95) return "100×";
-  return (Math.abs(value - Math.round(value)) < 0.045
-    ? Math.round(value)
-    : value.toFixed(1)) + "×";
-}
-
-function channelCloseup(index, t, progress) {
-  const values = factorsAt(t);
-  const value = values[index];
-  const color = CONTROLS[index].color;
-  const center = index === 0 ? -151 : 151;
-  // Rack focus from the dream to the proof. The active channel is enlarged
-  // about its own center so neither rail end moves when the thumb travels.
-  const lens = 2.05 + 0.15 * smoothstep(0, 0.8, progress);
-  engraving(-330, -164, 660, 329, color);
-  label(CONTROLS[index].name.toUpperCase(), 0, -112, 23, 500, {
-    align: "center",
-    color,
-    family: MONO,
-    letterSpacing: 2,
+st.start(t => {
+  animate(t);
+  compose(t);
+  world.renderToStage(st);
+  const [heading, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text: heading, subtext, x: st.safe.left + 8, y: st.safe.top + 3,
+    size: st.isPortrait ? 90 : 78, subSize: st.isPortrait ? 35 : 29,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.97 : 0.65),
+    serif: true, color: "#14161C", subColor: "#14161C", alpha: 1,
   });
-  ctx.save();
-  ctx.scale(lens, lens);
-  ctx.translate(-center, 105);
-  fader(index, value, t, true);
-  ctx.restore();
-  const expression = values[0].toFixed(1) + "  ×  " + values[1].toFixed(1) + "  =  " + ratioMark(values[0] * values[1]);
-  label(expression, 0, 110, 42, 560, {
-    align: "center",
-    family: MONO,
-    color: PAPER,
-    role: "metric",
-  });
-}
-
-function meterCloseup(t, progress) {
-  const magnification = lerp(1, 1.07, smoothstep(0.2, 0.85, progress));
-  ctx.scale(magnification, magnification);
-  engraving(-325, -171, 650, 344, MINT);
-  ctx.save();
-  ctx.translate(211, -240);
-  ctx.scale(1.65, 1.65);
-  needleGauge(t);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(-246, -231);
-  ctx.scale(1.63, 1.63);
-  history(t);
-  ctx.restore();
-  label(ratioMark(valueAt(t)), 0, -81, 74, 380, {
-    align: "center",
-    weight: 800,
-    color: MINT,
-    role: "metric",
-  });
-  label("VALUE / BASELINE", 0, 126, 19, 420, {
-    align: "center",
-    family: MONO,
-    color: PAPER,
-    letterSpacing: 2,
-  });
-}
-
-function drawIllustration(t, shot) {
-  // An etched bench instrument: the two terms stay paired on each side
-  // of the bar while the lower meter responds to the very same inputs.
-  const values = factorsAt(t);
-  const { index, progress } = shot;
-  if (index === 1 || index === 2) {
-    channelCloseup(index - 1, t, progress);
-    return;
-  }
-  if (index === 4) {
-    meterCloseup(t, progress);
-    return;
-  }
-  const scale = index === 3 ? 1.055 : 0.99;
-  ctx.translate(0, index === 3 ? -6 : 0);
-  ctx.scale(scale, scale);
-  machinedFrame(t, index);
-  formulaRow("Dream Outcome ↑  ×  Perceived Likelihood ↑", -169, AMBER);
-  const division = [[-292, -56], [292, -56]];
-  drawEnergyConduit(ctx, division, t, {
-    color: PAPER,
-    width: 2.2,
-    pulses: 1,
-    speed: 0.24,
-  });
-  formulaRow("Time Delay ↓  ×  Effort & Sacrifice ↓", -9, ROSE);
-  values.forEach((value, i) => {
-    const focused = index === 3 && i >= 2;
-    fader(i, value, t, focused);
-  });
-  line([[-301, 93], [301, 93]], withAlpha(PAPER, 0.24));
-  needleGauge(t);
-  history(t);
-  const result = ratioMark(valueAt(t));
-  label(result, -12, 151, 50, 202, {
-    family: TYPE,
-    weight: 800,
-    color: MINT,
-    align: "center",
-    role: "metric",
-  });
-}
-
-function drawTitles(frame, shot, t) {
-  const { left, top, width, bottom, isPortrait } = frame;
-  const textWidth = isPortrait ? width : width * 0.32 - 18;
-  const titleY = isPortrait ? top + 112 : top + (bottom - top) * 0.38;
-  const ink = accentFor(shot.index);
-  label("OFFER LAB / VALUE EQUATION", left, top + 17, 21, width - 60, {
-    family: MONO,
-    color: ink,
-    letterSpacing: 2,
-  });
-  const settle = smoothstep(0, 0.55, shot.localT);
-  label(shot.scene.heading, left, titleY + (1 - settle) * 12,
-    isPortrait ? 86 : 78, textWidth, {
-      weight: 800,
-      letterSpacing: -2,
-    });
-  label(shot.scene.detail, left, titleY + (isPortrait ? 98 : 94),
-    isPortrait ? 35 : 29, textWidth, {
-      weight: 500,
-      color: PAPER,
-    });
-  const stripY = bottom - 66;
-  drawLiquidGlassCard(ctx, left, stripY, width, 64, {
-    accent: ink,
-    radius: 12,
-    sheenTime: t,
-    glow: true,
-    shadowBlur: 8,
-    tintTop: withAlpha(INK, 0.90),
-    tintBottom: withAlpha(INK, 0.98),
-  });
-  label(shot.scene.readout, left + 23, stripY + 32,
-    isPortrait ? 26 : 24, width - 155, {
-      family: MONO,
-      color: ink,
-      letterSpacing: 0.7,
-    });
-  for (let i = 0; i < SHOTS.length; i++) {
-    const amount = i < shot.index ? 1 : i === shot.index ? shot.progress : 0;
-    const x = frame.right - 104 + i * 16;
-    ctx.fillStyle = withAlpha(ink, 0.18);
-    ctx.fillRect(x, stripY + 23, 8, 18);
-    ctx.fillStyle = ink;
-    ctx.fillRect(x, stripY + 41 - 18 * amount, 8, 18 * amount);
-  }
-}
-
-stage.start(t => {
-  const { W, H } = stage;
-  const frame = layout();
-  const shot = resolveScene(t, SHOTS);
-  const ink = accentFor(shot.index);
-  drawSpotlightBackdrop(ctx, W, H, t, {
-    bgTop: INK,
-    bgBottom: "#140C18",
-    primaryGlow: ink,
-    secondaryGlow: "#8DDBCF",
-    glowAlpha: 0.13,
-    gridSpacing: 64,
-    gridAlpha: 0.019,
-    coneAlpha: 0.035,
-  });
-  drawBokehDust(ctx, W, H, t, {
-    seed: 85,
-    count: 30,
-    color: PAPER,
-    accent: ink,
-    alpha: 0.16,
-  });
-
-  // Only the illustration moves through the lens. Type is set on the film plane.
-  const camera = computeBeatCamera(t, CUTS, {
-    seed: 85,
-    pushZoom: 0.034,
-    punchZoom: 0.028,
-    driftX: 4,
-    driftY: 3,
-    punchShake: 1.5,
-  });
-  const art = frame.art;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(art.x, art.y, art.w, art.h);
-  ctx.clip();
-  stage.useCamera({ ...camera, rotate: camera.angle }, () => {
-    const scale = Math.min(art.w / 880, art.h / 540);
-    ctx.translate(art.x + art.w / 2, art.y + art.h / 2);
-    ctx.scale(scale, scale);
-    drawIllustration(t, shot);
-  });
-  ctx.restore();
-  drawTitles(frame, shot, t);
-  drawImpactFlash(stage, t, CUTS, { color: ink, strength: 0.19, window: 0.12 });
-  drawCutTransition(stage, t, CUTS, "shutter", { window: 0.11, color: INK });
-  drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
-    y: stage.safe.bottom - 48,
-    size: stage.isPortrait ? 30 : 28,
-    color: PAPER,
-  });
+  drawPhysicalCaption(st, captionText, world.preset);
 });
 </script>
 </body>

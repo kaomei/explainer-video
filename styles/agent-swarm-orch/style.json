@@ -9,11 +9,11 @@
   "taglineEn": "Central orchestrator fanning tasks across six live sandbox panes with self-healing QA feedback.",
   "taglineZh": "中枢节点向六个实时沙盒窗口并发分发任务，呈现自动质检与闭环合流。",
   "palette": [
-    "#070B19",
+    "#0F1117",
+    "#1B1F2A",
+    "#F59E0B",
     "#38BDF8",
-    "#A855F7",
-    "#10B981",
-    "#F59E0B"
+    "#F8FAFC"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,8 @@
     "9:16"
   ],
   "tech": [
-    "6-Agent Glass HUD",
-    "Bezier Data Orbs",
-    "QA Self-Heal Loop",
-    "Hexagonal Core"
+    "180 instanced polyhedra",
+    "Geodesic face centroids",
+    "Emissive conductor and physical rim light"
   ]
 }

@@ -3,504 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Same Cut · Two edit clocks</title>
+  <title>The handoff machine</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import {
-    TAU, clamp, lerp, smoothstep, withAlpha, Easing,
-  } from "/core/runtime/motion.js";
-  import {
-    resolveScene, drawStyledCaptions, drawCutTransition,
-  } from "/core/runtime/cinema.js";
-  import {
-    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-  } from "/core/runtime/cinema-fx.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { smoothstep, TAU } from "/core/runtime/motion.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
 
-  const STYLE_ID = "old-vs-new-workflow";
-  const FILM_TITLE = "The Same Cut · Two edit clocks";
-  const SEED = 7704;
-  const MUSIC = "kinetic_drums";
-  const TRANSITION = "shutter";
-  const CAPTION_STYLE = "minimal_whisper";
-  const [INK, MAIN, SECOND, MUTED, PAPER] = [
-    "#180F1B", "#FF695F", "#64F2EF", "#914F6A", "#FFF4E5",
-  ];
-  const HEADLINES = [
-    "One cut. Two clocks.",
-    "Six manual handoffs",
-    "Where the day goes",
-    "One command",
-    "First to export",
-    "The time you get back",
-  ];
-  const CAPTIONS = [
-    { start: 0.18, end: 3.98, text: "The same cut takes two very different routes." },
-    { start: 4.3, end: 9.08, text: "Six handoffs fill the manual timeline." },
-    { start: 9.4, end: 14.38, text: "One command runs the second edit." },
-    { start: 14.65, end: 19.77, text: "Four minutes frees up eight hours and twenty-six minutes." },
-  ];
-  const EVENTS = [
-    { t: 0.12, sfx: "riser", gain: 0.5 },
-    { t: 0.78, sfx: "sub_hit", gain: 0.22 },
-    { t: 0.78, sfx: "sub_drop", gain: 0.54 },
-    { t: 3.33, sfx: "shutter", gain: 0.54 },
-    { t: 6.05, sfx: "ping", gain: 0.12 },
-    { t: 6.05, sfx: "radar_ping", gain: 0.42 },
-    { t: 6.67, sfx: "whoosh", gain: 0.5 },
-    { t: 10, sfx: "impact", gain: 0.65 },
-    { t: 13.33, sfx: "pop", gain: 0.5 },
-    { t: 16.67, sfx: "chime", gain: 0.55 },
-  ];
+const acts = [
+  ["Two routes", "One edit to deliver", "Both bearings travel from the feed end toward delivery."],
+  ["6 Hours", "The manual workflow", "The grey pipe takes the edit through ten bends."],
+  ["4 Minutes", "The direct workflow", "The brass bridge carries the same edit straight through."],
+  ["5 h 56 min", "Time saved per edit", "Four minutes leaves five hours and fifty-six minutes free."],
+];
+const chapters = acts.map(([title], i) => ({ title, start: 5 * i, end: 5 * (i + 1) }));
+const captions = chapters.map(({ start, end }, i) => ({ start, end, text: acts[i][2] }));
+const events = [{ t: 0.4, sfx: "shutter" }, { t: 10.25, sfx: "whoosh" }, { t: 11.22, sfx: "chime" }, { t: 18.7, sfx: "impact" }];
+const st = new ExplainerStage({
+  id: "old-vs-new-workflow", title: "The handoff machine", bg: "#F2EFE9", duration: 20,
+  chapters, captions, events,
+});
+st.meta.bgm = "kinetic_drums";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+// The physical-world compositor reads logical width and height on every aspect change.
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 7 });
+const { scene, camera } = world;
 
-  // Some runtime versions omit this easing used by the optical camera.
-  Easing.easeOutSine ??= progress => Math.sin(clamp(progress) * Math.PI / 2);
+function part(geometry, material, x, y, z, parent = scene) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
 
-  const CUTS = [3.33, 6.67, 10, 13.33, 16.67];
-  const SCENES = HEADLINES.map((title, index) => ({
-    title,
-    start: index === 0 ? 0 : CUTS[index - 1],
-    end: CUTS[index] ?? 20,
-  }));
+const iron = PhysicalMaterials.brushedMetal("#334155",0.75,0.43);
+const collars = PhysicalMaterials.brushedMetal("#495157",0.72,0.38);
+const brass = PhysicalMaterials.brushedMetal("#C29449",0.86,0.27);
+const gold = PhysicalMaterials.brushedMetal("#F5B735",0.88,0.19);
+const stone = PhysicalMaterials.stone("#C9C3B7");
+const manualPaint = PhysicalMaterials.matteCeramic("#AD4236");
+const directPaint = PhysicalMaterials.matteCeramic("#2457AE");
+const left = -3.2, right = -0.74;
+const corners = [[left,-3.24]];
+for (let pass = 0; pass < 5; pass++) {
+  const z = -2.48 + pass * 1.23;
+  corners.push([pass % 2 ? right : left,z], [pass % 2 ? left : right,z]);
+}
+corners.push([right,3.22]);
+const points = corners.map(([x,z]) => new THREE.Vector3(x,0.98,z));
+const pipe = new THREE.CurvePath();
+let cursor = points[0];
+for (let i = 1; i < points.length - 1; i++) {
+  const corner = points[i];
+  const entry = corner.clone().addScaledVector(points[i-1].clone().sub(corner).normalize(),0.41);
+  const exit = corner.clone().addScaledVector(points[i+1].clone().sub(corner).normalize(),0.41);
+  pipe.add(new THREE.LineCurve3(cursor,entry));
+  pipe.add(new THREE.QuadraticBezierCurve3(entry,corner,exit));
+  cursor = exit;
+}
+pipe.add(new THREE.LineCurve3(cursor,points.at(-1)));
 
-  const stage = new ExplainerStage({
-    id: STYLE_ID,
-    title: FILM_TITLE,
-    duration: 20,
-    fps: 30,
-    bg: INK,
-    chapters: SCENES,
-    captions: CAPTIONS,
-    events: EVENTS,
+// Sweep a closed, hollow semicircular section through the elbows. Its open crown
+// keeps the bearing visible from both cameras, including inside the bends.
+function trough(start, end, r, thickness, mat, steps) {
+  const section = [];
+  for (const radius of [r, r + thickness]) {
+    for (let j = 0; j <= 18; j++) {
+      const a = Math.PI * (radius === r ? j / 18 : 1 - j / 18);
+      section.push([radius * Math.cos(a), -radius * Math.sin(a)]);
+    }
+  }
+  const verts = [], indices = [];
+  const count = section.length;
+  for (let i = 0; i <= steps; i++) {
+    const u = start + (end-start)*i/steps;
+    const p = pipe.getPointAt(u), tangent = pipe.getTangentAt(u);
+    for (const [side,dy] of section) verts.push(p.x + tangent.z*side, p.y+dy, p.z-tangent.x*side);
+    if (i === 0) continue;
+    for (let j = 0; j < count; j++) {
+      const a = (i-1)*count+j, b = (i-1)*count+(j+1)%count;
+      indices.push(a,b,a+count,b,b+count,a+count);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return part(geo,mat,0,0,0);
+}
+iron.side = collars.side = THREE.DoubleSide;
+trough(0,1,0.235,0.10,iron,320);
+for (let i = 0; i <= 10; i++) {
+  const u = 0.035 + i*0.092;
+  trough(u-0.003,u+0.003,0.334,0.035,collars,5);
+}
+function post(x,z,h,metal) {
+  part(new THREE.CylinderGeometry(0.235,0.30,0.12,32),stone,x,0.06,z);
+  part(new THREE.CylinderGeometry(0.084,0.13,h-0.12,24),metal,x,(h+0.12)/2,z);
+}
+for (let row = 0; row < 5; row++) {
+  const z = -2.48 + row*1.23;
+  for (const x of [left+0.32,right-0.32]) post(x,z,0.72,collars);
+}
+const bridgeX = 2.20, bridgeY = 1.21;
+for (const offset of [-0.14,0.14]) {
+  const rail = part(new THREE.CylinderGeometry(0.105,0.105,6.66,32),gold,bridgeX+offset,bridgeY,0);
+  rail.rotation.x = Math.PI/2;
+}
+for (const z of [-3.17,-1.60,0,1.60,3.17]) {
+  post(bridgeX,z,bridgeY-0.12,directPaint);
+  part(new THREE.BoxGeometry(0.68,0.15,0.25),directPaint,bridgeX,bridgeY-0.10,z);
+}
+function receiver(x,z,height,finish,paint) {
+  const profile = [[0.01,0],[0.35,0],[0.41,0.04],[0.46,0.32],[0.43,0.35],[0.39,0.31],[0.29,0.09],[0.01,0.09]];
+  const points = profile.map(([r,y])=>new THREE.Vector2(r,y));
+  post(x,z,height,finish);
+  part(new THREE.LatheGeometry(points,56),finish,x,height,z);
+  const band = part(new THREE.TorusGeometry(0.408,0.024,12,56),paint,x,height+0.13,z);
+  band.rotation.x = Math.PI/2;
+}
+receiver(right,3.60,0.61,iron,manualPaint);
+receiver(bridgeX,3.60,0.93,brass,directPaint);
+const bearingGeo = new THREE.SphereGeometry(0.235,48,32);
+const manual = part(bearingGeo,PhysicalMaterials.brushedMetal("#A9B1B6",0.84,0.23),0,0,0);
+const express = part(bearingGeo,gold,0,0,0);
+
+st.start(t => {
+  const crawl = smoothstep(0.4,18.3,t);
+  manual.position.copy(pipe.getPointAt(crawl));
+  const settle = smoothstep(18.3,18.8,t);
+  manual.position.z += 0.38 * settle;
+  manual.position.y -= 0.045 * settle;
+  const dash = smoothstep(10.25,11.05,t);
+  const drop = smoothstep(11.05,11.33,t);
+  express.position.set(bridgeX,bridgeY + 0.310 - 0.268 * drop,-3.22 + 6.52 * dash + 0.30 * drop);
+  camera.fov = st.isPortrait ? 66 : 47;
+  camera.position.set(st.isPortrait ? 0.25 : 6.56, st.isPortrait ? 9.24 : 5.85, st.isPortrait ? 7.15 : 2.85);
+  camera.lookAt(st.isPortrait ? -0.43 : 0.18, st.isPortrait ? 0.43 : 0.18, st.isPortrait ? 1.0 : 0.10);
+  camera.updateProjectionMatrix();
+  world.renderToStage(st);
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left + 8, y: st.safe.top + 4,
+    size: st.isPortrait ? 98 : 86, subSize: st.isPortrait ? 35 : 30,
+    maxWidth: st.safe.w - 16, color: "#14161C", alpha: 1,
   });
-  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-  stage.meta.bgm = MUSIC;
-
-  const { ctx } = stage;
-  const mono = 'Menlo, Consolas, monospace';
-  const sans = 'Inter, -apple-system, "Segoe UI", sans-serif';
-
-  // The title track and the optical track are independent. Artwork can punch
-  // in on a cut while the reader keeps a stable baseline.
-  function frameBox() {
-    const { safe, H, isPortrait } = stage;
-    const bottom = H * (isPortrait ? 0.75 : 0.77) - 16;
-    const y = safe.top + 20;
-    return {
-      x: safe.left + 30,
-      y,
-      w: safe.w - 60,
-      h: bottom - y,
-    };
-  }
-
-  function region(box, left, top, width, height) {
-    return {
-      x: box.x + left * box.w,
-      y: box.y + top * box.h,
-      w: width * box.w,
-      h: height * box.h,
-    };
-  }
-
-  function label(value, x, y, width, options = {}) {
-    stage.drawText(value, x, y, {
-      size: 27,
-      weight: 600,
-      family: mono,
-      baseline: "middle",
-      maxWidth: width,
-      color: PAPER,
-      ...options,
-    });
-  }
-
-  function titleTrack(f, eyebrow, headline, color) {
-    label(eyebrow, f.x, f.y + 20, f.w, {
-      size: 22,
-      weight: 700,
-      color,
-      letterSpacing: 1.6,
-    });
-    label(headline, f.x, f.y + (stage.isPortrait ? 132 : 109), f.w, {
-      size: stage.isPortrait ? 76 : 82,
-      weight: 800,
-      family: sans,
-      letterSpacing: -2.4,
-      role: "headline",
-    });
-  }
-
-  function lens(box, t, paint) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(box.x, box.y, box.w, box.h);
-    ctx.clip();
-    const camera = computeBeatCamera(t, CUTS, {
-      pushZoom: 0.032,
-      punchZoom: 0.045,
-      driftX: 4,
-      driftY: 3,
-      punchShake: 1.8,
-      seed: SEED,
-    });
-    const x = box.x + box.w / 2;
-    const y = box.y + box.h / 2;
-    // Recenter the stage camera on the subject within this aperture.
-    camera.x += (x - stage.W / 2) * (1 - 1 / camera.zoom);
-    camera.y += (y - stage.H / 2) * (1 - 1 / camera.zoom);
-    stage.useCamera(camera, () => {
-      ctx.translate(x, y);
-      paint(box.w, box.h);
-    });
-    ctx.restore();
-  }
-
-  function path(points, color, width = 2) {
-    ctx.beginPath();
-    points.forEach(([x, y], i) => {
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.lineWidth = width;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.strokeStyle = color;
-    ctx.stroke();
-  }
-
-  function disc(x, y, r, color) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
-  function panel(box, t, accent) {
-    drawLiquidGlassCard(ctx, box.x, box.y, box.w, box.h, {
-      accent,
-      sheenTime: t,
-      glow: true,
-      shadowBlur: 12,
-      borderAlpha: 0.55,
-      radius: 14,
-      tintTop: withAlpha(INK, 0.94),
-      tintBottom: withAlpha(INK, 0.98),
-    });
-  }
-
-  function cable(points, t, color, options = {}) {
-    drawEnergyConduit(ctx, points, t, {
-      color,
-      pulses: 2,
-      speed: 0.45,
-      width: 2.5,
-      ...options,
-    });
-  }
-
-  function atmosphere(t) {
-    const { W, H } = stage;
-    drawSpotlightBackdrop(ctx, W, H, t, {
-      bgTop: INK,
-      bgBottom: "#080B13",
-      primaryGlow: MAIN,
-      secondaryGlow: SECOND,
-      gridSpacing: stage.isPortrait ? 64 : 80,
-      gridAlpha: 0.024,
-      coneAlpha: 0.032,
-      glowAlpha: 0.16,
-    });
-    drawBokehDust(ctx, W, H, t, {
-      color: MAIN,
-      accent: SECOND,
-      seed: SEED,
-      count: 26,
-      alpha: 0.2,
-    });
-  }
-
-  const STEPS = [
-    { edit: "Ingest", minutes: 35 },
-    { edit: "Select", minutes: 95 },
-    { edit: "Trim", minutes: 110 },
-    { edit: "Mix", minutes: 85 },
-    { edit: "Caption", minutes: 140 },
-    { edit: "Export", minutes: 45 },
-  ];
-  const MANUAL_MIN = STEPS.reduce((total, step) => total + step.minutes, 0);
-  const AI_MIN = 4;
-  function split(f) {
-    if (stage.isPortrait) {
-      return [
-        region(f, 0, 0.20, 1, 0.36),
-        region(f, 0, 0.60, 1, 0.36),
-      ];
-    }
-    return [
-      region(f, 0, 0.25, 0.48, 0.70),
-      region(f, 0.52, 0.25, 0.48, 0.70),
-    ];
-  }
-
-  function spool(x, y, r, t, color) {
-    disc(x, y, r, color);
-    disc(x, y, r * 0.88, INK);
-    for (let i = 0; i < 5; i++) {
-      const a = t * 1.4 + i * TAU / 5;
-      disc(x + Math.cos(a) * r * 0.54, y + Math.sin(a) * r * 0.54,
-        r * 0.22, withAlpha(color, 0.7));
-    }
-    disc(x, y, Math.max(3, r * 0.13), PAPER);
-  }
-
-  // A single continuous tape snakes through all six capstans. The tangent
-  // changes at each splice; the automated transport below has no detours.
-  function tape(w, h, t) {
-    const r = Math.min(w * 0.059, h * 0.15);
-    const span = w * 0.70;
-    const anchors = STEPS.map((_, i) => [
-      -span / 2 + span * i / 5,
-      (i % 2 === 0 ? -1 : 1) * h * 0.19,
-    ]);
-    const route = [[-w * 0.46, h * 0.28]];
-    anchors.forEach(([x, y], i) => {
-      route.push([x - r, y]);
-      for (let k = 0; k <= 12; k++) {
-        const a = Math.PI + (i % 2 === 0 ? 1 : -1) * Math.PI * k / 12;
-        route.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
-      }
-      route.push([x + r * 1.7, -y * 0.48]);
-    });
-    route.push([w * 0.46, -h * 0.26]);
-    cable(route, t, MAIN, { speed: 0.19, pulses: 3, width: 5 });
-    anchors.forEach(([x, y], i) => spool(x, y, r * 0.94, t + i, MAIN));
-  }
-
-  function command(w, h, t, u) {
-    const radius = Math.min(w * 0.095, h * 0.32);
-    const left = -w * 0.36;
-    const right = w * 0.36;
-    for (let i = -1; i <= 1; i++) {
-      const y = i * 11;
-      cable([[left, y], [right, y]], t + i * 0.25, SECOND, {
-        alpha: i === 0 ? 1 : 0.20,
-        speed: 0.82,
-        pulses: i === 0 ? 2 : 0,
-      });
-    }
-    disc(left, 0, radius, SECOND);
-    disc(left, 0, radius * 0.89, INK);
-    path([[left - radius * 0.34, -radius * 0.4], [left + radius * 0.1, 0],
-      [left - radius * 0.34, radius * 0.4]], SECOND, 4);
-    path([[left + 2, radius * 0.44], [left + radius * 0.5, radius * 0.44]], SECOND, 3);
-    disc(right, 0, radius, u > 1.1 ? PAPER : SECOND);
-    path([[right - radius * 0.45, 0], [right - radius * 0.08, radius * 0.34],
-      [right + radius * 0.43, -radius * 0.32]], INK, 4);
-  }
-
-  function spliceDetail(w, h, u, t) {
-    const r = Math.min(w * 0.19, h * 0.46);
-    const step = Math.min(5, Math.floor(u / 0.52));
-    const angle = (step % 2 === 0 ? -1 : 1) * 0.12;
-    ctx.save();
-    ctx.rotate(angle);
-    for (let i = -1; i <= 1; i++) {
-      const x = i * 2.5 * r - (u % 0.52) * r * 0.12;
-      const current = i === 0;
-      spool(x, 0, current ? r : r * 0.58, t + i, current ? MAIN : MUTED);
-      path([[x - r, -r * 0.78], [x + r, -r * 0.78]], MAIN, 3);
-      path([[x - r, r * 0.78], [x + r, r * 0.78]], MAIN, 3);
-    }
-    ctx.restore();
-    for (let i = 0; i < 6; i++) {
-      disc((i - 2.5) * 14, h * 0.43, i === step ? 4 : 2.2, i === step ? PAPER : MUTED);
-    }
-  }
-
-  function elapsedDial(r, minutes, color, progress) {
-    disc(0, 0, r * 1.10, withAlpha(color, 0.33));
-    disc(0, 0, r * 1.07, INK);
-    const sweep = Math.PI * 1.52;
-    const start = Math.PI * 0.74;
-    const angle = start + sweep * progress;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, start, start + sweep);
-    ctx.strokeStyle = withAlpha(color, 0.25);
-    ctx.lineWidth = r * 0.11;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, r, start, angle);
-    ctx.strokeStyle = color;
-    ctx.stroke();
-    for (let i = 0; i <= 32; i++) {
-      const a = start + sweep * i / 32;
-      const inner = r * (i % 4 === 0 ? 0.71 : 0.84);
-      path([[inner * Math.cos(a), inner * Math.sin(a)],
-        [r * 0.93 * Math.cos(a), r * 0.93 * Math.sin(a)]], color);
-    }
-    path([[0, 0], [r * 0.68 * Math.cos(angle), r * 0.68 * Math.sin(angle)]], PAPER, r * 0.066);
-    disc(0, 0, r * 0.10, color);
-    const dots = Math.ceil(minutes / 60);
-    for (let i = 0; i < dots; i++) {
-      disc((i - (dots - 1) / 2) * 9, r * 0.68, 2.6, color);
-    }
-  }
-
-  function comparisonConsole(box, t, manual) {
-    const { x, y, w, h } = box;
-    const color = manual ? MAIN : SECOND;
-    const minutes = manual ? MANUAL_MIN : AI_MIN;
-    const r = Math.min(w * 0.195, h * 0.234);
-    const dialX = x + w * 0.245;
-    const dialY = y + h * 0.423;
-    const settle = smoothstep(6.67, 8.15, t);
-    ctx.save();
-    ctx.translate(dialX, dialY);
-    elapsedDial(r, minutes, color, settle * minutes / MANUAL_MIN);
-    ctx.restore();
-    const textX = x + w * 0.49;
-    const textW = w * 0.46;
-    label("EDIT SPEED", textX, y + h * 0.245, textW, { size: 21, color });
-    label((MANUAL_MIN / minutes) + "×", textX, y + h * 0.41, textW, {
-      size: Math.min(105, h * 0.215), family: sans, weight: 800, role: "metric"
-    });
-    label(minutes + " minutes", textX, y + h * 0.567, textW, {
-      size: 32, family: sans, color
-    });
-
-    // Give each manual handoff its own wheel. The preset has one direct bus.
-    const names = manual ? STEPS.map(step => step.edit) : ["Brief", "Run preset", "Export"];
-    const pitch = w * 0.88 / names.length;
-    const nodeR = Math.min(pitch * 0.24, h * 0.064);
-    const nodes = names.map((name, i) => [x + w * 0.06 + pitch * (i + 0.5),
-      y + h * (0.77 + (manual && i % 2 ? 0.028 : 0))]);
-    path(nodes, withAlpha(color, 0.25), 16);
-    cable(nodes, t, color, { width: 5, speed: manual ? 0.21 : 0.85, pulses: 3 });
-    nodes.forEach(([nx, ny], i) => {
-      if (manual) spool(nx, ny, nodeR, t + i, color);
-      else {
-        disc(nx, ny, nodeR * 1.15, color);
-        disc(nx, ny, nodeR * 0.94, INK);
-        path([[nx - nodeR * 0.46, ny], [nx - nodeR * 0.1, ny + nodeR * 0.34],
-          [nx + nodeR * 0.47, ny - nodeR * 0.34]], color, 3.5);
-      }
-      label(names[i], nx, y + h * 0.922, pitch - 8, { size: 22, align: "center" });
-    });
-  }
-
-  function finishLine(w, h, t, u, manual) {
-    const end = w * 0.36;
-    const size = Math.min(10, h * 0.055);
-    for (let i = 0; i < 3; i++) {
-      for (let j = -5; j < 5; j++) {
-        ctx.fillStyle = (i + j) % 2 === 0 ? PAPER : MUTED;
-        ctx.fillRect(end + i * size, j * size, size, size);
-      }
-    }
-    const fraction = smoothstep(0, 1.25, u) * (manual ? AI_MIN / MANUAL_MIN : 1);
-    const start = -w * 0.39;
-    const x = lerp(start, end, fraction);
-    const color = manual ? MAIN : SECOND;
-    path([[start, 0], [end, 0]], withAlpha(color, 0.35), 2);
-    cable([[start - 12, 0], [x, 0]], t, color, { pulses: 1, width: 4 });
-    disc(x, 0, 10, color);
-  }
-
-  function timeStrip(w, h, u, manual) {
-    const cell = w * 0.82 / 34;
-    // Each full cell is a quarter hour; a partial cyan cell is four minutes.
-    const used = manual ? 34 : AI_MIN / 15;
-    const grow = smoothstep(0, 1.45, u);
-    for (let i = 0; i < 34; i++) {
-      const left = -17 * cell + i * cell;
-      const height = h * (i % 4 === 0 ? 0.45 : 0.31);
-      const color = manual ? MAIN : SECOND;
-      ctx.fillStyle = withAlpha(color, 0.19);
-      ctx.fillRect(left, -height / 2, cell - 2, height);
-      ctx.fillStyle = color;
-      ctx.fillRect(left, -height / 2, (cell - 2) * clamp(used * grow - i), height);
-    }
-  }
-
-  function transport(box, i, u, t, manual) {
-    lens(box, t, (w, h) => {
-      if (i === 0 || i === 1) {
-        if (manual && i === 1) spliceDetail(w, h, u, t);
-        else if (manual) tape(w, h, t);
-        else command(w, h, t, u);
-      } else if (i === 4) {
-        finishLine(w, h, t, u, manual);
-      } else {
-        timeStrip(w, h, u, manual);
-      }
-    });
-  }
-
-  function transportCaption(index, u, manual) {
-    if (index === 0) return manual ? "8.5 Hours · $450" : "4 Minutes · $0.00";
-    if (index === 1) {
-      const step = Math.min(STEPS.length - 1, Math.floor(u / 0.52));
-      return manual ? (step + 1) + "/6   " + STEPS[step].edit : "1/1   Run preset";
-    }
-    if (index === 4) return manual ? "Still ingesting" : "Export complete";
-    return manual ? "510 minutes used" : "506 minutes saved";
-  }
-
-  function drawShot(f, index, u, t) {
-    const lanes = split(f);
-    titleTrack(f, "EDIT BAY   /   SAMPLE PROJECT", HEADLINES[index], SECOND);
-    lanes.forEach((box, lane) => {
-      const manual = lane === 0;
-      const color = manual ? MAIN : SECOND;
-      panel(box, t + lane * 0.4, color);
-      const x = box.x + box.w * 0.055;
-      const width = box.w * 0.89;
-      label(manual ? "MANUAL EDIT" : "AI PRESET", x, box.y + 31, width, {
-        color,
-        size: 23,
-        weight: 700,
-      });
-      if (index === 2 || index === 3) {
-        comparisonConsole(box, t, manual);
-        return;
-      }
-      const screen = region(box, 0.035, 0.18, 0.93, 0.56);
-      transport(screen, index, u, t, manual);
-      label(transportCaption(index, u, manual), x, box.y + box.h * (manual ? 0.80 : 0.90), width, {
-        family: sans,
-        size: stage.isPortrait ? 54 : 53,
-        color: PAPER,
-        role: "metric",
-      });
-    });
-  }
-
-  stage.start(t => {
-    ctx.save();
-    const shot = resolveScene(t, SCENES);
-    const frame = frameBox();
-    atmosphere(t);
-    drawShot(frame, shot.index, shot.localT, t);
-    drawImpactFlash(stage, t, CUTS, {
-      color: SECOND,
-      window: 0.13,
-      strength: 0.17,
-    });
-    drawCutTransition(stage, t, CUTS, TRANSITION, {
-      color: MAIN,
-      secondary: INK,
-      window: 0.11,
-    });
-    drawStyledCaptions(stage, t, CAPTIONS, CAPTION_STYLE, {
-      color: PAPER,
-      size: stage.isPortrait ? 29 : 27,
-      y: stage.safe.bottom - 45,
-    });
-    ctx.restore();
-  });
+  drawPhysicalCaption(st, captionText, world.preset);
+});
 </script>
 </body>
 </html>

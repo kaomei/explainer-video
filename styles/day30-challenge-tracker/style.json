@@ -9,11 +9,11 @@
   "taglineEn": "A printmaker's order log stamps every sale and every quiet day.",
   "taglineZh": "看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。",
   "palette": [
-    "#172824",
-    "#C5FA75",
-    "#FF9376",
-    "#F6F1D9",
-    "#557266"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#D97706",
+    "#059669",
+    "#18181B"
   ],
   "bgm": "bento_warm",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Six-column day matrix",
-    "Procedural relief print",
-    "Revenue trace",
-    "Ledger-driven win stamps"
+    "Three.js physical world (sunlit-concrete)",
+    "Six-by-five oak frame with brass axles",
+    "Double-sided numbered wood and gold tiles",
+    "Time-indexed mechanical half-turns"
   ]
 }

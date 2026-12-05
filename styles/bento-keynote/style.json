@@ -9,11 +9,11 @@
   "taglineEn": "Daylight architectural Bento layout with macro camera dives into custom silicon and performance tiles.",
   "taglineZh": "昼光银建筑感多宫格排版，支持向芯片核心与性能指标平滑推镜特写。",
   "palette": [
-    "#ECEFF4",
-    "#0F172A",
-    "#2563EB",
-    "#7C3AED",
-    "#F97316"
+    "#FBF9F5",
+    "#E5E0D5",
+    "#18181B",
+    "#D4AF37",
+    "#2563EB"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "2.3x Virtual Camera",
-    "Daylight Bento Grid",
-    "Neural Die Vector",
-    "Whip-Pan Choreography"
+    "Milled six-pocket tray",
+    "Ceramic compartment liners",
+    "Sculpted hardware lift",
+    "Three.js orbital camera"
   ]
 }

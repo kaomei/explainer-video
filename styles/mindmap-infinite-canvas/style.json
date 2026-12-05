@@ -9,11 +9,11 @@
   "taglineEn": "Smooth camera tour across thirteen interconnected knowledge cards on a dark dot-grid canvas.",
   "taglineZh": "在深色点阵画布上沿发光贝塞尔连线平滑漫游十三张多级知识卡片。",
   "palette": [
-    "#080C16",
-    "#8B5CF6",
-    "#38BDF8",
-    "#10B981",
-    "#F59E0B"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#E11D48",
+    "#2563EB",
+    "#14161C"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Virtual Camera Rig",
-    "13-Card Spatial Graph",
-    "Bezier Synapse Pulses",
-    "Glassmorphic Nodes"
+    "Gallery-daylight physical world",
+    "Hierarchical mobile pivots",
+    "Formed enamel petals and brass wire",
+    "Moving wall and floor shadows"
   ]
 }

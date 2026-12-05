@@ -3,482 +3,195 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>After the spike · Cheap Dopamine Spike & Baseline Crash</title>
+  <title>After the spike</title>
 </head>
 <body>
 <script type="module">
-import { ExplainerStage } from '/core/runtime/stage.js';
-import {
-  TAU, Easing, clamp, lerp, smoothstep, withAlpha, createRng, noise2D,
-} from '/core/runtime/motion.js';
-import {
-  drawStyledCaptions, drawCutTransition, resolveScene,
-} from '/core/runtime/cinema.js';
-import {
-  computeBeatCamera,
-  drawSpotlightBackdrop,
-  drawBokehDust,
-  drawLiquidGlassCard,
-  drawEnergyConduit,
-  drawImpactFlash,
-} from '/core/runtime/cinema-fx.js';
-import { drawRadialGlow, drawVignette } from '/core/runtime/primitives.js';
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+import { TAU, smoothstep, lerp } from "/core/runtime/motion.js";
 
-// The beat camera uses this easing on runtimes that predate its motion export.
-Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
-
-const PALETTE = ["#0B101A","#FFA36D","#81E6CA","#33485C","#F6EBDD"];
-const DISPLAY = "Georgia, serif";
-const SERIES = "DOPAMINE   /   REWARD MODEL";
-const DURATION = 20;
-const CUTS = [3.34, 6.67, 10, 13.34, 16.67];
-const SHOTS = [
-  {
-    id: "cleft",
-    first: "The next",
-    second: "scroll.",
-    detail: "A signal crosses the synapse.",
-  },
-  {
-    id: "spike",
-    first: "A sharp",
-    second: "reward.",
-    detail: "Scroll response · relative level",
-  },
-  {
-    id: "trough",
-    first: "Below",
-    second: "baseline.",
-    detail: "The dashed line marks resting level.",
-  },
-  {
-    id: "effort",
-    first: "A slower",
-    second: "climb.",
-    detail: "Cold effort · illustrative response",
-  },
-  {
-    id: "compare",
-    first: "Two time",
-    second: "scales.",
-    detail: "Peach marks scrolling. Mint marks effort.",
-  },
-  {
-    id: "settle",
-    first: "After the",
-    second: "peak.",
-    detail: "Qualitative model · no measured units",
-  },
-].map((shot, i) => ({
-  ...shot,
-  start: i ? CUTS[i - 1] : 0,
-  end: CUTS[i] ?? DURATION,
-}));
-
-const CAPTIONS = [
-  { start: 0.24, end: 4.84, text: "One more swipe sends a pulse across the gap." },
-  { start: 5.04, end: 9.8, text: "In this model, a quick spike gives way to a dip." },
-  { start: 10.24, end: 14.98, text: "The cold-effort trace climbs more gradually." },
-  { start: 15.18, end: 19.86, text: "Follow both curves past the peak." },
+const acts = [
+  ["Baseline", "The pendulum at rest.", "The brass collar marks the resting height."],
+  ["Cheap Spike", "A quick pull toward reward.", "The crystal climbs into the warm light."],
+  ["Crash Below Baseline", "The cable pays out on the return.", "The weight falls twice as far below its starting height."],
+  ["Recovery", "A slower return to rest.", "The swings grow smaller as the weight comes home."],
 ];
-
-const EVENTS = [
-  { t: 0.15, sfx: "riser" },
-  { t: 0.84, sfx: "sub_hit" },
-  { t: CUTS[0], sfx: "whoosh" },
-  { t: CUTS[1], sfx: "shutter" },
-  { t: 8.1, sfx: "pop" },
-  { t: CUTS[2], sfx: "impact" },
-  { t: CUTS[3], sfx: "ping" },
-  { t: CUTS[4], sfx: "sub_hit" },
-  { t: 19.05, sfx: "chime" },
-];
-
-const stage = new ExplainerStage({
-  id: "dopamine-brain-spike",
-  title: "After the spike",
-  duration: DURATION,
-  fps: 30,
-  bg: PALETTE[0],
-  captions: CAPTIONS,
-  events: EVENTS,
-  chapters: SHOTS.map(({ start, end, first, second }) => ({
-    start, end, title: first + ' ' + second,
-  })),
+const captions = acts.map(([, , text], i) => ({ start: i * 5, end: (i + 1) * 5, text }));
+const st = new ExplainerStage({
+  id: "dopamine-brain-spike", title: "After the spike", duration: 20, fps: 30, bg: "#0F1117", captions,
+  chapters: acts.map(([title], i) => ({ start: i * 5, end: (i + 1) * 5, title })),
+  events: [{ t: 5.3, sfx: "riser" }, { t: 10.6, sfx: "whoosh" }, { t: 12.4, sfx: "sub_drop" }, { t: 17, sfx: "chime" }],
 });
-stage.meta.narration = CAPTIONS.map(cue => cue.text).join(' ');
-stage.meta.bgm = "editorial_pulse";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "editorial_pulse";
+// The physical renderer reads logical width and height on each aspect change.
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
 
-const { ctx } = stage;
-
-const [ink, primary, secondary, slate, ivory] = PALETTE;
-const mono = '"Courier New", monospace';
-const sans = 'Arial, sans-serif';
-const width = 800;
-const height = 560;
-
-function line(x1, y1, x2, y2, color, thickness = 1) {
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = thickness;
-  ctx.stroke();
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const part = new THREE.Mesh(geometry, material);
+  part.castShadow = part.receiveShadow = true;
+  part.position.set(x, y, z);
+  parent.add(part);
+  return part;
 }
 
-function disc(x, y, r, color) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fillStyle = color;
-  ctx.fill();
+const world = createPhysicalWorld("noir-maquette", { shadowSpan: 15, floorColor: "#161B28" });
+const { scene } = world;
+// The transmission pass samples the cyclorama behind the glass.
+scene.background = new THREE.Color("#0F1117");
+const rigScale = 1.65;
+world.sun.intensity = 1.45;
+world.sun.position.set(6,10,5).multiplyScalar(rigScale);
+world.rim.intensity = 1.8;
+const rig = new THREE.Group();
+rig.scale.setScalar(rigScale);
+scene.add(rig);
+const iron = PhysicalMaterials.brushedMetal("#424957", 0.66, 0.35);
+const brass = PhysicalMaterials.brushedMetal("#AF8750");
+const cableMetal = PhysicalMaterials.brushedMetal("#CBD3DC",0.7,0.28);
+const slate = PhysicalMaterials.stone("#282E3A");
+const amber = PhysicalMaterials.glass("#F9A82A",0.98);
+amber.thickness = 1.8;
+amber.transmission = 0.51;
+amber.flatShading = true;
+amber.emissive.set("#EB730C");
+
+function strut(a,b,r,mat) {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+  const delta = end.clone().sub(start);
+  const rod = mesh(rig,new THREE.CylinderGeometry(r,r,delta.length(),24),mat);
+  rod.position.copy(start).lerp(end,0.5);
+  rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
 }
-
-function ring(x, y, r, color, thickness = 1) {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = thickness;
-  ctx.stroke();
+const axleY = 6.65, restLength = 3.25, baseline = axleY-restLength;
+mesh(rig,new THREE.CylinderGeometry(1.16,1.36,0.3,64),slate,0,0.15,-1.4);
+strut([-0.74,0.28,-1.66],[0,axleY,-1.48],0.115,iron);
+strut([0.75,0.28,-1.66],[0,axleY,-1.48],0.115,iron);
+strut([0,0.28,-1.0],[0,axleY,-1.48],0.13,iron);
+mesh(rig,new THREE.CylinderGeometry(0.68,0.68,0.09,64),brass,0,baseline,-1.36);
+strut([0,axleY,-1.62],[0,axleY,0.25],0.18,brass);
+const spool = new THREE.Group();
+rig.add(spool);
+spool.position.y = axleY;
+function flange(radius,z,material) {
+  const wheel = mesh(spool,new THREE.CylinderGeometry(radius,radius,0.12,56),material,0,0,z);
+  wheel.rotation.x = Math.PI/2;
 }
-
-function label(value, x, y, size, options = {}) {
-  stage.drawText(value, x, y, {
-    baseline: 'middle',
-    align: 'left',
-    family: mono,
-    weight: 700,
-    color: ivory,
-    maxWidth: 680,
-    role: 'label',
-    size,
-    ...options,
-  });
+flange(0.43,-0.19,iron);
+flange(0.43,0.19,brass);
+flange(0.31,0.265,iron);
+for (let i=0; i<6; i++) {
+  mesh(spool,new THREE.SphereGeometry(0.042,12,8),brass,0.21*Math.cos(TAU*i/6),0.21*Math.sin(TAU*i/6),0.33);
 }
-
-function glass(x, y, w, h, t, accent = primary) {
-  drawLiquidGlassCard(ctx, x, y, w, h, {
-    accent,
-    sheenTime: t,
-    glow: true,
-    radius: 14,
-    tintTop: withAlpha(slate, 0.88),
-    tintBottom: withAlpha(ink, 0.96),
-    shadowBlur: 14,
-  });
+const arm = new THREE.Group();
+rig.add(arm);
+arm.position.y = axleY;
+const wire = mesh(arm,new THREE.CylinderGeometry(0.037,0.037,1,16),cableMetal);
+const bob = new THREE.Group();
+arm.add(bob);
+// Lapidary cut: alternating girdle facets, broad table and a tapered pavilion.
+const sections = [[0.08,-0.86],[0.68,-0.16],[0.72,-0.065],[0.48,0.53],[0.21,0.64]];
+const faces = [];
+function cut(level,i) {
+  const [r,h] = sections[level];
+  const a = (i + (level === 1 || level === 2 ? 0.5 : 0))*TAU/10;
+  return [r*Math.cos(a),h,r*Math.sin(a)];
 }
-
-// The artwork has its own lens. The editorial type stays in screen space.
-function framing(shotId) {
-  const { safe, W, H, isPortrait } = stage;
-  const left = safe.left + (isPortrait ? 32 : 40);
-  const right = safe.right - (isPortrait ? 32 : 40);
-  const top = safe.top + (isPortrait ? 42 : 30);
-  const floor = H * (isPortrait ? 0.75 : 0.77) - 24;
-  const reverse = ["trough","settle"].includes(shotId);
-  const close = ["cleft","effort"].includes(shotId);
-  const gutter = isPortrait ? 0 : 44;
-  const textWidth = isPortrait ? right - left : (right - left) * (close ? 0.35 : 0.405) - gutter;
-  const artLeft = isPortrait || reverse ? left : left + textWidth + gutter;
-  const artRight = isPortrait || !reverse ? right : right - textWidth - gutter;
-  const artTop = isPortrait && !reverse ? top + 430 : top + 22;
-  const artBottom = isPortrait && reverse ? floor - 440 : floor;
-  const scale = Math.min((artRight - artLeft) / width, (artBottom - artTop) / height);
-  return {
-    left: reverse && !isPortrait ? right - textWidth : left,
-    top: reverse && isPortrait ? floor - 409 : top,
-    artX: artLeft + (artRight - artLeft - width * scale) / 2,
-    artY: artTop + (artBottom - artTop - height * scale) / 2,
-    scale,
-    textWidth,
-  };
-}
-
-function editorial(frame, shot, p) {
-  const { left, top, textWidth } = frame;
-  const portrait = stage.isPortrait;
-  const headline = portrait ? 94 : 107;
-  const center = portrait ? top + 150 : top + 244;
-  const advance = portrait ? 116 : 134;
-  const rise = 10 * (1 - smoothstep(0, 0.23, p));
-  const textOptions = {
-    family: DISPLAY,
-    weight: 700,
-    color: ivory,
-    maxWidth: textWidth,
-    role: 'title',
-  };
-  line(left, top + 39, left + textWidth, top + 39, withAlpha(primary, 0.42));
-  label(SERIES, left, top + 8, portrait ? 24 : 22, {
-    maxWidth: textWidth,
-    color: primary,
-    role: 'section',
-  });
-  label(shot.first, left, center + rise, headline, textOptions);
-  label(shot.second, left, center + advance + rise, headline, textOptions);
-  label(shot.detail, left, center + advance + (portrait ? 108 : 124), portrait ? 27 : 25, {
-    weight: 500,
-    family: sans,
-    maxWidth: textWidth,
-  });
-}
-
-// Coordinates in the microscope field are fixed so vesicles meet the membrane on seek.
-const rng = createRng(9107);
-const vesicles = Array.from({ length: 52 }, () => ({
-  angle: rng() * TAU,
-  radius: Math.sqrt(rng()),
-  size: 2.5 + rng() * 4,
-  phase: rng(),
-}));
-const arbors = Array.from({ length: 18 }, (_, i) => ({
-  angle: 1.74 + i * 2.8 / 17,
-  reach: 96 + rng() * 72,
-  fork: 0.32 + rng() * 0.28,
-}));
-
-function terminal(cx, cy, mirror, t) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(mirror, 1);
-  const pigment = mirror > 0 ? primary : secondary;
-  for (const branch of arbors) {
-    const dx = Math.cos(branch.angle);
-    const dy = Math.sin(branch.angle);
-    const startX = dx * 55;
-    const startY = dy * 36;
-    const endX = dx * branch.reach;
-    const endY = dy * branch.reach;
-    ctx.beginPath();
-    ctx.moveTo(startX, startY);
-    ctx.bezierCurveTo(startX - 24, startY, endX + 24, endY + 12, endX, endY);
-    ctx.strokeStyle = withAlpha(pigment, 0.55);
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    const forkX = lerp(startX, endX, 0.72);
-    const forkY = lerp(startY, endY, 0.72);
-    line(forkX, forkY, endX + dy * 34, endY - dx * 34, withAlpha(pigment, branch.fork), 1.8);
+for (let i=0; i<10; i++) {
+  for (let j=0; j<sections.length-1; j++) {
+    faces.push(...cut(j,i),...cut(j+1,i),...cut(j,i+1),
+      ...cut(j,i+1),...cut(j+1,i),...cut(j+1,i+1));
   }
-
-  const wall = ctx.createLinearGradient(-110, -60, 95, 37);
-  wall.addColorStop(0, ink);
-  wall.addColorStop(0.6, withAlpha(pigment, 0.46));
-  wall.addColorStop(1, pigment);
-  ctx.fillStyle = wall;
-  ctx.beginPath();
-  ctx.moveTo(-128, -16);
-  ctx.bezierCurveTo(-43, -14, -57, -98, 20, -90);
-  ctx.bezierCurveTo(80, -85, 105, -45, 87, -10);
-  ctx.bezierCurveTo(66, 25, 102, 75, 40, 91);
-  ctx.bezierCurveTo(-30, 108, -47, 25, -128, 16);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = pigment;
-  ctx.lineWidth = 2.6;
-  ctx.stroke();
-  for (const v of vesicles) {
-    const x = 17 + 64 * v.radius * Math.cos(v.angle);
-    const y = 72 * v.radius * Math.sin(v.angle);
-    ring(x, y, v.size, withAlpha(ink, 0.65), 1.5);
-    disc(x + 1, y - 1, 1.6, withAlpha(ivory, 0.52));
-  }
-  const pulse = (Math.cos(t * 3.6) + 1) / 2;
-  drawRadialGlow(ctx, 67, 0, 43, pigment, 0.3 + 0.45 * pulse);
-  ctx.restore();
+  faces.push(...cut(4,i),0,0.64,0,...cut(4,i+1));
+  faces.push(...cut(0,i+1),0,-0.86,0,...cut(0,i));
+}
+const gem = new THREE.BufferGeometry();
+gem.setAttribute("position",new THREE.Float32BufferAttribute(faces,3));
+gem.computeVertexNormals();
+mesh(bob,gem,amber);
+mesh(bob,new THREE.CylinderGeometry(0.13,0.23,0.20,24),brass,0,0.65);
+function spotlight(color,intensity,source,aim) {
+  const lamp = new THREE.SpotLight(color,intensity,24,0.53,0.65,2);
+  lamp.position.set(...source);
+  lamp.target.position.set(...aim);
+  rig.add(lamp,lamp.target);
+  lamp.distance *= rigScale;
+  lamp.intensity *= rigScale ** 2;
+}
+spotlight("#FFAF50",180,[4.8,7.8,3.7],[2.45,4.55,0]);
+spotlight("#379FED",110,[-5.2,4.3,2.8],[-3.8,1.85,0]);
+const hot = new THREE.Color("#FFAF32"), cold = new THREE.Color("#215F8C");
+const peakAngle = 0.9;
+const rise = restLength * (1 - Math.cos(peakAngle));
+function animate(t) {
+  const up = smoothstep(5.05,6.65,t);
+  const recoil = smoothstep(10,12.35,t);
+  const recovery = smoothstep(14.7,19.7,t);
+  const below = recoil*(1-recovery);
+  const overswing = Math.sin((t-14.7)*3.15) * Math.exp(-Math.max(0,t-14.7)*0.91);
+  const angle = peakAngle*up*(1-recoil) - 0.62*below
+    + (t>14.7 ? 0.33*overswing*smoothstep(14.7,15.15,t)*(1-recovery) : 0);
+  // At the left turning point, the centre is exactly two rises below the collar.
+  const crashLength = (restLength + 2*rise)/Math.cos(0.62);
+  const length = lerp(restLength,crashLength,below);
+  arm.rotation.z = angle;
+  wire.scale.y = length-0.69;
+  wire.position.y = -wire.scale.y/2;
+  bob.position.y = -length;
+  bob.rotation.y = 0.22 + angle*0.38;
+  spool.rotation.z = angle - (length-restLength)/0.37;
+  amber.color.copy(hot).lerp(cold,below);
+  amber.emissiveIntensity = (0.23 + 0.48*up*(1-recoil))*(1-below);
+}
+function view(t,portrait) {
+  const center = rig.worldToLocal(bob.getWorldPosition(new THREE.Vector3()));
+  const marks = [[0,7.11,0],[-1.36,0,-1.4],[1.36,0,-1.4],[0,0,-0.04],
+    [center.x-0.79,center.y,0],[center.x+0.79,center.y,0],[center.x,center.y-0.88,0]];
+  return { eye: [portrait ? 5.4 : 3.0, 5.1 + 0.7*smoothstep(10,14,t), 17.5],
+    target: [-0.55,3.2,0], marks };
 }
 
-function microscope(t) {
-  ctx.save();
-  const cx = 400;
-  const cy = 268;
-  const radius = 220;
-  const bath = ctx.createRadialGradient(355, 230, 6, cx, cy, radius);
-  bath.addColorStop(0, '#364541');
-  bath.addColorStop(0.72, '#182B31');
-  bath.addColorStop(1, '#071117');
-  disc(cx, cy, radius, bath);
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, TAU);
-  ctx.clip();
-  for (let i = 0; i < 44; i++) {
-    const angle = i * 2.399;
-    const radius = Math.sqrt(i / 44) * 228;
-    const n = noise2D(i * 0.27, t * 0.2, 91);
-    disc(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius + n * 7, 2, withAlpha(secondary, 0.34));
+const projected = new THREE.Vector3();
+function compose(t) {
+  const { camera } = world;
+  const portrait = st.isPortrait;
+  const { eye, target, marks } = view(t, portrait);
+  camera.position.set(...eye).multiplyScalar(rigScale);
+  camera.lookAt(...target.map(value => value * rigScale));
+  camera.clearViewOffset();
+  camera.aspect = st.W / st.H;
+  camera.zoom = 1;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+  for (const point of marks) {
+    projected.set(...point).multiplyScalar(rigScale).project(camera);
+    left = Math.min(left, projected.x);
+    right = Math.max(right, projected.x);
+    bottom = Math.min(bottom, projected.y);
+    top = Math.max(top, projected.y);
   }
-  terminal(279, cy - 8, 1, t);
-  terminal(524, cy + 12, -1, t);
-  const track = [[357, cy - 12], [389, cy - 4], [420, cy + 14], [445, cy + 13]];
-  drawEnergyConduit(ctx, track, t, {
-    color: primary,
-    width: 3,
-    pulses: 3,
-    speed: 0.75,
-  });
-  for (let i = 0; i < 18; i++) {
-    const u = (t * 0.49 + i * 0.193) % 1;
-    const flutter = Math.sin(i * 1.7 + u * TAU);
-    disc(lerp(355, 445, u), cy + flutter * 34, 2 + u * 2.2, primary);
-  }
-  ctx.restore();
-  ring(cx, cy, radius, withAlpha(secondary, 0.64), 2);
-  ring(cx, cy, radius + 10, withAlpha(ivory, 0.2));
-  for (let i = 0; i < 72; i++) {
-    const a = TAU * i / 72;
-    const length = i % 6 === 0 ? 14 : 5;
-    line(cx + Math.cos(a) * 236, cy + Math.sin(a) * 236,
-      cx + Math.cos(a) * (236 + length), cy + Math.sin(a) * (236 + length),
-      withAlpha(ivory, i % 6 === 0 ? 0.6 : 0.23), 1.4);
-  }
-  label('SYNAPTIC CLEFT', 400, 540, 21, { align: 'center', color: secondary });
+  // Reserve title and caption space above and below the portrait swing.
+  camera.zoom = Math.min((portrait ? 1.36 : rigScale * 1.18) / (top - bottom), 1.90 / (right - left));
+  // Horizontal and vertical offsets reserve the top margin for type.
+  const x = (left + right) * camera.zoom / 4 - (portrait ? 0 : 0.15);
+  const y = -(top + bottom) * camera.zoom / 4 - (portrait ? 0.015 : 0);
+  camera.setViewOffset(st.W, st.H, x * st.W, y * st.H, st.W, st.H);
 }
 
-function scrollSignal(u) {
-  const peak = Math.exp(-Math.pow((u - 0.28) / 0.062, 2));
-  const rebound = Math.exp(-Math.pow((u - 0.55) / 0.155, 2));
-  return peak * 0.96 - rebound * 0.52;
-}
-
-function effortSignal(u) {
-  const rise = smoothstep(0.06, 0.48, u);
-  const settle = smoothstep(0.63, 1.02, u);
-  return rise * (0.58 - 0.28 * settle);
-}
-
-const plot = {
-  left: 75,
-  right: 729,
-  baseline: 310,
-  amplitude: 163,
-};
-
-function pointOnTrace(signal, u) {
-  return [
-    lerp(plot.left, plot.right, u),
-    plot.baseline - signal(u) * plot.amplitude,
-  ];
-}
-
-function chartPaper(t, caption) {
-  glass(16, 44, 768, 472, t);
-  label(caption, 55, 89, 25, { color: ivory });
-  for (let i = 0; i <= 10; i++) {
-    const x = lerp(plot.left, plot.right, i / 10);
-    line(x, 133, x, 435, withAlpha(ivory, i % 5 === 0 ? 0.18 : 0.07));
-  }
-  for (let j = 0; j < 5; j++) {
-    const y = 147 + j * 58;
-    line(plot.left, y, plot.right, y, withAlpha(ivory, 0.07));
-  }
-  ctx.save();
-  ctx.setLineDash([9, 7]);
-  line(plot.left - 12, plot.baseline, plot.right + 4, plot.baseline, withAlpha(ivory, 0.72), 2);
-  ctx.restore();
-  label('RESTING LEVEL  ·  DASHED', 55, 474, 19, { color: ivory });
-}
-
-function trace(signal, end, color, t, active = true) {
-  const points = Array.from({ length: 121 }, (_, i) => pointOnTrace(signal, end * i / 120));
-  const [endX, endY] = points[points.length - 1];
-  const fill = ctx.createLinearGradient(0, 130, 0, 425);
-  fill.addColorStop(0, withAlpha(color, 0.32));
-  fill.addColorStop(0.58, withAlpha(color, 0.025));
-  fill.addColorStop(1, withAlpha(color, 0.18));
-  ctx.beginPath();
-  ctx.moveTo(points[0][0], plot.baseline);
-  for (const point of points) ctx.lineTo(...point);
-  ctx.lineTo(endX, plot.baseline);
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.beginPath();
-  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-  ctx.strokeStyle = color;
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = active ? 4.5 : 2.5;
-  ctx.stroke();
-  if (active) {
-    drawRadialGlow(ctx, endX, endY, 24, color, 0.8);
-    disc(endX, endY, 4.5, ivory);
-    ring(endX, endY, 9 + Math.sin(t * 5) * 2, color, 1.5);
-  }
-}
-
-function renderExhibit(index, t, p) {
-  if (index === 0) {
-    microscope(t);
-    return;
-  }
-  const smooth = smoothstep(0, 0.92, p);
-  const legends = [
-    '', '01   SCROLL / IMPULSE', '02   REBOUND', '03   COLD EFFORT',
-    '04   SUPERIMPOSED', '05   RECOVERY WINDOW',
-  ];
-  chartPaper(t, legends[index]);
-  if (index === 1) trace(scrollSignal, lerp(0.04, 0.33, smooth), primary, t);
-  if (index === 2) trace(scrollSignal, lerp(0.33, 0.96, smooth), primary, t);
-  if (index === 3) trace(effortSignal, lerp(0.04, 1, smooth), secondary, t);
-  if (index >= 4) {
-    trace(scrollSignal, 1, primary, t, false);
-    trace(effortSignal, index === 4 ? lerp(0.04, 1, smooth) : 1, secondary, t);
-    const u = index === 4 ? lerp(0.16, 0.58, smooth) : lerp(0.58, 0.98, smooth);
-    const [x, y1] = pointOnTrace(scrollSignal, u);
-    const [, y2] = pointOnTrace(effortSignal, u);
-    line(x, 136, x, 427, withAlpha(ivory, 0.32), 1.5);
-    disc(x, y1, 6, primary);
-    disc(x, y2, 6, secondary);
-  }
-}
-
-stage.start(t => {
-  const { W, H } = stage;
-  const { index, scene, progress } = resolveScene(t, SHOTS);
-  const frame = framing(scene.id);
-  drawSpotlightBackdrop(ctx, W, H, t, {
-    bgTop: ink,
-    bgBottom: ink,
-    primaryGlow: primary,
-    secondaryGlow: slate,
-    glowAlpha: 0.12,
-    coneAlpha: 0.028,
-    gridAlpha: 0,
+st.start(t => {
+  animate(t);
+  compose(t);
+  world.renderToStage(st);
+  const [heading, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text: heading, subtext, x: st.safe.left + 8, y: st.safe.top + 3,
+    size: st.isPortrait ? 90 : 78, subSize: st.isPortrait ? 35 : 29,
+    maxWidth: st.safe.w * (st.isPortrait ? 0.97 : 0.65),
+    serif: false, color: "#F8FAFC", subColor: "#F8FAFC", alpha: 1,
   });
-  drawBokehDust(ctx, W, H, t, {
-    count: 24,
-    seed: 91,
-    color: ivory,
-    accent: primary,
-    alpha: 0.17,
-  });
-  const cam = computeBeatCamera(t, CUTS, {
-    seed: 91,
-    pushZoom: 0.016,
-    punchZoom: 0.014,
-    driftX: 3,
-    driftY: 2,
-    punchShake: 1,
-  });
-  stage.useCamera(cam, () => {
-    ctx.translate(frame.artX, frame.artY);
-    ctx.scale(frame.scale, frame.scale);
-    renderExhibit(index, t, progress);
-  });
-  drawVignette(ctx, W, H, 0.2);
-  editorial(frame, scene, progress);
-  drawCutTransition(stage, t, CUTS, 'iris', {
-    window: 0.11,
-    color: ink,
-    secondary: slate,
-  });
-  drawImpactFlash(stage, t, CUTS, {
-    window: 0.13,
-    strength: 0.16,
-    color: primary,
-  });
-  drawStyledCaptions(stage, t, CAPTIONS, 'cinema_yellow', {
-    y: stage.isPortrait ? H * 0.83 : H * 0.865,
-    size: stage.isPortrait ? 26 : 29,
-    color: ivory,
-  });
+  drawPhysicalCaption(st, captionText, world.preset);
 });
 </script>
 </body>

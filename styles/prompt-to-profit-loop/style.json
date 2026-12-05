@@ -9,11 +9,11 @@
   "taglineEn": "Watch one research idea take five shapes and feed the next edition.",
   "taglineZh": "一条深度选题变成五种内容，读者反馈回流到下一期。",
   "palette": [
-    "#19132B",
-    "#E4ACFF",
-    "#FFE291",
-    "#8967F1",
-    "#FFF4FF"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#D4AF37",
+    "#2563EB",
+    "#14161C"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Isometric core",
-    "Radial routing",
-    "Format morphs",
-    "Reach accumulation"
+    "Nested gimbal bearings",
+    "Brushed brass and cobalt enamel",
+    "Veined marble plinth",
+    "Analytical rotor acceleration"
   ]
 }

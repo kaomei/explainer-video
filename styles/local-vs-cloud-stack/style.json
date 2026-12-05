@@ -9,11 +9,11 @@
   "taglineEn": "Follow a single prompt from a throttled cloud gate into a shielded GPU.",
   "taglineZh": "追踪一个提示词，看它如何从拥堵的云端闸口转入封闭的本地 GPU 回路。",
   "palette": [
-    "#07191C",
-    "#65F9C7",
-    "#FF7566",
-    "#D4EEE7",
-    "#628C88"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#18181B",
+    "#059669",
+    "#DC2626"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Packet routing",
-    "GPU die projection",
-    "Shield aperture",
-    "Token meter"
+    "CNC aluminum enclosure",
+    "Procedural quarter-sawn oak",
+    "Continuous cloud isosurface",
+    "Spline-routed cable traffic"
   ]
 }

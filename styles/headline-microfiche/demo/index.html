@@ -166,8 +166,10 @@
 
   function renderSpecimenSheetContents(ctx, box, magnified = false) {
     const { x, y, w, h } = box;
-    ctx.fillStyle = PALETTE.cream;
-    ctx.fillRect(x, y, w, h);
+    if (!magnified) {
+      ctx.fillStyle = PALETTE.cream;
+      ctx.fillRect(x, y, w, h);
+    }
 
     ctx.strokeStyle = PALETTE.brass;
     ctx.lineWidth = 2;
@@ -276,8 +278,8 @@
     ctx.arc(lx, ly, loupeR, 0, TAU);
     ctx.clip();
 
-    ctx.fillStyle = PALETTE.sepia;
-    ctx.fillRect(lx - loupeR - 8, ly - loupeR - 8, loupeR * 2 + 16, loupeR * 2 + 16);
+    ctx.fillStyle = "#FAF6EC";
+    ctx.fill();
 
     ctx.save();
     ctx.translate(lx, ly);
@@ -324,7 +326,7 @@
 
     const box = {
       x: safe.left + (isPortrait ? 32 : 76), y: headY + (isPortrait ? 56 : 44),
-      w: safe.w - (isPortrait ? 64 : 152), h: (isPortrait ? H - 365 : H - 180) - (headY + (isPortrait ? 56 : 44))
+      w: safe.w - (isPortrait ? 64 : 152), h: (isPortrait ? H - 395 : H - 220) - (headY + (isPortrait ? 56 : 44))
     };
 
     drawCard(ctx, box.x - 20, box.y - 16, box.w + 40, box.h + 56, {
@@ -479,7 +481,7 @@
     else drawAct3PullQuoteVerdict(localT);
 
     drawCinemaAtmosphere(stage, t, { vignette: 0.28, grain: 0.25 });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", { color: "#FDE68A" });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", { color: "#FDE68A", y: stage.safe.bottom - 52 });
     drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: PALETTE.cream, window: 0.18 });
   });
 </script>

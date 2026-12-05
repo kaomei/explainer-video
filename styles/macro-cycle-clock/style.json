@@ -9,11 +9,11 @@
   "taglineEn": "Five meshing burnished-brass gears illustrating how interest rates, credit, and inflation interlock.",
   "taglineZh": "五枚精密咬合的金属齿轮，直观演绎利率、信贷与通胀的联动周期。",
   "palette": [
-    "#08101E",
-    "#F59E0B",
-    "#D97706",
-    "#38BDF8",
-    "#10B981"
+    "#F5EDE0",
+    "#DFC9A6",
+    "#B45309",
+    "#1C1917",
+    "#78716C"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Procedural Brass Gears",
-    "Inverse Tooth Physics",
-    "Torque Flow Arrows",
-    "4-Quad Cycle Clock"
+    "Desert-monument physical world",
+    "Phase-matched brass gear teeth",
+    "Planetary orbit arms",
+    "Suspended debt pendulum"
   ]
 }

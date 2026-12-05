@@ -9,11 +9,11 @@
   "taglineEn": "Move four offer controls and watch the fraction resolve into a hundredfold value index.",
   "taglineZh": "拨动四个报价因子，看动态分式如何将示例感知价值指数推至一百倍。",
   "palette": [
-    "#201020",
-    "#FCBC51",
-    "#ED6398",
-    "#FFF4DD",
-    "#8DDBCF"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#D4AF37",
+    "#E11D48",
+    "#14161C"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -34,9 +34,8 @@
     "9:16"
   ],
   "tech": [
-    "Live fraction calculation",
-    "Four linked faders",
-    "Engraved dial scale",
-    "Amplitude history"
+    "Brushed-brass trunnion and pans",
+    "Sequenced load release",
+    "Ballistic sphere launch"
   ]
 }

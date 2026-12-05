@@ -9,11 +9,11 @@
   "taglineEn": "Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.",
   "taglineZh": "跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。",
   "palette": [
-    "#0B101A",
-    "#FFA36D",
-    "#81E6CA",
-    "#33485C",
-    "#F6EBDD"
+    "#0F1117",
+    "#1B1F2A",
+    "#F59E0B",
+    "#38BDF8",
+    "#F8FAFC"
   ],
   "bgm": "editorial_pulse",
   "bestForEn": [
@@ -29,10 +29,9 @@
   "demoTitleEn": "After the spike",
   "demoTitleZh": "尖峰之后",
   "tech": [
-    "Volumetric synapse illustration",
-    "Seeded dendritic arbor",
-    "Biphasic response plot",
-    "Packet animation"
+    "Faceted transmissive amber",
+    "Variable-length cable drum",
+    "Asymmetric pendulum recoil"
   ],
   "duration": 20,
   "supports": [

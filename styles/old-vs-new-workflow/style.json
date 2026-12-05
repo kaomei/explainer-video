@@ -9,11 +9,11 @@
   "taglineEn": "Run one edit through a tangled timeline and a single command.",
   "taglineZh": "让同一条剪辑任务跑过手工时间线与单指令产线。",
   "palette": [
-    "#180F1B",
-    "#FF695F",
-    "#64F2EF",
-    "#914F6A",
-    "#FFF4E5"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#DC2626",
+    "#2563EB",
+    "#18181B"
   ],
   "bgm": "kinetic_drums",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "Split-screen race",
-    "Edit decision timeline",
-    "Shuttle wheel",
-    "Elapsed-time gauge"
+    "Three.js physical world (sunlit-concrete)",
+    "Ten radiused bends in a cutaway pipe",
+    "Elevated twin brass rails",
+    "Arc-length bearing travel and catching cups"
   ]
 }

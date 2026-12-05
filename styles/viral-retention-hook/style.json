@@ -9,11 +9,11 @@
   "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
   "taglineZh": "水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。",
   "palette": [
-    "#101222",
-    "#BAF75C",
-    "#A59EFD",
-    "#FF8474",
-    "#F5F4FA"
+    "#FBF9F5",
+    "#EAE5DC",
+    "#E11D48",
+    "#2563EB",
+    "#14161C"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -29,10 +29,9 @@
   "demoTitleEn": "Why did the drop go up?",
   "demoTitleZh": "水滴为什么往上走？",
   "tech": [
-    "Scroll velocity field",
-    "Radial shockwaves",
-    "Open-loop dial",
-    "Integrated retention trace"
+    "Stratified limestone cutaway",
+    "Hinged magnetic bridge",
+    "Analytical rolling and free fall"
   ],
   "duration": 20,
   "supports": [

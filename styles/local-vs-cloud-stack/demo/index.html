@@ -3,466 +3,212 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Where does your prompt go?</title>
+  <title>Where the prompt goes</title>
 </head>
 <body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
 <script type="module">
 import { ExplainerStage } from "/core/runtime/stage.js";
-import {
-  TAU, lerp, smoothstep, createRng, noise2D, withAlpha, Easing,
-} from "/core/runtime/motion.js";
-import {
-  resolveScene, drawCutTransition, drawStyledCaptions,
-} from "/core/runtime/cinema.js";
-import {
-  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
-  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
-} from "/core/runtime/cinema-fx.js";
+import { smoothstep } from "/core/runtime/motion.js";
+import { THREE, createPhysicalWorld, PhysicalMaterials, drawMonumentType, drawPhysicalCaption } from "/core/runtime/physical-world.js";
+import { RoundedBoxGeometry } from "/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { MarchingCubes } from "/node_modules/three/examples/jsm/objects/MarchingCubes.js";
 
-const SHOTS = [
-  {
-    "start": 0,
-    "end": 4,
-    "heading": "One prompt.",
-    "detail": "Follow the request",
-    "readout": "HOSTED  ←  REQUEST  →  LOCAL"
-  },
-  {
-    "start": 4,
-    "end": 8,
-    "heading": "Queue full.",
-    "detail": "429 · Rate limited",
-    "readout": "CLOUD GATE   /   RETRY AFTER 8s"
-  },
-  {
-    "start": 8,
-    "end": 12,
-    "heading": "A copy escapes.",
-    "detail": "Outbound payload",
-    "readout": "EGRESS TRACE   /   1 COPY"
-  },
-  {
-    "start": 12,
-    "end": 16,
-    "heading": "Meter running.",
-    "detail": "Billed per token",
-    "readout": "TOKEN LEDGER   /   METERED"
-  },
-  {
-    "start": 16,
-    "end": 20,
-    "heading": "Stay on device.",
-    "detail": "Isolated GPU run",
-    "readout": "0ms Queue · 100% Private · $0/tok"
-  }
+const acts = [
+  ["Two routes", "A prompt can travel or stay on the desk.", "The silver cube runs the model beside you."],
+  ["Off the desk", "A remote request needs a network round trip.", "Follow the red cord from the desk to the cloud."],
+  ["In transit", "The prompt passes beyond the device.", "The remote service receives what you send."],
+  ["0ms · Private", "Local inference adds no network round trip.", "The prompt and its reply stay inside the cube."],
 ];
-// cinema-fx expects the half-sine ease on this runtime's easing table.
-Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
-const CUTS = SHOTS.slice(1).map(shot => shot.start);
-const CAPTIONS = [
-  {
-    "start": 0.18,
-    "end": 3.82,
-    "text": "Your prompt can take two routes."
-  },
-  {
-    "start": 4.12,
-    "end": 7.85,
-    "text": "A busy cloud gate makes it wait."
-  },
-  {
-    "start": 8.12,
-    "end": 15.82,
-    "text": "A copy can leave. The token meter keeps ticking."
-  },
-  {
-    "start": 16.14,
-    "end": 19.88,
-    "text": "On this offline GPU, the prompt stays home."
-  }
-];
-const EVENTS = [
-  { t: 0.08, sfx: "sub_hit" },
-  { t: 1.05, sfx: "whoosh" },
-  { t: 4, sfx: "impact" },
-  { t: 5.8, sfx: "pop" },
-  { t: 8, sfx: "shutter" },
-  { t: 9.45, sfx: "ping" },
-  { t: 12, sfx: "riser" },
-  { t: 14, sfx: "pop" },
-  { t: 16, sfx: "sub_hit" },
-  { t: 17.55, sfx: "chime" }
-];
-
-const stage = new ExplainerStage({
-  id: "local-vs-cloud-stack",
-  title: "Where does your prompt go?",
-  duration: 20,
-  fps: 30,
-  bg: "#07191C",
-  captions: CAPTIONS,
-  events: EVENTS,
+const chapters = acts.map(([title], i) => ({ title, start: i * 5, end: (i + 1) * 5 }));
+const captions = chapters.map(({ start, end }, i) => ({ start, end, text: acts[i][2] }));
+const st = new ExplainerStage({
+  id: "local-vs-cloud-stack", title: "Where the prompt goes", duration: 20, fps: 30,
+  bg: "#F2EFE9", chapters, captions,
+  events: [{"t": 1, "sfx": "click"}, {"t": 5, "sfx": "whoosh"}, {"t": 10, "sfx": "pop"}, {"t": 15, "sfx": "ping"}],
 });
-stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
-stage.meta.bgm = "cyber_grid";
+st.meta.narration = captions.map(cue => cue.text).join(" ");
+st.meta.bgm = "cyber_grid";
+// Supply the physical renderer with the current logical size, including live aspect switches.
+Object.defineProperties(st, { width: { get: () => st.W }, height: { get: () => st.H } });
+st.minimalHud = new URLSearchParams(location.search).get("hud") !== "1";
+const world = createPhysicalWorld("sunlit-concrete", { shadowSpan: 9 });
+const { scene, camera } = world;
+const TAU = 2 * Math.PI;
 
-const { ctx } = stage;
-const PAPER = "#D4EEE7";
-const INK = "#07191C";
-const ACCENT = "#65F9C7";
-const TYPE = "'Arial', sans-serif";
-const MONO = "Menlo, Consolas, monospace";
-
-function line(points, color, width = 1) {
-  ctx.beginPath();
-  for (const [i, [x, y]] of points.entries()) {
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.lineWidth = width;
-  ctx.strokeStyle = color;
-  ctx.stroke();
+function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
+  const part = new THREE.Mesh(geometry, material);
+  part.position.set(x, y, z);
+  part.castShadow = true;
+  part.receiveShadow = true;
+  parent.add(part);
+  return part;
 }
 
-function disc(x, y, radius, color) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
-  ctx.fillStyle = color;
-  ctx.fill();
+function group(parent, x = 0, y = 0, z = 0) {
+  const assembly = new THREE.Group();
+  assembly.position.set(x, y, z);
+  parent.add(assembly);
+  return assembly;
 }
 
-function layout() {
-  const { W, H, safe, isPortrait } = stage;
-  const left = safe.left + 24;
-  const right = safe.right - 24;
-  const top = safe.top + 28;
-  const bottom = H * (isPortrait ? 0.75 : 0.77) - 14;
-  const width = right - left;
-  const art = isPortrait
-    ? { x: left + 4, y: top + 270, w: width - 8, h: bottom - top - 395 }
-    : { x: left + width * 0.33, y: top + 42, w: width * 0.67, h: bottom - top - 151 };
-  return { left, right, top, bottom, width, art, isPortrait };
+// Radial section from bottom to top, in workshop units.
+function turned(parent, material, section, x = 0, y = 0, z = 0, segments = 96) {
+  const profile = section.map(([radius, height]) => new THREE.Vector2(radius, height));
+  return mesh(parent, new THREE.LatheGeometry(profile, segments), material, x, y, z);
 }
 
-function label(text, x, y, size, maxWidth, opts = {}) {
-  stage.drawText(text, x, y, {
-    size,
-    maxWidth,
-    weight: 600,
-    color: PAPER,
-    family: TYPE,
-    baseline: "middle",
-    ...opts,
-  });
+function rod(parent, material, a, b, radius) {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+  const axis = end.clone().sub(start);
+  const part = mesh(parent, new THREE.CylinderGeometry(radius, radius, axis.length(), 20), material);
+  part.position.copy(start).lerp(end, 0.5);
+  part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
+  return part;
 }
 
-const HOST = "#FF7566";
-const LOCAL = "#65F9C7";
-const STEEL = "#628C88";
-const rng = createRng("die-vias");
-const vias = Array.from({ length: 52 }, () => ({
-  x: (rng() - 0.5) * 122,
-  y: (rng() - 0.5) * 86,
-  phase: rng() * TAU,
-}));
-
-function accentFor(index) {
-  return index > 0 && index < 4 ? HOST : LOCAL;
+function block(parent, material, x, y, z, w, h, d, bevel = 0.035) {
+  return mesh(parent, new RoundedBoxGeometry(w, h, d, 2, bevel), material, x, y, z);
 }
 
-function ring(x, y, radius, start, length, color, width) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, start, start + length);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.stroke();
+function texture(width, height, paint) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  paint(canvas.getContext("2d"), width, height);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
 }
 
-function plate(x, y, width, height, color, rim) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, width, height, 6);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-}
-
-function serverRack(t, stress) {
-  ctx.save();
-  ctx.transform(1, -0.08, 0, 1, 0, 0);
-  const shimmer = 0.5 + noise2D(t * 2, 0.8, 81) * 0.4;
-  for (let row = 0; row < 4; row++) {
-    const y = -85 + row * 42;
-    plate(-78, y, 157, 35, "#183032", STEEL);
-    line([[-74, y + 2], [71, y + 2]], withAlpha(PAPER, 0.52), 1);
-    for (let slot = 0; slot < 14; slot++) {
-      const light = slot < 2 + stress * 12;
-      ctx.fillStyle = light ? withAlpha(HOST, shimmer + 0.22) : STEEL;
-      ctx.fillRect(-63 + slot * 6, y + 12, 3, 13);
+const desk = group(scene);
+const oak = PhysicalMaterials.stone("#FFFFFF");
+oak.roughness = 0.53;
+oak.bumpScale = 0.008;
+oak.map = texture(1024,512,(g,w,h) => {
+  g.fillStyle="#C19A73"; g.fillRect(0,0,w,h);
+  for (let i=-20; i<560; i++) {
+    const k=Math.sin(i*83.71)*0.5+0.5;
+    g.strokeStyle=k>0.58 ? "rgba(103,61,37,0.17)" : "rgba(250,220,174,0.29)";
+    g.lineWidth=0.5+k*1.5; g.beginPath();
+    for (let x=0; x<=w; x+=8) {
+      const curl=18*Math.exp(-(((i-245)/92)**2));
+      const y=i+4*Math.sin(x/210+i/68)+curl*Math.sin(x/130+i/53)+1.7*Math.sin(x/54+i/21);
+      if(x===0) g.moveTo(x,y); else g.lineTo(x,y);
     }
-    disc(59, y + 18, 3.5, row % 2 ? HOST : PAPER);
+    g.stroke();
   }
-  ctx.restore();
+});
+const aluminum = PhysicalMaterials.brushedMetal("#C7CCD0",0.88,0.29);
+const cutEdge = PhysicalMaterials.brushedMetal("#E1E6E9",0.94,0.19);
+const recess = PhysicalMaterials.brushedMetal("#283138",0.57,0.47);
+const cloudMat = PhysicalMaterials.stone("#3B4652");
+cloudMat.roughness=0.72;
+const copper = PhysicalMaterials.brushedMetal("#D36548",0.79,0.24);
+const red = ["#BC2635","#DC3444","#942231"].map(c=>PhysicalMaterials.matteCeramic(c));
+const green = new THREE.MeshStandardMaterial({color:"#059669",emissive:"#008557",emissiveIntensity:0.6});
+block(desk,oak,0,0.47,0,6.85,0.36,2.66,0.08);
+for (const x of [-2.64,2.64]) block(desk,recess,x,0.145,0,0.43,0.29,1.83);
+const cube = group(desk,-1.53,0.65,0.03);
+cube.rotation.y=-0.17;
+block(cube,recess,0,0.07,0,1.67,0.14,1.39,0.10);
+block(cube,aluminum,0,0.96,0,1.95,1.78,1.74,0.14);
+block(cube,cutEdge,0,1.826,0,1.86,0.052,1.64,0.07);
+// Slotted ventilation, recessed connector mouths and exposed countersunk fasteners.
+for (let j=0;j<12;j++) {
+  const z=-0.61+j*0.108;
+  const slot=block(cube,recess,0.25,1.854,z,0.91,0.014,0.037,0.006);
+  slot.rotation.y=-0.12;
 }
-
-function gpuDie(t, seal) {
-  const radius = 104;
-  for (let i = 0; i < 54; i++) {
-    const a = i * TAU / 54;
-    ring(0, 0, radius + 23, a, 0.032, withAlpha(LOCAL, 0.4), i % 6 ? 4 : 12);
-  }
-  ring(0, 0, radius + 10, t * 0.52, TAU * (0.38 + seal * 0.61), LOCAL, 3);
-  ring(0, 0, radius, -t * 0.35, TAU * 0.7, STEEL, 1.3);
-  for (let pin = -5; pin <= 5; pin++) {
-    const x = pin * 10;
-    line([[x, -60], [x, -74]], LOCAL, 3);
-    line([[x, 60], [x, 74]], LOCAL, 3);
-    line([[-74, pin * 8], [-87, pin * 8]], STEEL, 2);
-    line([[74, pin * 8], [87, pin * 8]], STEEL, 2);
-  }
-  plate(-72, -59, 144, 118, "#153D36", LOCAL);
-  for (const via of vias) {
-    disc(via.x, via.y, 1.2, withAlpha(LOCAL, 0.5 + 0.4 * Math.sin(t + via.phase)));
-  }
-  for (let i = 0; i < 4; i++) {
-    const x = -51 + i * 26;
-    plate(x, -34, 20, 68, "#23554C", STEEL);
-    for (let j = 0; j < 9; j++) {
-      line([[x + 3, -26 + j * 6], [x + 17, -26 + j * 6]], LOCAL, 1);
-    }
-  }
-  if (seal > 0) {
-    ctx.save();
-    ctx.scale(seal, seal);
-    ctx.beginPath();
-    ctx.moveTo(0, -39);
-    ctx.lineTo(35, -24);
-    ctx.quadraticCurveTo(38, 12, 0, 40);
-    ctx.quadraticCurveTo(-38, 12, -35, -24);
-    ctx.closePath();
-    ctx.fillStyle = INK;
-    ctx.fill();
-    ctx.strokeStyle = LOCAL;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    line([[-16, -1], [-4, 12], [18, -12]], PAPER, 4);
-    ctx.restore();
+for (let j=0;j<9;j++) block(cube,recess,0.974,0.85,-0.6+j*0.14,0.006,0.74,0.045,0.003);
+for (const x of [-0.78,0.78]) {
+  for (const y of [0.33,1.55]) {
+    rod(cube,cutEdge,[x,y,0.855],[x,y,0.873],0.052);
+    block(cube,recess,x,y,0.877,0.049,0.010,0.005,0.002).rotation.z=x*y;
   }
 }
+for (const x of [-0.5,-0.16]) {
+  block(cube,cutEdge,x,0.51,0.872,0.29,0.111,0.018,0.009);
+  block(cube,recess,x,0.51,0.885,0.23,0.064,0.012,0.006);
+}
+rod(cube,green,[0.50,0.51,0.86],[0.50,0.51,0.889],0.061);
+const engraving = texture(800,220,g => {
+  g.fillStyle="#222A31"; g.font="500 97px Arial"; g.textAlign="center";
+  g.fillText("0ms · Private",400,140);
+});
+mesh(cube,new THREE.PlaneGeometry(1.44,0.41),
+  new THREE.MeshBasicMaterial({map:engraving,transparent:true,depthWrite:false}),0,1.08,0.874);
 
-function cloudPort(t, stress) {
-  ctx.beginPath();
-  ctx.moveTo(-39, -104);
-  ctx.bezierCurveTo(-58, -106, -56, -130, -37, -132);
-  ctx.bezierCurveTo(-32, -157, -1, -161, 12, -142);
-  ctx.bezierCurveTo(31, -149, 45, -133, 42, -124);
-  ctx.bezierCurveTo(59, -115, 48, -103, 36, -104);
-  ctx.closePath();
-  ctx.fillStyle = withAlpha(HOST, 0.1);
-  ctx.fill();
-  ctx.strokeStyle = HOST;
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  for (let lane = -1; lane <= 1; lane++) {
-    const x = lane * 15;
-    line([[x, -103], [x, -86]], STEEL, 1.4);
-    const u = (t * (stress ? 0.38 : 0.95) + (lane + 1) / 3) % 1;
-    disc(x, lerp(-101, -86, u), 2.6, HOST);
+const storm=group(desk,1.52,3.95,-0.25);
+// A single welded surface preserves the silhouette of billowing vapor between lobes.
+const vapor=new MarchingCubes(48,cloudMat,true,false,24000);
+vapor.isolation=86;
+for (const [x,y,z,strength] of [
+  [0.22,0.46,0.50,0.95],[0.32,0.58,0.48,1.18],[0.49,0.68,0.48,1.38],
+  [0.65,0.55,0.49,1.10],[0.80,0.46,0.54,0.88],[0.48,0.47,0.56,1.05],
+  [0.32,0.43,0.68,0.60],[0.63,0.45,0.68,0.67],[0.48,0.53,0.71,0.66],
+]) vapor.addBall(x,y,z,strength,14);
+vapor.update();
+vapor.scale.set(2.38,2.25,2.08);
+vapor.castShadow=vapor.receiveShadow=true;
+storm.add(vapor);
+const wiring = group(desk,1.45,0.65,-0.16);
+turned(wiring,recess,[[0,0],[0.7,0],[0.7,0.045],[0.62,0.085],[0,0.085]]);
+const paths=[], packets=[];
+for(let i=0;i<5;i++) {
+  const side=(i-2)*0.21, phase=i*1.55;
+  const pts=[];
+  for(let j=0;j<=34;j++) {
+    const u=j/34, envelope=Math.sin(Math.PI*u);
+    const a=phase+u*TAU*(1.12+0.09*i);
+    pts.push(new THREE.Vector3(side+envelope*(0.77*Math.sin(a)+0.21*Math.sin(2.3*a))+side*u,
+      0.06+u*3.24+0.19*envelope*Math.cos(1.6*a),0.56*envelope*Math.cos(a)+0.12*Math.cos(phase)));
   }
+  const path=new THREE.CatmullRomCurve3(pts);
+  paths.push(path);
+  mesh(wiring,new THREE.TubeGeometry(path,80,0.040+i*0.003,10,false),red[i%3]);
+  const socket=pts[0];
+  rod(wiring,copper,[socket.x,0.05,socket.z],[socket.x,0.22,socket.z],0.07);
+  packets.push(mesh(wiring,new THREE.SphereGeometry(0.073,16,12),copper));
+}
+const drops=[];
+for (let i=0;i<3;i++) {
+  const drop=turned(wiring,red[i],[[0,-0.09],[0.045,-0.07],[0.068,-0.018],[0.046,0.06],[0,0.16]],0,0,0,20);
+  drops.push(drop);
+}
+function pose(t, portrait) {
+  paths.forEach((path,i) => {
+    const u=(0.24*t+i*0.193)%1;
+    path.getPointAt(u,packets[i].position);
+    packets[i].visible=t>=4.8 && t<15.2;
+  });
+  const leak=smoothstep(9.5,10.8,t)*(1-smoothstep(14.75,16,t));
+  drops.forEach((drop,i) => {
+    const u=(t*0.61+i/3)%1;
+    drop.position.set(0.76+i*0.14,3.13-3.04*u*u,0.17+0.13*i);
+    drop.scale.setScalar(leak*Math.sin(Math.PI*u)**0.55);
+  });
+  green.emissiveIntensity=0.55+1.25*smoothstep(14.8,16,t);
+  storm.rotation.y=0.12*Math.sin(TAU*t/20);
+  const yaw=(portrait ? 0.32 : 0.39) - 0.14*smoothstep(8,19,t);
+  const distance=portrait ? 19.4 : 12.7;
+  camera.fov=portrait ? 46 : 35.5;
+  camera.position.set(distance*Math.sin(yaw),portrait ? 8.1 : 6.35,distance*Math.cos(yaw));
+  camera.lookAt(portrait ? 0 : -0.24,portrait ? 2.45 : 2.12,0);
 }
 
-function requestBus(t, index, progress) {
-  const path = [[-204, 83], [-204, 151], [-26, 151], [0, 126], [26, 151], [204, 151], [204, 108]];
-  drawEnergyConduit(ctx, path, t, {
-    color: index === 4 ? LOCAL : STEEL,
-    width: 2.8,
-    pulses: index === 4 ? 4 : 2,
-    speed: 0.48,
+st.start(t => {
+  pose(t, st.isPortrait);
+  camera.updateProjectionMatrix();
+  world.renderToStage(st);
+  const [text, subtext, captionText] = acts[Math.min(3, Math.floor(t / 5))];
+  drawMonumentType(st, {
+    text, subtext, x: st.safe.left, y: st.safe.top + 6,
+    size: st.isPortrait ? 96 : 84, subSize: st.isPortrait ? 34 : 30,
+    maxWidth: st.safe.w, color: "#14161C", subColor: "#30343B", alpha: 1,
   });
-  if (index === 1) {
-    for (let i = 0; i < 8; i++) {
-      const stop = -186 + i * 17;
-      const x = lerp(35 + i * 9, stop, smoothstep(0, 0.45 + i * 0.06, progress));
-      ctx.fillStyle = HOST;
-      ctx.fillRect(x, 145, 10, 12);
-    }
-    line([[-196, 132], [-196, 167]], PAPER, 4);
-  }
-}
-
-function drawEgress(t, progress) {
-  const route = [[-180, -82], [-180, -133], [-145, -154], [-24, -154]];
-  drawEnergyConduit(ctx, route, t, {
-    color: HOST,
-    dashed: true,
-    pulses: 3,
-    progress: Math.max(0.02, smoothstep(0, 0.62, progress)),
-  });
-  const open = smoothstep(0.35, 0.68, progress);
-  ctx.save();
-  ctx.translate(-30, -153);
-  ctx.rotate(-0.1 * open);
-  for (let i = 0; i < 2; i++) {
-    const dx = i * 14 * open;
-    plate(dx - 16, -21 - dx, 32, 42, INK, HOST);
-    for (let j = 0; j < 4; j++) {
-      line([[dx - 10, -11 - dx + j * 6], [dx + 8, -11 - dx + j * 6]], HOST);
-    }
-  }
-  ctx.restore();
-}
-
-function tokenReceipt(progress) {
-  const height = 26 + 124 * smoothstep(0, 0.85, progress);
-  ctx.save();
-  ctx.translate(-80, -84);
-  ctx.rotate(0.08);
-  ctx.fillStyle = "#F3CCBA";
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(78, 0);
-  ctx.lineTo(78, height);
-  for (let i = 12; i >= 0; i--) ctx.lineTo(i * 6, height + (i % 2) * 4);
-  ctx.closePath();
-  ctx.fill();
-  for (let y = 12; y < height - 8; y += 9) {
-    line([[7, y], [38, y]], INK, 2);
-    line([[53, y], [70, y]], INK, 2);
-  }
-  ctx.restore();
-}
-
-function drawIllustration(t, shot) {
-  const { index, progress } = shot;
-  const framing = [
-    [0, 0, 1.02],
-    [115, -26, 1.23],
-    [132, 40, 1.15],
-    [118, 7, 1.22],
-    [-123, 2, 1.21],
-  ][index];
-  ctx.translate(framing[0], framing[1]);
-  ctx.scale(framing[2], framing[2]);
-  requestBus(t, index, progress);
-  ctx.save();
-  ctx.translate(-204, 0);
-  serverRack(t, index === 1 ? 1 : 0.25);
-  if (index !== 2) cloudPort(t, index === 1);
-  ctx.restore();
-  ctx.save();
-  ctx.translate(204, 0);
-  gpuDie(t, index === 4 ? smoothstep(0, 0.44, progress) : 0);
-  ctx.restore();
-  if (index === 2) drawEgress(t, progress);
-  if (index === 3) tokenReceipt(progress);
-  if (index === 4) {
-    for (let i = 0; i < 3; i++) {
-      const phase = (t * 0.52 + i / 3) % 1;
-      ring(204, 0, 130 + phase * 34, 0, TAU, withAlpha(LOCAL, (1 - phase) * 0.3), 1.8);
-    }
-  }
-}
-
-function drawTitles(frame, shot, t) {
-  const { left, top, width, bottom, isPortrait } = frame;
-  const textWidth = isPortrait ? width : width * 0.32 - 18;
-  const titleY = isPortrait ? top + 112 : top + (bottom - top) * 0.38;
-  const ink = accentFor(shot.index);
-  label("INFERENCE / ROUTE TRACE", left, top + 17, 21, width - 60, {
-    family: MONO,
-    color: ink,
-    letterSpacing: 2,
-  });
-  const settle = smoothstep(0, 0.55, shot.localT);
-  label(shot.scene.heading, left, titleY + (1 - settle) * 12,
-    isPortrait ? 86 : 78, textWidth, {
-      weight: 800,
-      letterSpacing: -2,
-    });
-  label(shot.scene.detail, left, titleY + (isPortrait ? 98 : 94),
-    isPortrait ? 35 : 29, textWidth, {
-      weight: 500,
-      color: PAPER,
-    });
-  const stripY = bottom - 66;
-  drawLiquidGlassCard(ctx, left, stripY, width, 64, {
-    accent: ink,
-    radius: 12,
-    sheenTime: t,
-    glow: true,
-    shadowBlur: 8,
-    tintTop: withAlpha(INK, 0.90),
-    tintBottom: withAlpha(INK, 0.98),
-  });
-  label(shot.scene.readout, left + 23, stripY + 32,
-    isPortrait ? 26 : 24, width - 155, {
-      family: MONO,
-      color: ink,
-      letterSpacing: 0.7,
-    });
-  for (let i = 0; i < SHOTS.length; i++) {
-    const amount = i < shot.index ? 1 : i === shot.index ? shot.progress : 0;
-    const x = frame.right - 104 + i * 16;
-    ctx.fillStyle = withAlpha(ink, 0.18);
-    ctx.fillRect(x, stripY + 23, 8, 18);
-    ctx.fillStyle = ink;
-    ctx.fillRect(x, stripY + 41 - 18 * amount, 8, 18 * amount);
-  }
-}
-
-stage.start(t => {
-  const { W, H } = stage;
-  const frame = layout();
-  const shot = resolveScene(t, SHOTS);
-  const ink = accentFor(shot.index);
-  drawSpotlightBackdrop(ctx, W, H, t, {
-    bgTop: INK,
-    bgBottom: "#061211",
-    primaryGlow: ink,
-    secondaryGlow: "#628C88",
-    glowAlpha: 0.13,
-    gridSpacing: 60,
-    gridAlpha: 0.028,
-    coneAlpha: 0.035,
-  });
-  drawBokehDust(ctx, W, H, t, {
-    seed: 81,
-    count: 30,
-    color: PAPER,
-    accent: ink,
-    alpha: 0.16,
-  });
-
-  // Only the illustration moves through the lens. Type is set on the film plane.
-  const camera = computeBeatCamera(t, CUTS, {
-    seed: 81,
-    pushZoom: 0.034,
-    punchZoom: 0.028,
-    driftX: 4,
-    driftY: 3,
-    punchShake: 1.5,
-  });
-  const art = frame.art;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(art.x, art.y, art.w, art.h);
-  ctx.clip();
-  stage.useCamera({ ...camera, rotate: camera.angle }, () => {
-    const scale = Math.min(art.w / 880, art.h / 540);
-    ctx.translate(art.x + art.w / 2, art.y + art.h / 2);
-    ctx.scale(scale, scale);
-    drawIllustration(t, shot);
-  });
-  ctx.restore();
-  drawTitles(frame, shot, t);
-  drawImpactFlash(stage, t, CUTS, { color: ink, strength: 0.19, window: 0.12 });
-  drawCutTransition(stage, t, CUTS, "glitch", { window: 0.11, color: INK });
-  drawStyledCaptions(stage, t, CAPTIONS, "glass_spatial", {
-    y: stage.safe.bottom - 48,
-    size: stage.isPortrait ? 30 : 28,
-    color: PAPER,
-  });
+  drawPhysicalCaption(st, captionText, world.preset);
 });
 </script>
 </body>

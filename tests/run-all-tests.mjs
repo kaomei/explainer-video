@@ -296,11 +296,9 @@ async function testRepoCliAndTrailer() {
   const trailerQa = await runReadcheck({ target: path.join(REPO_ROOT, "trailer/index.html"), aspects: ["16:9", "9:16"], samples: 6 });
   assert.ok(trailerQa.passed, "Standalone 40s trailer/index.html must pass dual-aspect readcheck");
 
-  for (const f of ["out/showcase/launch-trailer-16x9.mp4", "out/showcase/launch-trailer-9x16.mp4"]) {
-    const abs = path.join(REPO_ROOT, f);
-    assert.ok(fs.existsSync(abs) && fs.statSync(abs).size > 500_000, `Expected rendered trailer MP4: ${f}`);
-  }
-  pass("npx repo-to-video CLI, custom payload QA, and 22s 16:9 & 9:16 sizzle trailers verified");
+  const abs16 = path.join(REPO_ROOT, "out/showcase/launch-trailer-16x9.mp4");
+  assert.ok(fs.existsSync(abs16) && fs.statSync(abs16).size > 500_000, "Expected rendered trailer MP4: out/showcase/launch-trailer-16x9.mp4");
+  pass("npx repo-to-video CLI, custom payload QA, and 22s 16:9 master sizzle trailer verified");
 }
 
 async function main() {

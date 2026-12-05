@@ -9,11 +9,11 @@
   "taglineEn": "Aurora mesh-gradient shader behind a frosted spotlight bar, keystroke search, and edge deployment pulse.",
   "taglineZh": "极光流体制图着色器衬底，聚焦毛玻璃搜索栏实时输入与全球节点响应。",
   "palette": [
-    "#120826",
-    "#38BDF8",
-    "#C084FC",
-    "#F43F5E",
-    "#F8FAFC"
+    "#F2EFE9",
+    "#DDD7CC",
+    "#18181B",
+    "#D97706",
+    "#2563EB"
   ],
   "bgm": "cyber_grid",
   "bestForEn": [
@@ -34,9 +34,9 @@
     "9:16"
   ],
   "tech": [
-    "GLSL Aurora Shader",
-    "Spatial Frosted Glass",
-    "Spring Command-K",
-    "Edge Shockwave"
+    "Machined ceramic keycaps",
+    "Helical brass switches",
+    "Five optical paths",
+    "Three.js contact shadows"
   ]
 }

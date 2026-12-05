@@ -60,11 +60,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Perspective-tilted frosted workspace with animated cursor choreography, Command-K modal, and live metrics.",
           "taglineZh": "三维透视悬浮工作台，融合光标交互动效、快捷命令面板与实时增长图表。",
           "palette": [
-            "#0B0720",
-            "#6366F1",
-            "#38BDF8",
-            "#EC4899",
-            "#F8FAFC"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#2563EB",
+            "#93C5FD",
+            "#14161C"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -85,10 +85,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "CSS3 Perspective 3D",
-            "Backdrop Glass UI",
-            "⌘K Z-Elevation",
-            "Live SVG Telemetry"
+            "Refractive optical glass",
+            "Anodized aperture frames",
+            "Z-axis exploded assembly",
+            "Three.js daylight shadows"
           ]
         },
         {
@@ -144,11 +144,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Aurora mesh-gradient shader behind a frosted spotlight bar, keystroke search, and edge deployment pulse.",
           "taglineZh": "极光流体制图着色器衬底，聚焦毛玻璃搜索栏实时输入与全球节点响应。",
           "palette": [
-            "#120826",
-            "#38BDF8",
-            "#C084FC",
-            "#F43F5E",
-            "#F8FAFC"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#18181B",
+            "#D97706",
+            "#2563EB"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -169,10 +169,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "GLSL Aurora Shader",
-            "Spatial Frosted Glass",
-            "Spring Command-K",
-            "Edge Shockwave"
+            "Machined ceramic keycaps",
+            "Helical brass switches",
+            "Five optical paths",
+            "Three.js contact shadows"
           ]
         },
         {
@@ -228,11 +228,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Daylight architectural Bento layout with macro camera dives into custom silicon and performance tiles.",
           "taglineZh": "昼光银建筑感多宫格排版，支持向芯片核心与性能指标平滑推镜特写。",
           "palette": [
-            "#ECEFF4",
-            "#0F172A",
-            "#2563EB",
-            "#7C3AED",
-            "#F97316"
+            "#FBF9F5",
+            "#E5E0D5",
+            "#18181B",
+            "#D4AF37",
+            "#2563EB"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -253,10 +253,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "2.3x Virtual Camera",
-            "Daylight Bento Grid",
-            "Neural Die Vector",
-            "Whip-Pan Choreography"
+            "Milled six-pocket tray",
+            "Ceramic compartment liners",
+            "Sculpted hardware lift",
+            "Three.js orbital camera"
           ]
         },
         {
@@ -270,11 +270,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Before-and-after workflow contrast, 3D product card flip, maker quotes, and launch-day milestone lockup.",
           "taglineZh": "从繁琐旧流程对比切入三维产品翻转亮相、真实口碑墙与首发勋章定格。",
           "palette": [
-            "#FFF7F4",
-            "#FF6154",
-            "#111827",
-            "#F59E0B",
-            "#10B981"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#EA580C",
+            "#D4AF37",
+            "#18181B"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -295,10 +295,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "DOM 3D Card Flip",
-            "Spring Upvote Pulse",
-            "Maker Review Wall",
-            "Canvas Confetti"
+            "Hinged split-flap digits",
+            "Brushed terracotta and brass",
+            "Ballistic upvote tokens",
+            "Three.js trophy lift"
           ]
         },
         {
@@ -312,11 +312,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "One checkout stays in register as a laser handle strips away competing controls.",
           "taglineZh": "让同一笔订单始终对齐，用激光滑杆擦除争抢注意力的控件。",
           "palette": [
-            "#101322",
-            "#B7AAFF",
-            "#ACF3AE",
-            "#444661",
-            "#F5F3FC"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#2563EB",
+            "#94A3B8",
+            "#14161C"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -332,10 +332,10 @@ window.EXPLAINER_GALLERY_DATA = {
           "demoTitleEn": "The last click",
           "demoTitleZh": "最后一次点击",
           "tech": [
-            "Matched interface wipe",
-            "Laser handle",
-            "Checkout illustration",
-            "Conversion comparison"
+            "Optical glass transmission",
+            "Brushed brass end fittings",
+            "Position-driven block alignment",
+            "Daylight contact shadows"
           ],
           "duration": 20,
           "supports": [
@@ -354,11 +354,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.",
           "taglineZh": "三张玻璃套餐卡围绕账期开关展开，最后以专业版订阅数推算月经常性收入。",
           "palette": [
-            "#0B1421",
-            "#B4EADA",
-            "#FFC279",
-            "#485B7B",
-            "#F3F8EF"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#2563EB",
+            "#D4AF37",
+            "#14161C"
           ],
           "bgm": "bento_warm",
           "bestForEn": [
@@ -374,10 +374,10 @@ window.EXPLAINER_GALLERY_DATA = {
           "demoTitleEn": "The annual switch",
           "demoTitleZh": "切换到年付",
           "tech": [
-            "Projected glass tiers",
-            "Magnetic field lines",
-            "Billing toggle",
-            "Cohort MRR model"
+            "Fluted architectural plinths",
+            "Gilded magnetic collector",
+            "Curved silver bead trajectories",
+            "Daylight contact shadows"
           ],
           "duration": 20,
           "supports": [
@@ -396,11 +396,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.",
           "taglineZh": "从第一笔订阅开始，沿着蓝宝石色增长曲线，见证月经常性收入突破五万美金。",
           "palette": [
-            "#091335",
-            "#8075FF",
-            "#69E9D0",
-            "#BDD7FF",
-            "#F7F9FF"
+            "#DCEAF7",
+            "#1E4E8C",
+            "#FFFFFF",
+            "#D4AF37",
+            "#0F172A"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -421,10 +421,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Analytical spring notifications",
-            "Live MRR interpolation",
-            "Glowing revenue trace",
-            "Seeded foil particles"
+            "Twelve sequenced stone treads",
+            "Stepped architectural arcade",
+            "Gilded summit arch",
+            "Sunlit cloud deck"
           ]
         }
       ]
@@ -487,11 +487,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "3D-angled social post thread paired with team chat excerpts and optical highlight zoom.",
           "taglineZh": "微倾三维视角呈现热门推文串、团队对话记录与关键细节放大批注。",
           "palette": [
-            "#090D16",
-            "#1D9BF0",
+            "#FBF9F5",
+            "#EAE5DC",
+            "#0284C7",
             "#F43F5E",
-            "#FACC15",
-            "#10B981"
+            "#14161C"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -512,10 +512,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "DOM Dark-Glass X UI",
-            "4-Bubble DM Receipts",
-            "1.35x Receipt Zoom",
-            "Canvas Marker FX"
+            "Folded paper geometry",
+            "Branching flight formation",
+            "Gallery daylight and soft shadows"
           ]
         },
         {
@@ -655,11 +654,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Bold opening misconception card that tears open into side-by-side retention data and key takeaways.",
           "taglineZh": "从常见认知误区切入，斜向揭开真实对照数据曲线与三条核心结论。",
           "palette": [
+            "#F2EFE9",
+            "#DDD7CC",
             "#DC2626",
-            "#10B981",
-            "#09090B",
-            "#FACC15",
-            "#FFFFFF"
+            "#D4AF37",
+            "#18181B"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -680,10 +679,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "CSS3 3D Cards",
-            "Canvas Rip FX",
-            "Retention Curves",
-            "Kinetic Captions"
+            "Brushed-brass pendulum",
+            "Hollow plaster fracture geometry",
+            "Twelve ballistic fragments"
           ]
         },
         {
@@ -823,11 +821,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Three folds, one hole, and five seconds to call the result.",
           "taglineZh": "三次对折，打一个孔。给你五秒猜展开后的图案。",
           "palette": [
-            "#18122D",
-            "#C6A3FF",
-            "#5BEBAD",
-            "#FFF5DA",
-            "#66508A"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#2563EB",
+            "#D97706",
+            "#14161C"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -848,10 +846,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Hinged paper projection",
-            "Five-second dial",
-            "Glass answer bank",
-            "Layer-by-layer proof"
+            "Three.js physical world (gallery-daylight)",
+            "Pivoted brass metronome",
+            "Lettered hollow ceramic vessels",
+            "Hinged lid and rising illuminated sphere"
           ]
         },
         {
@@ -907,11 +905,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "A printmaker's order log stamps every sale and every quiet day.",
           "taglineZh": "看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。",
           "palette": [
-            "#172824",
-            "#C5FA75",
-            "#FF9376",
-            "#F6F1D9",
-            "#557266"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#D97706",
+            "#059669",
+            "#18181B"
           ],
           "bgm": "bento_warm",
           "bestForEn": [
@@ -932,10 +930,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Six-column day matrix",
-            "Procedural relief print",
-            "Revenue trace",
-            "Ledger-driven win stamps"
+            "Three.js physical world (sunlit-concrete)",
+            "Six-by-five oak frame with brass axles",
+            "Double-sided numbered wood and gold tiles",
+            "Time-indexed mechanical half-turns"
           ]
         },
         {
@@ -991,11 +989,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
           "taglineZh": "水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。",
           "palette": [
-            "#101222",
-            "#BAF75C",
-            "#A59EFD",
-            "#FF8474",
-            "#F5F4FA"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#E11D48",
+            "#2563EB",
+            "#14161C"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -1011,10 +1009,9 @@ window.EXPLAINER_GALLERY_DATA = {
           "demoTitleEn": "Why did the drop go up?",
           "demoTitleZh": "水滴为什么往上走？",
           "tech": [
-            "Scroll velocity field",
-            "Radial shockwaves",
-            "Open-loop dial",
-            "Integrated retention trace"
+            "Stratified limestone cutaway",
+            "Hinged magnetic bridge",
+            "Analytical rolling and free fall"
           ],
           "duration": 20,
           "supports": [
@@ -1040,11 +1037,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Central orchestrator fanning tasks across six live sandbox panes with self-healing QA feedback.",
           "taglineZh": "中枢节点向六个实时沙盒窗口并发分发任务，呈现自动质检与闭环合流。",
           "palette": [
-            "#070B19",
+            "#0F1117",
+            "#1B1F2A",
+            "#F59E0B",
             "#38BDF8",
-            "#A855F7",
-            "#10B981",
-            "#F59E0B"
+            "#F8FAFC"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -1065,10 +1062,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "6-Agent Glass HUD",
-            "Bezier Data Orbs",
-            "QA Self-Heal Loop",
-            "Hexagonal Core"
+            "180 instanced polyhedra",
+            "Geodesic face centroids",
+            "Emissive conductor and physical rim light"
           ]
         },
         {
@@ -1082,11 +1078,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Clean dark-mode editor showing a live algorithmic refactor alongside a collapsing latency flamegraph.",
           "taglineZh": "深色编辑器逐行呈现算法精简过程，右侧同步联动延迟骤降曲线。",
           "palette": [
-            "#0D1117",
-            "#F85149",
-            "#3FB950",
-            "#58A6FF",
-            "#D2A8FF"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#DC2626",
+            "#059669",
+            "#18181B"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -1107,10 +1103,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Live Git Diff",
-            "Syntax Highlight",
-            "CPU Flamegraph",
-            "220x Telemetry"
+            "Machined brass rail bench",
+            "Eight ejecting iron sorts",
+            "Four-to-one timed traversal"
           ]
         },
         {
@@ -1208,11 +1203,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Translucent terminal over an aurora desktop running a one-line build alongside a live preview window.",
           "taglineZh": "极光桌面上的半透明现代终端，演示一行命令并行构建与实时预览联动。",
           "palette": [
-            "#0B1021",
-            "#22D3EE",
-            "#A855F7",
-            "#4ADE80",
-            "#FACC15"
+            "#F2EFE9",
+            "#D4D4D8",
+            "#18181B",
+            "#EA580C",
+            "#059669"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -1233,10 +1228,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "CSS3 Backdrop Blur",
-            "3D DOM Perspective",
-            "Live SVG Sparklines",
-            "Split-Screen Player"
+            "Anodized instrument enclosure",
+            "Key travel and live repo payload",
+            "Recessed CanvasTexture OLED"
           ]
         },
         {
@@ -1250,11 +1244,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Log-scale intelligence-versus-cost scatter plot tracking frontier shifts and throughput bars.",
           "taglineZh": "在对数坐标系下动态呈现多模型能力与推理成本的帕累托前沿演进。",
           "palette": [
-            "#070B14",
-            "#38BDF8",
-            "#F43F5E",
-            "#10B981",
-            "#FACC15"
+            "#DCEAF7",
+            "#1E4E8C",
+            "#FFFFFF",
+            "#D4AF37",
+            "#0F172A"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -1275,10 +1269,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Pareto Curve Spline",
-            "Shockwave Scatter",
-            "Grouped Speed Race",
-            "Executive Matrix"
+            "Fluted limestone shafts",
+            "Procedural veined marble",
+            "Brushed-gold solar crown",
+            "Shadow-casting plaza colonnade"
           ]
         },
         {
@@ -1336,11 +1330,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Run one edit through a tangled timeline and a single command.",
           "taglineZh": "让同一条剪辑任务跑过手工时间线与单指令产线。",
           "palette": [
-            "#180F1B",
-            "#FF695F",
-            "#64F2EF",
-            "#914F6A",
-            "#FFF4E5"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#DC2626",
+            "#2563EB",
+            "#18181B"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -1361,10 +1355,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Split-screen race",
-            "Edit decision timeline",
-            "Shuttle wheel",
-            "Elapsed-time gauge"
+            "Three.js physical world (sunlit-concrete)",
+            "Ten radiused bends in a cutaway pipe",
+            "Elevated twin brass rails",
+            "Arc-length bearing travel and catching cups"
           ]
         },
         {
@@ -1378,11 +1372,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Watch one research idea take five shapes and feed the next edition.",
           "taglineZh": "一条深度选题变成五种内容，读者反馈回流到下一期。",
           "palette": [
-            "#19132B",
-            "#E4ACFF",
-            "#FFE291",
-            "#8967F1",
-            "#FFF4FF"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#D4AF37",
+            "#2563EB",
+            "#14161C"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -1403,10 +1397,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Isometric core",
-            "Radial routing",
-            "Format morphs",
-            "Reach accumulation"
+            "Nested gimbal bearings",
+            "Brushed brass and cobalt enamel",
+            "Veined marble plinth",
+            "Analytical rotor acceleration"
           ]
         },
         {
@@ -1420,11 +1414,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Put five creator businesses on the same ninety-day score sheet.",
           "taglineZh": "用同一张九十天成绩单比较五种数字业务。",
           "palette": [
-            "#101C20",
-            "#EDFA70",
-            "#57E3BF",
-            "#647B87",
-            "#F5F7EE"
+            "#DCEAF7",
+            "#1E4E8C",
+            "#FFFFFF",
+            "#D4AF37",
+            "#0F172A"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -1445,10 +1439,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Ranked telemetry",
-            "Animated bullet bars",
-            "ROI calculation",
-            "Winner spotlight"
+            "Architectural material studies",
+            "Staggered load and rebound",
+            "Telescoping titanium column",
+            "Sunlit plaza shadows"
           ]
         },
         {
@@ -1462,11 +1456,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Break a monthly software bill into four replaceable line items.",
           "taglineZh": "将月度软件账单拆为四笔可替换的订阅费。",
           "palette": [
-            "#171923",
-            "#FF9D79",
-            "#A6F3B2",
-            "#9888CE",
-            "#FFF4DB"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#18181B",
+            "#0284C7",
+            "#E11D48"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -1487,10 +1481,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Thermal receipt geometry",
-            "Shard simulation",
-            "Ledger reconciliation",
-            "Savings counter"
+            "Parallel brass balance linkage",
+            "Damped impact response",
+            "Refractive crystal wafer",
+            "Die-stamped pricing"
           ]
         },
         {
@@ -1504,11 +1498,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Follow a single prompt from a throttled cloud gate into a shielded GPU.",
           "taglineZh": "追踪一个提示词，看它如何从拥堵的云端闸口转入封闭的本地 GPU 回路。",
           "palette": [
-            "#07191C",
-            "#65F9C7",
-            "#FF7566",
-            "#D4EEE7",
-            "#628C88"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#18181B",
+            "#059669",
+            "#DC2626"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -1529,10 +1523,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Packet routing",
-            "GPU die projection",
-            "Shield aperture",
-            "Token meter"
+            "CNC aluminum enclosure",
+            "Procedural quarter-sawn oak",
+            "Continuous cloud isosurface",
+            "Spline-routed cable traffic"
           ]
         },
         {
@@ -1679,11 +1673,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Film-perforated documentary timeline tracing a valuation ascent, market fracture, and post-mortem.",
           "taglineZh": "带胶片齿孔与暖色漏光的纪实时间轴，复盘企业估值登顶与转折始末。",
           "palette": [
-            "#14100E",
-            "#F59E0B",
-            "#EF4444",
-            "#E7E5E4",
-            "#78716C"
+            "#F5EDE0",
+            "#DFC9A6",
+            "#D4AF37",
+            "#C2410C",
+            "#1C1917"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -1704,10 +1698,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "35mm Film Sprockets",
-            "Rotary Era Dial",
-            "Toppling Debt Physics",
-            "Tungsten Light Leak"
+            "Cantilevered ivory courses",
+            "Brushed brass facade fins",
+            "Interlocking fracture geometry",
+            "Low desert sun and long shadows"
           ]
         },
         {
@@ -1805,11 +1799,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Three-panel simultaneous telemetry feed—radar, comms audio, and pressure gauges—counting down to zero.",
           "taglineZh": "雷达轨迹、通讯声谱与核心指标三画面毫秒级同步推进，复盘关键时刻。",
           "palette": [
-            "#07090E",
-            "#EF4444",
-            "#FACC15",
-            "#38BDF8",
-            "#10B981"
+            "#0F1117",
+            "#1B1F2A",
+            "#D4AF37",
+            "#F43F5E",
+            "#F8FAFC"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -1830,10 +1824,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "DOM Split-Screen",
-            "Millisecond Clock",
-            "3D Glass Monitors",
-            "Forensic Timeline"
+            "Open-bezel mechanical chronometers",
+            "Meshed brass gear trains",
+            "Converging steel switch rails",
+            "Synchronized zero-hour detents"
           ]
         },
         {
@@ -1891,11 +1885,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Follow one pool through three mixer branches to a marina invoice.",
           "taglineZh": "沿资金池的三条混币分支追查一张码头发票。",
           "palette": [
-            "#031317",
-            "#32F5C8",
-            "#F7AD55",
-            "#E5FFF7",
-            "#417B80"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#DC2626",
+            "#D4AF37",
+            "#18181B"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -1916,10 +1910,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Isometric vault",
-            "Split-and-merge packet routing",
-            "Yacht hull section",
-            "Ink seal impression"
+            "Three.js Physical World",
+            "Lathed collection funnel",
+            "Transmissive glass conduits",
+            "Time-of-flight coin routing"
           ]
         },
         {
@@ -1933,11 +1927,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Twin reels, stereo phosphor and a grease-pencil splice reconstruct six words on a leaked tape.",
           "taglineZh": "双盘磁带、双声道荧光波形和蜡笔剪接标记，一起还原录音中的六个词。",
           "palette": [
-            "#15100D",
-            "#F3B85B",
-            "#F2664A",
-            "#FFF0D5",
-            "#92816F"
+            "#0F1117",
+            "#1B1F2A",
+            "#D4AF37",
+            "#EF4444",
+            "#F8FAFC"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -1958,10 +1952,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Tangent tape transport",
-            "Stereo phosphor persistence",
-            "Word-timed transcript masks",
-            "Analog VU needles"
+            "Three.js Physical World",
+            "Pierced three-spoke reels",
+            "Tangent magnetic tape transport",
+            "Mechanical VU meter"
           ]
         },
         {
@@ -1975,11 +1969,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "A tungsten lamp follows three exhibits from a signed order to a verdict on the timing of a wire.",
           "taglineZh": "钨丝台灯依次照亮三份物证，从签署令追查汇款时间，直至裁决。",
           "palette": [
-            "#201611",
-            "#FFD291",
-            "#AD3A2C",
-            "#F9EACF",
-            "#987A5C"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#B45309",
+            "#DC2626",
+            "#18181B"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -2000,10 +1994,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Articulated desk lamp",
-            "Tab-cut manila dossiers",
-            "Transfer ledger impression",
-            "Pivoting gavel"
+            "Three.js Physical World",
+            "Hinged manila dossiers",
+            "Turned walnut gavel",
+            "Window-blind cast shadows"
           ]
         },
         {
@@ -2017,11 +2011,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "A radar return drops away while two channels on the flight recorder keep writing.",
           "taglineZh": "雷达回波消失后，飞行记录器的两个通道仍在写入数据。",
           "palette": [
-            "#051611",
-            "#64F5AC",
-            "#FFBB56",
-            "#E4F7E7",
-            "#548777"
+            "#0F1117",
+            "#1B1F2A",
+            "#EA580C",
+            "#38BDF8",
+            "#F8FAFC"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -2042,10 +2036,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Polar sweep afterglow",
-            "Interpolated aircraft track",
-            "Dual telemetry plot",
-            "Time-locked recorder replay"
+            "Enamelled steel recorder with reflective bands",
+            "Faceted terrain maquette",
+            "Emissive flight-path reconstruction",
+            "PCF soft hangar shadows"
           ]
         },
         {
@@ -2103,11 +2097,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Follow a deposit through five glass tiers until the bottom course gives way.",
           "taglineZh": "跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。",
           "palette": [
-            "#181419",
-            "#47716B",
-            "#F9BE56",
-            "#EF5362",
-            "#F4EBD5"
+            "#F5EDE0",
+            "#DFC9A6",
+            "#D4AF37",
+            "#DC2626",
+            "#1C1917"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -2128,10 +2122,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Five-course glass masonry",
-            "Deposit packet paths",
-            "Procedural fracture lines",
-            "Analytic block trajectories"
+            "Four courses of gilded limestone",
+            "Hollow split-stone foundation",
+            "Staggered ballistic falls and floor contact",
+            "Low-angle desert shadow study"
           ]
         },
         {
@@ -2145,11 +2139,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "A sealed transcript, three relay hops and a record count reconstructed from a fictional archive.",
           "taglineZh": "从加密记录、三跳中继到泄露总量，逐步重建一份虚构的取证档案。",
           "palette": [
-            "#061416",
-            "#89F2BF",
-            "#F59876",
-            "#255C58",
-            "#E8F5E9"
+            "#0F1117",
+            "#1B1F2A",
+            "#EF4444",
+            "#38BDF8",
+            "#F8FAFC"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -2165,10 +2159,10 @@ window.EXPLAINER_GALLERY_DATA = {
           "demoTitleEn": "Dead Letter Archive",
           "demoTitleZh": "死信档案",
           "tech": [
-            "Phosphor raster",
-            "Relay topography",
-            "Cipher-to-transcript reveal",
-            "Forensic counter"
+            "Hinged steel vault",
+            "Aperture-coupled crimson spill",
+            "Rolling archive cylinders",
+            "PCF soft contact shadows"
           ],
           "duration": 20,
           "supports": [
@@ -2236,11 +2230,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Four-pane market terminal combining intraday candlesticks, Level-2 depth walls, and alpha metrics.",
           "taglineZh": "四象限金融终端布局，同屏联动 K 线形态、买卖盘深度墙与风险指标。",
           "palette": [
-            "#05080D",
-            "#F59E0B",
+            "#0F1117",
+            "#1B1F2A",
             "#10B981",
-            "#EF4444",
-            "#38BDF8"
+            "#F43F5E",
+            "#F8FAFC"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -2261,10 +2255,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "4-Pane Terminal UI",
-            "L2 Depth Ladder",
-            "Convex Gamma Curve",
-            "Live Ticker Chrome"
+            "Terraced bid and ask monoliths",
+            "Faceted depth strata",
+            "Illuminated price-discovery fissure",
+            "Matched-order keystones"
           ]
         },
         {
@@ -2362,11 +2356,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Deep emerald canvas mapping Bezier capital streams into a self-reinforcing compounding wheel.",
           "taglineZh": "深翠画布上以流光管道拆解收入分流，直观演示复利再投资循环。",
           "palette": [
-            "#051B14",
-            "#FBBF24",
-            "#34D399",
-            "#065F46",
-            "#F8FAFC"
+            "#DCEAF7",
+            "#1E4E8C",
+            "#FFFFFF",
+            "#D4AF37",
+            "#0F172A"
           ],
           "bgm": "bento_warm",
           "bestForEn": [
@@ -2387,10 +2381,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Bezier Sankey Pipes",
-            "Accelerating Flywheel",
-            "Particle Recirculation",
-            "Crossover Curve"
+            "Stratosphere-noon physical world",
+            "Stratified alpine relief",
+            "12× rolling snow accretion",
+            "PCF soft daylight shadows"
           ]
         },
         {
@@ -2404,11 +2398,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Sunlit orthographic 3D urban blocks with autonomous fleet routing and dispatch pins.",
           "taglineZh": "晴空等距三维街区模型，呈现仓储枢纽与车队路网的实时调度。",
           "palette": [
-            "#DDF0FF",
-            "#1E293B",
-            "#F97316",
-            "#10B981",
-            "#2563EB"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#D97706",
+            "#2563EB",
+            "#18181B"
           ],
           "bgm": "bento_warm",
           "bestForEn": [
@@ -2429,10 +2423,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Orthographic 3D",
-            "Tilt-Shift Maquette",
-            "Autonomous Fleet Pathing",
-            "3D-Tracked Pins"
+            "Sunlit-concrete physical world",
+            "Balsa and plaster scale model",
+            "Arc-length twin brass railways",
+            "Articulated miniature trains"
           ]
         },
         {
@@ -2446,11 +2440,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Five meshing burnished-brass gears illustrating how interest rates, credit, and inflation interlock.",
           "taglineZh": "五枚精密咬合的金属齿轮，直观演绎利率、信贷与通胀的联动周期。",
           "palette": [
-            "#08101E",
-            "#F59E0B",
-            "#D97706",
-            "#38BDF8",
-            "#10B981"
+            "#F5EDE0",
+            "#DFC9A6",
+            "#B45309",
+            "#1C1917",
+            "#78716C"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -2471,10 +2465,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Procedural Brass Gears",
-            "Inverse Tooth Physics",
-            "Torque Flow Arrows",
-            "4-Quad Cycle Clock"
+            "Desert-monument physical world",
+            "Phase-matched brass gear teeth",
+            "Planetary orbit arms",
+            "Suspended debt pendulum"
           ]
         },
         {
@@ -2574,11 +2568,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Watch a pay envelope split between a red drain and a dividend-driven return wheel.",
           "taglineZh": "同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。",
           "palette": [
-            "#12191E",
-            "#55E4A5",
-            "#FF645E",
-            "#FAEDC0",
-            "#EFB94C"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#059669",
+            "#E11D48",
+            "#14161C"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -2599,10 +2593,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Split transmission",
-            "Ratchet flywheel",
-            "Depreciation chute",
-            "Return conduits"
+            "Sculpted twin marble runs",
+            "Slotted liability drain",
+            "Brass bucket wheel with synchronized pickup",
+            "Reinvested spheres on a closed return path"
           ]
         },
         {
@@ -2786,11 +2780,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.",
           "taglineZh": "股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。",
           "palette": [
-            "#201820",
-            "#FFCB74",
-            "#C77D88",
-            "#FAEBDD",
-            "#A397B8"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#D4AF37",
+            "#18181B",
+            "#71717A"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -2811,10 +2805,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Engraved annular sectors",
-            "Round-to-round interpolation",
-            "Logarithmic wheel scale",
-            "Mechanical closing bell"
+            "Three.js physical world (sunlit-concrete)",
+            "Beveled marble and solid bullion sectors",
+            "Radially milled coin rim",
+            "Sliding 14% wedge on a stone plinth"
           ]
         },
         {
@@ -3259,11 +3253,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.",
           "taglineZh": "斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。",
           "palette": [
-            "#152529",
-            "#80A999",
-            "#F47C5D",
-            "#D4B981",
-            "#E8F0D9"
+            "#DCEAF7",
+            "#1E4E8C",
+            "#FFFFFF",
+            "#D97706",
+            "#0F172A"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -3284,10 +3278,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Triangulated relief model",
-            "Continuous profile-to-map rig",
-            "Drift-down intersection",
-            "Oxygen endurance clock"
+            "Faceted Himalayan relief with altitude snow line",
+            "Layered geological cut face",
+            "Swept-wing silver jet with twin nacelles",
+            "Tangent-following bank on a golden corridor"
           ]
         },
         {
@@ -3301,11 +3295,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.",
           "taglineZh": "跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。",
           "palette": [
-            "#0B101A",
-            "#FFA36D",
-            "#81E6CA",
-            "#33485C",
-            "#F6EBDD"
+            "#0F1117",
+            "#1B1F2A",
+            "#F59E0B",
+            "#38BDF8",
+            "#F8FAFC"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -3321,10 +3315,9 @@ window.EXPLAINER_GALLERY_DATA = {
           "demoTitleEn": "After the spike",
           "demoTitleZh": "尖峰之后",
           "tech": [
-            "Volumetric synapse illustration",
-            "Seeded dendritic arbor",
-            "Biphasic response plot",
-            "Packet animation"
+            "Faceted transmissive amber",
+            "Variable-length cable drum",
+            "Asymmetric pendulum recoil"
           ],
           "duration": 20,
           "supports": [
@@ -3434,11 +3427,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Smooth camera tour across thirteen interconnected knowledge cards on a dark dot-grid canvas.",
           "taglineZh": "在深色点阵画布上沿发光贝塞尔连线平滑漫游十三张多级知识卡片。",
           "palette": [
-            "#080C16",
-            "#8B5CF6",
-            "#38BDF8",
-            "#10B981",
-            "#F59E0B"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#E11D48",
+            "#2563EB",
+            "#14161C"
           ],
           "bgm": "editorial_pulse",
           "bestForEn": [
@@ -3459,10 +3452,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Virtual Camera Rig",
-            "13-Card Spatial Graph",
-            "Bezier Synapse Pulses",
-            "Glassmorphic Nodes"
+            "Gallery-daylight physical world",
+            "Hierarchical mobile pivots",
+            "Formed enamel petals and brass wire",
+            "Moving wall and floor shadows"
           ]
         },
         {
@@ -3648,11 +3641,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Twelve interruptions fold into three daily actions and leave a six-month trace.",
           "taglineZh": "十二道干扰环收束为三项每日行动，再由重复的动作绘出六个月的轨迹。",
           "palette": [
-            "#101010",
-            "#F5F0E3",
-            "#AFA99B",
-            "#5C5A55",
-            "#242422"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#18181B",
+            "#D97706",
+            "#78716C"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -3673,10 +3666,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Polar noise contours",
-            "Ring-to-line morph",
-            "Mechanical lever rig",
-            "Exponential ink trace"
+            "Sculpted rake furrows",
+            "Seeded sinking stones",
+            "Low-angle slit lighting"
           ]
         },
         {
@@ -3690,11 +3682,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Move four offer controls and watch the fraction resolve into a hundredfold value index.",
           "taglineZh": "拨动四个报价因子，看动态分式如何将示例感知价值指数推至一百倍。",
           "palette": [
-            "#201020",
-            "#FCBC51",
-            "#ED6398",
-            "#FFF4DD",
-            "#8DDBCF"
+            "#FBF9F5",
+            "#EAE5DC",
+            "#D4AF37",
+            "#E11D48",
+            "#14161C"
           ],
           "bgm": "kinetic_drums",
           "bestForEn": [
@@ -3715,10 +3707,9 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Live fraction calculation",
-            "Four linked faders",
-            "Engraved dial scale",
-            "Amplitude history"
+            "Brushed-brass trunnion and pans",
+            "Sequenced load release",
+            "Ballistic sphere launch"
           ]
         },
         {
@@ -3818,11 +3809,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Watch a slow practice curve carve a valley beneath a straight-line forecast.",
           "taglineZh": "沿练习曲线穿过预期线下方的低谷，直到积累显现。",
           "palette": [
-            "#14262C",
-            "#9FD0AD",
-            "#EFA86C",
-            "#E4D799",
-            "#EDF2DD"
+            "#F2EFE9",
+            "#DDD7CC",
+            "#0284C7",
+            "#EA580C",
+            "#18181B"
           ],
           "bgm": "docu_drone",
           "bestForEn": [
@@ -3838,10 +3829,9 @@ window.EXPLAINER_GALLERY_DATA = {
           "demoTitleEn": "The quiet part of practice",
           "demoTitleZh": "练习中安静的那一段",
           "tech": [
-            "Sampled exponential curve",
-            "Clipped contour hatching",
-            "Crossing solver",
-            "Moving graph cursor"
+            "Bevel-cut transmissive ice",
+            "Interlocking fracture faces",
+            "Radial meltwater wavefront"
           ],
           "duration": 20,
           "supports": [
@@ -3867,11 +3857,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "Domain-warped liquid shader resolving from organic turbulence into coherent wave interference.",
           "taglineZh": "流体片元着色器从有机湍流平滑收敛为双源相干波纹，配大字视觉标题。",
           "palette": [
-            "#050816",
-            "#00F5D4",
-            "#7B2CBF",
-            "#FF007F",
-            "#F8FAFC"
+            "#0F1117",
+            "#1B1F2A",
+            "#38BDF8",
+            "#E2E8F0",
+            "#F59E0B"
           ],
           "bgm": "minimal_zen",
           "bestForEn": [
@@ -3892,10 +3882,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "Domain-Warped FBM",
-            "Wave Interference",
-            "Fresnel Iridescence",
-            "Frosted Keynote UI"
+            "Three.js Physical World",
+            "Instanced silver beads",
+            "Radial standing-wave nodes",
+            "Machined steel and brass"
           ]
         },
         {
@@ -4035,11 +4025,11 @@ window.EXPLAINER_GALLERY_DATA = {
           "taglineEn": "High-contrast yellow and carbon frames with chamfered type, telemetry matrices, and RGB cuts.",
           "taglineZh": "明黄与碳黑斜切构图，融合切角工业字体、矩阵扫描与色差转场。",
           "palette": [
-            "#FCEE0A",
-            "#09090B",
-            "#00F0FF",
-            "#FF003C",
-            "#FFFFFF"
+            "#0F1117",
+            "#1B1F2A",
+            "#F43F5E",
+            "#22D3EE",
+            "#F8FAFC"
           ],
           "bgm": "cyber_grid",
           "bestForEn": [
@@ -4060,10 +4050,10 @@ window.EXPLAINER_GALLERY_DATA = {
             "9:16"
           ],
           "tech": [
-            "45° Chamfer Geometry",
-            "Cyber Yellow Hazard",
-            "Hex Breach Matrix",
-            "RGB Slice Glitch"
+            "Three.js Physical World",
+            "Beveled obsidian sections",
+            "Emissive crimson core",
+            "Polished stone reflection"
           ]
         },
         {
@@ -4339,11 +4329,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Perspective-tilted frosted workspace with animated cursor choreography, Command-K modal, and live metrics.",
       "taglineZh": "三维透视悬浮工作台，融合光标交互动效、快捷命令面板与实时增长图表。",
       "palette": [
-        "#0B0720",
-        "#6366F1",
-        "#38BDF8",
-        "#EC4899",
-        "#F8FAFC"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#2563EB",
+        "#93C5FD",
+        "#14161C"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -4364,10 +4354,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "CSS3 Perspective 3D",
-        "Backdrop Glass UI",
-        "⌘K Z-Elevation",
-        "Live SVG Telemetry"
+        "Refractive optical glass",
+        "Anodized aperture frames",
+        "Z-axis exploded assembly",
+        "Three.js daylight shadows"
       ],
       "styleMd": "# 02 · Linear-Grade 3D Spatial SaaS Tour (`saas-spatial-tour`)\n\n## Visual DNA & Storytelling Premise\n`saas-spatial-tour` transforms B2B SaaS product launches, AI workflow platforms, and developer workspace demos into a flagship $15,000 keynote film.\nBuilt natively inside `stage.domLayer` with genuine CSS3 `perspective: 1300px` 3D transforms, `backdrop-filter: blur(24px)` frosted glass surfaces,\nmulti-stop neon rim gradients, and crisp inline `<svg>` telemetry, every single act fills 80%–88% of the viewport with multi-layered spatial depth.\n\n## Assigned Palette & Lighting Architecture\n- **Cosmic Indigo Void (`#0B0720`)**:\n  Deep obsidian-violet studio backdrop illuminated by three drifting volumetric mesh orbs and a subtle architectural grid.\n- **Electric Indigo (`#6366F1`)**:\n  Primary workspace border accents, active navigation highlights, workflow progress rails, and area-chart midtones.\n- **Spatial Cyan (`#38BDF8`)**:\n  Specular glass rim glow, `⌘K` command focus ring, live cursor aura, and high-frequency velocity sparklines.\n- **Hyper Magenta (`#EC4899`)**:\n  Auto-Ship CTA energy gradients, click shockwave accents, signup badges, and peak MRR growth bars.\n- **Keynote Alabaster (`#F8FAFC`)**:\n  High-contrast display headlines (`56px–64px`), tabular revenue readouts, and crisp glass UI typography.\n\n## Typography, Captions & Audio Direction\n- **Display Headlines**:\n  Bold geometric sans (`weight: 900`, tight `-0.03em` tracking) crowned by a glowing status eyebrow pill inside `stage.safe`.\n- **Caption Treatment**:\n  `\"glass_spatial\"` frosted capsule rendered cleanly on `stage.ctx` above the 3D DOM stage.\n- **Cut Transitions**:\n  `\"flash\"` luminous cyan-violet optical flash at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"cyber_grid\"` synth pulse paired with `\"sub_hit\"`, `\"whoosh\"`, `\"pop\"`, `\"ping\"`, `\"riser\"`, and `\"impact\"`.\n\n## 4-Act Spatial Choreography (20 Seconds)\n1. **Act 0 · 3D Frosted-Glass SaaS Workspace (`0.0s–5.0s`)**\n   - Giant gradient headline crowns a massive `1360×740` (`920×1180` in `9:16`) frosted-glass SaaS window tilted at `rotateX(14deg) rotateY(-16deg)`.\n   - Packed with sidebar navigation, 3 AI workflow cards, colorful status pills, and animated SVG sparklines settled before `t = 1.6s`.\n2. **Act 1 · Cursor Glide, Shockwave & `translateZ(90px)` `⌘K` Modal (`5.0s–10.0s`)**\n   - A sleek glowing `<svg>` cursor glides across the 3D workspace and clicks `\"⚡ Auto-Ship Campaign\"` at `t = 5.8s`, firing a concentric shockwave ring.\n   - An elevated `⌘K` glass command palette springs forward in true 3D space (`translateZ(90px)`) with 4 autonomous launch actions fully open at `t = 7.2s`.\n3. **Act 2 · Revenue Wing Tilt, MRR Rocket & `translateZ(120px)` Signup Toasts (`10.0s–15.0s`)**\n   - Camera zooms and tilts toward the analytics wing (`rotateY(13deg)`) as the MRR counter rockets `$12,400 -> $94,800 (+664%)` above 12 glowing gradient bars.\n   - Three live customer signup toast notifications float in elevated foreground 3D space (`translateZ(120px)`).\n4. **Act 3 · Front-Facing 3D Glass Triptych & Launch CTA (`15.0s–20.0s`)**\n   - Three layered spatial product cards fan out symmetrically around an elevated center hero card above the `\"Start Free · Ship 10x Faster\"` launch CTA pill.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Wide `1360×740` workspace with full left sidebar, 3-column workflow cards, right-floating `translateZ(120px)` signup toasts, and 3-card horizontal triptych.\n- **Portrait (`1080×1920`)**:\n  Native `920×1180` vertical spatial workspace, stacked workflow modules, foreground signup toasts, and tiered 3D triptych framed strictly above `y = 1580`.\n- Keep inactive act containers `display: none` so `readcheck` inspects only active `[data-rc]` leaf headlines without phantom overlap.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** draw an opaque `ctx.fillRect(0, 0, W, H)` on `stage.ctx`—keep the 2D canvas transparent so `stage.domLayer` shines underneath.\n- **NEVER** nest `data-rc` attributes on both parent containers and child nodes.\n- **NEVER** use `Math.random()` or `Date.now()`—all motion, bars, and ambient particles must be 100% deterministic functions of `t`.\n",
       "hasCard": true
@@ -4427,11 +4417,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Aurora mesh-gradient shader behind a frosted spotlight bar, keystroke search, and edge deployment pulse.",
       "taglineZh": "极光流体制图着色器衬底，聚焦毛玻璃搜索栏实时输入与全球节点响应。",
       "palette": [
-        "#120826",
-        "#38BDF8",
-        "#C084FC",
-        "#F43F5E",
-        "#F8FAFC"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#18181B",
+        "#D97706",
+        "#2563EB"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -4452,10 +4442,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "GLSL Aurora Shader",
-        "Spatial Frosted Glass",
-        "Spring Command-K",
-        "Edge Shockwave"
+        "Machined ceramic keycaps",
+        "Helical brass switches",
+        "Five optical paths",
+        "Three.js contact shadows"
       ],
       "styleMd": "# 03 · Spatial Command-K & Aurora Glass (`spatial-command-k`)\n\n## Visual DNA & Medium Identity\nBuilt for **modern developer tools, AI command palettes, cloud edge platforms, and Raycast / Linear-inspired SaaS launches**, `spatial-command-k` fuses a **live GPU WebGL1 GLSL aurora mesh-gradient shader** beneath razor-sharp **2D spatial frosted-glass UI surfaces**.\n\nRather than static dark rectangles, the background breathes continuously with domain-warped silk ribbons of cyan (`#38BDF8`), orchid violet (`#C084FC`), and rose (`#F43F5E`) over deep obsidian plum (`#120826`). Translucent glass panels float above `stage.glContainer` with top-edge specular rim highlights, tactile keyboard keycaps, spring-staggered search results, and a physical shockwave ripple coupled directly into the fragment shader uniforms.\n\n## Color & Material Palette\n- **Obsidian Plum Base (`#120826`)**: Deep nocturnal canvas anchoring the WebGL1 aurora ribbons without crushing shadow detail.\n- **Aurora Cyan (`#38BDF8`)**: Active command cursor, `⌘K` keycap aura, primary shockwave ring, and global edge route arcs.\n- **Orchid Violet (`#C084FC`)**: Secondary silk shader harmonic, glass specular border tint, and keyboard selection glow.\n- **Hyper Rose (`#F43F5E`)**: High-energy deploy trigger highlight and outer shockwave pulse.\n- **Frost White (`#F8FAFC`)**: High-contrast UI typography and crisp vector iconography (`alpha >= 0.92` for primary labels).\n\n## 4-Act Camera & Motion Choreography (20s)\n1. **Act I · Spotlight `⌘K` Cold Open (`0.0s–5.0s`)**\n   - A frosted-glass `⌘K` search bar springs onto center stage (`spring(localT * 1.55)`) over flowing GPU aurora waves.\n   - Live deterministic keystrokes type `\"Deploy global edge cluster...\"` with synced keycap pulse rings and blinking caret.\n2. **Act II · Spatial Result Fan-Out & Keyboard Navigation (`5.0s–10.0s`)**\n   - The command bar docks upward while 4 rich spatial action rows fan out beneath under `springStagger`.\n   - The glowing keyboard highlight bar traverses the list (`0 → 1 → 2 → 3`) before snapping onto `\"⚡ Ship in 80ms\"`.\n3. **Act III · Cursor Click, Aurora Shockwave & Global Edge Map (`10.0s–15.0s`)**\n   - An animated vector pointer glides onto `\"⚡ Ship in 80ms\"` and executes a tactile click (`t = 10.72s`), firing concentric shockwave rings across both the 2D HUD and GPU shader (`u_params.x`).\n   - A frosted-glass `drawWorldMap` panel reveals 6 live `drawRouteArc` trajectories radiating from San Francisco to global PoPs alongside `80 ms` / `310 PoPs` / `1.4M req/s` counters.\n4. **Act IV · Spatial Glass Bento Lockup (`15.0s–20.0s`)**\n   - Three Raycast/Linear-grade glass Bento cards lock into formation beneath the `\"Ship At The Speed Of ⌘K.\"` thesis headline.\n\n## GPU Shader & Frosted-Glass Architecture\n- **Shader Layer (`createShaderBackdrop`)**: Renders into `stage.glContainer` using `fbm()` domain warping + `u_params = [shockRadius, shockAmp, actEnergy, isPortrait]`.\n- **2D Glass Layer (`stage.ctx`)**: Never fills an opaque background over `stage.canvas`; uses translucent linear gradients (`rgba(255,255,255,0.14)` → `rgba(18,8,38,0.68)`) with `1.5px` specular top rims.\n- **Audio & Captions**: `\"cyber_grid\"` BGM, 9 SFX cues (`pop`, `type_tick`, `click`, `sub_hit`, `ping`, `chime`), `\"glass_spatial\"` captions, and `\"flash\"` cuts at `[5.0, 10.0, 15.0]`.\n\n## Dual-Aspect Framing Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**: Wide `980px` command palette in Acts I–II; wide `1608×480` world map + 3-column metric strip in Act III; 3-column glass Bento lockup (`y = 265..785`) in Act IV.\n- **Vertical Shorts (`1080×1920`)**: Full-safe-width (`904px`) command palette; stacked world map + 3-column compact telemetry cards in Act III; 3 vertical glass Bento cards (`y = 335..1355`) in Act IV, strictly above the `glass_spatial` caption (`y = 1665`).\n- All `stage.drawText` calls enforce `maxWidth` and `>= 1.55×` vertical spacing.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** paint an opaque 2D `ctx.fillRect(0, 0, W, H)` on `stage.canvas`—that completely occludes the WebGL aurora shader.\n- **Never** use `Math.random()` or `Date.now()` in typing jitter, route arcs, or particle accents.\n- **Never** invoke V1 `stage.drawCaptions` or `stage.drawChapterRail`.\n\n## Shader Uniforms & Spatial Layout Reference\n- **GLSL Uniform Vector (`u_params`)**:\n  - `u_params.x`: Radial shockwave radius (`0.0 → 1.45` after `t = 10.72s`).\n  - `u_params.y`: Shockwave ring luminescence decay (`(1 - p)^1.6`).\n  - `u_params.z`: Scene aurora energy boost (`1.0` during Act III edge deployment, `0.4` baseline).\n  - `u_params.w`: Aspect mode flag (`1.0` vertical `9:16`, `0.0` landscape `16:9`).\n- **Command-K Typography Metrics**:\n  - Act I Search Bar: `height = 114px`, `radius = 30px`, `⌘K` keycap `94×68px`, query text `33px` (`28px` portrait).\n  - Act II Result Rows: `4` rows of `122px` (`136px` portrait) with `16px` vertical gutter and `42px+` internal baseline separation.\n  - Act III Edge Telemetry: `6` intercontinental `drawRouteArc` trajectories from `[-122.4, 37.7]` + `3` live glass stat counters.\n  - Act IV Bento Cards: `3` equal frosted-glass cards (`450px` tall in `16:9`, `286px` stacked in `9:16`) above `glass_spatial` captions.\n",
       "hasCard": true
@@ -4515,11 +4505,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Daylight architectural Bento layout with macro camera dives into custom silicon and performance tiles.",
       "taglineZh": "昼光银建筑感多宫格排版，支持向芯片核心与性能指标平滑推镜特写。",
       "palette": [
-        "#ECEFF4",
-        "#0F172A",
-        "#2563EB",
-        "#7C3AED",
-        "#F97316"
+        "#FBF9F5",
+        "#E5E0D5",
+        "#18181B",
+        "#D4AF37",
+        "#2563EB"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -4540,10 +4530,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "2.3x Virtual Camera",
-        "Daylight Bento Grid",
-        "Neural Die Vector",
-        "Whip-Pan Choreography"
+        "Milled six-pocket tray",
+        "Ceramic compartment liners",
+        "Sculpted hardware lift",
+        "Three.js orbital camera"
       ],
       "styleMd": "# 05 · Daylight Titanium Keynote Bento (`bento-keynote`)\n\n## Visual DNA & Medium Identity\nInspired by **Apple Park daylight hardware keynotes and Swiss architectural spec boards**, `bento-keynote` rejects dark-mode clichés in favor of a **crisp daylight architectural silver stage (`#ECEFF4`)** populated by six precision satin-white Bento modules.\n\nInstead of static slides, `stage.useCamera()` transforms the 6-tile grid into a physical miniature set: snapping tiles in with analytical springs in Act I, diving `2.3×` into a custom 16-core neural silicon die with animated PCB data pulses in Act II, executing a horizontal whip-pan across the `120 FPS` tachometer and `22×` efficiency battery bar in Act III, and pulling back to the complete flagship spec wall in Act IV.\n\n## Color & Material Palette\n- **Architectural Silver Stage (`#ECEFF4`)**: Bright daylight backdrop (`#F5F7FB → #ECEFF4 → #DFE5F0`) with subtle `1px` drafting hairlines (`rgba(15, 23, 42, 0.045)`).\n- **Anodized Slate Ink (`#0F172A`)**: Razor-sharp keynote typography, neural silicon package substrate, and brutalist caption bar.\n- **Keynote Cobalt (`#2563EB`)**: High-speed PCB bus traces, 120Hz dial sweep, and primary technical badges.\n- **Silicon Violet (`#7C3AED`)**: Neural compute core matrix shimmer, harmonic waveform, and spectrum analyzer mid-band.\n- **Titanium Orange (`#F97316`)**: Peak efficiency battery cells, shutter transition slash, and `-14 LUFS` ceiling marker.\n\n## 4-Act Virtual Camera Choreography (20s)\n1. **Act I · Architectural Bento Snap-In (`0.0s–5.0s`)**\n   - Camera holds wide (`zoom = 1.0`) as all 6 satin Bento cards snap onto the `#ECEFF4` grid via `springStagger` beneath the launch headline.\n2. **Act II · `2.3×` Neural Silicon Macro Dive (`5.0s–10.0s`)**\n   - `stage.useCamera` dives to `zoom = 2.3` directly onto **Tile 0 (Custom Neural Core Die)**, showcasing 24 radiating circuit traces, racing light packets, and the glowing `4×4` NPU core array.\n   - Non-focused tiles (`1..5`) dim cleanly (`cardAlpha = 0.24`, `textAlpha = 0`) so peripheral labels never clip viewport bounds or collide.\n3. **Act III · Horizontal Telemetry Whip-Pan (`10.0s–15.0s`)**\n   - Camera frames **Tile 1 (`120 FPS` Waveform Dial)** at `zoom = 1.82`, then executes a crisp `0.55s` horizontal whip-pan (`Easing.easeInOutQuart`) to **Tile 2 (`22×` Battery Efficiency Bar)** on both `16:9` and `9:16`.\n4. **Act IV · Flagship 6-Tile Spec Wall Reveal (`15.0s–20.0s`)**\n   - Smooth pull-back to `zoom = 1.0` reveals all 6 active modules simultaneously with a diagonal titanium sheen sweep and thesis lockup.\n\n## 6-Tile Bento Specification Matrix\n- **Tile 0 (`Neural Core`)**: `116×116` `#0F172A` die, `4×4` pulsing cores, 24 PCB traces (`48 TOPS`).\n- **Tile 1 (`Frame Pacing`)**: 36-tick radial tachometer + live 120Hz oscilloscope (`120 FPS`).\n- **Tile 2 (`Power Efficiency`)**: 14-segment lithium power bar + bolt icon (`22× FASTER`).\n- **Tile 3 (`Zero API Cost`)**: Local GPU shield emblem + savings trajectory (`$0.00 API`).\n- **Tile 4 (`Dual Aspect`)**: Interlocking `16:9` + `9:16` animated safe-zone wireframes (`16:9 + 9:16`).\n- **Tile 5 (`Studio Mastering`)**: 18-band broadcast loudness spectrum analyzer (`-14 LUFS`).\n\n## Dual-Aspect & Readcheck Safety Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**: `3×2` Bento matrix (`560×342px` tiles, `y = 204..912`) above `\"swiss_brutal\"` captions (`y = 988`).\n- **Vertical Shorts (`1080×1920`)**: `2×3` Bento matrix (`456×404px` tiles, `y = 296..1556`); Tile 1 and Tile 2 sit side-by-side in Row 1 so Act III remains a true horizontal whip-pan.\n- Centered intra-tile copy (`maxWidth = 370px`) stays within `±185px` of `tile.cx`, guaranteeing `100%` in-frame bounds even at `zoom = 2.3` on `1080px`-wide `9:16`.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** leave unfocused peripheral tile text at `alpha >= 0.45` while `zoom > 1.25` (causes edge clipping).\n- **Never** use dark `#070a12` backgrounds—preserve the bright `#ECEFF4` daylight keynote surface.\n- **Never** call V1 `stage.drawCaptions`, `stage.drawChapterRail`, or `Math.random()`.\n\n## Virtual Camera & Grid Coordinate Reference\n- **Landscape Grid (`1920×1080`)**:\n  - `x0 = 96`, `y0 = 204`, `gap = 24`, `3` columns (`560px`) × `2` rows (`342px`), bottom edge `y = 912`.\n- **Vertical Shorts Grid (`1080×1920`)**:\n  - `x0 = 72`, `y0 = 296`, `gap = 22`, `2` columns (`456px`) × `3` rows (`402px`), bottom edge `y = 1546`.\n  - Tile 1 (`col 0, row 1`) and Tile 2 (`col 1, row 1`) sit horizontally adjacent on both aspect ratios.\n- **Camera Focus Equations (`stage.useCamera`)**:\n  - Act II Macro Dive (`zoom = 2.3`): `camX = tile0.cx - W * 0.5`, `camY = tile0.cy - H * 0.5 + yOffset`.\n  - Act III Whip-Pan (`zoom = 1.82..1.86`): `camX = lerp(tile1.cx, tile2.cx, panP) - W * 0.5` over `0.65s`.\n  - Peripheral De-Emphasis: Unfocused tiles retain `cardAlpha = 0.18..0.24` while setting `textAlpha = 0.0` during transition sweeps.\n- **Audio & Cut Spec**:\n  - `\"editorial_pulse\"` BGM, 10 SFX cues (`pop`, `shutter`, `ping`, `whoosh`, `impact`, `chime`), `\"swiss_brutal\"` captions, and `\"shutter\"` cuts (`#F97316` / `#0F172A`) at `[5.0, 10.0, 15.0]`.\n",
       "hasCard": true
@@ -4559,11 +4549,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Before-and-after workflow contrast, 3D product card flip, maker quotes, and launch-day milestone lockup.",
       "taglineZh": "从繁琐旧流程对比切入三维产品翻转亮相、真实口碑墙与首发勋章定格。",
       "palette": [
-        "#FFF7F4",
-        "#FF6154",
-        "#111827",
-        "#F59E0B",
-        "#10B981"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#EA580C",
+        "#D4AF37",
+        "#18181B"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -4584,10 +4574,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "DOM 3D Card Flip",
-        "Spring Upvote Pulse",
-        "Maker Review Wall",
-        "Canvas Confetti"
+        "Hinged split-flap digits",
+        "Brushed terracotta and brass",
+        "Ballistic upvote tokens",
+        "Three.js trophy lift"
       ],
       "styleMd": "# 07 · Product Hunt #1 Launch Teaser (`product-hunt-teaser`)\n\n## Visual DNA & Storytelling Premise\n`product-hunt-teaser` is engineered specifically for launch day conversion on Product Hunt, X, and SaaS landing pages.\nSet on a bright, tactile warm cream studio surface (`#FFF7F4`) contrasted against signature Product Hunt Coral (`#FF6154`) and sharp Obsidian (`#111827`) chrome,\nthe film executes a classic high-retention hook-shatter-proof-trophy arc at 82%–90% hero viewport fill.\n\n## Assigned Palette & Contrast System\n- **Warm Launch Cream (`#FFF7F4`)**:\n  Bright daytime editorial backdrop enriched with coral-amber radial washes and subtle warm dot-grid texture.\n- **Product Hunt Coral (`#FF6154`)**:\n  Flagship studio accents, giant pulsing `▲ 1,940` upvote hero block, shutter wipe bars, and `#1` medallion.\n- **Obsidian Chrome (`#111827`)**:\n  Crisp brutalist drop shadows, 1-Prompt Video Studio UI shell, trophy card surface, and headline ink.\n- **Laurel Gold (`#F59E0B`)**:\n  Five-star `★★★★★` maker ratings, metallic SVG laurel wreath branches, and celebratory confetti ribbons.\n- **MIT Emerald (`#10B981`)**:\n  `\"100% Free MIT · 60fps\"` verification pills, `$0.00 API Cost` counters, and live render health badges.\n\n## Typography, Captions & Audio Direction\n- **Display Typography**:\n  Ultra-bold Obsidian sans (`weight: 900`, `-0.03em` tracking) paired with crisp monospace invoice & CLI badges.\n- **Caption Treatment**:\n  `\"swiss_brutal\"` (`bg: \"#111827\"`, `accent: \"#FF6154\"`, `color: \"#FFFFFF\"`) anchored cleanly inside `stage.safe`.\n- **Cut Transitions**:\n  `\"shutter\"` angled Coral & Obsidian wipe at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"editorial_pulse\"` BGM with `\"pop\"`, `\"stamp\"`, `\"shutter\"`, `\"whoosh\"`, `\"ping\"`, `\"impact\"`, and `\"chime\"`.\n\n## 4-Act Launch Teaser Choreography (20 Seconds)\n1. **Act 0 · Painful \"Before\" Tool-Tax Pileup (`0.0s–5.0s`)**\n   - Six tilted red-bordered SaaS invoice & error cards (`After Effects $54/mo`, `Agency $5,000`, `AI Credits $180/mo`, `40 Hours Wasted`, `Stock Audio $89/mo`, `Render OOM`) pile up rapidly.\n   - Slammed before `t = 1.0s` by a giant crimson `STOP PAYING THE TOOL TAX` stamp banner so `t = 1.6s` freezes as a dramatic poster.\n2. **Act 1 · Outward Shatter & 3D Studio Card Flip (`5.0s–10.0s`)**\n   - Invoice cards blast outward along radial vectors as a sleek Coral & Obsidian flagship card flips 180° in 3D (`perspective: 1400px`).\n   - Reveals the live 1-Prompt Video Studio UI with `\"100% Free MIT · 60fps\"` badges settled before `t = 6.2s` (`t = 7.2s` hero frame).\n3. **Act 2 · 2×2 Maker Review Wall & Pulsing `▲ 1,940` Upvote Box (`10.0s–15.0s`)**\n   - Dense 2×2 grid of `★★★★★` Maker Review Cards with colorful circular avatars pairs with a giant Coral Upvote Box pulsing on every spring beat.\n4. **Act 3 · `#1 PRODUCT OF THE DAY` Golden Laurel Trophy (`15.0s–20.0s`)**\n   - Metallic gold SVG laurel wreath crowns the `#1 PRODUCT OF THE DAY` Obsidian emblem and `npx explainer-video` launch URL amidst deterministic confetti.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Wide 3×2 invoice pileup, `1380×670` studio split-pane UI, side-by-side 2×2 review grid + `400px` Coral Upvote tower, and `1340px` trophy card.\n- **Portrait (`1080×1920`)**:\n  2×3 vertical invoice stack, `910×1150` stacked studio monitor, 2×2 compact maker wall above a wide `880px` Coral Upvote banner, all above `y = 1600`.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** fill `stage.ctx` with an opaque background—render only transparent shockwaves, confetti, and captions above `stage.domLayer`.\n- **NEVER** nest `data-rc` attributes on parent containers; keep inactive acts `display: none`.\n- **NEVER** use `Math.random()` or `Date.now()`—all shatter trajectories and confetti physics use `createRng(seed)`.\n",
       "hasCard": true
@@ -4647,11 +4637,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "3D-angled social post thread paired with team chat excerpts and optical highlight zoom.",
       "taglineZh": "微倾三维视角呈现热门推文串、团队对话记录与关键细节放大批注。",
       "palette": [
-        "#090D16",
-        "#1D9BF0",
+        "#FBF9F5",
+        "#EAE5DC",
+        "#0284C7",
         "#F43F5E",
-        "#FACC15",
-        "#10B981"
+        "#14161C"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -4672,10 +4662,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "DOM Dark-Glass X UI",
-        "4-Bubble DM Receipts",
-        "1.35x Receipt Zoom",
-        "Canvas Marker FX"
+        "Folded paper geometry",
+        "Branching flight formation",
+        "Gallery daylight and soft shadows"
       ],
       "styleMd": "# 09 · Viral X Thread & Chat Receipts (`social-thread-viral`)\n\n## Visual DNA & Storytelling Premise\n`social-thread-viral` turns founder build-in-public stories, agency cost teardowns, and organic growth proofs into a hyper-realistic 60fps social documentary film.\nBuilt at 82%–88% hero viewport fill inside `stage.domLayer` and crowned by hand-drawn Canvas marker annotations on `stage.ctx`,\nthe camera moves seamlessly from a 3D-tilted 4.8M-view X post into leaked team chat receipts, a `1.35×` optical invoice zoom, and a 3-card viral growth formula.\n\n## Assigned Palette & Surface Language\n- **Obsidian Feed Void (`#090D16`)**:\n  Deep midnight social canvas layered with verified blue, crimson, and emerald volumetric radial glows plus rising spark particles.\n- **Verified X Blue (`#1D9BF0`)**:\n  Scalloped verified SVG checkmarks, vertical thread connector rails, founder DM bubbles, and `4.8M Views` counters.\n- **Crimson Receipt Ink (`#F43F5E`)**:\n  Hand-drawn Canvas highlighter circles, `$45,000` agency strike-throughs, `38.4K Likes` counters, and trending badges.\n- **Highlighter Gold (`#FACC15`)**:\n  Double-pass hand-drawn Canvas proof arrows, `19.2K Bookmarks` velocity readouts, and formula synthesis accents.\n- **Audit Emerald (`#10B981`)**:\n  `$0 Agency Bill · 200 Lines of JS` smoking-gun callouts, verified ledger seals, and open-source conversion cards.\n\n## Typography, Captions & Audio Direction\n- **Display Typography**:\n  High-impact geometric sans (`weight: 900`, `-0.03em` tracking) paired with authentic social UI chrome and tabular monospace metrics.\n- **Caption Treatment**:\n  `\"kinetic_pop\"` word-by-word active pop highlight banner rendered on `stage.ctx` for maximum vertical & landscape retention.\n- **Cut Transitions**:\n  `\"flash\"` crisp cyan-white optical flash at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"kinetic_drums\"` BGM paired with `\"pop\"`, `\"riser\"`, `\"shutter\"`, `\"ping\"`, `\"whoosh\"`, `\"highlighter\"`, and `\"impact\"`.\n\n## 4-Act Social Proof Choreography (20 Seconds)\n1. **Act 0 · 3D-Tilted Hero X Post (`0.0s–5.0s`)**\n   - Massive dark-glass X post (`@IndieFounder` + scalloped blue SVG checkmark + gradient avatar) fills 84% of the frame at `rotateX(9deg) rotateY(-10deg)`.\n   - Embeds a live Agency-vs-JS comparison graphic inside the tweet above surging `4.8M Views · 38.4K Likes · 19.2K Bookmarks` metrics.\n2. **Act 1 · Thread Reply #2 & 4-Bubble Leaked Chat (`5.0s–10.0s`)**\n   - Smooth 3D scroll links Reply #2 into a dark Slack/iMessage window with 4 crisp message bubbles and pill reactions (`🔥 42`, `🤯 19`, `🚀 64`) fully visible at `t = 7.2s`.\n3. **Act 2 · `1.35×` Optical Receipt Zoom & Highlighter Proof (`10.0s–15.0s`)**\n   - Camera zooms `1.35×` onto the smoking-gun audit card while `drawSketchCircle` and `drawMarkerStroke` draw a crimson/yellow circle + arrow around `$0 Agency Bill · 200 Lines of JS`.\n4. **Act 3 · Viral Growth Anatomy Breakdown (`15.0s–20.0s`)**\n   - Three spatial pillars (`Hook + Proof + Open Source`) synthesize into the `= 4.8M Reach` hero formula bar.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  `1400×710` hero X post, `1380px` 4-bubble chat window, `980×460` receipt card (`1323×621` at `1.35×` zoom), and 3-column anatomy row.\n- **Portrait (`1080×1920`)**:\n  `920×1185` native mobile X card, tall 4-bubble DM feed, `660×720` receipt card (`891×972` at `1.35×` zoom), and stacked 3-card anatomy deck above `y = 1595`.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** paint an opaque background on `stage.ctx`—keep `stage.ctx` transparent so `stage.domLayer` renders crisply underneath.\n- **NEVER** nest `data-rc` attributes on parent containers; set `display: none` on inactive act wrappers.\n- **NEVER** use `Math.random()` or `Date.now()`—all rising reaction sparks and waveforms are 100% deterministic.\n",
       "hasCard": true
@@ -4823,11 +4812,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Bold opening misconception card that tears open into side-by-side retention data and key takeaways.",
       "taglineZh": "从常见认知误区切入，斜向揭开真实对照数据曲线与三条核心结论。",
       "palette": [
+        "#F2EFE9",
+        "#DDD7CC",
         "#DC2626",
-        "#10B981",
-        "#09090B",
-        "#FACC15",
-        "#FFFFFF"
+        "#D4AF37",
+        "#18181B"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -4848,10 +4837,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "CSS3 3D Cards",
-        "Canvas Rip FX",
-        "Retention Curves",
-        "Kinetic Captions"
+        "Brushed-brass pendulum",
+        "Hollow plaster fracture geometry",
+        "Twelve ballistic fragments"
       ],
       "styleMd": "# 13 · Viral Myth-vs-Truth Rip Reveal (`hook-myth-buster`)\n\n## Visual DNA & Creator Use Case\nEngineered for **high-retention YouTube Shorts, TikToks, Instagram Reels, and contrarian X video hooks** where the first `0.8s` decides whether viewers swipe or stay.\nInstead of sparse text floating in empty space, this style commands `85%–90%` of the viewport from frame one with full-bleed editorial poster energy:\na hazard-striped crimson myth poster slammed with a giant `✕ MYTH` rubber stamp, a crackling diagonal lightning rip that tears the screen open into an emerald telemetry lab, three spring-fanned golden playbook cards, and a bookmark-baity retention vault board.\n\n## Color Palette & Material System\n| Role | Hex | Visual Usage |\n| :--- | :--- | :--- |\n| **Myth Crimson** | `#DC2626` | Full-bleed Act 0 poster backdrop, rubber stamp ink, and slop cliff curve |\n| **Verified Emerald** | `#10B981` | Act 1 truth lab glow, 78% retention curve, and verified telemetry badges |\n| **Hazard Obsidian** | `#09090B` | Deep contrast card chassis, caution stripes, and vault background |\n| **Playbook Gold** | `#FACC15` | Hazard tape, headline word highlights, Act 2 playbook headers, and vault trim |\n| **Poster White** | `#FFFFFF` | High-contrast tilted myth card surface and crisp display headlines |\n\n## Typography, Audio & Transition Spec\n- **Display Headlines**: `Inter` / `SF Pro Display` `900` ultra-black uppercase (`58px–84px`) with tight `-2px` tracking and crisp hard shadows.\n- **Data & Telemetry**: `ui-monospace` / `SF Mono` `700–800` for retention percentages, timestamps, and formula tokens.\n- **Caption Preset**: `\"kinetic_pop\"` word-by-word active yellow highlight synced along the bottom safe zone.\n- **Cut Mode**: `\"shutter\"` (`#DC2626` + `#FACC15`, `0.20s` window) driving punchy rhythmic whip cuts between acts.\n- **Soundtrack & SFX**: `\"kinetic_drums\"` paired with deterministic impact, rip, whoosh, and chime cues.\n\n## 4-Act Retention Choreography (20 Seconds)\n1. **Act 0 · Crimson Myth Slam (`0.0s–5.0s`)**\n   - Full-bleed crimson & scrolling hazard-tape poster with `\"93% OF CREATORS BELIEVE THIS LIE\"`.\n   - Giant 3D-tilted white guru card (`\"More Uploads = More Views\"`) gets slammed at `t = 0.7s` by a heavy `✕ MYTH` stamp with Canvas shockwave sparks and micro-shake.\n2. **Act 1 · Diagonal Lightning Rip -> Emerald Data Lab (`5.0s–10.0s`)**\n   - Jagged crimson poster halves rip diagonally apart along a live Canvas lightning bolt, unveiling the `✓ VERIFIED TRUTH` emerald telemetry lab.\n   - Side-by-side (or stacked `9:16`) retention curves pit `Daily Slop: 11% Retention 💀` against `High-Craft Hook: 78% Retention 🚀`.\n3. **Act 2 · Golden Playbook Fan-Out (`10.0s–15.0s`)**\n   - Three bold obsidian-and-gold cards spring-fan into 3D perspective: `01 · Pattern Interrupt @ 0.8s`, `02 · Visual Reset Every 4s`, and `03 · Payoff Climax`.\n4. **Act 3 · Bookmark Vault Payoff (`15.0s–20.0s`)**\n   - Full-viewport emerald-and-gold `\"SAVE THIS RETENTION FORMULA\"` vault lockup with equation banner, 4-point checklist, and pulsing bookmark CTA.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`16:9`, `1920×1080`)**: Wide tilted hero myth card in Act 0, 2-column retention lab in Act 1, 3-column fanned playbook cards in Act 2, and 2×2 checklist vault in Act 3; all content clears `y <= 930` above captions.\n- **Vertical Shorts (`9:16`, `1080×1920`)**: Tall poster stack in Act 0, 2-row stacked lab cards in Act 1, 3 stacked horizontal playbook cards in Act 2, and tall bookmark vault clearing `y <= 1590`.\n- Only leaf headlines/titles carry `data-rc` attributes, and inactive act containers enforce `display: none` so headless readcheck passes with zero overlaps.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** leave sparse dark margins around small floating icons; every act must fill `75%–90%` of the frame.\n- **Never** fill an opaque rect on `stage.ctx` over `stage.domLayer`; render backdrops inside `domLayer` and reserve `stage.ctx` for rip bolts, sparks, captions, and shutter cuts.\n- **Never** use `Math.random()` or `Date.now()`; drive all sparks, lightning jitter, and spring motion deterministically from `t` and `createRng(seed)`.\n\n## Production Adaptation Checklist\n1. Swap the Act 0 lie headline and tilted white card claim to target your niche's #1 misconception.\n2. Replace Act 1's `11%` vs `78%` SVG curve coordinates and metric pills with real benchmark numbers.\n3. Customize the three Act 2 golden cards with concrete timestamps or actionable rules.\n4. Update Act 3's equation banner so viewers screenshot or bookmark the final frame.\n5. Run `node core/render/readcheck.mjs hook-myth-buster --aspect both` to verify zero text collisions and `minPixelStd > 18`.\n",
       "hasCard": true
@@ -4911,11 +4899,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Central orchestrator fanning tasks across six live sandbox panes with self-healing QA feedback.",
       "taglineZh": "中枢节点向六个实时沙盒窗口并发分发任务，呈现自动质检与闭环合流。",
       "palette": [
-        "#070B19",
+        "#0F1117",
+        "#1B1F2A",
+        "#F59E0B",
         "#38BDF8",
-        "#A855F7",
-        "#10B981",
-        "#F59E0B"
+        "#F8FAFC"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -4936,10 +4924,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "6-Agent Glass HUD",
-        "Bezier Data Orbs",
-        "QA Self-Heal Loop",
-        "Hexagonal Core"
+        "180 instanced polyhedra",
+        "Geodesic face centroids",
+        "Emissive conductor and physical rim light"
       ],
       "styleMd": "# 15 · Multi-Agent Swarm Command Center (`agent-swarm-orch`)\n\n## Visual DNA & Aesthetic Direction\nBuilt for **multi-agent AI frameworks, autonomous coding orchestrators, parallel DevOps pipelines, and agentic SaaS launches**.\nInstead of sparse node-and-line diagrams floating in empty dark space, this style fills `88%` of the viewport like a futuristic **AI Mission Control Deck**.\nA luminous hexagonal **Gemini / Claude Orchestrator** core decomposes a high-level prompt into six live glassmorphic mini-application sandboxes, streams glowing cyan and magenta data orbs along cubic Bezier conduits, executes a dramatic `0.4s` QA self-healing loop, and fuses all six verified outputs into a master `1080p` deliverable.\n\n## Color Palette & Material System\n| Role | Hex | Visual Usage |\n| :--- | :--- | :--- |\n| **Mission Obsidian** | `#070B19` | Deep orbital command deck backdrop with glowing radar grid and nebula bloom |\n| **Coordinator Cyan** | `#38BDF8` | Hexagonal core rings, Bezier conduits, Script & Neural TTS sandboxes |\n| **Synaptic Violet** | `#A855F7` | Three.js 3D Coder & GLSL Shader GPU windows, counter-rotating HUD rings |\n| **Verified Emerald** | `#10B981` | Readcheck QA pass states, 6/6 verified matrix wave, and Master MP4 showcase |\n| **Diagnostic Amber** | `#F59E0B` | `-14 LUFS Synth` meters and Act 2 `Text Overlap Caught @ 4.2s` alert pulse |\n\n## Typography, Audio & Transition Spec\n- **Mission Headlines**: `Inter` / `SF Pro Display` `900` uppercase (`50px–66px`) with `-1.8px` tight tracking.\n- **Sandbox Code & Telemetry**: `ui-monospace` / `SF Mono` `600–800` for TypeScript snippets, GLSL uniforms, LUFS meters, and git patch diffs.\n- **Caption Preset**: `\"glass_spatial\"` frosted spatial pill anchored cleanly inside the lower safe zone.\n- **Cut Mode**: `\"flash\"` (`#BAE6FD`, `0.18s` window) punctuating structural state transitions across the 4 acts.\n- **Soundtrack & SFX**: `\"cyber_grid\"` paired with deterministic `sub_hit`, `whoosh`, `shutter`, `ping`, `glitch`, `chime`, and `impact` cues.\n\n## 4-Act Mission Control Choreography (20 Seconds)\n1. **Act 0 · Hexagonal Core & 6-Subtask Decomposition (`0.0s–5.0s`)**\n   - The prompt `\"Build Full SaaS Launch Video\"` enters the pulsing **GEMINI / CLAUDE ORCHESTRATOR** hexagonal HUD ring, fanning glowing Bezier conduits out to all 6 live subtask nodes (`01` through `06`).\n2. **Act 1 · 6 Live Sandbox Mini-Windows (`5.0s–10.0s`)**\n   - Six frosted-glass mini-application windows fill the mission wall (`01 · Script & Hook`, `02 · Three.js 3D Coder`, `03 · GLSL Shader GPU`, `04 · Neural TTS`, `05 · -14 LUFS Synth`, `06 · Readcheck QA`), each rendering live code, shader plasma, animated audio bars, or progress gauges while data orbs fly along Canvas conduits.\n3. **Act 2 · QA Overlap Catch & Self-Healing Wave (`10.0s–15.0s`)**\n   - `06 · Readcheck QA` flashes amber (`Text Overlap Caught @ 4.2s`) and fires a diagnostic pulse back to `02 · Three.js 3D Coder`.\n   - At `t = 12.1s`, an AST hot-patch separates the colliding boxes and triggers an emerald wave turning all 6 nodes `100% VERIFIED ✓`.\n4. **Act 3 · 6-Stream Master MP4 Fusion (`15.0s–20.0s`)**\n   - All six emerald-verified agent streams converge into a 3D glass `1080p MASTER MP4 · SHIPPED IN 18s` showcase card with multi-track timeline lanes and live master waveform.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`16:9`, `1920×1080`)**: 3-left + Hex Core + 3-right topology in Act 0, `3×2` mini-window wall in Act 1, side-by-side QA/Coder inspector + 6-pill matrix in Act 2, and 6-badge left column feeding the right Master MP4 card in Act 3 (`y <= 930`).\n- **Vertical Shorts (`9:16`, `1080×1920`)**: Top Hex Core + `2×3` subtask grid in Act 0, `2×3` mini-window wall in Act 1, stacked QA/Coder inspector + `2×3` matrix in Act 2, and `2×3` verified chips feeding the hero Master MP4 card in Act 3 (`y <= 1590`).\n- Inactive acts enforce `display: none` and `data-rc` is applied strictly to non-overlapping leaf titles.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** leave wide empty background voids around tiny circular nodes; maintain `85%–90%` mission-control viewport fill.\n- **Never** draw opaque full-screen rects on `stage.ctx` that hide `stage.domLayer`; render backdrops on `#aso-bg` inside `domLayer` and draw flying Bezier orbs + captions on `stage.ctx`.\n- **Never** use `Math.random()` or `Date.now()`; drive all equalizer bars, orb phases, and gauges deterministically from `t`.\n\n## Production Adaptation Checklist\n1. Update the top telemetry prompt string and 6 `AGENTS` definitions to match your orchestrator's real worker tools.\n2. Customize each mini-window's code snippet, shader preview, or metric readout in Act 1.\n3. Replace Act 2's `Text Overlap Caught @ 4.2s` alert and diff lines with your real self-healing validator (unit test, schema check, or linter).\n4. Update Act 3's `1080p MASTER MP4 · SHIPPED IN 18s` title and track lanes for your final build artifact.\n5. Run `node core/render/readcheck.mjs agent-swarm-orch --aspect both` to verify zero collisions and `minPixelStd > 18`.\n\n## Rendering Layer Architecture\n- **Layer 1 (`#aso-bg` Backplate Canvas)**: Mission-control tech grid, radial cyan/violet nebula bloom, twinkling starfield, and structural Bezier conduits.\n- **Layer 2 (`stage.domLayer` Glass HUD)**: Frosted `backdrop-filter: blur(18px)` sandbox mini-windows, hexagonal SVG core, live code/audio meters, and 3D Master MP4 card.\n- **Layer 3 (`stage.ctx` Top Overlay)**: Central nexus conduit orbs, cinema atmosphere, `\"glass_spatial\"` captions, and `\"flash\"` scene cuts.\n",
       "hasCard": true
@@ -4955,11 +4942,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Clean dark-mode editor showing a live algorithmic refactor alongside a collapsing latency flamegraph.",
       "taglineZh": "深色编辑器逐行呈现算法精简过程，右侧同步联动延迟骤降曲线。",
       "palette": [
-        "#0D1117",
-        "#F85149",
-        "#3FB950",
-        "#58A6FF",
-        "#D2A8FF"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#DC2626",
+        "#059669",
+        "#18181B"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -4980,10 +4967,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Live Git Diff",
-        "Syntax Highlight",
-        "CPU Flamegraph",
-        "220x Telemetry"
+        "Machined brass rail bench",
+        "Eight ejecting iron sorts",
+        "Four-to-one timed traversal"
       ],
       "styleMd": "# 32 · Cinema IDE Refactor & Flamegraph (`cinema-code-diff`)\n\n## Visual DNA & Aesthetic Direction\nBuilt for **developer tools, AI coding assistants, systems engineering blogs, compiler teams, and high-performance backend case studies**.\nInstead of unreadable tiny screenshots of VS Code, this style elevates code refactoring into a kinetic cinema experience inspired by GitHub Dark Dimmed and Tokyo Night Pro.\nEvery frame pairs crisp syntax-highlighted code with tactile profiler telemetry: pulsing crimson hotspot overlays, physical `-` / `+` git-diff row collapses, live CPU flamegraph compression, memory drop meters, and an animated 148-test CI verification matrix.\n\n## Color Palette & Material System\n| Role | Hex | Visual Usage |\n| :--- | :--- | :--- |\n| **GitHub Dark Canvas** | `#0D1117` | Primary pro editor slate paired with `#161B22` window panes and `#30363D` hairlines |\n| **Hotspot Crimson** | `#F85149` | `O(n²)` bottleneck heat pulse, `-` deleted diff rows, and `840ms` slow flamegraph plateau |\n| **Benchmark Emerald** | `#3FB950` | `+` vectorized `Map` diff rows, `3.8ms` optimized trace, and `148/148` CI pass matrix |\n| **Identifier Sky Blue** | `#58A6FF` | TypeScript types, method calls, diff laser scanline, and heap allocation bars |\n| **Keyword Orchid** | `#D2A8FF` | Language keywords (`export`, `function`, `const`, `return`) and speedup callout accents |\n\n## Typography, Audio & Transition Spec\n- **Code & Diff Panes**: `ui-monospace` / `\"SF Mono\"` / `Menlo` `600–700` weight with generous `46px` line pitch and gutter line numbers.\n- **Metrics & Headlines**: `Inter` `800–900` weight for dramatic `840ms -> 3.8ms` (`220x SPEEDUP`) counters.\n- **Caption Preset**: `\"terminal_cli\"` timestamped CLI prompt bar along the bottom safe margin.\n- **Cut Mode**: `\"shutter\"` (`#58A6FF` / `#0D1117`) slicing crisply between editor, diff, flamegraph, and CI suite acts.\n- **Soundtrack & SFX**: `\"editorial_pulse\"` BGM synced with `sub_hit`, `type_tick`, `shutter`, `whoosh`, `pop`, `impact`, and `chime`.\n\n## 4-Act Short-Film Choreography (20 Seconds)\n1. **Act 0 · Nested `O(n²)` Hotspot Spotlight (`0.0s–5.0s`)**\n   - Hero macOS IDE window (`reconcileOrders.ts — Profiler Attached`) reveals a nested loop scanning `orders × fills`.\n   - Crimson profiler heat-bands pulse behind lines 14–18 alongside a live `840ms P99 LATENCY` spiking telemetry strip.\n2. **Act 1 · Live Git-Diff Sweep (`5.0s–10.0s`)**\n   - Unified git-diff animation: crimson `-` nested-loop rows compress and dim while emerald `+` vectorized `HashMap` (`new Map(...)` + `O(1)` lookup) rows slide smoothly into place behind a sweeping `#58A6FF` diff laser.\n3. **Act 2 · Side-by-Side CPU Flamegraph & Memory Drop (`10.0s–15.0s`)**\n   - Split telemetry view: CPU flamegraph stack collapses `nestedScan() 98.4%` into a razor-thin `hashLookup() 0.45%` sliver.\n   - Kinetic latency counter plummets `840.0ms -> 3.8ms` (`220x SPEEDUP`) while heap memory drops `412 MB -> 18 MB`.\n4. **Act 3 · CI Benchmark Suite Lockup (`15.0s–20.0s`)**\n   - Full-frame verification card lights up a `148`-dot test matrix in sweeping emerald waves beneath a bold **`✓ 148/148 BENCHMARKS PASSED`** badge.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`16:9`, `1920×1080`)**: Wide cinema editor pane (`1560px` wide) in Acts 0–1; side-by-side Flamegraph + Speedup cards in Act 2.\n- **Vertical Shorts (`9:16`, `1080×1920`)**: Stacked mobile-first layout — concise code tokens with `maxWidth` protection on top, live profiler/latency card stacked cleanly underneath, keeping `>= 90px` clearance above the `\"terminal_cli\"` bar (`y < 1580`).\n- Syntax-highlighted multi-token lines register a single bounding anchor per row (`decorative: true` on trailing spans) while enforcing strict right-margin bounds.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** cram 40 lines of microscopic `11px` code; keep code at `21px–25px` cinema legibility with maximum 7–8 focused lines.\n- **Never** call legacy `stage.drawCaptions` or `stage.drawChapterRail`.\n- **Never** use `Math.random()` or `Date.now()`; all latency jitter, flamegraph widths, and CI dot waves must be 100% deterministic functions of `t`.\n\n## Production Adaptation Checklist\n1. Extract only the 4–7 most decisive lines of the real before/after PR diff so every token stays legible on phone screens.\n2. Tokenize each code line into `[text, hexColor]` pairs (`#D2A8FF` keywords, `#58A6FF` calls/types, `#3FB950` comments, `#E6EDF3` identifiers).\n3. Plug your real P99 latency drop, throughput multiplier (`e.g. 220x`), and memory delta into Act 2's dual flamegraph + counter cards.\n4. Set Act 3's test matrix count to match your actual CI benchmark suite total (`e.g. 148/148`).\n5. Run `node core/render/readcheck.mjs cinema-code-diff --aspect both` to verify zero gutter or caption collisions.\n\n",
       "hasCard": true
@@ -5087,11 +5073,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Translucent terminal over an aurora desktop running a one-line build alongside a live preview window.",
       "taglineZh": "极光桌面上的半透明现代终端，演示一行命令并行构建与实时预览联动。",
       "palette": [
-        "#0B1021",
-        "#22D3EE",
-        "#A855F7",
-        "#4ADE80",
-        "#FACC15"
+        "#F2EFE9",
+        "#D4D4D8",
+        "#18181B",
+        "#EA580C",
+        "#059669"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -5112,10 +5098,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "CSS3 Backdrop Blur",
-        "3D DOM Perspective",
-        "Live SVG Sparklines",
-        "Split-Screen Player"
+        "Anodized instrument enclosure",
+        "Key travel and live repo payload",
+        "Recessed CanvasTexture OLED"
       ],
       "styleMd": "# 19 · Neon Glass CLI & DevTool Launch (`cli-terminal-launch`)\n\n## Aesthetic & Creator Use Case\nBuilt for **open-source maintainers, CLI creators, Rust/TypeScript build tools, and AI coding agents** launching on X, GitHub, and Product Hunt. Plain black terminal screen recordings look flat, low-contrast, and forgettable in fast-scrolling social feeds.\n\nInstead, this style mounts a genuine **Warp / Ghostty frosted-glass terminal (`backdrop-filter: blur(28px)`)** inside `stage.domLayer` over a vivid **macOS Sonoma-inspired indigo/cyan/fuchsia aurora mesh wallpaper**, accented with neon cyan (`#22D3EE`), ultraviolet (`#A855F7`), emerald (`#4ADE80`), and electric yellow (`#FACC15`).\n\n## Color Palette & Lighting Architecture\n- **Midnight Indigo Base (`#0B1021`)**: Deep translucent glass substrate (`78%–86%` alpha) that preserves crisp monospace readability while letting aurora blooms glow softly behind the pane.\n- **Electric Cyan (`#22D3EE`)**: Primary Warp block border, active CLI package token, and GPU shader sparkline stroke.\n- **Ultraviolet Purple (`#A855F7`)**: CLI flag highlights (`--style`), worker thread sparklines, and split-window rim glow.\n- **Neon Emerald (`#4ADE80`)**: `[██████████] 100%` completion bars, `EXIT 0` badges, and `✓ Saved out/launch-1080p.mp4` confirmation banners.\n- **Solar Gold (`#FACC15`)**: Prompt `$` sigil, millisecond latency readouts (`140ms`, `90ms`, `55ms`), and GitHub Star badges.\n\n## 4-Act Visual Choreography (20s Reference)\n1. **Act I · Aurora Glass Terminal & Block Banner (`0.0s–5.0s`)**\n   - A full-scale translucent terminal window (`84%` viewport fill) tilts into place with subtle 3D CSS `perspective(1400px)` spring motion over an animated macOS aurora desktop and status bar.\n   - Features a multi-stop gradient block banner (`███ EXPLAINER CLI v3.0`), rapid syntax-highlighted command typing (`$ npx explainer-video@latest render --style 3d-launch`), and 3 pre-flight architecture cards.\n2. **Act II · Blazing Multi-Thread Pipeline & Sparklines (`5.0s–10.0s`)**\n   - Parallel emerald and cyan block progress bars surge to `100%` across `Three.js WebGL 140ms`, `Neural Voiceover 90ms`, and `-14 LUFS Master 55ms`.\n   - Three live telemetry cards render deterministic inline `<svg>` CPU/GPU/jitter sparklines updating smoothly every frame.\n3. **Act III · Split-Workspace & Preview Player Reveal (`10.0s–15.0s`)**\n   - The terminal shifts into split-workspace layout while a sleek **macOS Preview Player** window pops open with spring physics, displaying a live-animated 3D silicon AI chip & rocket launch render plus `✓ Saved out/launch-1080p.mp4 (4.2 MB)`.\n4. **Act IV · Hero `npm i -g` Install Card (`15.0s–20.0s`)**\n   - Consolidates into a bold developer CTA window spotlighting `$ npm i -g explainer-video`, `★ 32.8k GitHub Stars`, `MIT Open Source`, and `16:9 + 9:16 Native` badges.\n\n## Dual-Aspect Layout Strategy (`16:9` & `9:16`)\n- **`16:9` Landscape (`1920×1080`)**:\n  - Top macOS menu bar + centered hero headline (`64px`), full-width `1752px` glass window in Acts I/II/IV, and horizontal side-by-side split (`45%` terminal left, `52%` Preview Player right) in Act III.\n- **`9:16` Portrait (`1080×1920`)**:\n  - Stacked single-column telemetry cards, generous `27px–34px` monospace command typography, and vertical top/bottom split workspace (`39%` terminal top, `58%` Preview Player bottom) in Act III.\n\n## Deterministic Engineering & Readcheck Rules\n- **Pure `t`-Driven State**: Every typed character index, progress percentage, 3D tilt angle, scrubber width, and SVG polyline vertex is a pure function of `t` and `noise2D`—zero `Math.random()` or `Date.now()`.\n- **Canvas + DOM Layering**: Keep `stage.ctx` transparent above `stage.domLayer` so `stage.drawText`, `drawStyledCaptions(..., \"terminal_cli\")`, and `drawCutTransition(..., \"flash\")` composite cleanly over CSS `backdrop-filter` glass.\n- **Leaf-Only `data-rc` Tags**: Never attach `data-rc` to both a container and its child; place `data-rc` only on non-overlapping leaf titles/commands safely above the bottom caption bar (`H - 134` in `16:9`, `H - 305` in `9:16`).\n\n## Customization Hooks for Creators\n- Swap `CMD_FULL` with your own CLI command (`npx create-...`, `cargo install ...`, `uvx ...`).\n- Update the 3 pipeline progress rows in Act II with your tool's real benchmark latencies.\n- Replace the inline SVG preview scene in Act III with your product's diagram, output chart, or architecture badge.\n\n## Sound Design & Event Cue Map (`EVENTS`)\n| Timestamp | SFX Stem | Visual Trigger |\n| :---: | :--- | :--- |\n| `0.20s` | `whoosh` | Aurora desktop & frosted glass Warp window 3D entrance |\n| `0.65s` | `type_tick` | Rapid `npx explainer-video@latest` syntax-colored typing |\n| `1.35s` | `ping` | Pre-flight engine inspector tiles lock into place |\n| `5.00s` | `shutter` | Flash transition into 16-worker parallel compile bars |\n| `6.40s` | `chime` | `[██████████] 100%` emerald completion lock |\n| `10.00s` | `whoosh` | Split-workspace horizontal/vertical window glide |\n| `10.70s` | `pop` | macOS Preview Player 3D Rocket & Chip viewport pop-in |\n| `15.00s` | `sub_hit` | Final hero `npm i -g explainer-video` install lockup |\n| `15.90s` | `chime` | `✓ READY TO RUN` & GitHub Star badge highlight |\n\n## Performance & Capture Notes\n- Headless Chromium captures CSS `backdrop-filter: blur(28px)` and inline `<svg>` gradients at 1:1 logical resolution (`1920×1080` or `1080×1920`) with zero antialiasing blur.\n- Keep aurora drift transforms on GPU-composited `translate(...) scale(...)` properties for locked 60fps interactive playback in the live showcase gallery.\n",
       "hasCard": true
@@ -5131,11 +5116,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Log-scale intelligence-versus-cost scatter plot tracking frontier shifts and throughput bars.",
       "taglineZh": "在对数坐标系下动态呈现多模型能力与推理成本的帕累托前沿演进。",
       "palette": [
-        "#070B14",
-        "#38BDF8",
-        "#F43F5E",
-        "#10B981",
-        "#FACC15"
+        "#DCEAF7",
+        "#1E4E8C",
+        "#FFFFFF",
+        "#D4AF37",
+        "#0F172A"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -5156,10 +5141,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Pareto Curve Spline",
-        "Shockwave Scatter",
-        "Grouped Speed Race",
-        "Executive Matrix"
+        "Fluted limestone shafts",
+        "Procedural veined marble",
+        "Brushed-gold solar crown",
+        "Shadow-casting plaza colonnade"
       ],
       "styleMd": "# 20 · Frontier AI Pareto Scatter & Speed Race (`ai-benchmark-arena`)\n\n## Aesthetic & Creator Use Case\nEvery major AI lab release—OpenAI, Anthropic, Google DeepMind, DeepSeek, Qwen, or inference clouds—Lives and dies by one chart: **Intelligence (Elo / SWE-Bench / GPQA) vs. Cost per Million Tokens**, paired with **live token generation speed**.\n\n`ai-benchmark-arena` turns dry evaluation tables into an **85%-fill keynote arena film** modeled after Artificial Analysis, LMSYS Chatbot Arena, and Silicon Valley launch keynotes. Deep obsidian navy (`#070B14`) frames luminous sky cyan (`#38BDF8`), emerald (`#10B981`), legacy crimson (`#F43F5E`), and frontier gold (`#FACC15`).\n\n## Color Semantics & Quadrant Design\n- **Midnight Arena Substrate (`#070B14`)**: High-contrast analytical canvas layered with radial studio blooms and subtle coordinate grids.\n- **Pareto Gold-Emerald Zone (`#10B981` + `#FACC15`)**: Shaded upper-right quadrant representing maximum reasoning Elo at ultra-low `$ / 1M` inference cost.\n- **Sky Cyan (`#38BDF8`)**: Incumbent SOTA frontier spline, SWE-Bench telemetry accents, and streaming speed chevrons.\n- **Legacy Rose (`#F43F5E`)**: High-cost legacy model cluster (`$15–$30 / 1M`) in the lower-left quadrant.\n\n## 4-Act Visual Choreography (20s Reference)\n1. **Act I · Illuminated 2D Quadrant Pareto Arena (`0.0s–5.0s`)**\n   - Full-bleed analytical glass card (`85%` viewport fill) mapping `Y-Axis: Reasoning & Coding Elo (1150 → 1450)` against inverted log `X-Axis: Cost $/1M Tokens ($30 → $0.10)`.\n   - Top-right quadrant glows emerald (`★ PARETO GOLD ZONE`) while 7 incumbent model orbs glide in with luminous comet trails along the dashed legacy Pareto curve.\n2. **Act II · Frontier Orb Launch & Bending Pareto Curve (`5.0s–10.0s`)**\n   - A blazing golden-cyan orb (`NEW FRONTIER v4`) rockets diagonally into the upper-right corner (`1440 Elo · $0.25/1M`), emitting concentric shockwave rings and bending the Pareto curve sharply upward (`+68 Elo · 12× Cheaper`).\n3. **Act III · Grouped Multi-Benchmark Speed & Accuracy Race (`10.0s–15.0s`)**\n   - Three stacked horizontal race modules compare `SWE-Bench Verified (79.4%)`, `GPQA Diamond (84.1%)`, and `Output Speed (380 tok/s)` with live streaming token pulses.\n4. **Act IV · Executive #1 Comparison Matrix (`15.0s–20.0s`)**\n   - Three crown KPI cards (`Intelligence #1`, `Speed #1`, `Cost -92%`) lock above a 4-model executive comparison matrix highlighting `NEW FRONTIER v4` across every column.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **`16:9` Landscape (`1920×1080`)**: Wide `1752×760` arena dashboard; horizontal 3-column crown KPI row above a 5-column executive comparison table in Act IV.\n- **`9:16` Portrait (`1080×1920`)**: Tall `964×1318` vertical arena card; expanded vertical Elo separation between scatter orbs, tall 3-module benchmark bars, and compact mobile-friendly matrix columns (`Model | Elo | SWE | Cost`).\n\n## Sound Design & Event Cue Map (`EVENTS`)\n| Timestamp | SFX Stem | Visual Trigger |\n| :---: | :--- | :--- |\n| `0.25s` | `sub_hit` | Quadrant arena grid & emerald Pareto Gold Zone ignition |\n| `0.90s` | `whoosh` | 7 incumbent model orbs sweep onto scatter plot |\n| `5.00s` | `shutter` | Diagonal shutter cut into Frontier v4 launch |\n| `5.85s` | `impact` | `NEW FRONTIER v4` orb locks into top-right + shockwave rings |\n| `6.35s` | `chime` | Pareto curve bends upward (`+68 Elo · 12× Cheaper`) |\n| `10.00s` | `shutter` | Cut to 3-benchmark horizontal accuracy & `380 tok/s` race |\n| `11.10s` | `riser` | `380 tok/s` streaming token bar surges past rivals |\n| `15.00s` | `sub_hit` | Cut to Executive Comparison Matrix & Crown KPIs |\n\n## Anti-Template & Readcheck Guardrails\n- Always invert the Cost X-Axis (`$30.00` on left → `$0.10` on right) so moving **up and right** visually means **Smarter AND Cheaper**, matching standard AI Pareto charts.\n- Keep scatter orb `(u, v)` coordinates separated by at least `0.10` horizontally or `0.16` vertically so model labels never collide on either `16:9` or `9:16`.\n- Dim background incumbent labels in Act II (`alpha < 0.42`) when overlaying the large `+68 Elo · 12× Cheaper` callout badge so foreground metrics command 100% visual hierarchy.\n\n## Customization Guide for AI Model Creators\n1. **Update Incumbent Orbs (`INCUMBENTS`)**: Normalize your target model cohort into `u` (`0.0` = `$30/1M`, `1.0` = `$0.10/1M`) and `v` (`0.0` = `1150 Elo`, `1.0` = `1450 Elo`).\n2. **Tune Frontier Breakout (`targetU`, `targetV`)**: Set your newly launched model's Elo and $/1M coordinates inside `[0.75..0.95]` to anchor it cleanly inside the emerald `PARETO GOLD ZONE`.\n3. **Swap Race Modules (`GROUPS`)**: Replace `SWE-Bench Verified`, `GPQA Diamond`, and `Output Speed` with domain-specific evals (`LiveCodeBench`, `AIME 2026`, `MMMU`, `TTFT ms`, or `Context Recall`).\n4. **Update Matrix Rows**: Keep the launched model in Row `0` so the golden-emerald highlight bar crowns your release automatically.\n\n## Performance & Capture Verification\n- Pure 2D Canvas vector rendering runs at locked 60fps with zero external font or texture network dependencies.\n- Verified via `node core/render/readcheck.mjs ai-benchmark-arena --aspect both` (`minPixelStd > 28`, zero text collisions on `16:9` and `9:16`).\n",
       "hasCard": true
@@ -5263,11 +5248,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Film-perforated documentary timeline tracing a valuation ascent, market fracture, and post-mortem.",
       "taglineZh": "带胶片齿孔与暖色漏光的纪实时间轴，复盘企业估值登顶与转折始末。",
       "palette": [
-        "#14100E",
-        "#F59E0B",
-        "#EF4444",
-        "#E7E5E4",
-        "#78716C"
+        "#F5EDE0",
+        "#DFC9A6",
+        "#D4AF37",
+        "#C2410C",
+        "#1C1917"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -5288,10 +5273,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "35mm Film Sprockets",
-        "Rotary Era Dial",
-        "Toppling Debt Physics",
-        "Tungsten Light Leak"
+        "Cantilevered ivory courses",
+        "Brushed brass facade fins",
+        "Interlocking fracture geometry",
+        "Low desert sun and long shadows"
       ],
       "styleMd": "# 28 · Archival Corporate Rise & Collapse (`coldfusion-empire`)\n\n## Visual DNA & Documentary Mood\nInspired by prestige financial investigative cinema (ColdFusion, *Enron: The Smartest Guys in the\nRoom*, and archival 35mm business histories), `coldfusion-empire` bathes corporate rise-and-fall\nstories in warm tungsten bronze, silver-parchment typography, scrolling 35mm film sprockets, and\norganic amber light leaks—before shattering the euphoria with a jagged crimson leverage collapse.\n\n## Assigned Palette & Film Materiality\n- **Espresso Bronze (`#14100E`)**:\n  Deep archival darkroom base graded with warm radial tungsten spotlights and subtle film grain.\n- **Euphoria Amber Gold (`#F59E0B`)**:\n  Rotary timeline vernier bezel, monumental `$340B` market-cap mountain, and gilded era accents.\n- **Collapse Crimson (`#EF4444`)**:\n  Summit fracture lightning, `-94% WIPEOUT` freefall cliff, toppling debt blocks, and `INSOLVENT` stamp.\n- **Silver Parchment (`#E7E5E4`)**:\n  High-contrast editorial serif headlines, locked timeline years, and forensic exhibit readouts.\n- **Archival Sepia Stone (`#78716C`)**:\n  Microfiche crop marks, degree ticks, dossier borders, and muted historical metadata.\n\n## Typography & Audio Direction\n- **Documentary Display**: `Georgia, \"Times New Roman\", serif` (`weight: 700–900`) for timeless cinema titles.\n- **Forensic Dossier**: `ui-monospace, \"SF Mono\", Menlo, monospace` (`weight: 700–800`) for exhibit tags.\n- **Cinema Grading**: `drawCinemaAtmosphere` with `sprockets: true`, `lightLeak: 0.55`, and `letterbox`.\n- **Caption Preset**: `\"cinema_yellow\"` classic 35mm documentary subtitle positioned above letterbox bars.\n- **Cut Transition**: `\"flash\"` tungsten/crimson flash exposure cut at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"docu_drone\"` BGM paired with `\"click\"`, `\"shutter\"`, `\"riser\"`, `\"impact\"`, `\"sub_hit\"`, and `\"stamp\"`.\n\n## 4-Act Short Film Choreography (20 Seconds)\n1. **Act 0 · Spinning Golden Archival Timeline Wheel (`0.0s–5.0s`)**\n   - A precision brass vernier timeline wheel rotates through `1996 -> 2000 -> 2008` with mechanical\n     spring detents over a warm tungsten vignette and `CASE FILE NO. 08-941` header.\n2. **Act 1 · Monumental `$340B` Golden Euphoria Mountain (`5.0s–10.0s`)**\n   - Camera slowly pushes in as a gilded architectural market-cap mountain climbs from `$14B` to\n     `$340B`, crowned by a glowing `PEAK MANIA · AAA RATED` summit beacon.\n3. **Act 2 · Crimson Fracture & Toppling Debt Blocks (`10.0s–15.0s`)**\n   - Crimson flash cut splits the golden summit; valuation plunges into a `-94% WIPEOUT` abyss while\n     five stacked `32× OFF-BOOK DEBT` blocks physically tilt, fracture, and topple downward.\n4. **Act 3 · Forensic Documentary Lesson Card (`15.0s–20.0s`)**\n   - Framed archival autopsy dossier locks up three key exhibits (`$340B VAPORIZED`, `32:1 LEVERAGE`,\n     `74 DAYS TO ZERO`) sealed with a slammed crimson `INSOLVENT` stamp.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  `sprockets: true` (`54px` side strips) + `letterbox: 0.055`; all typography stays inside `safe` and\n  above `y = 935` (`cinema_yellow` captions anchored at `y = H - 104`).\n- **Portrait (`1080×1920`)**:\n  `sprockets: true` (`44px` side strips); Act 2 stacks fractured cliff above toppling leverage blocks;\n  Act 3 stacks forensic rows cleanly above `y = 1600`.\n- Keep stacked text separated by `>= 1.55×` font size and pass explicit `maxWidth` to `stage.drawText`.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** use cold SaaS `#070a12` backgrounds—preserve warm `#14100E` tungsten cinema grading.\n- **NEVER** call `stage.drawCaptions` or `stage.drawChapterRail`.\n- **NEVER** use `Math.random()` or `Date.now()`—drive grain and block physics deterministically.\n",
       "hasCard": true
@@ -5395,11 +5380,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Three-panel simultaneous telemetry feed—radar, comms audio, and pressure gauges—counting down to zero.",
       "taglineZh": "雷达轨迹、通讯声谱与核心指标三画面毫秒级同步推进，复盘关键时刻。",
       "palette": [
-        "#07090E",
-        "#EF4444",
-        "#FACC15",
-        "#38BDF8",
-        "#10B981"
+        "#0F1117",
+        "#1B1F2A",
+        "#D4AF37",
+        "#F43F5E",
+        "#F8FAFC"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -5420,10 +5405,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "DOM Split-Screen",
-        "Millisecond Clock",
-        "3D Glass Monitors",
-        "Forensic Timeline"
+        "Open-bezel mechanical chronometers",
+        "Meshed brass gear trains",
+        "Converging steel switch rails",
+        "Synchronized zero-hour detents"
       ],
       "styleMd": "# 26 · Multi-Cam Crisis Countdown Split-Screen (`split-timeline-heist`)\n\n## Visual DNA & Crisis-Reconstruction Atmosphere\nInspired by prestige Netflix and HBO disaster/financial-heist documentaries, this style turns\ncomplex multi-threaded failures into edge-of-your-seat visual suspense. Built on `stage.domLayer`\nwith frosted CSS3 glassmorphism, subtle 3D monitor perspective, inline SVG telemetry vectors,\nand a relentless crimson digital millisecond clock (`T-MINUS 00:03:42.18 -> 00:00:00.00`), it keeps\nthree simultaneous evidence feeds locked in frame across every second of the crisis.\n\n## Assigned Palette & Surveillance Semantics\n- **Command Void (`#07090E`)**:\n  Deep control-room obsidian canvas layered with radial emergency glow and tactical crosshair grid.\n- **Crisis Crimson (`#EF4444`)**:\n  Digital millisecond T-minus clock, Act 2 high-alert panel border strobes, and tripped breaker banners.\n- **Anomaly Amber (`#FACC15`)**:\n  Act 1 off-course transponder drift cone, audio clipping warnings, and `<40%` reserve alerts.\n- **Telemetry Cyan (`#38BDF8`)**:\n  Surveillance timecodes, radar range rings, harmonic spectrogram mids, and forensic timeline rail.\n- **Nominal Emerald (`#10B981`)**:\n  Act 0 baseline corridor lock, clear voice channel hum, and healthy `94.6%` liquidity/core pressure.\n\n## DOM Layer Architecture, Captions & Transitions\n- **Deterministic `stage.domLayer`**:\n  Full `1920×1080` (`16:9`) or `1080×1920` (`9:16`) CSS Grid multi-cam layout updated purely from `t`\n  with `backdrop-filter: blur(22px)`, 3D `perspective(1400px)` cards, and inline `<svg>` instruments.\n- **2D Canvas Overlay (`stage.ctx`)**:\n  Renders CRT scanline atmosphere, `\"vhs_osd\"` chromatic-aberration subtitles, and `\"glitch\"` cuts.\n- **Audio Bed & Foley**:\n  `\"kinetic_drums\"` pulse with `\"click\"`, `\"ping\"`, `\"riser\"`, `\"shutter\"`, and `\"impact\"` cues.\n\n## 4-Act Short Film Choreography (20 Seconds)\n1. **Act 0 · Three-Cam Nominal Sync (`0.0s–5.0s`, `03:42.18 -> 02:15.00`)**\n   - `CAM 01 · FLIGHT/VESSEL TRANSPONDER`, `CAM 02 · CONTROL ROOM AUDIO WAVE`, and\n     `CAM 03 · LIQUIDITY / CORE PRESSURE` snap open simultaneously in calm emerald green.\n2. **Act 1 · Multi-Feed Anomaly Strike (`5.0s–10.0s`, `02:15.00 -> 00:45.00`)**\n   - At `02:15.00`, Panel 1 blinks with an amber `+19.4°` vector deviation; Panel 2's audio spectrogram\n     spikes with an urgent `\"PRESSURE FAILING\"` transcript; Panel 3 plunges below `40%` reserve.\n3. **Act 2 · Crimson Circuit-Breaker Cascade (`10.0s–15.0s`, `00:45.00 -> 00:00.00`)**\n   - High-alert crimson borders strobe across all three split monitors as circuit-breakers trip sequentially:\n     `NODE A OFFLINE`, `NODE B OFFLINE`, and `$48B OUTFLOW/HR`.\n4. **Act 3 · Zero-Hour Forensic Timeline Freeze (`15.0s–20.0s`, `00:00.00`)**\n   - Clock locks at `00:00.00` as a full-width 4-node forensic reconstruction bar maps the exact\n     4-minute chain of failure from green baseline to systemic halt.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Top T-minus countdown bar + bold `60px` headline above a wide 3-column surveillance monitor array\n  filling 92% of the horizontal safe frame; 4 horizontal milestone cards in Act 3.\n- **Portrait (`1080×1920`)**:\n  Vertical command stack with T-minus clock + `56px` headline on top and 3 full-width stacked\n  surveillance monitors (`y = 330..1575`) cleanly above the `\"vhs_osd\"` caption zone.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** paint an opaque `ctx.fillRect` over `stage.ctx` that hides `stage.domLayer` underneath.\n- **NEVER** nest `data-rc` attributes on both parent containers and child nodes (causes self-overlap).\n- **NEVER** use CSS keyframe timers or `Math.random()`; compute every bar height and clock digit from `t`.\n",
       "hasCard": true
@@ -5439,11 +5424,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Four-pane market terminal combining intraday candlesticks, Level-2 depth walls, and alpha metrics.",
       "taglineZh": "四象限金融终端布局，同屏联动 K 线形态、买卖盘深度墙与风险指标。",
       "palette": [
-        "#05080D",
-        "#F59E0B",
+        "#0F1117",
+        "#1B1F2A",
         "#10B981",
-        "#EF4444",
-        "#38BDF8"
+        "#F43F5E",
+        "#F8FAFC"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -5464,10 +5449,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "4-Pane Terminal UI",
-        "L2 Depth Ladder",
-        "Convex Gamma Curve",
-        "Live Ticker Chrome"
+        "Terraced bid and ask monoliths",
+        "Faceted depth strata",
+        "Illuminated price-discovery fissure",
+        "Matched-order keystones"
       ],
       "styleMd": "# 26 · Multi-Pane Institutional Trading Desk (`bloomberg-quant`)\n\n## Visual DNA & Institutional Aesthetic\nModeled after high-frequency Manhattan prop desks and institutional multi-monitor terminals,\n`bloomberg-quant` replaces generic fintech UI cards with high-density amber-on-obsidian command chrome.\nEvery frame pulses with deterministic market microstructure: a live scrolling top ticker tape,\n`F1–F4` function-key window headers, OHLC candlestick breakouts, stepped Level-2 liquidity walls,\nconvex dealer gamma exposure curves, and risk-adjusted institutional tear-sheet attribution.\n\n## Assigned Palette & Terminal Materiality\n- **Terminal Obsidian (`#05080D`)**:\n  Deep low-glare trading floor backdrop accented with crisp `1px` slate hairlines and CRT scanlines.\n- **Institutional Amber (`#F59E0B`)**:\n  Signature `<GO>` command headers, active pane tags, convex squeeze curves, and flashing alert banners.\n- **Bid / Alpha Emerald (`#10B981`)**:\n  Aggressive buy-side liquidity depth mountains, positive OHLC breakout candles, and net alpha curves.\n- **Ask / Drawdown Crimson (`#EF4444`)**:\n  Overhead ask walls being absorbed, short-gamma dealer stress zones, and controlled drawdown metrics.\n- **Quant Signal Cyan (`#38BDF8`)**:\n  Moving-average overlays, zero-gamma flip crosshairs, and factor attribution accents.\n\n## Typography & Audio Direction\n- **Primary Terminal Font**:\n  `ui-monospace, \"SF Mono\", Menlo, Monaco, monospace` (`weight: 700–900`) for tabular price alignment.\n- **Display Metrics**:\n  `Inter, \"SF Pro Display\", sans-serif` (`weight: 900`, `-3px` tracking) for hero Sharpe readouts.\n- **Caption Preset**: `\"terminal_cli\"` styled in obsidian-and-amber with live timestamp and block cursor.\n- **Cut Transition**: `\"shutter\"` angled amber-and-obsidian blade wipe at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"cyber_grid\"` BGM paired with `\"type_tick\"`, `\"ping\"`, `\"shutter\"`, `\"riser\"`, `\"impact\"`, and `\"chime\"`.\n\n## 4-Act Short Film Choreography (20 Seconds)\n1. **Act 0 · 4-Quadrant Live Terminal Boot (`0.0s–5.0s`)**\n   - Top institutional ticker tape scrolls continuously while four workspace panes (`NVDA`, `US10Y`,\n     `DXY`, `VIX`) boot in staggered sequence.\n   - Pane `F1 NVDA` drives a deterministic OHLC candlestick and volume breakout past `$142.80` as\n     the virtual camera pushes subtly toward the active tape.\n2. **Act 1 · Level-2 Bid/Ask Liquidity Depth Wall (`5.0s–10.0s`)**\n   - Macro dive into `NASDAQ TOTALVIEW L2`: stepped emerald cumulative bid mountain builds on the left\n     while aggressive buy sweeps chew through crimson ask walls on the right.\n   - Five-level tabular Bid/Ask ladder animates volume absorption bars with `+74% BUY IMBALANCE`.\n3. **Act 2 · Options Gamma Squeeze Surge (`10.0s–15.0s`)**\n   - Flashing amber hazard banner triggers (`GAMMA SQUEEZE TRIGGERED`) as spot price crosses the `$140`\n     Zero-Gamma Flip line.\n   - Convex gamma curve surges nearly vertically across strike pillars (`$135P–$155C`) with camera\n     micro-shake as short-gamma dealers force-buy `+29.4M` shares.\n4. **Act 3 · Sharpe `3.14` & Alpha Attribution Tear-Sheet (`15.0s–20.0s`)**\n   - Locks up an institutional strategy scorecard featuring a monumental `3.14` Sharpe Ratio, equity\n     curve ribbon, and a 4-pod Alpha Attribution Matrix (`+2,840 bps` combined net alpha).\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Wide 2×2 terminal grid in Act 0; split depth mountain + wide L2 ladder in Act 1; side-by-side convex\n  chart + dealer telemetry column in Act 2; paired Sharpe monument + attribution matrix in Act 3.\n- **Portrait (`1080×1920`)**:\n  Compact 2×2 vertical terminal panes in Act 0; stacked depth profile above tabular L2 ladder in Act 1;\n  stacked alert banner + gamma chart + 3-up metric strip in Act 2; stacked Sharpe hero above attribution\n  bars in Act 3 above `y = 1610`.\n- Keep stacked text separated by `>= 1.55×` font size and pass explicit `maxWidth` to `stage.drawText`.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** build a single generic SaaS card on `#070a12`—preserve multi-pane `<GO>` terminal chrome.\n- **NEVER** call `stage.drawCaptions` or `stage.drawChapterRail`.\n- **NEVER** use `Math.random()` or `Date.now()`—use `createRng(seed)` and `noise2D` exclusively.\n",
       "hasCard": true
@@ -5571,11 +5556,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Deep emerald canvas mapping Bezier capital streams into a self-reinforcing compounding wheel.",
       "taglineZh": "深翠画布上以流光管道拆解收入分流，直观演示复利再投资循环。",
       "palette": [
-        "#051B14",
-        "#FBBF24",
-        "#34D399",
-        "#065F46",
-        "#F8FAFC"
+        "#DCEAF7",
+        "#1E4E8C",
+        "#FFFFFF",
+        "#D4AF37",
+        "#0F172A"
       ],
       "bgm": "bento_warm",
       "bestForEn": [
@@ -5596,10 +5581,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Bezier Sankey Pipes",
-        "Accelerating Flywheel",
-        "Particle Recirculation",
-        "Crossover Curve"
+        "Stratosphere-noon physical world",
+        "Stratified alpine relief",
+        "12× rolling snow accretion",
+        "PCF soft daylight shadows"
       ],
       "styleMd": "# 29 · Emerald & Gold Cashflow Flywheel (`wealth-compounding`)\n\n## Visual DNA & Private-Wealth Craft\nInspired by Swiss private-banking guilloché engraving and modern wealth-engineering essays,\n`wealth-compounding` visualizes capital allocation as physical fluid mechanics and horological\nmomentum. Lush deep emerald velvet (`#051B14`) frames luminous liquid-gold (`#FBBF24`) Sankey\ncashflow conduits, a turbine-like compounding flywheel recirculating dividend droplets, an\nexponential crossover chart, and a gilded four-pillar asset vault.\n\n## Assigned Palette & Surface Materiality\n- **Deep Emerald Velvet (`#051B14`)**:\n  Primary private-vault backdrop layered with subtle golden dot-grid texture and warm radial aura.\n- **Liquid Gold (`#FBBF24`)**:\n  Primary income conduits, recirculating dividend droplets, crossover starburst, and column capitals.\n- **Yield Emerald (`#34D399`)**:\n  Invested capital Sankey pipe, accelerating flywheel blades, passive yield curve, and vault pillars.\n- **Vault Forest (`#065F46`)**:\n  Card fills, frosted glass rims, structural column bodies, and subtle grid hairlines.\n- **Crisp Ivory (`#F8FAFC`)**:\n  High-legibility editorial headlines, net-worth readouts, and living-expense baselines.\n\n## Typography & Audio Direction\n- **Wealth Display**: `Georgia, \"Times New Roman\", serif` (`weight: 700–900`) for enduring authority.\n- **Capital Telemetry**: `Inter, \"SF Pro Display\", sans-serif` & `ui-monospace` (`weight: 700–800`).\n- **Caption Preset**: `\"glass_spatial\"` tinted with deep emerald frosted glass and a liquid-gold rim.\n- **Cut Transition**: `\"flash\"` warm golden flash cut across `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"bento_warm\"` BGM paired with `\"whoosh\"`, `\"pop\"`, `\"ping\"`, `\"riser\"`, `\"impact\"`, and `\"chime\"`.\n\n## 4-Act Short Film Choreography (20 Seconds)\n1. **Act 0 · Liquid-Gold Bezier Sankey Cashflow Split (`0.0s–5.0s`)**\n   - A luminous `$10,000/mo` golden inflow conduit splits across variable-width Bezier Sankey pipes\n     into `35% INVESTED CAPITAL` (bright emerald/gold stream) vs `65% CONSUMPTION LEAK` (fading drain).\n2. **Act 1 · Accelerating Emerald & Gold Compounding Flywheel (`5.0s–10.0s`)**\n   - Horological 16-blade flywheel spins faster across `Year 1 -> Year 10 -> Year 25` (`$4.82M`) while\n     golden yield droplets arc through an overhead feedback loop back into principal.\n3. **Act 2 · Financial Escape Velocity Crossover (`10.0s–15.0s`)**\n   - Exponential Passive Monthly Yield curve climbs past the flat `$6,200/mo` Living Expense line,\n     igniting a golden starburst at the exact intersection (`FINANCIAL ESCAPE VELOCITY`).\n4. **Act 3 · 4-Pillar Sovereign Allocation Vault (`15.0s–20.0s`)**\n   - Four gold-capped emerald architectural columns (`45% Index Core`, `25% Real Assets`,\n     `20% T-Bills`, `10% Growth`) rise in spring-staggered formation beneath the closing thesis.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Left-to-right Bezier Sankey conduits in Act 0; flywheel left + milestone readout right in Act 1;\n  wide crossover chart in Act 2; 4-column vault above `y = 930` in Act 3.\n- **Portrait (`1080×1920`)**:\n  Top-to-bottom vertical Bezier Sankey split in Act 0; centered flywheel above milestone cards in\n  Act 1; tall crossover chart in Act 2; 4-column vault cleanly spaced above `y = 1600` in Act 3.\n- Keep stacked text separated by `>= 1.55×` font size and pass explicit `maxWidth` to `stage.drawText`.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** fall back to `#070a12` tech blue—strictly preserve `#051B14` emerald velvet & `#FBBF24` gold.\n- **NEVER** call `stage.drawCaptions` or `stage.drawChapterRail`.\n- **NEVER** use `Math.random()` or `Date.now()`—all fluid droplets must be pure functions of `t`.\n",
       "hasCard": true
@@ -5615,11 +5600,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Sunlit orthographic 3D urban blocks with autonomous fleet routing and dispatch pins.",
       "taglineZh": "晴空等距三维街区模型，呈现仓储枢纽与车队路网的实时调度。",
       "palette": [
-        "#DDF0FF",
-        "#1E293B",
-        "#F97316",
-        "#10B981",
-        "#2563EB"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#D97706",
+        "#2563EB",
+        "#18181B"
       ],
       "bgm": "bento_warm",
       "bestForEn": [
@@ -5640,10 +5625,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Orthographic 3D",
-        "Tilt-Shift Maquette",
-        "Autonomous Fleet Pathing",
-        "3D-Tracked Pins"
+        "Sunlit-concrete physical world",
+        "Balsa and plaster scale model",
+        "Arc-length twin brass railways",
+        "Articulated miniature trains"
       ],
       "styleMd": "# 12 · Three.js Miniature Smart Supply-Chain City (`isometric-city-3d`)\n\n## Visual DNA & Aesthetic Direction\nCrafted for **supply-chain SaaS, autonomous delivery platforms, urban mobility startups, and retail fulfillment explainers**. In deliberate contrast to dark cyber dashboards, this style evokes a **sunlit architectural museum diorama (tilt-shift maquette)** rendered through a true Three.js `OrthographicCamera`:\n- Bright daylight sky gradient (`#DDF0FF` to `#F8FAFC`) on `stage.wrapper.style.background` with crisp soft-shadow directional sunlight.\n- Beveled architectural limestone plinth supporting dark slate avenues (`#1E293B`) with white dashed lane markings.\n- Modular 3D city blocks: sawtooth-roofed **Automated Fulfillment Hub** (`#F97316`), sapphire **Curtain-Wall Office Towers** (`#2563EB`), **Emerald Park Plazas** (`#10B981`) with 16 procedural conifer/canopy trees, and neighborhood micro-depots.\n- **6 autonomous 3D delivery vans** (orange express + emerald eco pods) navigating closed-loop grid avenues with smooth corner heading interpolation.\n\n## Color Palette & Material Tokens\n| Role | Hex | Usage |\n| :--- | :--- | :--- |\n| Sunlit Sky Wash | `#DDF0FF` | Bright tilt-shift daylight backdrop (`#DDF0FF -> #F8FAFC`) |\n| Slate Asphalt & Ink | `#1E293B` | Road avenues, Swiss-brutal typography, HUD frames |\n| Express Hub Orange | `#F97316` | Factory sawtooth roof, priority EV pods, shutter cuts |\n| Park & Eco Emerald | `#10B981` | Park lawns, 3D foliage cones/spheres, eco delivery vans |\n| Curtain-Wall Cobalt | `#2563EB` | Smart-city glass towers, solar panels, LiDAR pucks |\n\n## 4-Act Short-Film Choreography (20 Seconds)\n1. **Act 0 · Architectural Maquette Pop-Up (`0.0s–5.0s`)**\n   - Plinth, avenues, factory hub, glass towers, and 16 park trees pop upward block-by-block via `springStagger` bounce.\n   - Crisp `#1E293B` editorial headline introduces the smart urban grid against the sunlit sky.\n2. **Act 1 · Automated Fulfillment Hub Zoom (`5.0s–10.0s`)**\n   - Shutter cut transitions into a tight orthographic zoom (`orthoSpan: 5.7`) panned onto the orange-roofed factory hub.\n   - Autonomous pods dispatch directly out of loading dock bays onto the main avenue loop.\n3. **Act 2 · Live Projected Fleet Telemetry (`10.0s–15.0s`)**\n   - Camera widens to track the moving vehicles across intersections.\n   - `three.project()` vector leader lines lock 2D dispatch pins (`14 Min Avg Delivery`, `99.4% Route Fill`, `POD-01 · ACTIVE`) onto live 3D vans.\n4. **Act 3 · Sunlit Masterplan Rotation (`15.0s–20.0s`)**\n   - Full diorama pulls back (`orthoSpan: 8.6`) and rotates smoothly in warm sunlight beneath Swiss-brutal KPI badges.\n\n## Dual-Aspect Rules (`16:9` Landscape & `9:16` Shorts)\n- **Landscape (`1920x1080`)**:\n  - Set base `orthoSpan` to `8.4` (`5.7` in Act 1 macro) and offset `lookAt.y` slightly upward (`+0.55`) so the diorama sits cleanly between top Swiss headers and bottom `\"swiss_brutal\"` captions.\n- **Portrait (`1080x1920`)**:\n  - Widen `orthoSpan` by `+1.35` (`9.75` wide / `6.9` macro) so all four corners of the isometric island remain unclipped inside `1080px` width.\n  - Stack fleet KPI callout badges into distinct horizontal rows (`safe.top + 86`, `H * 0.67`, `H * 0.73`) well above `y = 1600`.\n\n## Audio & Sound Design Cues\n- **BGM**: `\"bento_warm\"` — upbeat, tactile architectural percussion matching playful miniature motion.\n- **SFX Synchronization**:\n  - `0.35s`, `0.95s`, `1.55s` `\"pop\"` synced to staggered 3D building spring-ups.\n  - `5.00s`, `10.00s`, `15.00s` `\"shutter\"` synced to crisp Swiss-brutalist wipe cuts.\n  - `6.40s` & `11.20s` `\"click\"` / `\"ping\"` on autonomous van dispatch and live pin lock.\n  - `16.40s` `\"chime\"` on masterplan KPI lockup.\n\n## Production Anti-Patterns\n- **Never** use a dark `#070A12` background—this world must remain unmistakably sunlit (`#DDF0FF -> #F8FAFC`) with dark `#1E293B` ink typography.\n- **Never** leave `OrthographicCamera` at default `-10..10` bounds; recompute `left/right/top/bottom` from `stage.W` and `stage.H` every frame so zoom transitions and `9:16` aspect shifts stay distortion-free.\n- **Never** teleport vans at 90° street corners; interpolate along waypoint segments and smooth `rotation.y` via `Math.atan2`.\n\n## Diorama Verification Checklist\n- Sunlit daylight sky wash (`#CFE9FF -> #F8FAFC`) with crisp soft shadows on limestone plinth and slate avenues.\n- 6 autonomous EV vans (`#F97316` & `#10B981`) patrolling closed-loop grid avenues alongside `three.project()` telemetry pins.\n- Verified clean frame margins and zero text overlap across `16:9` and `9:16`.\n",
       "hasCard": true
@@ -5659,11 +5644,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Five meshing burnished-brass gears illustrating how interest rates, credit, and inflation interlock.",
       "taglineZh": "五枚精密咬合的金属齿轮，直观演绎利率、信贷与通胀的联动周期。",
       "palette": [
-        "#08101E",
-        "#F59E0B",
-        "#D97706",
-        "#38BDF8",
-        "#10B981"
+        "#F5EDE0",
+        "#DFC9A6",
+        "#B45309",
+        "#1C1917",
+        "#78716C"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -5684,10 +5669,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Procedural Brass Gears",
-        "Inverse Tooth Physics",
-        "Torque Flow Arrows",
-        "4-Quad Cycle Clock"
+        "Desert-monument physical world",
+        "Phase-matched brass gear teeth",
+        "Planetary orbit arms",
+        "Suspended debt pendulum"
       ],
       "styleMd": "# 32 · Dalio Economic Machine & Brass Gears (`macro-cycle-clock`)\n\n## Visual DNA & Horological Macro Aesthetic\nInspired by Ray Dalio's *How The Economic Machine Works* and MagnatesMedia horological vault sequences,\n`macro-cycle-clock` visualizes invisible monetary transmission as a physical five-gear brass powertrain.\nInstead of abstract flowcharts, every economic force—central bank rates, credit creation, spending,\ninflation pressure, and asset multiples—is machined into an interlocking metallic gear mounted inside\na riveted midnight-navy vault chassis, culminating in a grand four-quadrant macroeconomic cycle clock.\n\n## Assigned Palette & Metallic Materiality\n- **Horological Vault Navy (`#08101E`)**:\n  Deep midnight machine-room slate accented with fine blueprint graticules and riveted steel bedplates.\n- **Burnished Monetary Gold (`#F59E0B`)**:\n  Primary driver gear finish, golden stimulus torque arcs, compass needle, and cycle highlights.\n- **Molten Inflation Copper (`#D97706`)**:\n  Overheating CPI gear alloy, tightening brake calipers, and late-cycle deleveraging warnings.\n- **Credit Impulse Cyan (`#38BDF8`)**:\n  Anodized steel credit-expansion gear accents, telemetry gauges, and mid-cycle expansion indicators.\n- **Stimulus Liquidity Emerald (`#10B981`)**:\n  Rate-cut acceleration glow, reflation quadrant arc, and positive liquidity impulse readouts.\n\n## Typography & Audio Direction\n- **Display Headlines**:\n  `Georgia, \"Times New Roman\", serif` paired with bold `Inter` (`weight: 900`, `56px–72px`) for monumental macro authority.\n- **Telemetry & Hub Plates**:\n  `ui-monospace, \"SF Mono\", Menlo, monospace` (`weight: 700–800`) inside dark enamel hub badges.\n- **Caption Preset**: `\"cinema_yellow\"` documentary serif subtitle with crisp dark outline.\n- **Cut Transition**: `\"shutter\"` brass-and-navy angled mechanical blade wipe at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**:\n  `\"editorial_pulse\"` BGM synced with `\"sub_hit\"`, `\"whoosh\"`, `\"shutter\"`, `\"ping\"`, `\"riser\"`, and `\"impact\"`.\n\n## 4-Act Short Film Choreography (20 Seconds)\n1. **Act 0 · Five Interlocking Macro Gears (`0.0s–5.0s`)**\n   - Full-chassis reveal (`85%+` viewport fill) of five large toothed metallic gears (`CENTRAL BANK RATES`,\n     `CREDIT EXPANSION`, `SPENDING & INCOME`, `INFLATION PRESSURE`, `ASSET MULTIPLES`) meshing at exact\n     inverse tooth-count angular velocities (`ω_b = -ω_a · T_a / T_b`).\n2. **Act 1 · Rate Cut Stimulus Surge (`5.0s–10.0s`)**\n   - Policy rate drops (`5.25% -> 2.00%`); the Central Bank gear blazes emerald-gold and accelerates,\n     driving glowing golden torque arrows across Credit Expansion (`+$4.2T`) and Asset Multiples (`26.4x P/E`).\n3. **Act 2 · Overheating Inflation & Brake Reversal (`10.0s–15.0s`)**\n   - The Inflation gear glows molten orange (`CPI: 6.8% YoY`), triggering a heavy hydraulic brake caliper\n     on the Central Bank gear that halts momentum and reverses the entire gear train into Tightening.\n4. **Act 3 · Grand 4-Quadrant Macro Cycle Clock (`15.0s–20.0s`)**\n   - Reveals an ornate brass-and-sapphire compass dial (`Reflation · Boom · Euphoria · Deleveraging`)\n     flanked by regime cards as the golden `\"WE ARE HERE\"` needle locks onto the active cycle transition.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Wide horizontal zig-zag 5-gear powertrain (`x: 110..1810`) inside a riveted vault chassis in Acts 0–2;\n  centered `680px` horological cycle clock flanked by 2×2 regime cards in Act 3.\n- **Portrait (`1080×1920`)**:\n  Vertical zig-zag 5-gear transmission (`y: 370..1390`) paired with side/bottom telemetry gauges in Acts 0–2;\n  hero `700px` cycle clock above a 2×2 regime card matrix in Act 3, cleanly above `y = 1600`.\n- Enamel hub badges stay centered on non-overlapping gear hubs with explicit `maxWidth` constraints.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** render gears whose teeth clip through each other or spin in matching same-sign directions when meshed.\n- **NEVER** leave sparse dark backgrounds—fill 85%+ of the frame with the vault chassis, gears, and gauges.\n- **NEVER** use `Math.random()` or `Date.now()`—compute integrated gear phase analytically from `t`.\n",
       "hasCard": true
@@ -6055,11 +6040,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Smooth camera tour across thirteen interconnected knowledge cards on a dark dot-grid canvas.",
       "taglineZh": "在深色点阵画布上沿发光贝塞尔连线平滑漫游十三张多级知识卡片。",
       "palette": [
-        "#080C16",
-        "#8B5CF6",
-        "#38BDF8",
-        "#10B981",
-        "#F59E0B"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#E11D48",
+        "#2563EB",
+        "#14161C"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -6080,10 +6065,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Virtual Camera Rig",
-        "13-Card Spatial Graph",
-        "Bezier Synapse Pulses",
-        "Glassmorphic Nodes"
+        "Gallery-daylight physical world",
+        "Hierarchical mobile pivots",
+        "Formed enamel petals and brass wire",
+        "Moving wall and floor shadows"
       ],
       "styleMd": "# 41 · Infinite-Canvas Glowing Mindmap Tour (`mindmap-infinite-canvas`)\n\n## Visual DNA & Creator Premise\n`mindmap-infinite-canvas` captures the spatial clarity of modern visual-thinking workspaces (**Heptabase, Obsidian Canvas, Kinopio**) at flagship motion-design scale.\nSet across a deep midnight dot-grid infinite canvas (`#080C16`), **13 color-coded glassmorphic knowledge cards** fill `85%` of the viewport, wired together by glowing cubic Bezier neural synapses (`drawFlowEdge`) carrying continuous light pulses.\n\nInstead of static slide decks, the virtual camera (`stage.useCamera`) glides across the spatial graph—starting wide on the interconnected system, zooming `1.45×` into individual reasoning branches, panning across live neural pathways, and pulling back to illuminate the full synthesis ring.\n\n## Palette & Node Taxonomy\n- **Infinite Canvas Void (`#080C16`)**:\n  Deep slate-obsidian workspace with multi-scale tech grids, dot matrices, and ambient drifting particles.\n- **Central Synthesis Violet (`#8B5CF6`)**:\n  Primary hub border, orbital core glow, and cross-branch synthesis arcs.\n- **Axiom Cyan (`#38BDF8`)**:\n  Branch 01 (`1. Strip Away Analogies`) hub, 3 leaf cards, mini bar icons, and traveling synapse packets.\n- **Physics Floor Emerald (`#10B981`)**:\n  Branch 02 (`2. Isolate Physics Floor`) hub, `$80/kWh` vs `$600/kWh` battery cost breakdown bars, and delta badges.\n- **Synthesis Gold (`#F59E0B`)**:\n  Central hub top accent, Branch 03 (`3. Rebuild Architecture`), and the Act 3 full-graph golden synthesis ring.\n\n## Typography, Captions & Audio Design\n- **Hero Display Headers**:\n  `56px–62px` crisp geometric sans (`Inter / SF Pro Display`, weight `900`) anchored inside a top spatial workspace bar with live branch breadcrumbs.\n- **Node Card Hierarchy**:\n  Monospace node badges + `#tag` pills in the top strip, bold `19px–27px` titles, muted `15px–18px` insight subtitles, and animated bottom mini-charts.\n- **Caption Preset**:\n  `\"glass_spatial\"` frosted spatial pill captions positioned cleanly in the lower safe band.\n- **Cut Transition**:\n  `\"flash\"` crisp luminous pulse at `[5.0, 10.0, 15.0]`.\n- **Soundtrack & Foley**:\n  `\"editorial_pulse\"` BGM synchronized with `\"sub_hit\"`, `\"whoosh\"`, `\"ping\"`, `\"pop\"`, and `\"chime\"` cues on camera glides and node activations.\n\n## 4-Act Camera & Graph Choreography (20 Seconds)\n1. **Act 0 · Wide-Medium 13-Card Knowledge Graph (`0.0s–5.0s`)**\n   - Reveals the glowing Violet/Gold Central Hub (`FIRST-PRINCIPLES ENGINE`) wired to 3 surrounding Branch Hubs and 9 leaf insight cards filling `85%` of the viewport as light packets stream outward.\n2. **Act 1 · `1.45×` Camera Glide onto Cyan Branch 01 (`5.0s–10.0s`)**\n   - Smooth spring-damped `stage.useCamera` zoom (`1.45×`) onto Cyan Branch 01 (`1. Strip Away Analogies`) and its 3 child cards (`Legacy Cost Myth`, `Status-Quo Herd`, `Root Axiom Test`) complete with mini bar icons and `#tag` pills.\n3. **Act 2 · Cross-Synapse Pan to Emerald Branch 02 (`10.0s–15.0s`)**\n   - Camera pans smoothly across glowing Bezier synapses to Emerald Branch 02 (`2. Isolate Physics Floor`), highlighting the live `$80/kWh` Raw Material Floor vs `$600/kWh` Retail Pack Price (`87%` margin opportunity) breakdown.\n4. **Act 3 · Full Graph Pull-Back & Golden Synthesis Ring (`15.0s–20.0s`)**\n   - Zooms smoothly back to `1.0×` over all 13 illuminated cards as a rotating golden synthesis ring (`#F59E0B`) with 6 glowing orbital nodes locks the three branches into one unified mental model.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Horizontal 3-wing spatial map (`x = 86..1834, y = 222..888`) with Cyan Branch 01 on the left, Violet Hub + Gold Branch 03 in the center/bottom, and Emerald Branch 02 on the right; each zoomed branch (`666px × 458px` world) scales to `966px × 664px` screen at `1.45×`.\n- **Portrait (`1080×1920`)**:\n  Native 4-tier vertical spatial graph (`x = 78..1002, y = 324..1552`) with `650px`-wide Branch 01 and Branch 02 clusters so `1.45×` zoom projects cleanly to `942px` screen width with zero edge clipping.\n- Dim out-of-focus peripheral branches (`alpha: 0.28`) during `1.45×` macro glides to create natural spatial depth-of-field while keeping active card typography strictly inside safe bounds.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** render sparse floating dots or thin wireframes—every card must feature glassmorphic fills, top color accents, structured typography, tags, and mini data bars.\n- **NEVER** overlap zoomed cards with the top workspace header or bottom `\"glass_spatial\"` caption bar.\n- **NEVER** use `Math.random()` or `Date.now()`—all ambient particles and pulse phases must be 100% deterministic functions of `t` and `createRng(seed)`.\n",
       "hasCard": true
@@ -6233,11 +6218,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Domain-warped liquid shader resolving from organic turbulence into coherent wave interference.",
       "taglineZh": "流体片元着色器从有机湍流平滑收敛为双源相干波纹，配大字视觉标题。",
       "palette": [
-        "#050816",
-        "#00F5D4",
-        "#7B2CBF",
-        "#FF007F",
-        "#F8FAFC"
+        "#0F1117",
+        "#1B1F2A",
+        "#38BDF8",
+        "#E2E8F0",
+        "#F59E0B"
       ],
       "bgm": "minimal_zen",
       "bestForEn": [
@@ -6258,10 +6243,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Domain-Warped FBM",
-        "Wave Interference",
-        "Fresnel Iridescence",
-        "Frosted Keynote UI"
+        "Three.js Physical World",
+        "Instanced silver beads",
+        "Radial standing-wave nodes",
+        "Machined steel and brass"
       ],
       "styleMd": "# 18 · GLSL Iridescent Liquid Metal & Wavefield (`quantum-fluid-shader`)\n\n## Visual DNA & Aesthetic Intent\nDesigned for **frontier AI model releases, quantum computing announcements, neural audio/voice unveils, and flagship research keynotes**, this style fuses organic GPU fluid dynamics with mathematical wave physics.\nRather than static gradients or busy wireframe dashboards, the entire viewport breathes as a continuous metallic membrane computed in GLSL: double domain-warped fractional Brownian motion (`fbm(p + fbm(p + t))`) morphs seamlessly into coherent dual-emitter interference ripples, illuminating frosted-glass benchmark typography above.\n\nKey aesthetic pillars:\n- **Thin-Film Metallic Normals**: Finite-difference heightfield gradients drive real-time Fresnel iridescence and razor-sharp pearl specular crests.\n- **Pixel-Locked Hybrid Choreography**: 2D vector phase rings in `stage.ctx` lock to the exact UV coordinates of the two GLSL wave emitters (`Ψ₁` and `Ψ₂`).\n- **Editorial Keynote Restraint**: Generous negative space, ultra-clean frosted glass cards, and whisper-light serif captions.\n\n## Palette & Iridescent Mapping\n| Token | Hex | Shader & UI Role |\n| :--- | :--- | :--- |\n| **Abyssal Void** | `#050816` | Trough valleys of the liquid metal surface and frosted card backdrops. |\n| **Quantum Cyan** | `#00F5D4` | Constructive wave crests, primary reasoning latency rings, and delta bars. |\n| **Harmonic Violet** | `#7B2CBF` | Mid-slope thin-film iridescence and secondary modal coupling accents. |\n| **Phase Magenta** | `#FF007F` | High-curvature Fresnel rim dispersion and SWE-Verified benchmark highlights. |\n| **Specular Pearl** | `#F8FAFC` | Metallic Blinn-Phong highlights, hero keynote headlines, and whisper captions. |\n\n## 4-Act Film Choreography (20 Seconds)\n1. **Act I · Liquid Silk Awakening (`0.0s–5.0s`)**\n   - Full-bleed domain-warped FBM liquid silk (`morph: 0.0 -> 0.14`) ripples out of `#050816` darkness with chromatic cyan-magenta crests.\n   - Centered keynote reveal locks in `\"FRONTIER MODEL v4\"` with crisp tracking and release badge.\n2. **Act II · Dual-Source Quantum Interference (`5.0s–10.0s`)**\n   - `u_params.x` morphs the shader (`0.18 -> 0.96`) into concentric two-source wave interference (`sin(d₁ω - t) + sin(d₂ω - t)`).\n   - Synchronized 2D emitter reticles (`Ψ₁ REASONING` and `Ψ₂ MULTIMODAL`) pulse with live token throughput (`128K Context · 340 tok/s`).\n3. **Act III · Harmonic Resonance & Benchmark Cards (`10.0s–15.0s`)**\n   - Standing-wave nodal lattice peaks (`morph: 0.72`, boosted specular energy) beneath three floating glassmorphic benchmark cards (`MMLU-Pro 94.8%`, `SWE-Verified 82.6%`, `GPQA Quantum 91.2%`) with animated cyan-magenta progress bars.\n4. **Act IV · Serene Iridescent Horizon Lockup (`15.0s–20.0s`)**\n   - `u_params.w` calms the field into a wide horizontal liquid-mirror wave beneath the closing `\"FRONTIER MODEL v4\"` lockup and API endpoint pill.\n\n## Typography, Audio & Cinema Grammar\n- **Typography**: Crisp geometric sans (`900` weight for `\"FRONTIER MODEL v4\"`, tight `-2.5px` letter-spacing) paired with monospace latency metrics.\n- **Captions**: `drawStyledCaptions(stage, t, CAPTIONS, \"minimal_whisper\", { color: \"#F8FAFC\" })` backed by a subtle bottom gradient scrim for effortless legibility.\n- **Transitions**: `drawCutTransition(stage, t, [5.0, 10.0, 15.0], \"flash\", { color: \"#CCFBF1\" })` — clean cyan-pearl optical flashes.\n- **Audio**: `\"minimal_zen\"` crystalline ambient pulse paired with `\"riser\"`, `\"sub_hit\"`, `\"ping\"`, `\"pop\"`, and `\"chime\"` cues.\n\n## Dual-Aspect Framing Rules (`16:9` & `9:16`)\n- Normalize shader coordinates by `min(u_resolution.x, u_resolution.y)` and scale `emitterSep` (`0.34` on `16:9`, `0.24` on `9:16`) so both interference centers remain well inside portrait safe margins.\n- Render Act III's three glass benchmark cards in a 3-column horizontal grid on `16:9` and a compact 3-row vertical stack on `9:16` strictly above `H - 335`.\n- Never cover `stage.glContainer` with an opaque 2D fill; use translucent `rgba(5, 8, 22, 0.68)` frosted cards so liquid caustics shimmer underneath.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** call legacy `stage.drawCaptions` or `stage.drawChapterRail`.\n- **Never** use `Math.random()`, `Date.now()`, or non-deterministic shader noise.\n- **Never** paint an opaque 2D canvas rectangle on top of `stage.glContainer`—let the iridescent shader breathe behind translucent glass cards.\n- **Never** use WebGL 2-only GLSL functions (`tanh`, `round`, non-constant loop bounds) that fail in WebGL 1 headless capture.\n- **Never** hardcode landscape pixel X positions for emitter callouts or benchmark cards without portrait responsive branching.\n- **Never** place text or pills closer than `1.55x` font size vertically, or omit `maxWidth` on `stage.drawText`.\n",
       "hasCard": true
@@ -6409,11 +6394,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "High-contrast yellow and carbon frames with chamfered type, telemetry matrices, and RGB cuts.",
       "taglineZh": "明黄与碳黑斜切构图，融合切角工业字体、矩阵扫描与色差转场。",
       "palette": [
-        "#FCEE0A",
-        "#09090B",
-        "#00F0FF",
-        "#FF003C",
-        "#FFFFFF"
+        "#0F1117",
+        "#1B1F2A",
+        "#F43F5E",
+        "#22D3EE",
+        "#F8FAFC"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -6434,10 +6419,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "45° Chamfer Geometry",
-        "Cyber Yellow Hazard",
-        "Hex Breach Matrix",
-        "RGB Slice Glitch"
+        "Three.js Physical World",
+        "Beveled obsidian sections",
+        "Emissive crimson core",
+        "Polished stone reflection"
       ],
       "styleMd": "# 40 · High-Voltage Cyber Yellow Glitch HUD (`cyberpunk-glitch`)\n\n## Visual DNA & Aesthetic Intent\nEngineered for **high-speed GPU/AI infrastructure launches, cybersecurity & breach-defense explainers, gaming/esports hardware benchmarks, and high-impact social trailers**, this style channels the razor-sharp industrial graphic punch of *Cyberpunk 2077* and *Edgerunners*.\nRejecting generic dark-navy boxes, this world floods full frames with unmistakable **Cyber Yellow (`#FCEE0A`)** and **Void Black (`#09090B`)** `45°` chamfered tactical plates, animated diagonal caution stripes, vertical industrial barcodes, `#00F0FF` neural-link matrices, and `#FF003C` chromatic RGB slice tears.\n\nCore visual signatures:\n- **Cyber Yellow (`#FCEE0A`) & Void Black (`#09090B`) Polarity**: Extreme figure-ground inversions between Act I (full-bleed Cyber Yellow warning frame) and Act II (Void Black + `#00F0FF` neural breach HUD).\n- **Strict `45°` Chamfered Geometry**: Zero soft rounded corners—every panel, throughput gauge, and tactical emblem uses clipped `45°` bevels (`chamferPath`), hazard stripes, and barcode telemetry.\n- **Deterministic Chromatic Tears**: Seeded `noise2D` horizontal RGB slice displacements in `#00F0FF` cyan and `#FF003C` crimson.\n\n## Palette & Tactical Roles\n| Token | Hex | Cybernetic HUD Role |\n| :--- | :--- | :--- |\n| **Cyber Yellow** | `#FCEE0A` | Full-frame Act I/IV warning substrate, overdrive throughput bar, and caption text. |\n| **Void Black** | `#09090B` | Diagonal hazard stripes, chamfered armor plates, Act II HUD void, and brutalist bar. |\n| **Neural Cyan** | `#00F0FF` | Hex breach matrix, synthetic data stream waveforms, and left RGB glitch slice. |\n| **Crimson Glitch** | `#FF003C` | Threat alerts, target crosshairs, Swiss brutalist tab, and right RGB glitch slice. |\n| **Core White** | `#FFFFFF` | Peak telemetry numerals, locked hex nodes, and high-voltage sparks. |\n\n## 4-Act Film Choreography (20 Seconds)\n1. **Act I · Full-Screen Cyber Yellow Industrial Warning (`0.0s–5.0s`)**\n   - Full-bleed `#FCEE0A` Cyber Yellow frame with scrolling `45°` `#09090B` hazard stripes, scanning vertical barcode telemetry, and giant black chamfered typography (`\"HIGH-VOLTAGE NEURAL ENGINE\"`).\n2. **Act II · Inverted Neural-Link Breach Matrix (`5.0s–10.0s`)**\n   - Hard inversion to `#09090B` / `#00F0FF`: a `5×4` hexadecimal breach matrix locks daemon nodes (`BD -> E9 -> 55 -> FF`) alongside live neural waveforms and `\"BREACH PROTOCOL: 99.8%\"`.\n3. **Act III · Threat-vs-Defense Throughput Shockwave (`10.0s–15.0s`)**\n   - Split chamfered battle bays pit crimson legacy throttling (`14.2 MB/s`) against an explosive `#FCEE0A` / `#00F0FF` neural overdrive bar surging to `248.0 GB/s (17.5x)` with RGB slice bursts.\n4. **Act IV · Chamfered Cybernetic Crest Lockup (`15.0s–20.0s`)**\n   - `#FCEE0A` outer tactical armor locks onto an octagonal `#09090B` cybernetic badge featuring twin `#00F0FF` / `#FF003C` vector chevrons and `\"MAXIMUM VOLTAGE. ZERO LATENCY.\"`\n\n## Typography, Audio & Cinema Grammar\n- **Typography**: Ultra-bold uppercase industrial grotesque (`Inter, \"SF Pro Display\", sans-serif`, weight `900`) paired with razor-sharp monospace telemetry (`ui-monospace, Menlo`).\n- **Captions**: `drawStyledCaptions(stage, t, CAPTIONS, \"swiss_brutal\", { bg: \"#09090B\", accent: \"#FF003C\", color: \"#FCEE0A\" })`.\n- **Transitions**: `drawCutTransition(stage, t, [5.0, 10.0, 15.0], \"glitch\")` — high-energy chromatic slice cuts.\n- **Audio**: `\"cyber_grid\"` aggressive synth bass paired with `\"glitch\"`, `\"sub_hit\"`, `\"impact\"`, `\"type_tick\"`, `\"riser\"`, and `\"ping\"` SFX.\n\n## Dual-Aspect Framing Rules (`16:9` & `9:16`)\n- Keep all chamfered tactical plates and hazard ribbons inside `[safe.top, floorY]` (`floorY = H - 325` in `9:16`, `H - 155` in `16:9`) so `\"swiss_brutal\"` captions sit cleanly below.\n- In Act II, place the `5×4` Hex Breach Matrix and `99.8%` Telemetry Panel side-by-side on `16:9` and stacked vertically on `9:16`; mark individual background hex cells `decorative: true`.\n\n## Anti-Patterns (Strictly Forbidden)\n- **Never** use soft rounded corners (`roundRect(..., 24)`) or pastel gradients—enforce hard `45°` chamfers and stark `#FCEE0A` / `#09090B` / `#00F0FF` / `#FF003C` contrast.\n- **Never** call `stage.drawCaptions` or `stage.drawChapterRail`, and **never** use `Math.random()`.\n\n## Verification Checklist\n- Run `node core/render/readcheck.mjs cyberpunk-glitch --aspect both` and verify `passed: true` on both `16:9` and `9:16`.\n- Confirm Act I and Act IV flood the full viewport with `#FCEE0A` Cyber Yellow framed by scrolling `45°` `#09090B` hazard stripes.\n- Confirm Act II inverts cleanly to `#09090B` Void Black + `#00F0FF` Neural Cyan and locks `4/4` hexadecimal breach nodes.\n- Confirm Act III throughput battle contrasts crimson `14.2 MB/s` throttling against Cyber Yellow `248.0 GB/s` (`17.5x`) overdrive.\n- Confirm all tactical containers use `chamferPath` `45°` beveled corners rather than generic `roundRect` pills.\n- Confirm `\"swiss_brutal\"` captions render `{ bg: \"#09090B\", accent: \"#FF003C\", color: \"#FCEE0A\" }` cleanly below `floorY`.\n- Confirm RGB glitch slices use deterministic `noise2D` offsets with zero `Math.random()` calls.\n",
       "hasCard": true
@@ -6543,11 +6528,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Follow one pool through three mixer branches to a marina invoice.",
       "taglineZh": "沿资金池的三条混币分支追查一张码头发票。",
       "palette": [
-        "#031317",
-        "#32F5C8",
-        "#F7AD55",
-        "#E5FFF7",
-        "#417B80"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#DC2626",
+        "#D4AF37",
+        "#18181B"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -6568,10 +6553,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Isometric vault",
-        "Split-and-merge packet routing",
-        "Yacht hull section",
-        "Ink seal impression"
+        "Three.js Physical World",
+        "Lathed collection funnel",
+        "Transmissive glass conduits",
+        "Time-of-flight coin routing"
       ],
       "styleMd": "# 52 · Forensic Crypto Scam Trace\n\n链上骗局资金追踪\n\nA single $2.4M deposit pool supplies the scale for every shot. Watch the line fork, close again at an offshore exchange, and end in the silhouette of the vessel named on the invoice.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.4 s | The pool | Deposit blocks settle into an isometric pool. |\n| 3.4–6.75 s | Three hops | Packets travel along three mixer branches and converge. |\n| 6.75–10.05 s | The cash-out | A scan crosses the offshore exchange as the settlement appears. |\n| 10.05–13.4 s | A private berth | A yacht rises above the quay beside its berth identifier. |\n| 13.4–16.7 s | The chat export | A chat export names the vessel and requests payment. |\n| 16.7–20 s | Follow the receipt | A double-rule stamp lands as the route reaches its final node. |\n\n## Art direction and reuse\n\nMint identifies ledger movement. Amber marks settlement, vessel identification and the closing impression. The route under the main picture becomes a labelled evidence index in portrait.\n\nEdit `branches` for a different transfer pattern. Keep the pool value, settlement value, receipt, vessel name and quotation consistent with the records in the new story.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `cyber_grid` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
@@ -6587,11 +6572,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Twin reels, stereo phosphor and a grease-pencil splice reconstruct six words on a leaked tape.",
       "taglineZh": "双盘磁带、双声道荧光波形和蜡笔剪接标记，一起还原录音中的六个词。",
       "palette": [
-        "#15100D",
-        "#F3B85B",
-        "#F2664A",
-        "#FFF0D5",
-        "#92816F"
+        "#0F1117",
+        "#1B1F2A",
+        "#D4AF37",
+        "#EF4444",
+        "#F8FAFC"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -6612,10 +6597,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Tangent tape transport",
-        "Stereo phosphor persistence",
-        "Word-timed transcript masks",
-        "Analog VU needles"
+        "Three.js Physical World",
+        "Pierced three-spoke reels",
+        "Tangent magnetic tape transport",
+        "Mechanical VU meter"
       ],
       "styleMd": "# 53 · Leaked Wiretap & Oscilloscope\n\n泄露录音与声波实锤\n\nA listening-room reconstruction begins at the tape path and moves through the two channels into the words “The transfer went through before approval.” The highlighted word establishes the chronology.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.35 s | The second reel | Both spools turn while the tape passes fixed guides and a magnetic head. |\n| 3.35–6.65 s | Left and right | Two phosphor traces carry slightly different signals and noise. |\n| 6.65–10 s | Under the hiss | A cleaner pass exposes speech attacks beneath the hiss. |\n| 10–13.35 s | Six words | The six redactions lift at the word onsets. |\n| 13.35–16.7 s | The replay | The phrase repeats, with “before” held under the pencil mark. |\n| 16.7–20 s | On the record | The evidence reel and meter settle beside the finding. |\n\n## Art direction and reuse\n\nUse the same amber on the reel edges, scope and word highlight. A second, red-orange phosphor separates the right channel. The portrait rail shows a larger trailing waveform beneath the machine.\n\nEdit `WORDS`, `attacks`, and `lengths` together. The scope and meter are synthesized visualizations of the illustrative speech envelope. For a sourced recording, replace `sample` and the onset table with its measured data.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `docu_drone` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
@@ -6631,11 +6616,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "A tungsten lamp follows three exhibits from a signed order to a verdict on the timing of a wire.",
       "taglineZh": "钨丝台灯依次照亮三份物证，从签署令追查汇款时间，直至裁决。",
       "palette": [
-        "#201611",
-        "#FFD291",
-        "#AD3A2C",
-        "#F9EACF",
-        "#987A5C"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#B45309",
+        "#DC2626",
+        "#18181B"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -6656,10 +6641,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Articulated desk lamp",
-        "Tab-cut manila dossiers",
-        "Transfer ledger impression",
-        "Pivoting gavel"
+        "Three.js Physical World",
+        "Hinged manila dossiers",
+        "Turned walnut gavel",
+        "Window-blind cast shadows"
       ],
       "styleMd": "# 54 · Spotlight Courtroom Exhibit\n\n庭审铁证档案台\n\nA desk lamp moves across a fictional civil case. The signed order, the posted wire and the clerk’s sworn account establish whether the payment preceded authorization.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.3 s | Three exhibits | Three tabbed folders fan open under the travelling lamp. |\n| 3.3–6.65 s | The signed order | A signature resolves on the 09:10 release order. |\n| 6.65–10 s | The transfer | The bank ledger receives a POSTED stamp beside its 09:01 entry. |\n| 10–13.35 s | Under oath | A clipped sworn account puts the clerk at the signing. |\n| 13.35–16.7 s | Nine minutes | A nine-minute ruler joins the two records. |\n| 16.7–20 s | The finding | The gavel lands on the finding that the wire was premature. |\n\n## Art direction and reuse\n\nManila edges, offset shadows and paper fibres should stay visible inside the warm pool of light. Oxide red belongs to docket marks and official impressions. The portrait ruler carries the exhibit name below the desk.\n\nChange the order, ledger, witness quotation and interval together. The gavel contact is keyed to 0.62 seconds after the last cut and its impact cue shares that timestamp.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `docu_drone` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
@@ -6675,11 +6660,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "A radar return drops away while two channels on the flight recorder keep writing.",
       "taglineZh": "雷达回波消失后，飞行记录器的两个通道仍在写入数据。",
       "palette": [
-        "#051611",
-        "#64F5AC",
-        "#FFBB56",
-        "#E4F7E7",
-        "#548777"
+        "#0F1117",
+        "#1B1F2A",
+        "#EA580C",
+        "#38BDF8",
+        "#F8FAFC"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -6700,10 +6685,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Polar sweep afterglow",
-        "Interpolated aircraft track",
-        "Dual telemetry plot",
-        "Time-locked recorder replay"
+        "Enamelled steel recorder with reflective bands",
+        "Faceted terrain maquette",
+        "Emissive flight-path reconstruction",
+        "PCF soft hangar shadows"
       ],
       "styleMd": "# 55 · Flight Radar & Black-Box Timeline\n\n航班雷达与黑匣子复盘\n\nA fictional flight reconstruction ties the scope, ground track, altitude and indicated airspeed to the same recorder clock. The surveillance return freezes at T−36 seconds while the recorder continues.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.35 s | Contact | A polar sweep finds N721 on the inbound leg. |\n| 3.35–6.65 s | The turn | A tighter scope follows the aircraft as the heading changes. |\n| 6.65–10 s | Flight profile | Altitude and indicated airspeed plot against one recorder cursor. |\n| 10–13.35 s | Return lost | The last surveillance fix freezes and the transponder warning appears. |\n| 13.35–16.7 s | Recorder still rolling | The recorder continues through the end of the excerpt. |\n| 16.7–20 s | The final 120 seconds | A compressed replay synchronizes the last 120 seconds on the scope and both plots. |\n\n## Art direction and reuse\n\nEmerald represents live surveillance and altitude. Amber denotes the lost fix, recorder enclosure and speed channel. The time ruler changes to a broken line after the last radar return. Portrait adds a source-status readout beneath it.\n\nReplace the `TRACK` samples in ascending recorder seconds. Each row supplies time, two ground coordinates, altitude in feet and indicated airspeed in knots. Keep `LOSS`, `boundaries`, plot ranges and captions aligned with the record.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `cyber_grid` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
       "hasCard": true
@@ -6765,11 +6750,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Follow a deposit through five glass tiers until the bottom course gives way.",
       "taglineZh": "跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。",
       "palette": [
-        "#181419",
-        "#47716B",
-        "#F9BE56",
-        "#EF5362",
-        "#F4EBD5"
+        "#F5EDE0",
+        "#DFC9A6",
+        "#D4AF37",
+        "#DC2626",
+        "#1C1917"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -6790,10 +6775,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Five-course glass masonry",
-        "Deposit packet paths",
-        "Procedural fracture lines",
-        "Analytic block trajectories"
+        "Four courses of gilded limestone",
+        "Hollow split-stone foundation",
+        "Staggered ballistic falls and floor contact",
+        "Low-angle desert shadow study"
       ],
       "styleMd": "# 57 · 3D Ponzi Liquidity Collapse\n\n三维庞氏金字塔崩塌\n\n## Visual direction\n\nTreat the model as a section through a cash ledger. A warm crown marks the early recipient. The lower courses are transparent green glass with a gold edge. The ledger uses illustrative units per beat.\n\n## Twenty-second shot score\n\n- 00–04 · Face the complete stack and swing toward the inlet.\n- 04–08 · Track a deposit diagonally from the base to the top.\n- 08–12 · Push in on the glowing payout while inflow falls.\n- 12–16 · Red fissures cross the lower faces as the final packet runs out.\n- 16–20 · Pull wide as the foundation spills outward and the crown lands among the blocks.\n\n## Adapting the template\n\nEdit `courses` and the liquidity curve together. Each block has a rest pose and a seeded direction. Delay, ballistic travel, rotation and settling distance are computed from elapsed time, so reverse seeks replay the same collapse.\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `editorial_pulse`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
       "hasCard": true
@@ -6899,11 +6884,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.",
       "taglineZh": "斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。",
       "palette": [
-        "#152529",
-        "#80A999",
-        "#F47C5D",
-        "#D4B981",
-        "#E8F0D9"
+        "#DCEAF7",
+        "#1E4E8C",
+        "#FFFFFF",
+        "#D97706",
+        "#0F172A"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -6924,10 +6909,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Triangulated relief model",
-        "Continuous profile-to-map rig",
-        "Drift-down intersection",
-        "Oxygen endurance clock"
+        "Faceted Himalayan relief with altitude snow line",
+        "Layered geological cut face",
+        "Swept-wing silver jet with twin nacelles",
+        "Tangent-following bank on a golden corridor"
       ],
       "styleMd": "# 60 · No-Fly Zone Terrain Profile\n\n高原禁飞区三维地形剖面\n\n## Visual direction\n\nUse a stylized east–west transect of high terrain with a lower southern corridor. The cruise level, engine-out ceiling and oxygen endurance belong to the illustrated scenario. Engine loss and depressurization are separate contingencies. Plateau routes and aircraft performance vary.\n\n## Twenty-second shot score\n\n- 00–04 · Orbit the relief model beneath the high cruise track.\n- 04–08 · Level the camera into profile as the engine-out track descends.\n- 08–12 · Reveal where its 18,000 ft ceiling crosses the ridge.\n- 12–16 · Reset to a separate cabin-pressure scenario and wind down a ten-minute passenger oxygen supply.\n- 16–20 · Tilt toward plan view and follow the southern detour over lower terrain.\n\n## Adapting the template\n\nDesign a new transect by editing `elevation` and both route functions. The clearance marker samples the same terrain mesh used by the camera. The diagram is a conceptual comparison, with no navigation coordinates or aircraft-specific performance assumptions. [FAA rules on one-engine-inoperative en-route performance and supplemental oxygen](https://www.govinfo.gov/content/pkg/CFR-2025-title14-vol3/xhtml/CFR-2025-title14-vol3-part121.html)\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `editorial_pulse`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
       "hasCard": true
@@ -7033,11 +7018,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Watch a pay envelope split between a red drain and a dividend-driven return wheel.",
       "taglineZh": "同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。",
       "palette": [
-        "#12191E",
-        "#55E4A5",
-        "#FF645E",
-        "#FAEDC0",
-        "#EFB94C"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#059669",
+        "#E11D48",
+        "#14161C"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -7058,10 +7043,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Split transmission",
-        "Ratchet flywheel",
-        "Depreciation chute",
-        "Return conduits"
+        "Sculpted twin marble runs",
+        "Slotted liability drain",
+        "Brass bucket wheel with synchronized pickup",
+        "Reinvested spheres on a closed return path"
       ],
       "styleMd": "# 63 · Paycheck Leak vs Asset Flywheel\n\nWatch a pay envelope split between a red drain and a dividend-driven return wheel.\n\n## Art direction\n\nFollow the envelope through the switch. Red rails are open-ended and lose material. Green rails close around three visibly different asset hubs. The flywheel and the falling car should both read in silhouette. Palette runs from #12191E through #55E4A5, #FF645E, #FAEDC0, #EFB94C. Display figures use Arial, sans-serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.4 | Payday | A pay envelope feeds a mechanical railway switch. |\n| 3.4–6.7 | Left branch | An axle loses teeth while a vehicle slides down the red chute. |\n| 6.7–10.05 | Resale desk | A car descends three resale steps and its value bars recede. |\n| 10.05–13.35 | Right branch | Three brass and enamel hubs connect around an emerald wheel. |\n| 13.35–16.68 | Distribution | A dividend pulse makes a full circuit past the pay gate. |\n| 16.68–20 | Next payday | A wide cutaway runs both machines together, with one outlet and one return line. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The kinetic_drums bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nThe red path follows a loan payment and a car’s falling resale value. The green path follows possible distributions from shares and media rights. Equity returns depend on the holding. The comparison assumes equal discretionary pay after essential spending.\n",
       "hasCard": true
@@ -7255,11 +7240,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.",
       "taglineZh": "股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。",
       "palette": [
-        "#201820",
-        "#FFCB74",
-        "#C77D88",
-        "#FAEBDD",
-        "#A397B8"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#D4AF37",
+        "#18181B",
+        "#71717A"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -7280,10 +7265,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Engraved annular sectors",
-        "Round-to-round interpolation",
-        "Logarithmic wheel scale",
-        "Mechanical closing bell"
+        "Three.js physical world (sunlit-concrete)",
+        "Beveled marble and solid bullion sectors",
+        "Radially milled coin rim",
+        "Sliding 14% wedge on a stone plinth"
       ],
       "styleMd": "# 68 · Cap-Table Dilution From Seed to IPO / 创业股权稀释与百亿敲钟\n\nThe wheel represents one hypothetical company's issued shares. Gold belongs to the founder. The other metal segments identify later shareholder cohorts. Thin rings inside the dial preserve the original ownership fractions after each financing.\n\n| Seconds | Round | Company value | Founder share | Paper value |\n| --- | --- | ---: | ---: | ---: |\n| 0–4 | Seed | $200,000 | 100% | $200,000 |\n| 4–8 | Series A | $8 million | 62.5% | $5 million |\n| 8–12 | Series B | $120 million | 40% | $48 million |\n| 12–16 | IPO | $12 billion | 16% | $1.92 billion |\n| 16–20 | Bell close-up | $12 billion | 16% | 9,600× the seed stake |\n\n## Construction\n\nThe wheel grows on a logarithmic radius scale so the seed certificate remains visible. Sector angle encodes ownership linearly. Each row of `ROUNDS` sums to one. The ledger multiplies share by the current valuation and compares the resulting holding with the seed stake. The model assumes a single share class and excludes taxes, fees, and sales by the founder.\n\nA raked seed die tips toward the camera, later ownership cohorts enter clockwise, and the final gold wedge separates as the clapper swings. The ledger sits left of the wheel in landscape and below it in portrait. Keep the final comparison tied to the ledger's starting stake when adapting the round schedule. The soundtrack uses `editorial_pulse`, a low thud for the listing, and a chime for the bell.\n",
       "hasCard": true
@@ -7477,11 +7462,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Three folds, one hole, and five seconds to call the result.",
       "taglineZh": "三次对折，打一个孔。给你五秒猜展开后的图案。",
       "palette": [
-        "#18122D",
-        "#C6A3FF",
-        "#5BEBAD",
-        "#FFF5DA",
-        "#66508A"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#2563EB",
+        "#D97706",
+        "#14161C"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -7502,10 +7487,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Hinged paper projection",
-        "Five-second dial",
-        "Glass answer bank",
-        "Layer-by-layer proof"
+        "Three.js physical world (gallery-daylight)",
+        "Pivoted brass metronome",
+        "Lettered hollow ceramic vessels",
+        "Hinged lid and rising illuminated sphere"
       ],
       "styleMd": "# 73 · 5-Second Brain-Teaser Quiz Reel\n\n5 秒倒计时互动竞猜短片\n\nA cream paper model stays legible against the violet timing dial. Emerald arrives when the answer seal opens. Fold and unfold use mirrored motions so the viewer can reconstruct the result.\n\n## Demo choreography\n\n- **0–4 s** · Fold test\n- **4–8 s** · Choose an answer\n- **8–12 s** · Against the clock\n- **12–16 s** · Break the seal\n- **16–20 s** · Unfold the proof\n\n## Composition\n\nThe timer and answers share the width on landscape. In portrait they stack, with a separate band for the question. The countdown takes exactly five elapsed seconds across the second and third shots.\n\n## Adapting the demo\n\nEdit the fold count, proof and choices together. The hole is punched away from all creases. The 91% figure is a mock poll for the demo and should be replaced with measured results for publication.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the cyber_grid bed.\n",
       "hasCard": true
@@ -7565,11 +7550,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "A printmaker's order log stamps every sale and every quiet day.",
       "taglineZh": "看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。",
       "palette": [
-        "#172824",
-        "#C5FA75",
-        "#FF9376",
-        "#F6F1D9",
-        "#557266"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#D97706",
+        "#059669",
+        "#18181B"
       ],
       "bgm": "bento_warm",
       "bestForEn": [
@@ -7590,10 +7575,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Six-column day matrix",
-        "Procedural relief print",
-        "Revenue trace",
-        "Ledger-driven win stamps"
+        "Three.js physical world (sunlit-concrete)",
+        "Six-by-five oak frame with brass axles",
+        "Double-sided numbered wood and gold tiles",
+        "Time-indexed mechanical half-turns"
       ],
       "styleMd": "# 75 · 30-Day Experiment Scoreboard\n\n30 天副业挑战实测榜\n\nCream stock and a relief-print landscape identify the maker. Lime is a sale and coral is a blank day. Checks and crosses keep the distinction legible without color.\n\n## Demo choreography\n\n- **0–4 s** · Open the shop\n- **4–8 s** · First orders\n- **8–12 s** · Quiet days\n- **12–16 s** · Return customers\n- **16–20 s** · Day thirty\n\n## Composition\n\nLandscape uses neighboring calendar and ledger views. Portrait stacks the six-column calendar above the revenue trace. The day number, matrix and line all follow the same clock.\n\n## Adapting the demo\n\nEdit the 30 `ORDERS` entries and `PRICE` to change the example. The headline measures gross revenue before costs. Update narration and the takeaway to match the new figures. The sales log is illustrative.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the bento_warm bed.\n",
       "hasCard": true
@@ -7655,11 +7640,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Run one edit through a tangled timeline and a single command.",
       "taglineZh": "让同一条剪辑任务跑过手工时间线与单指令产线。",
       "palette": [
-        "#180F1B",
-        "#FF695F",
-        "#64F2EF",
-        "#914F6A",
-        "#FFF4E5"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#DC2626",
+        "#2563EB",
+        "#18181B"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -7680,10 +7665,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Split-screen race",
-        "Edit decision timeline",
-        "Shuttle wheel",
-        "Elapsed-time gauge"
+        "Three.js physical world (sunlit-concrete)",
+        "Ten radiused bends in a cutaway pipe",
+        "Elevated twin brass rails",
+        "Arc-length bearing travel and catching cups"
       ],
       "styleMd": "# 77 · 8 Hours Manual vs 4 Minutes AI\n\n传统苦力与 AI 效率暴击对比 · AI 工作流与科技横评\n\nRed tape wraps around six edit spools while a cyan packet runs between a terminal and a completed export. Both transports carry the same brief. In landscape they share a finish line side by side. In portrait they run on two separate decks, with the manual deck on top.\n\n| Time | Manual deck | Command deck |\n| --- | --- | --- |\n| 0.00–3.33 | Six rollers under tension; 8.5 hours and $450. | A straight run; four minutes and $0.00. |\n| 3.33–6.67 | The macro view indexes each cut, from ingest to export. | One preset stays loaded. |\n| 6.67–10.00 | The elapsed dial fills to 510 minutes. | The needle moves four minutes on the same scale. |\n| 10.00–13.33 | Cut blocks and audio lanes slide under a playhead. | A single command occupies the other track. |\n| 13.33–16.67 | The manual marker is still on ingest. | The automated export crosses the checkerboard. |\n| 16.67–20.00 | Thirty-four quarter-hour cells fill. | Four minutes occupy a fraction of the first cell. |\n\n## Replacing the case study\n\n`STEPS` holds the six named handoffs and their time budget. They sum to 510 minutes. `AI_MIN` is four, leaving 506 minutes, or eight hours and twenty-six minutes. The manual fee and zero incremental command fee describe this sample project. When replacing the example, update the opening prices, narration and final metric alongside the input data.\n\nWarm white type sits outside the moving apertures. Keep the different clock origins, finish line and quarter-hour cell widths synchronized so the two lanes compare the same elapsed interval. The cut shutter and `kinetic_drums` cue the operator's pace.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
       "hasCard": true
@@ -7699,11 +7684,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Watch one research idea take five shapes and feed the next edition.",
       "taglineZh": "一条深度选题变成五种内容，读者反馈回流到下一期。",
       "palette": [
-        "#19132B",
-        "#E4ACFF",
-        "#FFE291",
-        "#8967F1",
-        "#FFF4FF"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#D4AF37",
+        "#2563EB",
+        "#14161C"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -7724,10 +7709,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Isometric core",
-        "Radial routing",
-        "Format morphs",
-        "Reach accumulation"
+        "Nested gimbal bearings",
+        "Brushed brass and cobalt enamel",
+        "Veined marble plinth",
+        "Analytical rotor acceleration"
       ],
       "styleMd": "# 78 · One Asset -> Five Channels Flywheel\n\n一鱼多吃多平台分发飞轮 · AI 工作流与科技横评\n\nThe source idea is a stack of five engraved plates. Its gold top face becomes the color of the moving packet. Each destination retains its own silhouette when the view pulls back, so the long video and short remain distinguishable even at the scale of an orbiting thumbnail.\n\n| Time | Shot | Editorial purpose |\n| --- | --- | --- |\n| 0.00–3.33 | Ripple rings spread from the isometric pillar. | Establish the research question. |\n| 3.33–6.67 | A wide monitor connects to a tall phone frame. | Split the source into YouTube and Shorts cuts. |\n| 6.67–10.00 | Four connected reply marks write down the screen. | Turn the argument into an X thread. |\n| 10.00–13.33 | An envelope delivers a packet to the product vault. | Publish the letter and workbook. |\n| 13.33–16.67 | Five channel glyphs surround the pillar. | Total the first edition's impressions. |\n| 16.67–20.00 | The conduits reverse and packets return to the pillar. | Reader questions feed the next edition. |\n\n## Editing the reach model\n\nThe example assigns 3,600 impressions to YouTube, 5,200 to Shorts, 1,800 to X, 950 to the newsletter and 450 to the product. The first release totals 12,000 impressions. The second release models an 18% lift to 14,160, taking the cumulative counter to 26,160. Impressions can include the same person across multiple channels.\n\nReplace the values in `EDITIONS` and the fractional `feedback` lift for a different scenario. The orbit, return route and counter follow those inputs. Match any new channel to its silhouette in `icon`. In portrait the editorial key moves below the optical field. The iris marks edition changes and `editorial_pulse` carries the rhythm.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
       "hasCard": true
@@ -7743,11 +7728,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Put five creator businesses on the same ninety-day score sheet.",
       "taglineZh": "用同一张九十天成绩单比较五种数字业务。",
       "palette": [
-        "#101C20",
-        "#EDFA70",
-        "#57E3BF",
-        "#647B87",
-        "#F5F7EE"
+        "#DCEAF7",
+        "#1E4E8C",
+        "#FFFFFF",
+        "#D4AF37",
+        "#0F172A"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -7768,10 +7753,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Ranked telemetry",
-        "Animated bullet bars",
-        "ROI calculation",
-        "Winner spotlight"
+        "Architectural material studies",
+        "Staggered load and rebound",
+        "Telescoping titanium column",
+        "Sunlit plaza shadows"
       ],
       "styleMd": "# 79 · 5 Digital Models Ranked by Real ROI\n\n五大数字副业回报实测榜 · AI 工作流与科技横评\n\nFive creator businesses share one 90-day worksheet and a $1,000 first-revenue target. The opening matrix keeps its input order while each metric is examined. Only the closing board changes the order, when the return calculation supplies a reason for the ranking.\n\n| Time | Measure | Visual treatment |\n| --- | --- | --- |\n| 0.00–3.33 | All four measures | Five rows of miniature bullet bars with a column key. |\n| 3.33–6.67 | Startup cash | Coin stacks grow beside the dollar values. |\n| 6.67–10.00 | Days to the first $1K | A 90-day dot calendar exposes the milestone days. |\n| 10.00–13.33 | Gross margin | Concentric rings and complementary bar segments split margin from direct cost. |\n| 13.33–16.67 | Scalability | Branches replicate and five-level delivery indicators fill. |\n| 16.67–20.00 | Net return | Rows resolve in descending order with a signed bar and winner spotlight. |\n\n## Example ledger\n\n| Model | Startup | Days | Margin | Scale / 5 | 90-day revenue | Creator hours |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| Freelance edits | $180 | 12 | 89% | 2 | $5,400 | 140 |\n| Paid newsletter | $120 | 60 | 84% | 4 | $1,800 | 70 |\n| Video course | $320 | 45 | 87% | 5 | $4,100 | 115 |\n| Affiliate site | $95 | 75 | 92% | 3 | $1,500 | 80 |\n| Digital templates | $80 | 25 | 95% | 5 | $3,200 | 55 |\n\nThe demo uses illustrative inputs. Labor costs $25 per creator hour. Investment equals startup cash plus labor. Net return equals gross profit divided by investment, minus one. For templates, $3,200 at 95% margin yields $3,040 in gross profit against $1,455 invested. That produces a rounded +109% return. Scalability is an editorial rating from hands-on delivery at level one to repeatable delivery at level five. It adds context alongside the calculated return.\n\nReplace the sample records in `MODELS` with a single cohort's measurements, set `HOUR_RATE`, then align the final spoken line with the resulting ranking. The winner headline follows the sorted ledger. Wide shots alternate the close-up and worksheet across the frame. Tall shots place the instrument directly above the five rows. The `editorial_pulse` bed and shutter cues follow the column changes.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
       "hasCard": true
@@ -7787,11 +7772,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Break a monthly software bill into four replaceable line items.",
       "taglineZh": "将月度软件账单拆为四笔可替换的订阅费。",
       "palette": [
-        "#171923",
-        "#FF9D79",
-        "#A6F3B2",
-        "#9888CE",
-        "#FFF4DB"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#18181B",
+        "#0284C7",
+        "#E11D48"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -7812,10 +7797,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Thermal receipt geometry",
-        "Shard simulation",
-        "Ledger reconciliation",
-        "Savings counter"
+        "Parallel brass balance linkage",
+        "Damped impact response",
+        "Refractive crystal wafer",
+        "Die-stamped pricing"
       ],
       "styleMd": "# 80 · $420 SaaS Stack vs $0 Open-Source\n\n高价订阅栈与零成本开源平替 · AI 工作流与科技横评\n\nA serrated receipt fans out into four bills. On each swap the barcode splits along triangular seams, with its printed stripes still attached to the falling paper. The replacement appears in the space where the receipt used to be. Peach follows the old fee, mint follows the annualized savings.\n\n| Time | Ledger entry | Monthly fee removed | Cumulative annual license savings |\n| --- | --- | ---: | ---: |\n| 0.00–3.33 | Open the sample stack | — | $420 per month billed, $5,040 per year |\n| 3.33–6.67 | Diagram editor → Excalidraw | $60 | $720 |\n| 6.67–10.00 | Automation runner → Huginn | $120 | $2,160 |\n| 10.00–13.33 | Hosted data store → lowdb | $140 | $3,840 |\n| 13.33–16.67 | Dashboard builder → Chart.js | $100 | $5,040 |\n| 16.67–20.00 | Reconcile the four entries | $420 total | $5,040 |\n\n## Replacing the stack\n\n`ITEMS` pairs each illustrative subscription with a specific job. Excalidraw sketches the storyboard, Huginn schedules agents, lowdb stores a small local JSON ledger and Chart.js draws the dashboard charts. The example assumes the team can operate these components itself. The counter totals avoided license fees over twelve billing cycles. Hosting, integration and ongoing labor have separate costs.\n\nChange the example fees together in `ITEMS`; the tear animation, running balance and annual total consume the same ledger. Align the opening headline and narration with any new total. The replacement glyphs are canvas geometry, with the job and project name typeset on the ledger track. The paper cut and `cyber_grid` cue each transfer.\n\nThe four project licenses are available from their maintainers. [Excalidraw](https://github.com/excalidraw/excalidraw/blob/master/LICENSE) · [Huginn](https://github.com/huginn/huginn/blob/master/LICENSE) · [lowdb](https://github.com/typicode/lowdb/blob/main/LICENSE) · [Chart.js](https://github.com/chartjs/Chart.js/blob/master/LICENSE.md)\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
       "hasCard": true
@@ -7831,11 +7816,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Follow a single prompt from a throttled cloud gate into a shielded GPU.",
       "taglineZh": "追踪一个提示词，看它如何从拥堵的云端闸口转入封闭的本地 GPU 回路。",
       "palette": [
-        "#07191C",
-        "#65F9C7",
-        "#FF7566",
-        "#D4EEE7",
-        "#628C88"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#18181B",
+        "#059669",
+        "#DC2626"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -7856,10 +7841,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Packet routing",
-        "GPU die projection",
-        "Shield aperture",
-        "Token meter"
+        "CNC aluminum enclosure",
+        "Procedural quarter-sawn oak",
+        "Continuous cloud isosurface",
+        "Spline-routed cable traffic"
       ],
       "styleMd": "# 81 · Cloud Lock-In vs Local Sovereign AI\n\nA packet trace in mint and oxidized red. The rack and GPU share one physical bus so the viewer can follow the same request across each cut.\n\n## Twenty-second cut\n\nStart with both destinations in view. Push left into the saturated queue, tilt the focus up to the escaped copy, then pull a serrated receipt out of the meter. The last cut crosses the bus to the GPU as its shield closes.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | One prompt. | HOSTED  ←  REQUEST  →  LOCAL |\n| 4–8 s | Queue full. | CLOUD GATE   /   RETRY AFTER 8s |\n| 8–12 s | A copy escapes. | EGRESS TRACE   /   1 COPY |\n| 12–16 s | Meter running. | TOKEN LEDGER   /   METERED |\n| 16–20 s | Stay on device. | 0ms Queue · 100% Private · $0/tok |\n\n## Adapting the film\n\n`requestBus` draws the queue, `drawEgress` follows the duplicate, and `tokenReceipt` exposes usage. Edit `gpuDie` to change the local hardware silhouette. Keep cloud components on the left and local execution on the right in both formats.\n\nThe closing numbers describe the depicted isolated, idle GPU. Queue delay excludes inference time. The token price is an API charge. Hardware and electricity are separate costs.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `cyber_grid` as the music bed.\n",
       "hasCard": true
@@ -7965,11 +7950,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Twelve interruptions fold into three daily actions and leave a six-month trace.",
       "taglineZh": "十二道干扰环收束为三项每日行动，再由重复的动作绘出六个月的轨迹。",
       "palette": [
-        "#101010",
-        "#F5F0E3",
-        "#AFA99B",
-        "#5C5A55",
-        "#242422"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#18181B",
+        "#D97706",
+        "#78716C"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -7990,10 +7975,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Polar noise contours",
-        "Ring-to-line morph",
-        "Mechanical lever rig",
-        "Exponential ink trace"
+        "Sculpted rake furrows",
+        "Seeded sinking stones",
+        "Low-angle slit lighting"
       ],
       "styleMd": "# 84 · 6-Month Monk Mode Protocol\n\nAn ivory ink instrument on obsidian. A jittering contour becomes steady through repetition. The same three lanes connect the ring field, switches, and day marks.\n\n## Twenty-second cut\n\nIntroduce twelve restless contours. Flatten four contours onto each of three lever rails, latch the daily actions, accumulate a six-month record, then follow the resulting rising curve.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | Twelve pulls. | 12 OPEN LOOPS |\n| 4–8 s | Close the loops. | 12 RINGS   →   3 AXES |\n| 8–12 s | Three promises. | READ   /   MAKE   /   MOVE |\n| 12–16 s | Repeat daily. | DAILY RECORD   /   180 MARKS |\n| 16–20 s | Six months. | MONTH 1                             MONTH 6 |\n\n## Adapting the film\n\n`orbitPoint` shapes the distraction field, `drawLevers` defines the three mechanisms, and `drawDiary` lays down thirty marks per illustrative month. `trajectory` supplies the shape of the final line.\n\nThe rising curve is a geometric metaphor for a practice gaining momentum. The three actions can be replaced together with their glyphs, captions, and readout.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `docu_drone` as the music bed.\n",
       "hasCard": true
@@ -8009,11 +7993,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Move four offer controls and watch the fraction resolve into a hundredfold value index.",
       "taglineZh": "拨动四个报价因子，看动态分式如何将示例感知价值指数推至一百倍。",
       "palette": [
-        "#201020",
-        "#FCBC51",
-        "#ED6398",
-        "#FFF4DD",
-        "#8DDBCF"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#D4AF37",
+        "#E11D48",
+        "#14161C"
       ],
       "bgm": "kinetic_drums",
       "bestForEn": [
@@ -8034,10 +8018,9 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Live fraction calculation",
-        "Four linked faders",
-        "Engraved dial scale",
-        "Amplitude history"
+        "Brushed-brass trunnion and pans",
+        "Sequenced load release",
+        "Ballistic sphere launch"
       ],
       "styleMd": "# 85 · The Grand Slam Value Equation\n\nA four-channel offer console. The numerator glows amber, the denominator glows rose, and the meter follows the actual quotient.\n\n## Twenty-second cut\n\nEstablish the baseline fraction. Raise Dream Outcome, then Perceived Likelihood. Shorten Time Delay and lower Effort & Sacrifice. Finish on the instrument’s computed 100× reading.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | The fraction. | BASELINE   /   ALL FACTORS AT 1 |\n| 4–8 s | Dream outcome ↑ | NUMERATOR   /   OUTCOME |\n| 8–12 s | Likelihood ↑ | NUMERATOR   /   PERCEIVED LIKELIHOOD |\n| 12–16 s | Delay & effort ↓ | DENOMINATOR   /   DELAY × SACRIFICE |\n| 16–20 s | Perceived value | FINAL MIX   /   5 × 2 ÷ (0.5 × 0.2) |\n\n## Adapting the film\n\nEdit `CONTROLS` for the initial and target multipliers and their move times. The sliders, expression, history trace, and dial all sample the same `factorsAt` and `valueAt` functions. Match the final printed expression and narration to any new targets.\n\nAll inputs are normalized to a baseline of one. The 100× endpoint is the result of this illustrative model, with positive denominators, and does not state a measured change in sales.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `kinetic_drums` as the music bed.\n",
       "hasCard": true
@@ -8143,11 +8126,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Watch a slow practice curve carve a valley beneath a straight-line forecast.",
       "taglineZh": "沿练习曲线穿过预期线下方的低谷，直到积累显现。",
       "palette": [
-        "#14262C",
-        "#9FD0AD",
-        "#EFA86C",
-        "#E4D799",
-        "#EDF2DD"
+        "#F2EFE9",
+        "#DDD7CC",
+        "#0284C7",
+        "#EA580C",
+        "#18181B"
       ],
       "bgm": "docu_drone",
       "bestForEn": [
@@ -8163,10 +8146,9 @@ window.EXPLAINER_GALLERY_DATA = {
       "demoTitleEn": "The quiet part of practice",
       "demoTitleZh": "练习中安静的那一段",
       "tech": [
-        "Sampled exponential curve",
-        "Clipped contour hatching",
-        "Crossing solver",
-        "Moving graph cursor"
+        "Bevel-cut transmissive ice",
+        "Interlocking fracture faces",
+        "Radial meltwater wavefront"
       ],
       "duration": 20,
       "supports": [
@@ -8231,11 +8213,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
       "taglineZh": "水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。",
       "palette": [
-        "#101222",
-        "#BAF75C",
-        "#A59EFD",
-        "#FF8474",
-        "#F5F4FA"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#E11D48",
+        "#2563EB",
+        "#14161C"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -8251,10 +8233,9 @@ window.EXPLAINER_GALLERY_DATA = {
       "demoTitleEn": "Why did the drop go up?",
       "demoTitleZh": "水滴为什么往上走？",
       "tech": [
-        "Scroll velocity field",
-        "Radial shockwaves",
-        "Open-loop dial",
-        "Integrated retention trace"
+        "Stratified limestone cutaway",
+        "Hinged magnetic bridge",
+        "Analytical rolling and free fall"
       ],
       "duration": 20,
       "supports": [
@@ -8275,11 +8256,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.",
       "taglineZh": "跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。",
       "palette": [
-        "#0B101A",
-        "#FFA36D",
-        "#81E6CA",
-        "#33485C",
-        "#F6EBDD"
+        "#0F1117",
+        "#1B1F2A",
+        "#F59E0B",
+        "#38BDF8",
+        "#F8FAFC"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -8295,10 +8276,9 @@ window.EXPLAINER_GALLERY_DATA = {
       "demoTitleEn": "After the spike",
       "demoTitleZh": "尖峰之后",
       "tech": [
-        "Volumetric synapse illustration",
-        "Seeded dendritic arbor",
-        "Biphasic response plot",
-        "Packet animation"
+        "Faceted transmissive amber",
+        "Variable-length cable drum",
+        "Asymmetric pendulum recoil"
       ],
       "duration": 20,
       "supports": [
@@ -8319,11 +8299,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "A sealed transcript, three relay hops and a record count reconstructed from a fictional archive.",
       "taglineZh": "从加密记录、三跳中继到泄露总量，逐步重建一份虚构的取证档案。",
       "palette": [
-        "#061416",
-        "#89F2BF",
-        "#F59876",
-        "#255C58",
-        "#E8F5E9"
+        "#0F1117",
+        "#1B1F2A",
+        "#EF4444",
+        "#38BDF8",
+        "#F8FAFC"
       ],
       "bgm": "cyber_grid",
       "bestForEn": [
@@ -8339,10 +8319,10 @@ window.EXPLAINER_GALLERY_DATA = {
       "demoTitleEn": "Dead Letter Archive",
       "demoTitleZh": "死信档案",
       "tech": [
-        "Phosphor raster",
-        "Relay topography",
-        "Cipher-to-transcript reveal",
-        "Forensic counter"
+        "Hinged steel vault",
+        "Aperture-coupled crimson spill",
+        "Rolling archive cylinders",
+        "PCF soft contact shadows"
       ],
       "duration": 20,
       "supports": [
@@ -8407,11 +8387,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "One checkout stays in register as a laser handle strips away competing controls.",
       "taglineZh": "让同一笔订单始终对齐，用激光滑杆擦除争抢注意力的控件。",
       "palette": [
-        "#101322",
-        "#B7AAFF",
-        "#ACF3AE",
-        "#444661",
-        "#F5F3FC"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#2563EB",
+        "#94A3B8",
+        "#14161C"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -8427,10 +8407,10 @@ window.EXPLAINER_GALLERY_DATA = {
       "demoTitleEn": "The last click",
       "demoTitleZh": "最后一次点击",
       "tech": [
-        "Matched interface wipe",
-        "Laser handle",
-        "Checkout illustration",
-        "Conversion comparison"
+        "Optical glass transmission",
+        "Brushed brass end fittings",
+        "Position-driven block alignment",
+        "Daylight contact shadows"
       ],
       "duration": 20,
       "supports": [
@@ -8451,11 +8431,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.",
       "taglineZh": "三张玻璃套餐卡围绕账期开关展开，最后以专业版订阅数推算月经常性收入。",
       "palette": [
-        "#0B1421",
-        "#B4EADA",
-        "#FFC279",
-        "#485B7B",
-        "#F3F8EF"
+        "#FBF9F5",
+        "#EAE5DC",
+        "#2563EB",
+        "#D4AF37",
+        "#14161C"
       ],
       "bgm": "bento_warm",
       "bestForEn": [
@@ -8471,10 +8451,10 @@ window.EXPLAINER_GALLERY_DATA = {
       "demoTitleEn": "The annual switch",
       "demoTitleZh": "切换到年付",
       "tech": [
-        "Projected glass tiers",
-        "Magnetic field lines",
-        "Billing toggle",
-        "Cohort MRR model"
+        "Fluted architectural plinths",
+        "Gilded magnetic collector",
+        "Curved silver bead trajectories",
+        "Daylight contact shadows"
       ],
       "duration": 20,
       "supports": [
@@ -8495,11 +8475,11 @@ window.EXPLAINER_GALLERY_DATA = {
       "taglineEn": "Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.",
       "taglineZh": "从第一笔订阅开始，沿着蓝宝石色增长曲线，见证月经常性收入突破五万美金。",
       "palette": [
-        "#091335",
-        "#8075FF",
-        "#69E9D0",
-        "#BDD7FF",
-        "#F7F9FF"
+        "#DCEAF7",
+        "#1E4E8C",
+        "#FFFFFF",
+        "#D4AF37",
+        "#0F172A"
       ],
       "bgm": "editorial_pulse",
       "bestForEn": [
@@ -8520,10 +8500,10 @@ window.EXPLAINER_GALLERY_DATA = {
         "9:16"
       ],
       "tech": [
-        "Analytical spring notifications",
-        "Live MRR interpolation",
-        "Glowing revenue trace",
-        "Seeded foil particles"
+        "Twelve sequenced stone treads",
+        "Stepped architectural arcade",
+        "Gilded summit arch",
+        "Sunlit cloud deck"
       ],
       "styleMd": "# Fieldnote · The first $50,000\n\nA fictional subscription business tells its first year through one number. The violet coins carry Fieldnote’s folded-page mark. Their reeded edges echo the lines of the ledger paper.\n\n## Edit map\n\n| Seconds | Picture | Sync point |\n| --- | --- | --- |\n| 0–4 | A stack lands beside a counter starting at zero. | The first $40 registers at 1.18. |\n| 4–8 | Cut to the subscription inbox. Two receipts spring into consecutive slots. | The $60 and $100 plans register at 4.45 and 5.55. |\n| 8–12 | The growth trace draws through two small dips before the climb to $32,000. | The tip and counter sample the same curve. |\n| 12–16 | Four concentric cohort arcs open under the churn callout. | The outer mint arc is the retained share of the monthly cohort. |\n| 16–20 | Cut back to the mint. A taller stack lands through foil as the counter settles. | The chime lands on $50,000 at 18.6. |\n\n## Image and sound\n\nSet amounts in white sans against sapphire. Reserve mint for cash arriving, the live trace and the churn badge. The iris foil, guilloché lines and moving bevels carry the color into the frame edges. Landscape pairs the amount with the instrument. Portrait stacks them and keeps the receipt lane clear of the large numerals.\n\nThe `editorial_pulse` bed sits under individual payment pops. The final chime follows the tally. Four caption cues carry the spoken version.\n\n## Adapt the story\n\nIn `demo/index.html`, edit `receipts`, `growth` and `revenue()` together. The curve starts at the sum of the first three plans. Its closing value feeds the retention sequence. Update the badge, narration and closing amount for a different business. The sample uses USD per month.\n",
       "hasCard": true
