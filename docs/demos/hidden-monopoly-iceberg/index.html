@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who owns the ground beneath the grill?</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import {
+    TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha, Easing
+  } from "../../runtime/motion.js";
+  import {
+    resolveScene, drawCutTransition, drawStyledCaptions
+  } from "../../runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+  } from "../../runtime/cinema-fx.js";
+  import { drawRadialGlow, drawIsoPrism } from "../../runtime/primitives.js";
+
+  // cinema-fx uses this curve; older runtime easing tables omit it.
+  Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+  const DURATION = 20;
+  const SEED = 6283;
+  const COLOR = {
+    bg: "#081E32",
+    accent: "#56E5E2",
+    alt: "#FEAD58",
+    paper: "#E7FAF5",
+    ink: "#226588"
+  };
+
+  const SHOTS = [
+    {
+      start: 0, end: 3.35,
+      location: "At the counter", figure: "12%",
+      subject: "Burger margin",
+      detail: "Illustrative profit mix · restaurant operations"
+    },
+    {
+      start: 3.35, end: 6.7,
+      location: "Below the till", figure: "Dive",
+      subject: "Follow the waterline",
+      detail: "Cross-section · tracing one franchise site"
+    },
+    {
+      start: 6.7, end: 10.02,
+      location: "Beneath the store", figure: "88%",
+      subject: "Franchise real estate",
+      detail: "Illustrative profit mix · franchise and property"
+    },
+    {
+      start: 10.02, end: 13.36,
+      location: "The lease", figure: "$10.02B",
+      subject: "Franchise rent",
+      detail: "McDonald’s · FY2024 rental revenue"
+    },
+    {
+      start: 13.36, end: 16.68,
+      location: "The contract", figure: "$5.61B",
+      subject: "Royalties",
+      detail: "McDonald’s · FY2024 royalty revenue"
+    },
+    {
+      start: 16.68, end: 20,
+      location: "Above and below", figure: "12 / 88",
+      subject: "The whole iceberg",
+      detail: "Model split · retail versus franchise profit"
+    }
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.2, end: 3.32, text: "The burger counter shows one slice of profit." },
+    { start: 3.48, end: 9.08, text: "Follow the storefront below the waterline." },
+    { start: 9.88, end: 14.59, text: "The operator pays rent to occupy the site." },
+    { start: 14.75, end: 19.83, text: "Royalties send a share of sales upstream." }
+  ];
+  const EVENTS = [
+    { t: 0.12, sfx: "shutter" },
+    { t: 3.35, sfx: "whoosh" },
+    { t: 5.95, sfx: "riser" },
+    { t: 6.7, sfx: "sub_hit" },
+    { t: 10.02, sfx: "ping" },
+    { t: 11.25, sfx: "pop" },
+    { t: 13.36, sfx: "impact" },
+    { t: 16.68, sfx: "chime" }
+  ];
+
+  const stage = new ExplainerStage({
+    id: "hidden-monopoly-iceberg",
+    title: "Who owns the ground beneath the grill?",
+    duration: DURATION,
+    fps: 30,
+    bg: COLOR.bg,
+    captions: CAPTIONS,
+    chapters: SHOTS.map(({ start, end, location }) => ({ start, end, title: location })),
+    events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+
+  const ctx = stage.ctx;
+  const rng = createRng(SEED);
+
+  function line(points, color, width = 2) {
+    ctx.beginPath();
+    for (const [index, [x, y]] of points.entries()) {
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function shape(points, fill, edge, width = 2) {
+    ctx.beginPath();
+    points.forEach(([x, y], j) => {
+      if (j === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, edge, width = 2) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function surface(x, y, w, h, r, fill, edge) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (edge) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = edge;
+      ctx.stroke();
+    }
+  }
+
+  function conduit(points, t, color, width = 4, pulses = 3) {
+    drawEnergyConduit(ctx, points, t, {
+      color, width, pulses, speed: 0.48, alpha: 0.9
+    });
+  }
+
+  const facets = [
+    [-290, -10], [-184, -43], [-84, -26], [22, -45], [141, -36],
+    [263, -16], [317, 31], [253, 107], [173, 174], [63, 239],
+    [-32, 213], [-118, 178], [-213, 131], [-257, 76]
+  ];
+  const inclusions = Array.from({ length: 75 }, () => ({
+    x: rng() * 820 - 410,
+    y: rng() * 480 - 240,
+    phase: rng() * TAU,
+    size: 1 + rng() * 3
+  }));
+
+  function oceanLine(x, t, depth) {
+    return Math.sin(x * 0.016 + t * 1.7 + depth) * 4
+      + noise2D(x * 0.008, t * 0.3 + depth, SEED) * 10;
+  }
+
+  function water(y, t, deep) {
+    const grad = ctx.createLinearGradient(0, y, 0, y + 370);
+    grad.addColorStop(0, withAlpha("#268597", deep ? 0.26 : 0.86));
+    grad.addColorStop(0.35, withAlpha("#123C56", 0.55));
+    grad.addColorStop(1, withAlpha(COLOR.bg, 0));
+    const wave = [];
+    for (let x = -460; x <= 460; x += 10) {
+      wave.push([x, y + oceanLine(x, t, 0)]);
+    }
+    shape([...wave, [460, y + 380], [-460, y + 380]], grad);
+    line(wave, withAlpha(COLOR.paper, 0.85), 3);
+    for (let row = 0; row < 15; row++) {
+      for (let j = 0; j < 5; j++) {
+        const x = -425 + j * 182 + Math.sin(row * 2 + t * 0.43) * 34;
+        const yy = y + 12 + row * row * 0.94;
+        const width = 14 + Math.abs(Math.sin(j + row * 4)) * 61;
+        line([[x, yy + oceanLine(x, t, row)], [x + width, yy + oceanLine(x + width, t, row)]],
+             withAlpha(COLOR.accent, 0.32 - row * 0.014), 1.6);
+      }
+    }
+  }
+
+  function burgerStand(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    // Waxed paper and the sesame crown hold the warmest light in the shot.
+    shape([[-56, -2], [-65, -18], [-36, -14], [53, -18], [44, 1]], COLOR.paper, "#A0D7D4");
+    surface(-46, -30, 94, 16, 8, "#DF8C4D");
+    surface(-49, -40, 99, 15, 7, "#6E3B32");
+    shape([[-49, -39], [48, -42], [20, -30], [2, -36], [-11, -29]], "#EAC558");
+    ctx.beginPath();
+    ctx.ellipse(0, -43, 48, 30, 0, Math.PI, TAU);
+    ctx.fillStyle = COLOR.alt;
+    ctx.fill();
+    for (let j = 0; j < 11; j++) {
+      const a = j * 2.4;
+      oval(Math.cos(a) * (10 + j * 2.1), -52 + Math.sin(a) * 8,
+           2.6, 1.1, COLOR.paper);
+    }
+    ctx.restore();
+  }
+
+  function peak() {
+    shape([[-119, -20], [-68, -43], [-17, -117], [16, -85], [54, -64], [130, -18]],
+          "#AFDBDF", COLOR.paper);
+    shape([[-119, -20], [-17, -117], [-33, -47]], "#E6FCF9");
+    shape([[-17, -117], [16, -85], [54, -64], [87, -24], [-33, -47]], "#65AFC4");
+    shape([[-33, -47], [16, -85], [4, -46], [87, -24]], "#43879E");
+    burgerStand(-18, -110, 0.57);
+  }
+
+  function ice(t, light) {
+    const spine = [22 + 14 * Math.sin(t * 0.32), 68];
+    const swatches = ["#278DA0", "#217C91", "#1A536F", "#317C9C", "#164362", "#53A3AF"];
+    drawRadialGlow(ctx, 8, 71, 275, COLOR.accent, 0.29 + light * 0.13);
+    facets.forEach((point, j) => {
+      const next = facets[(j + 1) % facets.length];
+      shape([point, next, spine], swatches[j % swatches.length], "#68BDCA", 1.25);
+      const middle = [lerp(point[0], next[0], 0.48), lerp(point[1], next[1], 0.48)];
+      const inner = [lerp(point[0], spine[0], 0.55), lerp(point[1], spine[1], 0.55)];
+      const sparkle = Math.max(0, Math.sin(t * 1.3 - j * 0.8));
+      shape([middle, inner, spine], withAlpha(COLOR.accent, sparkle * 0.41));
+    });
+    const nodes = [[-205, 31], [-149, 61], [-75, 34], [12, 91], [102, 57], [183, 81]];
+    conduit(nodes, t, COLOR.accent, 3.1, 4);
+    nodes.forEach(([x, y], j) => {
+      drawIsoPrism(ctx, x, y, 11, 5, 8 + (j % 3) * 5, {
+        topColor: COLOR.paper, leftColor: "#5AB8C4", rightColor: "#337D9D"
+      });
+    });
+  }
+
+  function bubbles(t) {
+    for (const b of inclusions) {
+      const x = b.x + Math.sin(t + b.phase) * 5;
+      const y = ((b.y + 1000 - t * (9 + b.size * 2)) % 470) - 235;
+      oval(x, y, b.size, b.size, null, withAlpha(COLOR.paper, 0.34), 1);
+    }
+  }
+
+  function sounding(x, t) {
+    line([[x, -240], [x, 237]], withAlpha(COLOR.paper, 0.28), 1);
+    for (let i = 0; i < 31; i++) {
+      const y = -250 + (i * 16 + t * 22) % 496;
+      const notch = i % 5 === 0 ? 23 : 8;
+      line([[x - notch, y], [x, y]], COLOR.accent, 1.5);
+    }
+  }
+
+  function parcel(t, p) {
+    const lift = 58 + smoothstep(0, 0.68, p) * 70;
+    for (let layer = 0; layer < 3; layer++) {
+      drawIsoPrism(ctx, 0, 120 - layer * 26, 218 - layer * 8, 80 - layer * 3, 16, {
+        topColor: layer === 2 ? "#54A5A4" : "#254E62",
+        leftColor: "#183E53", rightColor: "#226684", stroke: COLOR.accent
+      });
+    }
+    for (const x of [-114, 114]) {
+      line([[x, 43], [x, 43 - lift]], withAlpha(COLOR.alt, 0.63), 1.5);
+    }
+    ctx.save();
+    ctx.translate(0, -lift);
+    drawIsoPrism(ctx, 0, 34, 122, 50, 67, {
+      topColor: "#E4D8B7", leftColor: "#CC9458", rightColor: "#7D644D"
+    });
+    drawIsoPrism(ctx, 0, -27, 137, 55, 12, {
+      topColor: COLOR.paper, leftColor: "#FEAD58", rightColor: "#A96B4B"
+    });
+    for (let j = 0; j < 4; j++) {
+      const x = -94 + j * 24;
+      shape([[x, 7 + j * 9], [x + 16, 13 + j * 9], [x + 16, -9 + j * 9],
+             [x, -15 + j * 9]], COLOR.bg);
+    }
+    ctx.restore();
+    conduit([[-225, 126], [-122, 166], [-42, 135], [6, 151], [215, 71]], t, COLOR.alt);
+  }
+
+  function collection(t, p) {
+    const lanes = [
+      { y: -85, c: COLOR.accent },
+      { y: 91, c: COLOR.alt }
+    ];
+    lanes.forEach(({ y, c }, i) => {
+      drawIsoPrism(ctx, -222, y, 60, 22, i ? 13 : 43, {
+        topColor: c, rightColor: "#337493", leftColor: "#32636C"
+      });
+      const pts = [[-157, y], [-70, y], [9, y * 0.5], [95, 0], [215, 0]];
+      conduit(pts, t + i * 0.5, c, 5, 4);
+    });
+    ctx.save();
+    ctx.translate(220, 0);
+    ctx.scale(0.5 + smoothstep(0, 0.65, p) * 0.12, 0.61);
+    ice(t, 1);
+    ctx.restore();
+  }
+
+  function drawSubject(index, p, t) {
+    // The waterline passes the lens during the dive. The final wide shot restores scale.
+    const bowl = ctx.createRadialGradient(0, 5, 127, 0, 5, 434);
+    bowl.addColorStop(0, "#19495E");
+    bowl.addColorStop(1, withAlpha(COLOR.bg, 0));
+    oval(0, 5, 442, 284, bowl);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 427, 263, 0, 0, TAU);
+    ctx.clip();
+    if (index === 0) {
+      ctx.translate(0, 82 + Math.sin(t * 1.8) * 3);
+      ctx.scale(1.42, 1.42);
+      drawRadialGlow(ctx, -60, -110, 175, COLOR.alt, 0.32);
+      peak();
+      // The full-width sea behind the crest takes over at its base.
+      const crest = [];
+      for (let x = -130; x <= 130; x += 8) {
+        crest.push([x, -23 + oceanLine(x, t, 0) * 0.44]);
+      }
+      line(crest, COLOR.paper, 1.8);
+    } else if (index === 1 || index === 2 || index === 5) {
+      const y = index === 1 ? lerp(60, -137, smoothstep(0, 0.89, p))
+        : index === 2 ? -65 : -32;
+      const zoom = index === 2 ? 1.3 - p * 0.14 : index === 5 ? 0.92 : 1.12;
+      bubbles(t);
+      ctx.save();
+      ctx.translate(0, y);
+      ctx.scale(zoom, zoom);
+      peak();
+      water(-23, t, true);
+      ice(t, p);
+      ctx.restore();
+      sounding(367, t);
+    } else {
+      bubbles(t);
+      sounding(360, t);
+      if (index === 3) parcel(t, p);
+      else collection(t, p);
+    }
+    ctx.restore();
+  }
+
+  function seaLight(W, H, t, index, p, box) {
+    // A horizon crossing the full frame places the camera inside the water column.
+    const crossing = index === 0 ? 0 : index === 1 ? smoothstep(0, 0.65, p) : 1;
+    const horizon = lerp(box.artY + box.unit * 50, -H * 0.12, crossing);
+    const sea = ctx.createLinearGradient(0, horizon, 0, H);
+    sea.addColorStop(0, withAlpha("#4EABBB", 0.36));
+    sea.addColorStop(0.19, withAlpha("#0B526A", 0.67));
+    sea.addColorStop(1, "#031727");
+    const edge = [];
+    for (let x = -20; x <= W + 20; x += 16) {
+      edge.push([x, horizon + oceanLine(x * 0.5, t, 0) * 0.72]);
+    }
+    shape([...edge, [W + 20, H], [-20, H]], sea);
+    line(edge, withAlpha("#CBF3EB", 0.51 * (1 - crossing)), 2);
+    for (let j = 0; j < 12; j++) {
+      const x = W * ((j + 0.4) / 12) + 19 * Math.sin(t * 0.37 + j);
+      const y = Math.max(0, horizon);
+      const ray = ctx.createLinearGradient(x, y, x - 92, H * 0.84);
+      ray.addColorStop(0, withAlpha(COLOR.accent, 0.053));
+      ray.addColorStop(1, withAlpha(COLOR.accent, 0));
+      shape([[x, y], [x + 12 + j % 5 * 14, y], [x - 204, H], [x - 309, H]], ray);
+    }
+    for (let j = 0; j < 6; j++) {
+      const y = H * (0.82 + j * 0.031);
+      const ridge = [];
+      for (let x = -20; x <= W + 20; x += 18) {
+        ridge.push([x, y + 20 * noise2D(x / 180, j * 0.22 + t * 0.018, SEED)]);
+      }
+      line(ridge, withAlpha(COLOR.accent, 0.1 - j * 0.009), 1.5);
+    }
+  }
+
+  function composition(index) {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 34;
+    const right = safe.right - 34;
+    const top = safe.top + 24;
+    const bottom = H * (isPortrait ? 0.75 : 0.77) - 26;
+    const w = right - left;
+    const h = bottom - top;
+    const reverse = !isPortrait && (index === 3);
+    const textWidth = isPortrait ? w - 26 : w * 0.35;
+    return {
+      left, right, top, bottom, w, h,
+      textWidth,
+      typeX: reverse ? right - textWidth : left + 10,
+      reverse,
+      artX: isPortrait ? (left + right) / 2 : left + w * (reverse ? 0.295 : 0.686),
+      artY: top + h * (isPortrait ? 0.66 : 0.48),
+      unit: Math.min(w * (isPortrait ? 0.96 : 0.58) / 880,
+                     h * (isPortrait ? 0.48 : 0.83) / 560)
+    };
+  }
+
+  function typeset(box, scene, p, t) {
+    const { isPortrait } = stage;
+    const { left, top, w, h, textWidth, bottom } = box;
+    const x = box.typeX;
+    const lineY = top + h * (isPortrait ? 0.031 : 0.19);
+    const opticalLift = (1 - smoothstep(0, 0.22, p)) * 10;
+    stage.drawText(scene.location.toUpperCase(), x, lineY, {
+      baseline: "middle", size: isPortrait ? 26 : 22, weight: 700,
+      family: "Menlo, monospace", letterSpacing: 2,
+      color: COLOR.accent, maxWidth: textWidth
+    });
+    const figureY = top + h * (isPortrait ? 0.155 : 0.415) + opticalLift;
+    stage.drawText(scene.figure, x, figureY, {
+      role: "headline", baseline: "middle", size: isPortrait ? 142 : 133,
+      family: "Georgia, serif", weight: 700,
+      color: COLOR.paper, maxWidth: textWidth
+    });
+    stage.drawText(scene.subject, x, top + h * (isPortrait ? 0.277 : 0.625), {
+      baseline: "middle", size: isPortrait ? 46 : 42,
+      family: "Georgia, serif", weight: 600,
+      color: COLOR.paper, maxWidth: textWidth
+    });
+
+    const stripH = isPortrait ? 83 : 69;
+    const stripW = Math.min(w, Math.max(isPortrait ? 690 : 600, scene.detail.length * 15 + 98));
+    const stripX = box.reverse ? box.right - stripW : left;
+    drawLiquidGlassCard(ctx, stripX, bottom - stripH, stripW, stripH, {
+      sheenTime: t, glow: true, accent: COLOR.accent,
+      tintTop: COLOR.bg, tintBottom: COLOR.bg,
+      radius: 8, shadowBlur: 12
+    });
+    line([[stripX + 18, bottom - stripH + 17], [stripX + 18, bottom - 17]],
+         COLOR.accent, 3);
+    stage.drawText(scene.detail, stripX + 37, bottom - stripH / 2, {
+      size: isPortrait ? 27 : 24, weight: 600, baseline: "middle",
+      family: "Arial, sans-serif", color: COLOR.paper, maxWidth: stripW - 60
+    });
+  }
+
+  stage.start(t => {
+    const { W, H, isPortrait } = stage;
+    const { scene, index, progress } = resolveScene(t, SHOTS);
+    const box = composition(index);
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: COLOR.bg, bgBottom: "#020E1D",
+      primaryGlow: COLOR.accent, secondaryGlow: COLOR.ink,
+      glowAlpha: 0.20, gridAlpha: 0, coneAlpha: 0.05
+    });
+    seaLight(W, H, t, index, progress, box);
+    drawBokehDust(ctx, W, H, t, {
+      count: 38, seed: SEED, color: COLOR.paper, accent: COLOR.accent, alpha: 0.24
+    });
+    const camera = computeBeatCamera(t, CUTS, {
+      seed: SEED, driftX: 4, driftY: 3,
+      baseZoom: 1, pushZoom: 0.024, punchZoom: 0.018, punchShake: 1.4
+    });
+    stage.useCamera(camera, () => {
+      ctx.translate(box.artX, box.artY);
+      const lens = [1.10, 1.04, 1.11, 1.18, 1.09, 1.03][index];
+      ctx.scale(box.unit * lens, box.unit * lens);
+      drawSubject(index, progress, t);
+    });
+    typeset(box, scene, progress, t);
+    drawCutTransition(stage, t, CUTS, "flash", {
+      window: 0.105, color: COLOR.ink, secondary: COLOR.ink
+    });
+    drawImpactFlash(stage, t, CUTS, {
+      color: COLOR.accent, window: 0.15, strength: 0.18
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: H - (isPortrait ? 267 : 137),
+      size: isPortrait ? 30 : 32, color: COLOR.paper
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>70 · How One Depot Took 74%</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import {
+    TAU, clamp, lerp, Easing, smoothstep, createRng, noise2D, withAlpha, lerpColor,
+  } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions } from "../../runtime/cinema.js";
+  import {
+    computeBeatCamera,
+    drawSpotlightBackdrop,
+    drawBokehDust,
+    drawLiquidGlassCard,
+    drawEnergyConduit,
+    drawImpactFlash,
+  } from "../../runtime/cinema-fx.js";
+
+  // cinema-fx uses this easing on runtime builds which omit it from motion.js.
+  Easing.easeOutSine ??= p => Math.sin(clamp(p) * Math.PI / 2);
+
+  const SEED = 22890;
+  const [BASE, ACCENT, SECOND, PAPER, MUTED] = ["#181C30","#F7BD61","#989EF7","#F6EFE5","#657E9E"];
+  const MONO = 'Menlo, Consolas, "Courier New", monospace';
+  const DISPLAY = "Georgia, \"Times New Roman\", serif";
+  const DURATION = 20;
+  const SHOTS = [
+    { start: 0, end: 3.45, title: "Founding city" },
+    { start: 3.45, end: 6.8, title: "Mountain relay" },
+    { start: 6.8, end: 10.2, title: "Southern branch" },
+    { start: 10.2, end: 13.6, title: "Midwest interchange" },
+    { start: 13.6, end: 16.9, title: "Southeast mesh" },
+    { start: 16.9, end: 20, title: "National footprint" },
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.12, end: 4.05, text: "In 2012, one depot served Portland." },
+    { start: 4.28, end: 8.85, text: "A mountain relay began a decade of expansion." },
+    { start: 9.1, end: 14.6, text: "Each new hub put more parcels within reach." },
+    { start: 14.8, end: 19.85, text: "By 2026, it handled 74% of US parcel volume." },
+  ];
+  const EVENTS = [
+    { t: 0.12, sfx: "sub_hit" },
+    { t: 1.65, sfx: "ping" },
+    { t: 3.45, sfx: "whoosh" },
+    { t: 6.8, sfx: "pop" },
+    { t: 8, sfx: "ping" },
+    { t: 10.2, sfx: "impact" },
+    { t: 13.6, sfx: "shutter" },
+    { t: 16.5, sfx: "riser" },
+    { t: 16.9, sfx: "chime" },
+  ];
+
+  // Keep the shot-sheet names alongside the offline mixer's instrument names.
+  const instruments = { sub_hit: "sub_drop", ping: "radar_ping" };
+  const stage = new ExplainerStage({
+    id: "empire-territory-timelapse",
+    title: "How One Depot Took 74%",
+    duration: DURATION,
+    fps: 30,
+    bg: BASE,
+    captions: CAPTIONS,
+    chapters: SHOTS,
+    events: EVENTS.map(({ t, sfx }) => ({ t, cue: sfx, sfx: instruments[sfx] ?? sfx })),
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+  const ctx = stage.ctx;
+
+  function frameBounds() {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 24;
+    const right = safe.right - 24;
+    const top = safe.top + 18;
+    const bottom = Math.floor(H * (isPortrait ? 0.75 : 0.77)) - 10;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
+  function ink(value, x, y, size, width, options = {}) {
+    stage.drawText(value, x, y, {
+      size,
+      maxWidth: width,
+      weight: 600,
+      family: MONO,
+      baseline: "middle",
+      color: PAPER,
+      ...options,
+    });
+  }
+
+  function path(points, { fill, stroke, width = 1, closed = false } = {}) {
+    if (!points.length) return;
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const p of points.slice(1)) ctx.lineTo(...p);
+    if (closed) ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, stroke, width = 1) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function glass(x, y, w, h, t, accent = ACCENT) {
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent,
+      sheenTime: t,
+      glow: true,
+      radius: Math.min(24, h / 2),
+      shadowBlur: 14,
+      borderAlpha: 0.52,
+      tintTop: withAlpha(BASE, 0.96),
+      tintBottom: withAlpha(BASE, 0.88),
+    });
+  }
+
+  // Optical motion belongs to the subject. Screen-space type stays on its baseline.
+  function camera(t, draw) {
+    const cam = computeBeatCamera(t, CUTS, {
+      baseZoom: 1,
+      pushZoom: 0.034,
+      punchZoom: 0.027,
+      driftX: 5,
+      driftY: 4,
+      punchShake: 1.4,
+      seed: SEED,
+    });
+    stage.useCamera({ ...cam, rotate: cam.angle }, draw);
+  }
+
+  function atmosphere(t) {
+    drawSpotlightBackdrop(ctx, stage.W, stage.H, t, {
+      bgTop: BASE,
+      bgBottom: "#080F17",
+      primaryGlow: ACCENT,
+      secondaryGlow: SECOND,
+      glowAlpha: 0.16,
+      coneAlpha: 0.032,
+      gridAlpha: 0,
+    });
+    drawBokehDust(ctx, stage.W, stage.H, t, {
+      color: PAPER,
+      accent: SECOND,
+      seed: SEED,
+      count: 39,
+      alpha: 0.31,
+    });
+  }
+
+  // This schematic uses a single plane for the coast, hex bins, depots and
+  // routes. It represents a synthetic parcel market in the contiguous US.
+  const COAST = [
+    [0.080,0.035],[0.132,0.063],[0.140,0.027],[0.165,0.049],[0.160,0.091],
+    [0.213,0.107],[0.305,0.133],[0.408,0.144],[0.50,0.144],[0.565,0.144],
+    [0.576,0.125],[0.594,0.157],[0.64,0.155],[0.677,0.188],[0.701,0.182],
+    [0.672,0.222],[0.651,0.240],[0.664,0.299],[0.674,0.320],[0.686,0.286],
+    [0.689,0.236],[0.724,0.217],[0.731,0.255],[0.72,0.302],[0.750,0.306],
+    [0.782,0.277],[0.818,0.241],[0.859,0.227],[0.889,0.174],[0.908,0.168],
+    [0.919,0.094],[0.942,0.078],[0.963,0.15],[0.945,0.193],[0.920,0.224],
+    [0.93,0.260],[0.90,0.288],[0.878,0.31],[0.872,0.355],[0.856,0.386],
+    [0.874,0.419],[0.853,0.464],[0.831,0.489],[0.816,0.541],[0.797,0.580],
+    [0.785,0.633],[0.797,0.686],[0.816,0.744],[0.827,0.819],[0.811,0.847],
+    [0.792,0.817],[0.776,0.770],[0.771,0.72],[0.746,0.682],[0.721,0.662],
+    [0.701,0.680],[0.677,0.669],[0.647,0.683],[0.619,0.706],[0.624,0.734],
+    [0.592,0.739],[0.574,0.710],[0.549,0.73],[0.505,0.770],[0.484,0.804],
+    [0.472,0.869],[0.441,0.851],[0.422,0.786],[0.396,0.762],[0.375,0.714],
+    [0.358,0.739],[0.340,0.715],[0.313,0.648],[0.276,0.649],[0.275,0.668],
+    [0.206,0.644],[0.147,0.599],[0.108,0.59],[0.099,0.557],[0.079,0.527],
+    [0.058,0.507],[0.057,0.451],[0.041,0.428],[0.043,0.385],[0.025,0.333],
+    [0.036,0.265],[0.045,0.205],[0.059,0.161],[0.071,0.103],
+  ].map(([x,y]) => [x*1000,y*625]);
+
+  const HUBS = [
+    { name:"Portland", x:92, y:104, year:2012, reach:14 },
+    { name:"Denver", x:334, y:261, year:2016, reach:27 },
+    { name:"Dallas", x:484, y:396, year:2019, reach:32 },
+    { name:"Chicago", x:660, y:218, year:2022, reach:34 },
+    { name:"Atlanta", x:743, y:344, year:2024, reach:34 },
+    { name:"Newark", x:878, y:180, year:2026, reach:33 },
+  ];
+  const RAILS = [[0,1],[1,2],[1,3],[2,3],[2,4],[3,4],[3,5],[4,5]];
+  const FOCUS = [
+    { x:128,y:122,span:490 },
+    { x:269,y:211,span:680 },
+    { x:429,y:305,span:740 },
+    { x:571,y:262,span:780 },
+    { x:703,y:290,span:730 },
+    { x:500,y:271,span:1060 },
+  ];
+  const SHOT_LABELS = [
+    "First depot", "Mountain relay", "Southern branch",
+    "Midwest interchange", "Southeast mesh", "National network",
+  ];
+  const rng = createRng(SEED);
+  const cellRadius = 13;
+  const shape = Array.from({length:6},(_,i) => {
+    const angle = TAU*(i+0.5)/6;
+    return [Math.cos(angle)*cellRadius*0.945,Math.sin(angle)*cellRadius*0.945];
+  });
+
+  function insideCoast(x,y) {
+    let inside = false;
+    for (let i=0, j=COAST.length-1; i<COAST.length; j=i++) {
+      const [ax,ay] = COAST[i];
+      const [bx,by] = COAST[j];
+      if ((ay>y) === (by>y)) continue;
+      const crossing = ax + (y-ay)*(bx-ax)/(by-ay);
+      if (x < crossing) inside = !inside;
+    }
+    return inside;
+  }
+
+  function buildDistricts() {
+    const cells = [];
+    for (let row = 0; row < 31; row++) {
+      for (let col = 0; col < 45; col++) {
+        const x = (col + (row%2)*0.5)*cellRadius*Math.sqrt(3);
+        const y = row * cellRadius * 1.5;
+        if (!insideCoast(x,y)) continue;
+        const distances = HUBS.map(hub => Math.hypot(x-hub.x,y-hub.y));
+        const fringe = rng() * 0.29;
+        const arrival = Math.min(...distances.map((dist,k) => {
+          // Each fulfillment depot serves its immediate metro at launch, then
+          // expands its service radius by roughly one regional ring per year.
+          return HUBS[k].year + Math.max(0,dist-HUBS[k].reach) / 23.5 + fringe;
+        }));
+        const urban = distances.reduce((s,d) => s + 2.7*Math.exp(-((d/57)**2)),0);
+        cells.push({
+          x, y,
+          arrival,
+          demand: 0.62 + urban + rng()*0.48,
+          maturity: 0.83 + rng()*0.17,
+          tone: noise2D(x*0.012,y*0.012,SEED),
+        });
+      }
+    }
+    return cells;
+  }
+
+  const districts = buildDistricts();
+  const totalDemand = districts.reduce((sum,c) => sum + c.demand,0);
+  function adoption(c,year) {
+    const build = smoothstep(c.arrival-0.3,c.arrival+1.25,year);
+    return build*c.maturity;
+  }
+  function rawVolume(year) {
+    return districts.reduce((sum,c) => sum + c.demand*adoption(c,year),0);
+  }
+  // Calibrate the terminal share on parcel volume. Coastline area and raw
+  // hex counts would give rural districts the same demand as a hub downtown.
+  const terminalPenetration = 0.74 * totalDemand / rawVolume(2026);
+  function nationalShare(year) {
+    return 100*terminalPenetration*rawVolume(year)/totalDemand;
+  }
+
+  function atlasView(box,beat) {
+    const current = FOCUS[beat.index];
+    const previous = FOCUS[Math.max(0,beat.index-1)];
+    const ease = smoothstep(0,1.10,beat.localT);
+    const x = lerp(previous.x,current.x,ease);
+    const y = lerp(previous.y,current.y,ease);
+    const span = lerp(previous.span,current.span,ease);
+    const scale = Math.min(box.w/span,box.h/(span*0.54));
+    return {
+      x: box.x+box.w/2-x*scale,
+      y: box.y+box.h/2-y*scale,
+      scale,
+    };
+  }
+
+  function paintHexes(year,t) {
+    path(COAST.map(([x,y]) => [x,y+7]),{fill:"#101423",stroke:"#3C455A",closed:true,width:2.1});
+    path(COAST,{fill:"#263043",stroke:withAlpha(PAPER,0.61),closed:true,width:1.4});
+    for (const c of districts) {
+      const u = adoption(c,year);
+      const growth = clamp((year-c.arrival+0.3)/1.55);
+      const pulse = Math.sin(growth*Math.PI);
+      const level = 2.5 + u*6 + pulse*5;
+      const face = shape.map(([x,y]) => [x+c.x,y+c.y-level]);
+      if (u > 0.03) {
+        const lip = [face[0],face[1],face[2],[face[2][0],face[2][1]+level],
+          [face[1][0],face[1][1]+level],[face[0][0],face[0][1]+level]];
+        path(lip,{fill:"#70543E",closed:true});
+      }
+      const dormant = c.tone > 0 ? "#3A4357" : "#323D52";
+      const warm = c.tone > 0.2 ? "#E7A85B" : "#C18C53";
+      const faceColor = lerpColor(dormant,warm,u);
+      path(face,{
+        fill:faceColor,
+        stroke:withAlpha(pulse > 0.25 ? PAPER : MUTED,0.32 + pulse*0.5),
+        width:0.9,
+        closed:true,
+      });
+      if (growth>0 && growth<1) {
+        const r = 1.8 + pulse*2;
+        oval(c.x,c.y-level,r,r,withAlpha(PAPER,0.55+0.25*Math.sin(t*4)));
+      }
+    }
+  }
+
+  function railGeometry(a,b) {
+    const lift = Math.min(29,Math.hypot(b.x-a.x,b.y-a.y)*0.12);
+    return Array.from({length:25},(_,k) => {
+      const p = k/24;
+      return [lerp(a.x,b.x,p),lerp(a.y,b.y,p)-Math.sin(p*Math.PI)*lift-8];
+    });
+  }
+  const routes = RAILS.map(([a,b]) => ({
+    points: railGeometry(HUBS[a],HUBS[b]),
+    opens: HUBS[b].year,
+  }));
+
+  function paintRoutes(year,t) {
+    for (const rail of routes) {
+      const lead = smoothstep(rail.opens-0.55,rail.opens,year);
+      if (!lead) continue;
+      drawEnergyConduit(ctx,rail.points,t,{
+        color:SECOND,
+        width:2.65,
+        pulses:2,
+        speed:0.46,
+        progress:lead,
+        alpha:0.92,
+      });
+    }
+  }
+
+  function depot(hub, year, t) {
+    const arrival = smoothstep(hub.year-0.2,hub.year+0.18,year);
+    if (arrival === 0) return;
+    const { x,y } = hub;
+    const mast = 15 + 12 * arrival;
+    path([[x-4,y-4],[x+4,y-4],[x+4,y-mast],[x-4,y-mast]],{
+      fill:PAPER,stroke:BASE,closed:true,width:1.1,
+    });
+    path([[x-4,y-mast],[x,y-mast-4],[x+4,y-mast],[x,y-mast+3]],{
+      fill:SECOND,closed:true,
+    });
+    const active = clamp(1-Math.abs(year-hub.year)/2);
+    if (active>0) {
+      const phase = (t*0.76)%1;
+      const r = 7 + phase*20;
+      oval(x,y-6,r,r*0.56,null,withAlpha(PAPER,(1-phase)*active),1.8);
+    }
+  }
+
+  function plotClock(b,year,t) {
+    const portrait = stage.isPortrait;
+    const h = portrait ? 76 : 64;
+    const y = b.bottom - h;
+    glass(b.left,y,b.width,h,t,SECOND);
+    const legendWidth = portrait ? 195 : 246;
+    ink("2012—2026",b.left+20,y+h/2,portrait ? 26 : 25,legendWidth-29,{color:PAPER});
+    const x0 = b.left + legendWidth;
+    const x1 = b.right - 31;
+    const lineY = y + h*0.55;
+    path([[x0,lineY],[x1,lineY]],{stroke:withAlpha(MUTED,0.64),width:3});
+    // The ten-year widening phase follows the slower four-year founding period.
+    const relayX = lerp(x0,x1,(HUBS[1].year-HUBS[0].year)/14);
+    path([[relayX,lineY+19],[x1,lineY+19]],{
+      stroke:withAlpha(SECOND,0.44),
+      width:1.4,
+    });
+    const cursor = lerp(x0,x1,(year-2012)/14);
+    path([[x0,lineY],[cursor,lineY]],{stroke:ACCENT,width:3.3});
+    for (let yr=2012; yr<=2026; yr++) {
+      const at = lerp(x0,x1,(yr-2012)/14);
+      const major = HUBS.some(h => h.year===yr);
+      const reach = major ? 10 : 5;
+      path([[at,lineY-reach],[at,lineY+reach]],{
+        stroke:yr<=year ? PAPER : MUTED,width:major ? 2 : 1,
+      });
+    }
+    path([[cursor,lineY-18],[cursor+5,lineY-12],[cursor,lineY-6],[cursor-5,lineY-12]],
+      {fill:ACCENT,closed:true});
+  }
+
+  function calendar(beat) {
+    const start = HUBS[beat.index].year;
+    const end = HUBS[Math.min(beat.index+1,HUBS.length-1)].year;
+    // Leave a short still at every founding date for the progressive pin drop.
+    return lerp(start,end,smoothstep(0.5,beat.duration,beat.localT));
+  }
+
+  function paintFilm(t,beat,b) {
+    const portrait = stage.isPortrait;
+    const year = calendar(beat);
+    const value = nationalShare(year);
+    const shown = value < 0.05 ? "<0.1" : value < 1 ? value.toFixed(1) : String(Math.round(value));
+    const region = HUBS[beat.index];
+    const box = {
+      x:b.left,
+      y:b.top+(portrait ? 205 : 152),
+      w:b.width,
+      h:b.height-(portrait ? 397 : 312),
+    };
+    ink("PARCEL WEST    /    SIMULATED US MARKET",b.left,b.top+20,22,b.width,{color:SECOND});
+    const heading = Math.floor(year+1e-7) + "   " + SHOT_LABELS[beat.index];
+    ink(heading,b.left,b.top+(portrait ? 107 : 91),portrait ? 68 : 76,b.width,{family:DISPLAY});
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x,box.y,box.w,box.h);
+    ctx.clip();
+    camera(t,() => {
+      const view = atlasView(box,beat);
+      ctx.translate(view.x,view.y);
+      ctx.scale(view.scale,view.scale);
+      paintHexes(year,t);
+      paintRoutes(year,t);
+      HUBS.forEach(hub => depot(hub,year,t));
+    });
+    ctx.restore();
+    const location = beat.index === 5 ? "SIX DEPOTS" : region.name.toUpperCase();
+    const caption = location + "    /    " + shown + "% OF NATIONAL PARCELS";
+    ink(caption,b.left,b.bottom-(portrait ? 132 : 110),portrait ? 32 : 34,b.width,{color:ACCENT});
+    plotClock(b,year,t);
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SHOTS);
+    const bounds = frameBounds();
+    atmosphere(t);
+    paintFilm(t, shot, bounds);
+    drawCutTransition(stage, t, CUTS, "shutter", {
+      window: 0.12,
+      color: SECOND,
+      secondary: BASE,
+    });
+    drawImpactFlash(stage, t, CUTS, { color: PAPER, window: 0.13, strength: 0.15 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: stage.isPortrait ? stage.H * 0.85 : stage.H * 0.89,
+      size: 32,
+      color: PAPER,
+    });
+  });
+</script>
+</body>
+</html>

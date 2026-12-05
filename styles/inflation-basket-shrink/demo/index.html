@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The hundred-dollar grocery test</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha, Easing
+  } from "/core/runtime/motion.js";
+  import {
+    resolveScene, drawCutTransition, drawStyledCaptions
+  } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+  } from "/core/runtime/cinema-fx.js";
+  import { drawRadialGlow } from "/core/runtime/primitives.js";
+
+  // cinema-fx uses this curve; older runtime easing tables omit it.
+  Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+  const DURATION = 20;
+  const SEED = 6695;
+  const COLOR = {
+    bg: "#202A27",
+    accent: "#AED991",
+    alt: "#FF945F",
+    paper: "#F5EDD3",
+    ink: "#679D94"
+  };
+
+  const SHOTS = [
+    {
+      start: 0, end: 3.32,
+      location: "January 1995", figure: "$100",
+      subject: "At the checkout",
+      detail: "U.S. all-items CPI-U · January 1995 = 150.3"
+    },
+    {
+      start: 3.32, end: 6.65,
+      location: "January 2026", figure: "$100",
+      subject: "Same face value",
+      detail: "U.S. all-items CPI-U · January 2026 = 325.252"
+    },
+    {
+      start: 6.65, end: 9.98,
+      location: "In 1995 dollars", figure: "$46.21",
+      subject: "Buying power left",
+      detail: "$100 × 150.3 ÷ 325.252"
+    },
+    {
+      start: 9.98, end: 13.32,
+      location: "Same shelf price", figure: "450 g",
+      subject: "A lighter package",
+      detail: "Example · 500 g → 450 g at the same price"
+    },
+    {
+      start: 13.32, end: 16.68,
+      location: "Per unit", figure: "+11.1%",
+      subject: "Cost per gram",
+      detail: "Example · $5 per pack · 1.00¢ → 1.11¢ per gram"
+    },
+    {
+      start: 16.68, end: 20,
+      location: "A hedge scenario", figure: "Flat",
+      subject: "If an asset tracks CPI",
+      detail: "Green: CPI hedge · orange: cash · base = 100"
+    }
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.18, end: 3.84, text: "A hundred dollars filled a different basket in 1995." },
+    { start: 4, end: 9.60, text: "By 2026 it bought about $46 in 1995 goods." },
+    { start: 10.05, end: 15.65, text: "A lighter pack can hide a higher price per gram." },
+    { start: 16.03, end: 19.83, text: "An asset tracking prices would hold its buying power." }
+  ];
+  const EVENTS = [
+    { t: 0.12, sfx: "shutter" },
+    { t: 1.55, sfx: "ping" },
+    { t: 3.32, sfx: "whoosh" },
+    { t: 6.08, sfx: "riser" },
+    { t: 6.65, sfx: "sub_hit" },
+    { t: 9.98, sfx: "impact" },
+    { t: 13.32, sfx: "pop" },
+    { t: 16.68, sfx: "chime" }
+  ];
+
+  const stage = new ExplainerStage({
+    id: "inflation-basket-shrink",
+    title: "The hundred-dollar grocery test",
+    duration: DURATION,
+    fps: 30,
+    bg: COLOR.bg,
+    captions: CAPTIONS,
+    chapters: SHOTS.map(({ start, end, location }) => ({ start, end, title: location })),
+    events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+
+  const ctx = stage.ctx;
+  const rng = createRng(SEED);
+
+  function line(points, color, width = 2) {
+    ctx.beginPath();
+    for (const [index, [x, y]] of points.entries()) {
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function shape(points, fill, edge, width = 2) {
+    ctx.beginPath();
+    points.forEach(([x, y], j) => {
+      if (j === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, edge, width = 2) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function surface(x, y, w, h, r, fill, edge) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (edge) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = edge;
+      ctx.stroke();
+    }
+  }
+
+  function conduit(points, t, color, width = 4, pulses = 3) {
+    drawEnergyConduit(ctx, points, t, {
+      color, width, pulses, speed: 0.48, alpha: 0.9
+    });
+  }
+
+  const steel = "#8CADA1";
+  const wheat = "#F1BE67";
+  const scannerRed = "#E77958";
+  const goods = [
+    [-186, 9, "bottle"], [-130, 26, "box"], [-76, 10, "bag"], [-14, 22, "bottle"],
+    [42, 16, "box"], [99, 28, "bag"], [157, 15, "box"], [-150, 44, "bag"],
+    [-84, 45, "bottle"], [-29, 53, "box"], [25, 53, "bag"], [87, 49, "bottle"]
+  ];
+  const fibers = Array.from({ length: 58 }, () => ({
+    x: rng(), y: rng(), angle: rng() * TAU, length: 2 + rng() * 8
+  }));
+
+  function pack(x, y, s, kind) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    if (kind === "bottle") {
+      shape([[-20, 0], [-20, -79], [-8, -98], [-8, -125], [9, -125],
+             [9, -98], [21, -79], [21, 0]], "#96C9AF", COLOR.paper, 2);
+      surface(-11, -132, 23, 9, 2, COLOR.alt);
+      surface(-20, -65, 41, 31, 3, COLOR.paper);
+      oval(1, -49, 8, 8, "#639383");
+    } else if (kind === "box") {
+      shape([[-25, 0], [-25, -106], [19, -106], [29, -96], [29, 0]], wheat, COLOR.paper);
+      shape([[19, -106], [29, -96], [29, 0], [19, 0]], "#C4945B");
+      line([[-19, -85], [12, -85]], COLOR.bg, 3);
+      for (let j = 0; j < 3; j++) {
+        oval(-8 + j * 7, -55 + j * 2, 5, 8, "#AC7D43");
+      }
+    } else {
+      shape([[-26, 0], [-30, -52], [-19, -77], [-21, -96], [19, -96],
+             [18, -78], [30, -52], [27, 0]], COLOR.alt, COLOR.paper, 2);
+      line([[-18, -88], [16, -88]], COLOR.bg, 2);
+      oval(0, -42, 13, 13, COLOR.paper);
+    }
+    ctx.restore();
+  }
+
+  function conveyor(t) {
+    surface(-360, 164, 720, 31, 15, "#30443F", steel);
+    for (let j = 0; j < 15; j++) {
+      const x = -342 + ((j * 47 + t * 62) % 683);
+      oval(x, 179, 7, 7, COLOR.bg, steel, 1.5);
+    }
+  }
+
+  function basket(t, p, later) {
+    conveyor(t);
+    ctx.save();
+    ctx.translate(-24 + smoothstep(0, 0.82, p) * 38, 0);
+    const wire = [[-235, 10], [-190, 147], [177, 147], [222, 10]];
+    line([[-180, 10], [-69, -137], [37, -137], [150, 10]], steel, 8);
+    surface(-72, -144, 112, 12, 5, COLOR.ink);
+    const lost = later ? Math.round(6 * smoothstep(0, 0.78, p)) : 0;
+    goods.forEach(([x, y, kind], j) => {
+      // Empty the right half so the change in the basket reads in silhouette.
+      if (later && x > 185 - lost * 34) return;
+      pack(x, y + (j % 2) * 6, 1 + (j % 3) * 0.09, kind);
+    });
+    shape(wire, withAlpha("#55786E", 0.43));
+    for (let j = 1; j < 14; j++) {
+      const u = j / 14;
+      line([[lerp(-235, 222, u), 10], [lerp(-190, 177, u), 147]], steel, 3);
+    }
+    for (let j = 1; j < 5; j++) {
+      const u = j / 5;
+      line([[lerp(-235, -190, u), lerp(10, 147, u)],
+            [lerp(222, 177, u), lerp(10, 147, u)]], steel, 2);
+    }
+    line(wire, COLOR.paper, 5);
+    line([wire[0], wire[3]], steel, 9);
+    ctx.restore();
+    const scan = lerp(-228, 227, smoothstep(0.05, 0.94, p));
+    const g = ctx.createLinearGradient(scan - 37, 0, scan, 0);
+    g.addColorStop(0, withAlpha(scannerRed, 0));
+    g.addColorStop(1, withAlpha(scannerRed, 0.26));
+    ctx.fillStyle = g;
+    ctx.fillRect(scan - 37, -168, 37, 310);
+    line([[scan, -168], [scan, 142]], scannerRed, 2);
+  }
+
+  function banknote(x, y, w, h) {
+    surface(x, y, w, h, 5, "#BEC99D", COLOR.paper);
+    ctx.strokeStyle = "#5B755D";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x + 11, y + 11, w - 22, h - 22);
+    for (let j = 0; j < 10; j++) {
+      const trace = [];
+      for (let i = 0; i <= 96; i++) {
+        const a = TAU * i / 96;
+        const ripple = 1 + 0.1 * Math.sin(a * 14 + j * 0.5);
+        trace.push([x + w * 0.5 + Math.cos(a) * (36 + j * 6) * ripple,
+                    y + h * 0.5 + Math.sin(a) * (26 + j * 3.9) * ripple]);
+      }
+      line(trace, withAlpha("#365F4A", 0.67), 1.3);
+    }
+    for (const side of [0.14, 0.86]) {
+      for (let j = 0; j < 5; j++) {
+        oval(x + w * side, y + h * 0.5, 25 + j * 4, 34 + j * 5,
+             null, "#779577", 1.2);
+      }
+    }
+    for (const f of fibers) {
+      const px = x + w * f.x;
+      const py = y + h * f.y;
+      line([[px, py], [px + Math.cos(f.angle) * f.length, py + Math.sin(f.angle) * f.length]],
+           withAlpha("#3D6550", 0.4), 1);
+    }
+  }
+
+  function erosion(t, p) {
+    const ratio = lerp(1, 150.3 / 325.252, smoothstep(0.03, 0.79, p));
+    const x = -319;
+    const y = -118;
+    const w = 638;
+    const h = 236;
+    const edge = x + w * ratio;
+    ctx.save();
+    ctx.setLineDash([8, 7]);
+    ctx.strokeStyle = steel;
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 2, y - 2, w * ratio + 2, h + 4);
+    ctx.clip();
+    banknote(x, y, w, h);
+    ctx.restore();
+    for (const f of fibers) {
+      const u = (t * 0.65 + f.x) % 1;
+      const travel = (1 - ratio) * u * 183;
+      const yy = y + f.y * h + Math.sin(u * 5 + f.angle) * u * 34;
+      ctx.save();
+      ctx.translate(edge + travel, yy);
+      ctx.rotate(f.angle + u * 3);
+      ctx.fillStyle = withAlpha(COLOR.accent, (1 - u) * (1 - ratio));
+      ctx.fillRect(0, 0, 4 + f.length * 0.65, 3);
+      ctx.restore();
+    }
+    conduit([[x, 145], [edge, 145]], t, COLOR.accent, 3);
+    for (let j = 0; j <= 10; j++) {
+      const tick = x + w * j / 10;
+      line([[tick, 153], [tick, j % 5 ? 162 : 174]], steel, 2);
+    }
+  }
+
+  function dial(x, y, r, fraction) {
+    oval(x, y, r + 5, r + 5, "#33423C", COLOR.ink, 3);
+    oval(x, y, r, r, COLOR.paper, steel, 3);
+    for (let j = 0; j <= 30; j++) {
+      const a = Math.PI * (0.78 + 1.44 * j / 30);
+      const inner = r * (j % 5 === 0 ? 0.71 : 0.83);
+      line([[x + Math.cos(a) * inner, y + Math.sin(a) * inner],
+            [x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9]], COLOR.bg, 2);
+    }
+    const a = Math.PI * (0.78 + 1.44 * fraction);
+    line([[x, y], [x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7]], scannerRed, 4);
+    oval(x, y, 6, 6, COLOR.bg);
+  }
+
+  function scales(t, p) {
+    const u = smoothstep(0.12, 0.83, p);
+    surface(-135, 45, 270, 132, 19, "#74978A", COLOR.paper);
+    surface(-20, -12, 40, 65, 5, steel);
+    surface(-177, -18, 354, 18, 8, COLOR.paper, steel);
+    dial(0, 104, 53, lerp(500 / 600, 450 / 600, u));
+    pack(0, -19, 1.87 * Math.sqrt(1 - u * 0.10), "bag");
+    line([[79, -192], [180, -192], [180, -18]], steel, 2);
+    const yy = -192 + u * 9;
+    line([[86, yy], [202, yy]], COLOR.alt, 4);
+    oval(180, yy, 6, 6, wheat);
+  }
+
+  function units(t, p) {
+    const u = smoothstep(0, 0.8, p);
+    for (let row = 0; row < 2; row++) {
+      const y = -103 + row * 174;
+      pack(-234, y + 40, 0.83, "bag");
+      const visible = row === 0 ? 10 : 9;
+      for (let j = 0; j < 10; j++) {
+        const x = -139 + j * 42;
+        surface(x, y - 20, 31, 43, 5, j < visible ? (row ? COLOR.alt : COLOR.accent) : COLOR.bg, steel);
+        if (j < visible) line([[x + 5, y - 12], [x + 25, y - 12]], COLOR.paper, 2);
+      }
+      const end = -140 + 42 * visible;
+      conduit([[-140, y + 43], [lerp(-100, end, u), y + 43]], t, row ? COLOR.alt : COLOR.accent, 3);
+    }
+  }
+
+  function hedge(t, p) {
+    const u = smoothstep(0, 0.81, p);
+    const x0 = -309;
+    const w = 622;
+    for (let i = 0; i < 7; i++) {
+      const y = -147 + i * 51;
+      line([[x0, y], [x0 + w, y]], withAlpha(steel, 0.24), 1.5);
+    }
+    line([[x0, -178], [x0, 166], [x0 + w, 166]], steel, 2);
+    const cash = [];
+    for (let j = 0; j <= 52; j++) {
+      const v = j / 52 * u;
+      // Real purchasing power, in Jan 1995 units, connected schematically.
+      const real = Math.pow(150.3 / 325.252, v);
+      cash.push([x0 + v * w, 166 - 287 * real]);
+    }
+    const end = cash.at(-1);
+    conduit(cash, t, COLOR.alt, 4);
+    conduit([[x0, -121], [end[0], -121]], t, COLOR.accent, 4);
+    oval(end[0], -121, 7, 7, COLOR.accent);
+    oval(...end, 7, 7, COLOR.alt);
+  }
+
+  function drawSubject(index, p, t) {
+    const drift = noise2D(t * 0.28, 0.9, SEED) * 15;
+    drawRadialGlow(ctx, drift, -20, 328, COLOR.ink, 0.22);
+    if (index < 2) basket(t, p, index === 1);
+    if (index === 2) erosion(t, p);
+    if (index === 3) scales(t, p);
+    if (index === 4) units(t, p);
+    if (index === 5) hedge(t, p);
+  }
+
+  function receiptPaper(W, H, t, box) {
+    // Print the headline onto warm stock, with the diagram on the checkout belt.
+    const portrait = stage.isPortrait;
+    const x = portrait ? stage.safe.left + 18 : box.typeX - 20;
+    const y = portrait ? box.top - 13 : box.top + box.h * 0.085;
+    const w = portrait ? stage.safe.w - 36 : box.textWidth + 40;
+    const h = box.h * (portrait ? 0.332 : 0.66);
+    const edge = [[x, y], [x + w, y], [x + w, y + h]];
+    const teeth = Math.ceil(w / 18);
+    for (let j = teeth; j >= 0; j--) {
+      edge.push([x + j * w / teeth, y + h - (j % 2) * 8]);
+    }
+    shape(edge, COLOR.paper);
+    for (const fiber of fibers) {
+      const fx = x + fiber.x * (w - 8);
+      const fy = y + fiber.y * (h - 12);
+      line([[fx, fy], [fx + fiber.length, fy]], withAlpha("#75836A", 0.11), 1);
+    }
+    const bx = x + w - 108;
+    for (let j = 0; j < 23; j++) {
+      const bar = 1 + (j * 7 % 3);
+      ctx.fillStyle = "#647565";
+      ctx.fillRect(bx + j * 3.7, y + 12, bar, 13 + (j % 3) * 2);
+    }
+    const belt = H * 0.813;
+    line([[0, belt], [W, belt]], withAlpha(steel, 0.45), 4);
+    for (let j = 0; j < 38; j++) {
+      const xx = ((j + t * 0.6) % 38) * W / 38;
+      line([[xx, belt + 9], [xx + 9, belt + 17]], withAlpha(steel, 0.29), 2);
+    }
+  }
+
+  function composition(index) {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 34;
+    const right = safe.right - 34;
+    const top = safe.top + 24;
+    const bottom = H * (isPortrait ? 0.75 : 0.77) - 26;
+    const w = right - left;
+    const h = bottom - top;
+    const reverse = !isPortrait && (index === 2 || index === 4);
+    const textWidth = isPortrait ? w - 26 : w * 0.35;
+    return {
+      left, right, top, bottom, w, h,
+      textWidth,
+      typeX: reverse ? right - textWidth : left + 10,
+      reverse,
+      artX: isPortrait ? (left + right) / 2 : left + w * (reverse ? 0.295 : 0.686),
+      artY: top + h * (isPortrait ? 0.66 : 0.48),
+      unit: Math.min(w * (isPortrait ? 0.96 : 0.58) / 880,
+                     h * (isPortrait ? 0.48 : 0.83) / 560)
+    };
+  }
+
+  function typeset(box, scene, p, t) {
+    const { isPortrait } = stage;
+    const { left, top, w, h, textWidth, bottom } = box;
+    const x = box.typeX;
+    const lineY = top + h * (isPortrait ? 0.031 : 0.19);
+    const opticalLift = (1 - smoothstep(0, 0.22, p)) * 10;
+    stage.drawText(scene.location.toUpperCase(), x, lineY, {
+      baseline: "middle", size: isPortrait ? 26 : 22, weight: 700,
+      family: "Menlo, monospace", letterSpacing: 2,
+      color: "#406548", maxWidth: textWidth
+    });
+    const figureY = top + h * (isPortrait ? 0.155 : 0.415) + opticalLift;
+    stage.drawText(scene.figure, x, figureY, {
+      role: "headline", baseline: "middle", size: isPortrait ? 142 : 133,
+      family: "Georgia, serif", weight: 700,
+      color: COLOR.bg, maxWidth: textWidth
+    });
+    stage.drawText(scene.subject, x, top + h * (isPortrait ? 0.277 : 0.625), {
+      baseline: "middle", size: isPortrait ? 46 : 42,
+      family: "Georgia, serif", weight: 600,
+      color: COLOR.bg, maxWidth: textWidth
+    });
+
+    const stripH = isPortrait ? 83 : 69;
+    const stripW = Math.min(w, Math.max(isPortrait ? 690 : 600, scene.detail.length * 15 + 98));
+    const stripX = box.reverse ? box.right - stripW : left;
+    drawLiquidGlassCard(ctx, stripX, bottom - stripH, stripW, stripH, {
+      sheenTime: t, glow: true, accent: COLOR.accent,
+      tintTop: COLOR.bg, tintBottom: COLOR.bg,
+      radius: 5, shadowBlur: 12
+    });
+    line([[stripX + 18, bottom - stripH + 17], [stripX + 18, bottom - 17]],
+         COLOR.accent, 3);
+    stage.drawText(scene.detail, stripX + 37, bottom - stripH / 2, {
+      size: isPortrait ? 27 : 24, weight: 600, baseline: "middle",
+      family: "Arial, sans-serif", color: COLOR.paper, maxWidth: stripW - 60
+    });
+  }
+
+  stage.start(t => {
+    const { W, H, isPortrait } = stage;
+    const { scene, index, progress } = resolveScene(t, SHOTS);
+    const box = composition(index);
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: COLOR.bg, bgBottom: "#151F1C",
+      primaryGlow: COLOR.accent, secondaryGlow: COLOR.ink,
+      glowAlpha: 0.20, gridAlpha: 0, coneAlpha: 0.04
+    });
+    receiptPaper(W, H, t, box);
+    drawBokehDust(ctx, W, H, t, {
+      count: 16, seed: SEED, color: COLOR.paper, accent: COLOR.accent, alpha: 0.24
+    });
+    const camera = computeBeatCamera(t, CUTS, {
+      seed: SEED, driftX: 4, driftY: 3,
+      baseZoom: 1, pushZoom: 0.024, punchZoom: 0.018, punchShake: 1.4
+    });
+    stage.useCamera(camera, () => {
+      ctx.translate(box.artX, box.artY);
+      const lens = [1.10, 1.17, 1.12, 1.23, 1.14, 1.08][index];
+      ctx.scale(box.unit * lens, box.unit * lens);
+      drawSubject(index, progress, t);
+    });
+    typeset(box, scene, progress, t);
+    drawCutTransition(stage, t, CUTS, "paper", {
+      window: 0.105, color: COLOR.bg, secondary: COLOR.ink
+    });
+    drawImpactFlash(stage, t, CUTS, {
+      color: COLOR.accent, window: 0.15, strength: 0.18
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: H - (isPortrait ? 267 : 137),
+      size: isPortrait ? 30 : 32, color: COLOR.paper
+    });
+  });
+</script>
+</body>
+</html>

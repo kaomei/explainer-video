@@ -1,0 +1,42 @@
+{
+  "id": "ponzi-pyramid-collapse",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "stationTitleZh": "起底调查、塌房与真实悬案",
+  "order": 57,
+  "titleEn": "3D Ponzi Liquidity Collapse",
+  "titleZh": "三维庞氏金字塔崩塌",
+  "taglineEn": "Follow a deposit through five glass tiers until the bottom course gives way.",
+  "taglineZh": "跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。",
+  "palette": [
+    "#181419",
+    "#47716B",
+    "#F9BE56",
+    "#EF5362",
+    "#F4EBD5"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Ponzi cash-flow explainers",
+    "Liquidity stress illustrations",
+    "Fraud investigations"
+  ],
+  "bestForZh": [
+    "庞氏资金流拆解",
+    "流动性压力演示",
+    "金融骗局调查"
+  ],
+  "demoTitleEn": "Who Paid the First Investor?",
+  "demoTitleZh": "谁给第一位投资人付了钱？",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Five-course glass masonry",
+    "Deposit packet paths",
+    "Procedural fracture lines",
+    "Analytic block trajectories"
+  ]
+}

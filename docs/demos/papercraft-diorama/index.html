@@ -1,365 +1,314 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>23 · Multi-Layer Cut-Paper Stop Motion — explainer-video</title>
+  <meta charset="utf-8">
+  <title>Paper Passage · The North Sound</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "../../runtime/stage.js";
-  import { TAU, clamp, lerp, Easing, createRng, noise2D } from "../../runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
-  import { drawPaperBackground } from "../../runtime/primitives.js";
+  import { TAU, Easing, lerp, lerpColor, smoothstep, withAlpha, createRng } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition } from "../../runtime/cinema.js";
+  import { computeBeatCamera, drawSpotlightBackdrop, drawBokehDust, drawLiquidGlassCard,
+    drawEnergyConduit, drawImpactFlash } from "../../runtime/cinema-fx.js";
   import { drawPaperCutout } from "../../runtime/sketch-fx.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "dawn", start: 0.0, end: 5.0 },
-    { id: "voyage", start: 5.0, end: 10.0 },
-    { id: "storm", start: 10.0, end: 15.0 },
-    { id: "harbor", start: 15.0, end: 20.0 },
+  // Older motion.js builds omit the easing used by the shared camera rig.
+  Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
+  const shots = [
+    { start: 0,     title: "First light",     note: "We put out with the morning tide.",       track: -0.14, zoom: 1.01 },
+    { start: 3.35,  title: "Under sail",     note: "The little fold fills with wind.",       track: -1.02, zoom: 1.64 },
+    { start: 6.65,  title: "A steep swell",  note: "The wind changes before the chart does.", track: -0.45, zoom: 1.26 },
+    { start: 10,    title: "The night watch",note: "A lamp turns on the far headland.",      track: 1.15, zoom: 1.72 },
+    { start: 13.35, title: "A bearing",      note: "We follow its sweep through the squall.",track: 0.20, zoom: 1.31 },
+    { start: 16.7,  title: "Safe harbour",   note: "The creases hold all the way home.",     track: 0.20, zoom: 1.00 },
   ];
-
-  const CAPTIONS = [
-    { start: 0.35, end: 4.75, text: "Every ambitious venture begins at dawn beneath wide, uncharted horizons." },
-    { start: 5.20, end: 9.75, text: "Fold a nimble craft that rides shifting currents instead of fighting the tide." },
-    { start: 10.20, end: 14.75, text: "When sudden market storms strike, lock onto one fixed lighthouse beam." },
-    { start: 15.20, end: 19.65, text: "Fragile plans sink in rough seas—resilient teams arrive stronger at calm harbor." },
-  ];
-
-  const EVENTS = [
-    { t: 0.25, sfx: "paper" },
-    { t: 1.4, sfx: "pop" },
-    { t: 5.0, sfx: "paper" },
-    { t: 6.2, sfx: "whoosh" },
-    { t: 10.0, sfx: "paper" },
-    { t: 11.1, sfx: "impact" },
-    { t: 13.1, sfx: "sub_hit" },
-    { t: 15.0, sfx: "paper" },
-    { t: 16.2, sfx: "chime" },
-  ];
-
-  const PAPER = {
-    cream: "#FEF3C7",
-    orange: "#FB923C",
-    crimson: "#E11D48",
-    cobalt: "#1D4ED8",
-    navy: "#0F172A",
-  };
-  const CRAFT_FONT = 'Georgia, "Times New Roman", serif';
-
-  const stage = new ExplainerStage({
-    id: "papercraft-diorama",
-    title: "How Resilient Teams Navigate Market Storms",
-    duration: DURATION,
-    fps: 30,
-    bg: PAPER.cream,
-    captions: CAPTIONS,
-    events: EVENTS,
+  const cuts = shots.slice(1).map(s => s.start);
+  const scenes = shots.map((s, i) => ({ ...s, end: shots[i + 1]?.start ?? 20 }));
+  const captions = scenes.map(s => ({ start: s.start, end: s.end, text: s.note }));
+  const stage = new ExplainerStage({ id: "papercraft-diorama", title: "Paper Passage · The North Sound",
+    duration: 20, fps: 30, bg: "#ecbc87", captions, chapters: shots,
+    events: shots.map((s, i) => ({ t: s.start, sfx: ["paper", "whoosh", "impact", "sub_hit", "paper", "chime"][i] })),
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.narration = captions.map(c => c.text).join(" ");
   stage.meta.bgm = "kinetic_drums";
 
-  function drawHangingCloud(ctx, cx, cy, scale, fill = "#FFFBEB", stringTop = 0, elevation = 16) {
-    ctx.save();
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.20)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(cx, stringTop);
-    ctx.lineTo(cx, cy - 28 * scale);
-    ctx.stroke();
-    ctx.restore();
-
-    drawPaperCutout(ctx, (g) => {
-      g.arc(cx - 42 * scale, cy + 6 * scale, 28 * scale, 0, TAU);
-      g.arc(cx - 10 * scale, cy - 12 * scale, 38 * scale, 0, TAU);
-      g.arc(cx + 32 * scale, cy - 4 * scale, 31 * scale, 0, TAU);
-      g.arc(cx + 58 * scale, cy + 10 * scale, 22 * scale, 0, TAU);
-      g.rect(cx - 44 * scale, cy - 4 * scale, 102 * scale, 34 * scale);
-    }, { fill, elevation });
+  const cream = "#fff0c9", dark = "#183e4a", coral = "#e25c41";
+  // The transparent flecks and fibres tile across every stock, including the cut faces.
+  const grain = document.createElement("canvas");
+  grain.width = grain.height = 184;
+  const ink = grain.getContext("2d"), rng = createRng(2347);
+  for (let i = 0; i < 1250; i++) {
+    const x = rng() * 184, y = rng() * 184, length = 0.6 + rng() * 3.6;
+    ink.strokeStyle = i % 3 ? "rgba(72,43,30,.15)" : "rgba(255,250,223,.46)";
+    ink.lineWidth = 0.5 + rng();
+    ink.beginPath();
+    ink.moveTo(x, y);
+    ink.lineTo(x + length, y + (rng() - 0.6) * length);
+    ink.stroke();
   }
-
-  function drawPaperSeagull(ctx, x, y, scale, ts, phase = 0) {
-    const wing = Math.sin(ts * 6 + phase) * 9 * scale;
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(x - 24 * scale, y - wing);
-      g.lineTo(x, y + 4 * scale);
-      g.lineTo(x + 24 * scale, y - wing);
-      g.lineTo(x, y + 11 * scale);
+  function polygon(ctx, pts, fill, elevation = 6) {
+    drawPaperCutout(ctx, g => {
+      pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
       g.closePath();
-    }, { fill: "#FFFBEB", elevation: 10 });
+    }, { fill, elevation, rimColor: "rgba(255,244,206,.46)", shadowColor: "rgba(29,44,48,.48)" });
   }
 
-  function drawMountainLayer(ctx, W, H, baseY, amp, peaks, fill, elevation, phase = 0, seed = 10) {
-    const rng = createRng(seed), pts = [], count = peaks * 2;
-    for (let i = 0; i <= count; i++) {
-      const x = -90 + (i / count) * (W + 180) + phase;
-      const y = i % 2 === 1 ? baseY - amp * (0.55 + rng() * 0.65) : baseY + amp * 0.22 * rng();
-      pts.push([x, y]);
-    }
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(-120, H + 80);
-      pts.forEach((p) => g.lineTo(p[0], p[1]));
-      g.lineTo(W + 120, H + 80);
-      g.closePath();
-    }, { fill, elevation });
-  }
-
-  function drawScallopedWaveLayer(ctx, W, H, yTop, scallopW, crestH, offset, fill, elevation) {
-    drawPaperCutout(ctx, (g) => {
-      const startX = -scallopW * 2 + ((offset % scallopW) + scallopW) % scallopW;
-      g.moveTo(startX, H + 90);
-      g.lineTo(startX, yTop);
-      for (let x = startX; x < W + scallopW * 2; x += scallopW) {
-        g.quadraticCurveTo(x + scallopW * 0.5, yTop - crestH, x + scallopW, yTop);
-      }
-      g.lineTo(W + scallopW * 2, H + 90);
-      g.closePath();
-    }, { fill, elevation });
-  }
-
-  function drawOrigamiSailboat(ctx, x, y, scale, tiltRad) {
+  function cloud(ctx, x, y, s, color) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(tiltRad);
-
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(-6 * scale, -148 * scale);
-      g.lineTo(-92 * scale, -14 * scale);
-      g.lineTo(-6 * scale, -14 * scale);
+    ctx.scale(s, s);
+    drawPaperCutout(ctx, g => {
+      g.moveTo(-94, 13);
+      g.bezierCurveTo(-101, -7, -81, -22, -58, -16);
+      g.bezierCurveTo(-53, -47, -13, -56, 4, -30);
+      g.bezierCurveTo(24, -43, 48, -31, 51, -11);
+      g.bezierCurveTo(89, -25, 112, 13, 77, 20);
+      g.lineTo(-73, 22);
       g.closePath();
-    }, { fill: "#FFFBEB", elevation: 18 });
-
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(4 * scale, -132 * scale);
-      g.lineTo(78 * scale, -14 * scale);
-      g.lineTo(4 * scale, -14 * scale);
-      g.closePath();
-    }, { fill: PAPER.cream, elevation: 16 });
-
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(-4 * scale, -152 * scale);
-      g.lineTo(38 * scale, -142 * scale);
-      g.lineTo(-4 * scale, -132 * scale);
-      g.closePath();
-    }, { fill: PAPER.crimson, elevation: 10 });
-
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(-114 * scale, -10 * scale);
-      g.lineTo(114 * scale, -10 * scale);
-      g.lineTo(72 * scale, 38 * scale);
-      g.lineTo(-72 * scale, 38 * scale);
-      g.closePath();
-    }, { fill: PAPER.crimson, elevation: 22 });
-
-    drawPaperCutout(ctx, (g) => {
-      g.moveTo(-44 * scale, -10 * scale);
-      g.lineTo(0, -34 * scale);
-      g.lineTo(44 * scale, -10 * scale);
-      g.closePath();
-    }, { fill: PAPER.orange, elevation: 12 });
-
+    }, { fill: color, elevation: 10 });
     ctx.restore();
   }
 
-  function drawPaperPlaque(ctx, cx, cy, w, h, fill = "#FFFBEB", ribbonColor = PAPER.crimson) {
-    drawPaperCutout(ctx, (g) => {
-      const lx = cx - w * 0.5 - 38;
-      g.moveTo(lx, cy - h * 0.34);
-      g.lineTo(cx - w * 0.44, cy - h * 0.34);
-      g.lineTo(cx - w * 0.44, cy + h * 0.44);
-      g.lineTo(lx, cy + h * 0.44);
-      g.lineTo(lx + 18, cy + h * 0.05);
-      g.closePath();
-    }, { fill: ribbonColor, elevation: 14 });
-    drawPaperCutout(ctx, (g) => {
-      const rx = cx + w * 0.5 + 38;
-      g.moveTo(cx + w * 0.44, cy - h * 0.34);
-      g.lineTo(rx, cy - h * 0.34);
-      g.lineTo(rx - 18, cy + h * 0.05);
-      g.lineTo(rx, cy + h * 0.44);
-      g.lineTo(cx + w * 0.44, cy + h * 0.44);
-      g.closePath();
-    }, { fill: ribbonColor, elevation: 14 });
-    drawPaperCutout(ctx, (g) => g.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, 12), { fill, elevation: 22 });
+  function sunDisc(ctx, x, y, r, storm) {
+    drawPaperCutout(ctx, g => g.arc(x, y, r, 0, TAU), { fill: lerpColor("#ffd681", "#d0c9bf", storm), elevation: 10 });
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r - 2, 0, TAU);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(196,118,63,.32)";
+    ctx.lineWidth = 2;
+    for (let k = -5; k < 7; k++) {
+      ctx.beginPath();
+      ctx.moveTo(x - r, y + k * r / 6);
+      ctx.lineTo(x + r, y + k * r / 6 - r * 0.2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT } = resolveScene(t, SCENES);
+  function gull(ctx, x, y, s, flap) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(0.12 * flap);
+    ctx.scale(s, s);
+    polygon(ctx, [[-33,-7 - 12 * flap],[-8,-5],[1,3],[20,-12 - 9 * flap],[33,-13 - 8 * flap],
+      [13,3],[1,10],[-11,1]], cream, 3);
+    ctx.restore();
+  }
 
-    // Authentic 12fps Stop-Motion Quantized Clock
-    const ts = Math.floor(t * 12) / 12, localTs = Math.floor(localT * 12) / 12;
-    const camJitterX = noise2D(ts * 2.5, 1.3, 301) * 2.5, camJitterY = noise2D(3.7, ts * 2.5, 307) * 2.5;
+  function lighthouse(ctx, x, ground, size, q, storm) {
+    ctx.save();
+    ctx.translate(x, ground);
+    ctx.scale(size, size);
+    // A yawing cone changes length and foreshortens when the lamp points out to sea.
+    const yaw = 2.35 + q * 0.87, dx = Math.cos(yaw) * 610, dy = Math.sin(yaw) * 102;
+    const tip = -225, aperture = 22 + 65 * Math.abs(Math.cos(yaw));
+    const light = ctx.createLinearGradient(0, tip, dx, tip + dy);
+    light.addColorStop(0, withAlpha("#fff1a3", 0.83));
+    light.addColorStop(1, withAlpha("#fff4bd", 0.08 + 0.19 * storm));
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.moveTo(0, tip - 5);
+    ctx.lineTo(dx, tip + dy - aperture);
+    ctx.lineTo(dx, tip + dy + aperture);
+    ctx.lineTo(0, tip + 5);
+    ctx.fill();
+    polygon(ctx, [[-48,1],[-29,-184],[26,-184],[47,1]], "#f9dca4", 13);
+    polygon(ctx, [[-38,-77],[-33,-123],[32,-111],[37,-65]], coral, 2);
+    polygon(ctx, [[10,-181],[26,-184],[47,1],[22,1]], "#bd947a", 2);
+    polygon(ctx, [[-40,-183],[-41,-196],[39,-196],[39,-183]], dark, 5);
+    polygon(ctx, [[-24,-198],[-24,-247],[23,-247],[23,-198]], "#f7b75f", 6);
+    polygon(ctx, [[-36,-245],[0,-277],[36,-245]], "#a23f36", 8);
+    ctx.fillStyle = cream;
+    ctx.fillRect(-15, -239, 10, 33);
+    ctx.fillRect(0, -239, 9, 33);
+    ctx.fillStyle = dark;
+    ctx.fillRect(-8, -164, 11, 18);
+    ctx.fillRect(-7, -47, 14, 41);
+    ctx.beginPath();
+    ctx.arc(0, -277, 4, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
 
-    stage.useCamera({ x: camJitterX, y: camJitterY, zoom: 1.01, t: ts }, () => {
-      if (act === 0) {
-        // ACT 0: 6 Stacked Paper Mountain Layers + Rising Golden Paper Sun + Puffy Clouds
-        drawPaperBackground(ctx, W, H, PAPER.cream, PAPER.navy, 2301);
+  function boat(ctx, x, y, s, q, storm) {
+    const swell = Math.sin(q * 1.85);
+    ctx.save();
+    ctx.translate(x, y + swell * (9 + 13 * storm));
+    ctx.rotate(0.026 + swell * (0.048 + 0.085 * storm));
+    ctx.scale(s, s);
+    polygon(ctx, [[-157,-22],[-34,-69],[13,-30],[149,-49],[84,25],[-70,37]], "#d58342", 15);
+    polygon(ctx, [[-108,-31],[-2,-154],[16,-33]], "#fbe6ab", 10);
+    polygon(ctx, [[-2,-154],[44,-53],[16,-33]], "#f18a50", 6);
+    polygon(ctx, [[-2,-154],[-28,-37],[14,-34]], "#fffae2", 3);
+    polygon(ctx, [[-157,-22],[13,0],[149,-49],[80,31],[-70,37]], "#efb465", 8);
+    polygon(ctx, [[-157,-22],[13,0],[-70,37]], "#fff0bf", 3);
+    polygon(ctx, [[13,0],[149,-49],[80,31]], "#f07845", 3);
+    polygon(ctx, [[13,0],[80,31],[-70,37]], "#c95f3e", 1);
+    ctx.restore();
+  }
 
-        const rise = Easing.easeOutCubic(clamp(localTs / 2.2, 0, 1));
-        const sunX = W * 0.52, sunY = lerp(H * 0.68, isPortrait ? H * 0.40 : H * 0.42, rise), sunR = isPortrait ? 130 : 148;
-        [
-          { mul: 1.65, col: "#FDE68A", el: 10 },
-          { mul: 1.28, col: "#FACC15", el: 14 },
-          { mul: 0.92, col: PAPER.orange, el: 18 },
-        ].forEach((ring) => {
-          drawPaperCutout(ctx, (g) => g.arc(sunX, sunY, sunR * ring.mul, 0, TAU), { fill: ring.col, elevation: ring.el });
-        });
+  function wave(ctx, W, H, base, amp, cycle, phase, color, lift, scallop) {
+    const left = -W * 0.4, right = W * 1.4;
+    const crest = x => base + amp * (Math.sin(x / cycle + phase) + 0.38 * Math.sin(x / cycle * 2.15 + phase * 0.74));
+    drawPaperCutout(ctx, g => {
+      g.moveTo(left, crest(left));
+      for (let x = left + 12; x <= right + 12; x += 12) g.lineTo(x, crest(x));
+      g.lineTo(right + 12, H * 1.7);
+      g.lineTo(left, H * 1.7);
+      g.closePath();
+    }, { fill: color, elevation: lift, rimColor: "rgba(254,242,205,.72)" });
+    ctx.strokeStyle = "rgba(252,241,209,.48)";
+    ctx.lineWidth = 2.3;
+    for (let x = left; x < right; x += scallop) {
+      const y = crest(x) + lift + 13;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 14, y + 5, x + 29, y - 1);
+      ctx.stroke();
+    }
+  }
 
-        drawHangingCloud(ctx, W * 0.20 + Math.sin(ts * 1.1) * 18, isPortrait ? H * 0.29 : H * 0.28, isPortrait ? 0.95 : 1.15, "#FFFBEB", -20, 16);
-        drawHangingCloud(ctx, W * 0.81 - Math.sin(ts * 0.9) * 16, isPortrait ? H * 0.33 : H * 0.25, isPortrait ? 0.88 : 1.05, "#FFFBEB", -20, 16);
+  function reeds(ctx, W, H, q) {
+    ctx.save();
+    for (let i = 0; i < 15; i++) {
+      const right = i % 2, x = right ? W * (1.03 - 0.017 * (i % 7)) : W * (-0.03 + 0.019 * (i % 8));
+      const height = H * (0.06 + 0.022 * (i % 6));
+      const bend = (right ? -1 : 1) * (28 + i * 2) + 8 * Math.sin(q + i);
+      polygon(ctx, [[x - 7,H * 1.04],[x + bend * 0.32 - 9,H - height / 2],
+        [x + bend,H - height],[x + bend * 0.47 + 4,H - height / 2],[x + 7,H * 1.04]], "#193f49", 4);
+    }
+    ctx.restore();
+  }
 
-        const layers = [
-          { y: 0.56, amp: 135, peaks: 4, col: "#FDBA74", el: 12, delay: 0.00, seed: 11 },
-          { y: 0.63, amp: 155, peaks: 5, col: PAPER.orange, el: 15, delay: 0.12, seed: 22 },
-          { y: 0.70, amp: 145, peaks: 4, col: PAPER.crimson, el: 18, delay: 0.24, seed: 33 },
-          { y: 0.77, amp: 135, peaks: 5, col: "#2563EB", el: 21, delay: 0.36, seed: 44 },
-          { y: 0.84, amp: 120, peaks: 6, col: PAPER.cobalt, el: 24, delay: 0.48, seed: 55 },
-          { y: 0.91, amp: 105, peaks: 6, col: PAPER.navy, el: 28, delay: 0.60, seed: 66 },
-        ];
-        layers.forEach((ly, idx) => {
-          const unfold = Easing.easeOutBack(clamp((localTs - ly.delay) / 0.95, 0, 1), 1.15);
-          drawMountainLayer(ctx, W, H, lerp(H + 140, H * ly.y, unfold), ly.amp, ly.peaks, ly.col, ly.el, (idx - 2.5) * ts * 5, ly.seed);
-        });
+  function drizzle(ctx, W, H, q, storm, count, offset) {
+    if (storm < 0.02) return;
+    ctx.strokeStyle = withAlpha("#ebf3ed", storm * 0.44);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const x = ((i * 0.618 + offset + 2 - (q * 0.093) % 1) % 1) * W;
+      const y = ((i * 0.383 + offset + q * 0.41) % 1) * H;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 9, y + 14 + (i % 4) * 3);
+    }
+    ctx.stroke();
+  }
 
-        const pqW = isPortrait ? safe.w - 90 : 880, pqY = isPortrait ? safe.top + 78 : safe.top + 66;
-        drawPaperPlaque(ctx, W * 0.5, pqY, pqW, isPortrait ? 128 : 116, "#FFFBEB", PAPER.crimson);
-        stage.drawText("ACT I · UNCHARTED DAWN", W * 0.5, pqY - 14, { size: 22, weight: 800, letterSpacing: 2.5, color: PAPER.crimson, align: "center", maxWidth: pqW - 44 });
-        stage.drawText("Every Venture Starts Small", W * 0.5, pqY + 34, { size: isPortrait ? 42 : 48, weight: 900, family: CRAFT_FONT, color: PAPER.navy, align: "center", maxWidth: pqW - 44, role: "headline" });
-      } else if (act === 1) {
-        // ACT 1: Crimson & White Origami Sailboat Across 4 Parallax Scalloped Wave Layers
-        drawPaperBackground(ctx, W, H, PAPER.cream, PAPER.navy, 2319);
+  function jetty(ctx, W, y, unit, mooring) {
+    const x = W * mooring, span = W * (1.3 - mooring);
+    for (let i = 0; i < 8; i++) {
+      const xx = x + i * 81 * unit;
+      polygon(ctx, [[xx,y - 20 * unit],[xx + 9 * unit,y - 19 * unit],
+        [xx + 12 * unit,y + 60 * unit],[xx + 3 * unit,y + 61 * unit]], "#795c48", 3);
+    }
+    polygon(ctx, [[x - 8,y],[x + span,y - 8],[x + span,y + 5],[x - 9,y + 12]], "#ab7751", 5);
+  }
 
-        drawPaperCutout(ctx, (g) => g.arc(W * 0.82, isPortrait ? H * 0.25 : H * 0.24, 86, 0, TAU), { fill: PAPER.orange, elevation: 14 });
-        drawHangingCloud(ctx, W * 0.22 + ts * 14, isPortrait ? H * 0.27 : H * 0.23, 1.0, "#FFFBEB", -20, 15);
-        drawHangingCloud(ctx, W * 0.64 - ts * 11, isPortrait ? H * 0.33 : H * 0.30, 0.85, "#FFFBEB", -20, 15);
-        drawPaperSeagull(ctx, W * 0.32 + localTs * 22, isPortrait ? H * 0.39 : H * 0.35, 1.0, ts, 0.4);
-        drawPaperSeagull(ctx, W * 0.41 + localTs * 26, isPortrait ? H * 0.36 : H * 0.32, 0.82, ts, 1.9);
-
-        const wBase = isPortrait ? H * 0.56 : H * 0.54, wStep = isPortrait ? 118 : 108;
-        drawScallopedWaveLayer(ctx, W, H, wBase, 170, 38, ts * 46, "#60A5FA", 14);
-        drawScallopedWaveLayer(ctx, W, H, wBase + wStep * 0.85, 195, 46, -ts * 64, "#2563EB", 18);
-
-        drawOrigamiSailboat(
-          ctx,
-          lerp(W * 0.34, W * 0.56, clamp(localTs / 5.0, 0, 1)),
-          wBase + wStep * 1.35 + Math.sin(ts * 3.2) * 18,
-          isPortrait ? 1.22 : 1.32,
-          Math.sin(ts * 2.7) * 0.09
-        );
-
-        drawScallopedWaveLayer(ctx, W, H, wBase + wStep * 1.65, 215, 52, ts * 88, PAPER.cobalt, 22);
-        drawScallopedWaveLayer(ctx, W, H, wBase + wStep * 2.55, 240, 58, -ts * 112, PAPER.navy, 28);
-
-        const navY = isPortrait ? safe.top + 74 : safe.top + 62, navW = isPortrait ? safe.w - 96 : 820;
-        drawPaperPlaque(ctx, W * 0.5, navY, navW, 114, "#FFFBEB", PAPER.cobalt);
-        stage.drawText("ORIGAMI AGILITY · 14 KNOTS", W * 0.5, navY - 14, { size: 21, weight: 800, letterSpacing: 2.2, color: PAPER.cobalt, align: "center", maxWidth: navW - 44 });
-        stage.drawText("Stay Light Enough To Tack Fast", W * 0.5, navY + 32, { size: isPortrait ? 38 : 44, weight: 900, family: CRAFT_FONT, color: PAPER.navy, align: "center", maxWidth: navW - 44, role: "headline" });
-      } else if (act === 2) {
-        // ACT 2: Storm Clouds + Jagged Yellow Paper Lightning + Sweeping Lighthouse Beam
-        drawPaperBackground(ctx, W, H, PAPER.navy, "#000000", 2347);
-        drawPaperCutout(ctx, (g) => g.rect(-40, -40, W + 80, H * 0.68), { fill: "#1E1B4B", elevation: 12, rimColor: "rgba(255,255,255,0.12)" });
-
-        const flashBeat = (localTs > 0.7 && localTs < 1.55) || (localTs > 2.75 && localTs < 3.65);
-        if (flashBeat) {
-          const lx = isPortrait ? W * 0.30 : W * 0.28, ly = isPortrait ? H * 0.20 : H * 0.16;
-          drawPaperCutout(ctx, (g) => {
-            g.moveTo(lx, ly);
-            g.lineTo(lx - 58, ly + 155);
-            g.lineTo(lx + 6, ly + 155);
-            g.lineTo(lx - 46, ly + 335);
-            g.lineTo(lx + 78, ly + 125);
-            g.lineTo(lx + 12, ly + 125);
-            g.lineTo(lx + 58, ly);
-            g.closePath();
-          }, { fill: "#FDE047", elevation: 26, shadowColor: "rgba(253, 224, 71, 0.55)" });
-        }
-
-        drawHangingCloud(ctx, W * 0.22, isPortrait ? H * 0.22 : H * 0.18, 1.35, "#312E81", -20, 22);
-        drawHangingCloud(ctx, W * 0.54, isPortrait ? H * 0.20 : H * 0.15, 1.45, "#334155", -20, 24);
-        drawHangingCloud(ctx, W * 0.84, isPortrait ? H * 0.23 : H * 0.19, 1.25, "#1E293B", -20, 22);
-
-        const lhX = isPortrait ? W * 0.78 : W * 0.80, lhTopY = isPortrait ? H * 0.44 : H * 0.36, sweep = Math.sin(ts * 2.1) * 0.14;
-        ctx.save();
-        ctx.fillStyle = "rgba(254, 243, 199, 0.26)";
-        ctx.beginPath();
-        ctx.moveTo(lhX, lhTopY + 18);
-        ctx.lineTo(W * 0.04, lhTopY + (isPortrait ? 190 : 140) + sweep * 420);
-        ctx.lineTo(W * 0.04, lhTopY + (isPortrait ? 430 : 370) + sweep * 420);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        drawPaperCutout(ctx, (g) => {
-          g.moveTo(lhX - 24, lhTopY + 24);
-          g.lineTo(lhX + 24, lhTopY + 24);
-          g.lineTo(lhX + 42, lhTopY + 230);
-          g.lineTo(lhX - 42, lhTopY + 230);
-          g.closePath();
-        }, { fill: "#FFFBEB", elevation: 20 });
-        for (let st = 0; st < 2; st++) {
-          drawPaperCutout(ctx, (g) => g.rect(lhX - 32, lhTopY + 64 + st * 74, 64, 34), { fill: PAPER.crimson, elevation: 8 });
-        }
-        drawPaperCutout(ctx, (g) => g.arc(lhX, lhTopY + 16, 22, 0, TAU), { fill: "#FDE047", elevation: 18 });
-
-        const stormBase = isPortrait ? H * 0.58 : H * 0.57;
-        drawScallopedWaveLayer(ctx, W, H, stormBase, 175, 58, -ts * 125, "#1E3A8A", 18);
-        drawOrigamiSailboat(ctx, isPortrait ? W * 0.34 : W * 0.36, stormBase + 76 + Math.sin(ts * 4.6) * 24, isPortrait ? 1.15 : 1.24, -0.16 + Math.sin(ts * 4.2) * 0.14);
-        drawScallopedWaveLayer(ctx, W, H, stormBase + 108, 200, 68, ts * 150, PAPER.cobalt, 24);
-        drawScallopedWaveLayer(ctx, W, H, stormBase + 225, 230, 74, -ts * 175, PAPER.navy, 30);
-
-        const stormHeadY = isPortrait ? safe.top + 56 : safe.top + 48;
-        stage.drawChip("VOLATILITY TEST · FIXED BEACON", W * 0.5, stormHeadY - 22, { align: "center", bg: "rgba(15, 23, 42, 0.82)", border: "#FDE047", color: "#FEF3C7", size: isPortrait ? 20 : 19 });
-        stage.drawText("Hold Your North Star In The Storm", W * 0.5, stormHeadY + 72, {
-          size: isPortrait ? 44 : 54, weight: 900, family: CRAFT_FONT, color: "#FFFBEB", strokeColor: "rgba(15, 23, 42, 0.85)", strokeWidth: 6, align: "center", maxWidth: safe.w - 36, role: "headline",
-        });
-      } else {
-        // ACT 3: Calm Golden Harbor Arrival + Coastal Cottages + Pleated Paper Banner Reveal
-        drawPaperBackground(ctx, W, H, PAPER.cream, PAPER.navy, 2381);
-
-        const sunY = isPortrait ? H * 0.52 : H * 0.54;
-        drawPaperCutout(ctx, (g) => g.arc(W * 0.5, sunY, 240, 0, TAU), { fill: "#FDE68A", elevation: 12 });
-        drawPaperCutout(ctx, (g) => g.arc(W * 0.5, sunY, 165, 0, TAU), { fill: PAPER.orange, elevation: 16 });
-
-        const bayY = isPortrait ? H * 0.62 : H * 0.60;
-        drawMountainLayer(ctx, W, H, bayY - 18, 92, 4, PAPER.crimson, 16, 0, 88);
-
-        // Warm-lit Harbor Paper Cottages on Right Headland
-        [0, 1].forEach((hIdx) => {
-          const hx = (isPortrait ? W * 0.74 : W * 0.78) + hIdx * 64, hy = bayY - 22;
-          drawPaperCutout(ctx, (g) => {
-            g.moveTo(hx - 24, hy - 22); g.lineTo(hx, hy - 44); g.lineTo(hx + 24, hy - 22);
-            g.lineTo(hx + 24, hy + 18); g.lineTo(hx - 24, hy + 18); g.closePath();
-          }, { fill: "#FFFBEB", elevation: 14 });
-        });
-
-        drawScallopedWaveLayer(ctx, W, H, bayY + 26, 220, 22, ts * 28, "#2563EB", 18);
-        drawOrigamiSailboat(ctx, lerp(W * 0.36, W * 0.50, clamp(localTs / 4.5, 0, 1)), bayY + 95 + Math.sin(ts * 2.0) * 6, isPortrait ? 1.08 : 1.12, Math.sin(ts * 1.8) * 0.03);
-        drawScallopedWaveLayer(ctx, W, H, bayY + 125, 240, 26, -ts * 34, PAPER.cobalt, 24);
-        drawScallopedWaveLayer(ctx, W, H, bayY + 235, 260, 28, ts * 42, PAPER.navy, 28);
-
-        const unfold = Easing.easeOutBack(clamp(localTs / 0.85, 0, 1), 1.25);
-        const banW = (isPortrait ? safe.w - 96 : 980) * clamp(unfold, 0.2, 1), banY = isPortrait ? safe.top + 115 : safe.top + 102;
-        drawPaperPlaque(ctx, W * 0.5, banY, banW, isPortrait ? 172 : 158, "#FFFBEB", PAPER.crimson);
-
-        if (localTs > 0.25) {
-          stage.drawText("LONG-HORIZON RESILIENCE", W * 0.5, banY - 28, { size: isPortrait ? 22 : 23, weight: 800, letterSpacing: 2.8, color: PAPER.crimson, align: "center", maxWidth: banW - 56 });
-          stage.drawText("Built To Weather Every Cycle.", W * 0.5, banY + 38, { size: isPortrait ? 46 : 56, weight: 900, family: CRAFT_FONT, color: PAPER.navy, align: "center", maxWidth: banW - 56, role: "headline" });
-        }
-
-        const tagBaseY = banY + (isPortrait ? 124 : 112);
-        ["NIMBLE CRAFT", "STEADY LIGHTHOUSE", "COMPOUND VOYAGE"].forEach((lbl, idx) => {
-          stage.drawChip(lbl, isPortrait ? W * 0.5 : W * 0.5 + (idx - 1) * 330, isPortrait ? tagBaseY + idx * 58 : tagBaseY, {
-            align: "center", bg: PAPER.navy, border: PAPER.orange, color: PAPER.cream, size: isPortrait ? 20 : 19, alpha: clamp((localTs - 0.6 - idx * 0.16) * 2.5, 0, 1),
-          });
-        });
-      }
+  stage.start((t, st) => {
+    const { ctx, W, H, safe, isPortrait: p } = st;
+    const { index, scene, localT } = resolveScene(t, scenes);
+    const q = Math.floor(t * 12) / 12; // Puppet animation on twos and threes, camera on every frame.
+    const storm = smoothstep(5.6, 9.6, q) * (1 - smoothstep(14.1, 18.6, q));
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: lerpColor("#f2d6ac", "#273b55", storm), bgBottom: lerpColor("#f5a778", "#788c9b", storm),
+      primaryGlow: "#ffdc89", secondaryGlow: "#dba5a3", glowAlpha: 0.15, gridAlpha: 0, coneAlpha: 0,
     });
+    const cam = computeBeatCamera(t, cuts, { pushZoom: 0.044, punchZoom: 0.029, driftX: 6, driftY: 3, punchShake: 1.1 });
+    const traverse = (scene.track + 0.08 * Math.sin(t * 0.45)) * W * 0.14;
+    const unit = p ? W / 1080 : H / 1000;
+    const base = H * (p ? 0.634 : 0.625);
+    // The five construction planes share a camera but advance independently along the track.
+    function plane(depth, draw) {
+      const tilt = index === 1 ? 0.115 : index === 2 ? 0.056 : index === 3 ? -0.025 : 0;
+      st.useCamera({ ...cam, x: (cam.x + traverse) * depth, y: (cam.y + H * tilt) * depth,
+        rotate: cam.angle * depth, zoom: 1 + (cam.zoom * scene.zoom - 1) * depth }, draw);
+    }
+    plane(0.17, () => {
+      sunDisc(ctx, W * (0.68 - 0.14 * t / 20), H * (0.32 + 0.10 * storm), unit * 86, storm);
+      for (let i = 0; i < 7; i++) {
+        const x = (i * W * 0.25 + q * (5 + i % 3)) % (W * 1.45) - W * 0.20;
+        cloud(ctx, x, H * (0.20 + i % 3 * 0.072), unit * (0.52 + i % 3 * 0.36),
+          lerpColor(i % 2 ? "#fff1cd" : "#f3c898", "#a7a5af", storm));
+      }
+      drawBokehDust(ctx, W, H, t, { count: 27, alpha: 0.42, color: cream, accent: "#ffaa67", seed: 231 });
+    });
+    plane(0.38, () => {
+      for (let range = 0; range < 2; range++) {
+        const y = base - H * (0.12 - range * 0.05), pts = [];
+        for (let i = -3; i <= 12; i++) {
+          const u = i * 0.122, v = 0.4 + 0.48 * Math.sin(i * 1.43 + range * 4);
+          pts.push([W * u, y + v * H * 0.09]);
+        }
+        pts.push([W * 1.48, base + 40], [-W * 0.37, base + 40]);
+        polygon(ctx, pts, range ? "#66978d" : "#9ab3a3", 10 + range * 3);
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = ((0.43 + i * 0.115 + q * 0.012) % 1.25 - 0.08) * W;
+        gull(ctx, x, H * (0.375 + 0.025 * Math.sin(i * 2.7 + q * 0.5)),
+          unit * (0.50 + (i % 3) * 0.13), Math.sin(q * 3.1 + i));
+      }
+      drizzle(ctx, W, H, q, storm, 58, 0.28);
+    });
+    plane(0.66, () => {
+      wave(ctx, W, H, base - 9 * unit, 7 * unit, 125 * unit, q * 0.26, "#79ada5", 7, 103);
+      const lx = W * (p ? 0.76 : 0.764);
+      polygon(ctx, [[lx - 204 * unit,base + 21],[lx - 112 * unit,base - 24 * unit],
+        [lx - 61 * unit,base - 78 * unit],[lx + 55 * unit,base - 69 * unit],
+        [lx + 110 * unit,base - 32 * unit],[W * 1.45,base - 43 * unit],
+        [W * 1.45,base + 95 * unit],[lx - 225 * unit,base + 95 * unit]], "#486a61", 12);
+      lighthouse(ctx, lx, base - 65 * unit, unit * (p ? 1.18 : 0.99), q, storm);
+    });
+    plane(0.91, () => {
+      wave(ctx, W, H, base + H * 0.054, unit * (14 + 18 * storm), unit * 91, -q * 0.70,
+        lerpColor("#408d91", "#33667c", storm), 14, 117);
+      const bx = W * (0.217 + 0.36 * smoothstep(0, 19.5, q)), by = base + H * 0.105;
+      const berth = p ? 0.79 : 0.70, pierY = base + H * 0.09;
+      jetty(ctx, W, pierY, unit, berth);
+      const wake = Array.from({ length: 18 }, (_, i) => {
+        const u = i / 17;
+        return [bx - (0.65 + 1.55 * u) * 137 * unit, by + unit * (12 + 11 * u + 5 * Math.sin(q * 1.9 + 9 * u))];
+      });
+      drawEnergyConduit(ctx, wake, q, { color: "#ffe6b0", width: 1.8 * unit, pulses: 3, alpha: 0.78, speed: 0.44 });
+      boat(ctx, bx, by, unit * (p ? 1.11 : 1.27), q, storm);
+      drizzle(ctx, W, H, q, storm, 32, 0.64);
+    });
+    plane(1.24, () => {
+      wave(ctx, W, H, base + H * 0.157, unit * (19 + 14 * storm), 98 * unit, -q * 0.9,
+        lerpColor("#286e7b", "#234d66", storm), 18, 136);
+      wave(ctx, W, H, H * 0.90, unit * 25, 126 * unit, -q * 0.64 + 2, "#205765", 22, 149);
+      reeds(ctx, W, H, q);
+    });
+    ctx.fillStyle = ctx.createPattern(grain, "repeat");
+    ctx.fillRect(0, 0, W, H);
 
-    drawCinemaAtmosphere(stage, t, { vignette: 0.30, grain: 0.14 });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", { color: "#FFE45E" });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "paper", { color: PAPER.cream, window: 0.22 });
+    // A varnished logbook label sits above the movable set; the brass compass follows the swell.
+    const x = safe.left + 24, y = safe.top + 20;
+    const w = p ? safe.w - 48 : safe.w * 0.44, h = p ? 259 : 223;
+    drawLiquidGlassCard(ctx, x, y, w, h, { radius: 7, accent: "#efb96c", sheenTime: t, glow: true,
+      tintTop: "rgba(255,245,211,.97)", tintBottom: "rgba(247,221,177,.95)", shadowBlur: 14 });
+    const pad = 25, dialX = x + w - 48, dialY = y + 44;
+    ctx.save();
+    ctx.translate(dialX, dialY);
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, TAU);
+    ctx.stroke();
+    ctx.rotate(-0.72 + 0.54 * Math.sin(q * 0.72) + storm * 0.4);
+    polygon(ctx, [[0,-17],[4,1],[0,0],[-4,1]], coral, 1);
+    polygon(ctx, [[0,16],[4,1],[0,0],[-4,1]], dark, 1);
+    ctx.restore();
+    const opts = { baseline: "top", color: dark, maxWidth: w - pad * 2 };
+    st.drawText("NORTH SOUND   /   LOG " + String(index + 1).padStart(2, "0"), x + pad, y + 23, {
+      ...opts, size: 20, family: 'Menlo, monospace', letterSpacing: 1.5, maxWidth: w - 122 });
+    st.drawText(scene.title, x + pad + 7 * (1 - smoothstep(0, 0.5, localT)), y + (p ? 80 : 68), {
+      ...opts, size: p ? 75 : 65, weight: 700, family: 'Georgia, serif', role: "headline" });
+    st.drawText(scene.note, x + pad, y + (p ? 195 : 162), {
+      ...opts, size: p ? 34 : 30, weight: 400, family: 'Georgia, serif', style: "italic", role: "caption" });
+    drawImpactFlash(st, t, cuts, { color: cream, window: 0.16, strength: 0.14 });
+    drawCutTransition(st, t, cuts, "shutter", { color: "#e8c394", secondary: "#f7e6c0", window: 0.095 });
   });
 </script>
 </body>

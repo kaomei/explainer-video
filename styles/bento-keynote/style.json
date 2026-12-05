@@ -1,8 +1,8 @@
 {
   "id": "bento-keynote",
   "station": "01-product-launch",
-  "stationTitleEn": "Product Launches",
-  "stationTitleZh": "产品发布与实机演示",
+  "stationTitleEn": "Product & App Showcases",
+  "stationTitleZh": "产品揭幕与独立开发",
   "order": 6,
   "titleEn": "Keynote Bento Grid",
   "titleZh": "发布会级 Bento 矩阵",

@@ -1,7 +1,7 @@
 {
   "name": "explainer-video",
-  "version": "3.0.0",
-  "description": "Code-driven motion graphics & explainer video engine for AI coding agents — 50 deterministic templates across 8 categories in Three.js, WebGL, Canvas & CSS3 (16:9 & 9:16, MIT).",
+  "version": "4.0.0",
+  "description": "Code-driven motion graphics & explainer video engine for faceless YouTube creators & AI coding agents — 100 deterministic templates across 8 creator & developer categories in Three.js, WebGL, Canvas & CSS3 (16:9 & 9:16, MIT).",
   "type": "module",
   "bin": {
     "explainer-video": "./bin/cli.mjs"

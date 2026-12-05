@@ -54,8 +54,8 @@ function printHelp() {
     npx explainer-video <repo> --voice                  Add neural TTS voiceover + .srt subtitles
 
   STUDIO & ENGINE COMMANDS:
-    npx explainer-video list                            List all 50 deterministic templates (8 categories)
-    npx explainer-video render <style-id> --out a.mp4   Render any of the 50 templates or custom HTML
+    npx explainer-video list                            List all 100 deterministic templates (8 categories)
+    npx explainer-video render <style-id> --out a.mp4   Render any of the 100 templates or custom HTML
     npx explainer-video studio [--port 4173]            Launch local interactive gallery & live stage
     npx explainer-video trailer                         Render the 22s 128-BPM flagship sizzle trailer
 

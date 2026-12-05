@@ -23,36 +23,36 @@ const STATIONS_DIR = path.join(README_ASSETS, "stations");
 
 const STATION_SUBS = {
   "01-product-launch": {
-    en: "SaaS walkthroughs, 3D hardware reveals, launch reels & repository ship films",
-    zh: "桌面与移动端三维实机揭幕、空间毛玻璃导览与开源发布短片",
+    en: "3D hardware reveals, spatial UI walkthroughs, pricing magnets & MRR milestones",
+    zh: "三维硬件实机揭幕、空间毛玻璃导览、高转化定价与增长里程碑",
   },
   "02-viral-shorts": {
-    en: "Beat-synced typography, thread breakdowns, rankings & annual data recaps",
-    zh: "节拍撞色排印、长帖对话拆解、动态排名与年度数据盘点",
+    en: "Beat-synced hooks, Reddit storytime cards, Top-10 countdowns & 30-day trackers",
+    zh: "黄金三秒钩子、神帖故事卡、高燃 Top10 倒计时与 30 天实测榜",
   },
   "03-ai-tech": {
-    en: "Multi-agent topologies, code diffs, frosted CLI demos & frontier benchmarks",
-    zh: "多智能体协同拓扑、代码性能演进、现代终端演示与模型评测",
+    en: "Autonomous AI pipelines, old-vs-new workflows, side-hustle ROI & stack blueprints",
+    zh: "全自动 AI 工作流、新旧效率对比、副业回报横评与一人团队工具栈",
   },
   "04-documentary": {
-    en: "Halftone newsprint, evidence corkboards, archival dossiers & split timelines",
-    zh: "报刊网点剪贴、调查证据板、紫外显影卷宗与多画面同步时间轴",
+    en: "Creator rise-and-fall timelines, scam wallet traces, 3D crime rooms & wiretap reels",
+    zh: "网红塌房时间线、链上骗局追踪、Fern 风三维悬案还原与录音实锤",
   },
   "05-finance-maps": {
-    en: "Institutional quant desks, maritime corridors, cashflow flywheels & macro gears",
-    zh: "量化行情终端、海峡等深线海图、桑基现金流与宏观经济齿轮",
+    en: "Hidden profit icebergs, shadow-bank cashflows, spotlight maps & supply chains",
+    zh: "商业巨头水下暴利冰山、隐形银行资金流、聚光灯地缘地图与跨洋供应链",
   },
   "06-science-3d": {
-    en: "Raymarched shaders, 3D silicon teardowns, LiDAR surveys & cellular microscopy",
-    zh: "黑洞引力透镜着色器、三维算力芯片拆解、激光点云与显微视野",
+    en: "3D wealth skyscrapers, Mariana trench dives, raymarched black holes & LiDAR scans",
+    zh: "三维财富高塔对比、万米深海下潜、黑洞引力透镜与三维激光点云",
   },
   "07-courses-books": {
-    en: "University chalkboards, sketchnotes, 3D hardcover book notes & visual essays",
-    zh: "大学课堂彩色粉笔板书、四格手绘笔记、三维精装拆书与视觉随笔",
+    en: "Life-in-4,000-weeks grids, Monk Mode essays, value equations & 3D book notes",
+    zh: "人生 4000 周格子矩阵、Dan Koe 极简觉醒、价值公式黑板与三维拆书",
   },
   "08-creative-brand": {
-    en: "Liquid wavefields, cut-paper stop motion, Swiss grids, pixel quests & pitch boards",
-    zh: "流体干涉着色器、多层剪纸定格、瑞士国际主义网格与赛场战术板",
+    en: "Liquid glass manifestos, VHS camcorder nostalgia, punk halftone zines & cyber noir",
+    zh: "液态毛玻璃衬线宣言、复古磁带纪实、拼贴网点杂志与暗夜霓虹编年史",
   },
 };
 
@@ -185,11 +185,11 @@ async function renderStationBanners(browser, stations) {
 async function renderHeroCovers(browser, baseUrl, styles) {
   const candidateIds = [
     "macbook-3d-showcase",
-    "saas-spatial-tour",
-    "vox-halftone",
+    "fern-3d-crime-room",
+    "hidden-monopoly-iceberg",
+    "spotlight-map-flyover",
     "blackhole-glsl",
-    "mit-chalkboard-pro",
-    "book-3d-summary",
+    "life-in-4000-weeks",
   ].filter((id) => fs.existsSync(path.join(REPO_ROOT, "styles", id, "demo/index.html")));
 
   const stillDataUrls = [];
@@ -229,8 +229,8 @@ async function renderHeroCovers(browser, baseUrl, styles) {
           : `Explainer Video<br/><span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:${secondary};font-size:46px;">Motion graphics, written in code.</span>`;
       const lead =
         lang === "zh"
-          ? `为 Google Antigravity、Claude Code、Codex 与 Cursor 打造的 ${styles.length} 种确定性短片与讲解风格——涵盖三维硬件发布、空间毛玻璃界面、报刊调查、大学板书与实时着色器。`
-          : `${styles.length} deterministic film and explainer styles for Google Antigravity, Claude Code, Codex, and Cursor — spanning 3D launches, spatial UI, investigative print, chalk lectures, and shaders.`;
+          ? `为不出镜 YouTube 创作者与独立开发者打造的 ${styles.length} 套确定性纯代码视频模板——涵盖三维悬案剖面、商业暴利冰山、聚光灯地缘地图、人生 4000 周矩阵、钛金属硬件发布与实时着色器。`
+          : `${styles.length} deterministic film and explainer templates for faceless YouTube creators & developers — spanning 3D crime cutaways, profit icebergs, spotlight maps, 4,000-week grids, 3D launches, and GLSL shaders.`;
       const specs =
         lang === "zh"
           ? `${styles.length} STYLES   ·   16:9 & 9:16   ·   NEURAL VOICE & -14 LUFS   ·   READCHECK QA`

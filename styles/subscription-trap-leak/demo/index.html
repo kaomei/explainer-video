@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>69 · Who Opened the Eighth Valve?</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, Easing, smoothstep, createRng, noise2D, withAlpha,
+  } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera,
+    drawSpotlightBackdrop,
+    drawBokehDust,
+    drawLiquidGlassCard,
+    drawEnergyConduit,
+    drawImpactFlash,
+  } from "/core/runtime/cinema-fx.js";
+
+  // cinema-fx uses this easing on runtime builds which omit it from motion.js.
+  Easing.easeOutSine ??= p => Math.sin(clamp(p) * Math.PI / 2);
+
+  const SEED = 22563;
+  const [BASE, ACCENT, SECOND, PAPER, MUTED] = ["#10272A","#6DE0CD","#FFA377","#F1F2DA","#839CAA"];
+  const MONO = 'Menlo, Consolas, "Courier New", monospace';
+  const DISPLAY = "\"Helvetica Neue\", Arial, sans-serif";
+  const DURATION = 20;
+  const SHOTS = [
+    { start: 0, end: 3.4, title: "First drip" },
+    { start: 3.4, end: 6.8, title: "Valve bank" },
+    { start: 6.8, end: 10.2, title: "Billed seats" },
+    { start: 10.2, end: 13.6, title: "Annual drain" },
+    { start: 13.6, end: 16.8, title: "Diverted cash" },
+    { start: 16.8, end: 20, title: "Compounded balance" },
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.1, end: 4.75, text: "The first leak costs just $9.99 a month." },
+    { start: 5, end: 9.8, text: "Eight valves bill 17 seats across 12 plans." },
+    { start: 10.02, end: 14.65, text: "Together they drain about $4,820 every year." },
+    { start: 14.9, end: 19.86, text: "Ten year-end deposits at 10% could reach $76,800." },
+  ];
+  const EVENTS = [
+    { t: 0.12, sfx: "pop" },
+    { t: 1.84, sfx: "ping" },
+    { t: 3.4, sfx: "whoosh" },
+    { t: 5.7, sfx: "pop" },
+    { t: 6.8, sfx: "shutter" },
+    { t: 9.9, sfx: "riser" },
+    { t: 10.2, sfx: "sub_hit" },
+    { t: 13.6, sfx: "impact" },
+    { t: 16.8, sfx: "chime" },
+    { t: 18.4, sfx: "ping" },
+  ];
+
+  // Keep the shot-sheet names alongside the offline mixer's instrument names.
+  const instruments = { sub_hit: "sub_drop", ping: "radar_ping" };
+  const stage = new ExplainerStage({
+    id: "subscription-trap-leak",
+    title: "Who Opened the Eighth Valve?",
+    duration: DURATION,
+    fps: 30,
+    bg: BASE,
+    captions: CAPTIONS,
+    chapters: SHOTS,
+    events: EVENTS.map(({ t, sfx }) => ({ t, cue: sfx, sfx: instruments[sfx] ?? sfx })),
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "bento_warm";
+  const ctx = stage.ctx;
+
+  function frameBounds() {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 24;
+    const right = safe.right - 24;
+    const top = safe.top + 18;
+    const bottom = Math.floor(H * (isPortrait ? 0.75 : 0.77)) - 10;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
+  function ink(value, x, y, size, width, options = {}) {
+    stage.drawText(value, x, y, {
+      size,
+      maxWidth: width,
+      weight: 600,
+      family: MONO,
+      baseline: "middle",
+      color: PAPER,
+      ...options,
+    });
+  }
+
+  function path(points, { fill, stroke, width = 1, closed = false } = {}) {
+    if (!points.length) return;
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const p of points.slice(1)) ctx.lineTo(...p);
+    if (closed) ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, stroke, width = 1) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function glass(x, y, w, h, t, accent = ACCENT) {
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent,
+      sheenTime: t,
+      glow: true,
+      radius: Math.min(24, h / 2),
+      shadowBlur: 14,
+      borderAlpha: 0.52,
+      tintTop: withAlpha(BASE, 0.96),
+      tintBottom: withAlpha(BASE, 0.88),
+    });
+  }
+
+  // Optical motion belongs to the subject. Screen-space type stays on its baseline.
+  function camera(t, draw) {
+    const cam = computeBeatCamera(t, CUTS, {
+      baseZoom: 1,
+      pushZoom: 0.034,
+      punchZoom: 0.027,
+      driftX: 5,
+      driftY: 4,
+      punchShake: 1.4,
+      seed: SEED,
+    });
+    stage.useCamera({ ...cam, rotate: cam.angle }, draw);
+  }
+
+  function atmosphere(t) {
+    drawSpotlightBackdrop(ctx, stage.W, stage.H, t, {
+      bgTop: BASE,
+      bgBottom: "#080F17",
+      primaryGlow: ACCENT,
+      secondaryGlow: SECOND,
+      glowAlpha: 0.16,
+      coneAlpha: 0.032,
+      gridAlpha: 0,
+    });
+    drawBokehDust(ctx, stage.W, stage.H, t, {
+      color: PAPER,
+      accent: SECOND,
+      seed: SEED,
+      count: 39,
+      alpha: 0.31,
+    });
+  }
+
+  // Rates are integer cents per paid seat per month. Some plans have more
+  // than one seat. Eight category valves therefore meter twelve contracts.
+  const VALVES = [
+    { name: "Music", cents: 999, plans: 1, seats: 1 },
+    { name: "Storage", cents: 1499, plans: 1, seats: 1 },
+    { name: "Video", cents: 1999, plans: 1, seats: 1 },
+    { name: "Fitness", cents: 2199, plans: 2, seats: 2 },
+    { name: "Learning", cents: 2395, plans: 2, seats: 4 },
+    { name: "Software", cents: 2499, plans: 2, seats: 3 },
+    { name: "Games", cents: 2799, plans: 2, seats: 4 },
+    { name: "News", cents: 2999, plans: 1, seats: 1 },
+  ];
+  const monthlyCents = VALVES.reduce((sum,v) => sum + v.cents * v.seats,0);
+  const annual = monthlyCents * 12 / 100;
+  const seatCount = VALVES.reduce((sum,v) => sum+v.seats,0);
+  const planCount = VALVES.reduce((sum,v) => sum+v.plans,0);
+  const allowance = 6000;
+  const rate = 0.1;
+  const balances = [0];
+  for (let year = 1; year <= 10; year++) {
+    balances.push(balances[year-1] * (1 + rate) + annual);
+  }
+  const rng = createRng(SEED);
+  const bubbles = Array.from({ length: 46 }, () => ({
+    u: rng(), v: rng(), r: 0.8 + rng()*2.5, speed: 0.05 + rng()*0.13,
+  }));
+
+  function money(value, digits = 0) {
+    return "$" + value.toLocaleString("en-US", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  }
+
+  function vesselPath() {
+    ctx.beginPath();
+    ctx.moveTo(-103,-75);
+    ctx.bezierCurveTo(-103,-97,103,-97,103,-75);
+    ctx.lineTo(103,49);
+    ctx.bezierCurveTo(103,73,-103,73,-103,49);
+    ctx.closePath();
+  }
+
+  function liquidSurface(t,x,y) {
+    const wave = Math.sin(x * 0.043 + t * 2.7) * 2.4;
+    return y + wave + noise2D(x*0.03,t*0.85,SEED)*1.7;
+  }
+
+  function reservoir(t, fill) {
+    // All facets refer to the same meniscus, so the front reflection, bubbles
+    // and ripple remain attached to the vessel during the macro shots.
+    vesselPath();
+    ctx.fillStyle = withAlpha(MUTED,0.14);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    const surface = lerp(58,-75,fill);
+    const fluid = ctx.createLinearGradient(-82,surface,86,72);
+    fluid.addColorStop(0, "#8DF3D6");
+    fluid.addColorStop(0.28, "#399E99");
+    fluid.addColorStop(0.67, "#286F79");
+    fluid.addColorStop(1, "#153D47");
+    const water = [];
+    for (let x = -108; x <= 108; x += 4) water.push([x,liquidSurface(t,x,surface)]);
+    path([...water,[108,78],[-108,78]],{fill:fluid,closed:true});
+    path(water,{stroke:PAPER,width:1.7});
+    oval(0,surface,102,8.4,withAlpha(ACCENT,0.35),withAlpha(PAPER,0.62),1.2);
+    for (const bubble of bubbles) {
+      const x = lerp(-96,96,bubble.u) + 2*Math.sin(t + bubble.u*7);
+      const u = (bubble.v + t*bubble.speed) % 1;
+      const y = lerp(64,surface+2,u);
+      oval(x,y,bubble.r,bubble.r*1.1,null,withAlpha(PAPER,0.29),0.75);
+    }
+    const spec = ctx.createLinearGradient(-104,0,104,0);
+    spec.addColorStop(0,withAlpha(PAPER,0.34));
+    spec.addColorStop(0.12,withAlpha(PAPER,0.02));
+    spec.addColorStop(0.71,withAlpha(PAPER,0.015));
+    spec.addColorStop(0.85,withAlpha(PAPER,0.21));
+    spec.addColorStop(1,withAlpha(PAPER,0.03));
+    ctx.fillStyle = spec;
+    ctx.fillRect(-108,-95,216,171);
+    ctx.restore();
+    vesselPath();
+    ctx.strokeStyle = withAlpha(PAPER,0.8);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    oval(0,-75,103,14,withAlpha(MUTED,0.08),PAPER,1.4);
+    oval(0,-75,88,9,null,withAlpha(MUTED,0.82));
+    for (let i = 0; i <= 9; i++) {
+      const y = -61 + i*12;
+      path([[-92,y],[-92+(i%3 ? 7 : 16),y]],{stroke:withAlpha(PAPER,0.84)});
+    }
+  }
+
+  function handwheel(x,y,r,phase,hot) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(phase);
+    const brass = hot ? SECOND : MUTED;
+    oval(0,0,r,r*0.86,BASE,brass,2.3);
+    for (let k = 0; k < 5; k++) {
+      const a = k / 5 * TAU;
+      path([[0,0],[Math.cos(a)*r,Math.sin(a)*r*0.86]],{stroke:brass,width:1.7});
+    }
+    oval(0,0,2.7,2.7,PAPER);
+    ctx.restore();
+  }
+
+  function drop(x,y,r,color) {
+    ctx.beginPath();
+    ctx.moveTo(x,y-r*1.6);
+    ctx.bezierCurveTo(x+r*0.1,y-r*0.42,x+r,y+r*0.16,x+r*0.72,y+r*0.7);
+    ctx.bezierCurveTo(x+r*0.4,y+r*1.42,x-r*0.68,y+r*1.3,x-r*0.74,y+r*0.59);
+    ctx.quadraticCurveTo(x-r*0.82,y+r*0.1,x,y-r*1.6);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function plumbing(t,beat) {
+    const active = beat.index === 0 ? 1 : beat.index === 1
+      ? 1 + Math.min(7,Math.floor(beat.progress*11)) : VALVES.length;
+    const closed = beat.index >= 4;
+    const feed = [[0,62],[0,77],[-144,77],[144,77]];
+    path(feed,{stroke:"#455E62",width:7});
+    path(feed,{stroke:withAlpha(PAPER,0.64),width:1.3});
+    VALVES.forEach((v,i) => {
+      const x = -140 + i*40;
+      const live = i < active && !closed;
+      const p = (t * (0.64 + v.seats*0.1) + i*0.33) % 1;
+      const pipe = [[x,77],[x,93],[x+7,93],[x+7,101]];
+      path(pipe,{stroke:live ? "#AD8F65" : "#587478",width:5.5});
+      handwheel(x,88,7.4,live ? t*0.5 + i : i,live);
+      if (live) {
+        const damping = 1 - smoothstep(0.83,1,p);
+        drop(x+7,104+36*p*p,2.1+damping*1.5,SECOND);
+        oval(x+7,142,2+7*p,1.4,null,withAlpha(SECOND,0.48*(1-p)));
+      }
+    });
+    if (closed) {
+      const returned = [[0,77],[123,77],[151,54],[151,-46],[116,-76]];
+      drawEnergyConduit(ctx,returned,t,{color:ACCENT,width:2.7,pulses:3});
+    }
+  }
+
+  function pressureGauge(x,y,t) {
+    ctx.save();
+    ctx.translate(x,y);
+    oval(0,0,26,26,"#253739",MUTED,2.2);
+    oval(0,0,22,22,BASE,PAPER,0.9);
+    for (let i = 0; i <= 12; i++) {
+      const a = lerp(-Math.PI*1.19,Math.PI*0.19,i/12);
+      const r = i%3 ? 17 : 14;
+      path([[Math.cos(a)*r,Math.sin(a)*r],[Math.cos(a)*20,Math.sin(a)*20]],
+        {stroke:i > 9 ? SECOND : PAPER,width:1.2});
+    }
+    const a = -1.28 + 0.24*Math.sin(t*2.5);
+    path([[0,0],[Math.cos(a)*17,Math.sin(a)*17]],{stroke:SECOND,width:2});
+    oval(0,0,2.6,2.6,PAPER);
+    ctx.restore();
+  }
+
+  function tankShot(t,beat,b) {
+    const portrait = stage.isPortrait;
+    const x = portrait ? stage.W*0.5 : b.left+b.width*0.72;
+    const y = portrait ? b.top+b.height*0.44 : b.top+b.height*0.48;
+    const magnify = [1.02,1.12,0.95,1.03,0.91,0.82][beat.index];
+    const scale = (portrait ? 2.17 : 1.87) * magnify;
+    let fill = beat.index === 0 ? 0.98 - 0.06*beat.progress : 0.92;
+    if (beat.index === 1) fill = lerp(0.92,0.73,beat.progress);
+    if (beat.index === 2) fill = lerp(0.73,0.57,beat.progress);
+    if (beat.index >= 3) fill = lerp(0.57,1-annual/allowance,
+      beat.index === 3 ? smoothstep(0,2,beat.localT) : 1);
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale,scale);
+    reservoir(t,fill);
+    if (beat.index === 2) {
+      // Etch one ticket per contract on the front of the glass. Seats on a
+      // shared contract appear as separate punched holes in the same ticket.
+      let ticket = 0;
+      for (const v of VALVES) {
+        for (let plan = 0; plan < v.plans; plan++, ticket++) {
+          const xx = -79 + (ticket % 6) * 27;
+          const yy = -49 + Math.floor(ticket / 6) * 26;
+          const seats = Math.floor(v.seats / v.plans) + Number(plan < v.seats % v.plans);
+          ctx.fillStyle = withAlpha(BASE,0.82);
+          ctx.fillRect(xx,yy,22,18);
+          ctx.strokeStyle = MUTED;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(xx,yy,22,18);
+          for (let h = 0; h < seats; h++) {
+            oval(xx+6+h*7,yy+9,2.1,2.1,SECOND);
+          }
+        }
+      }
+    }
+    path([[99,-40],[117,-40],[117,-21]],{stroke:MUTED,width:4});
+    pressureGauge(119,-9,t);
+    plumbing(t,beat);
+    ctx.restore();
+  }
+
+  function elapsedYears(beat) {
+    return beat.index === 4 ? 5 * smoothstep(0,3.15,beat.localT)
+      : 5 + 5 * smoothstep(0,2.35,beat.localT);
+  }
+
+  function depositGraph(t,beat,b) {
+    const portrait = stage.isPortrait;
+    const box = portrait
+      ? { x:b.left+18, y:b.top+190, w:b.width-36, h:b.height*0.41 }
+      : { x:b.left+b.width*0.50, y:b.top+192, w:b.width*0.47, h:b.height*0.48 };
+    const max = balances.at(-1);
+    const year = elapsedYears(beat);
+    const origin = box.y + box.h;
+    const barW = box.w / 12.8;
+    for (let k = 0; k <= 4; k++) {
+      const y = origin - k*box.h/4;
+      path([[box.x,y],[box.x+box.w,y]],{stroke:withAlpha(MUTED,0.29)});
+    }
+    const points = [[box.x,origin]];
+    for (let k = 1; k <= 10; k++) {
+      const x = box.x + box.w*(k-0.6)/10;
+      const p = clamp(year-k+1);
+      if (!p) continue;
+      const principal = annual*(k-1+p)/max*box.h;
+      const total = lerp(balances[k-1],balances[k],p)/max*box.h;
+      const width = barW*p;
+      ctx.fillStyle = "#327C79";
+      ctx.fillRect(x-width/2,origin-principal,width,principal);
+      ctx.fillStyle = SECOND;
+      ctx.fillRect(x-width/2,origin-total,width,total-principal);
+      points.push([x,origin-total]);
+    }
+    drawEnergyConduit(ctx,points,t,{color:ACCENT,width:2.7,pulses:3});
+  }
+
+  function reading(beat) {
+    const idx = beat.index;
+    if (idx === 0) return ["First renewal","$9.99","Music · one seat per month"];
+    if (idx === 1) {
+      const n = Math.min(7,Math.floor(beat.progress * 11));
+      return ["Open the manifold",(n+1) + (n === 0 ? " valve" : " valves"),"$9.99–$29.99 per seat each month"];
+    }
+    if (idx === 2) return ["Count the renewals",seatCount+" seats",planCount+" plans across "+VALVES.length+" categories"];
+    if (idx === 3) return ["Read the outflow",money(annual),money(monthlyCents/100,2)+" per month"];
+    if (idx === 4) return ["Reroute each renewal","10%","Annual return · year-end deposits"];
+    const years = elapsedYears(beat);
+    const last = Math.floor(years);
+    const balance = lerp(balances[last],balances[Math.min(10,last+1)],years-last);
+    return ["Leave it for a decade",money(balance),money(annual*years)+" deposited · year "+Math.round(years)];
+  }
+
+  function paintFilm(t,beat,b) {
+    const portrait = stage.isPortrait;
+    const [title,number,detail] = reading(beat);
+    ink("HOUSEHOLD CASH FLOW   /   MODEL",b.left,b.top+20,22,b.width,{color:ACCENT});
+    ink(title,b.left,b.top+94,portrait ? 68 : 76,b.width,{family:DISPLAY,weight:700});
+    camera(t,() => {
+      if (beat.index < 4) {
+        tankShot(t,beat,b);
+      } else {
+        const mix = beat.index === 4 ? smoothstep(0.35,1.4,beat.localT) : 1;
+        if (mix < 1) {
+          ctx.save();
+          ctx.globalAlpha = 1-mix;
+          tankShot(t,beat,b);
+          ctx.restore();
+        }
+        if (mix > 0) {
+          ctx.save();
+          ctx.globalAlpha = mix;
+          depositGraph(t,beat,b);
+          ctx.restore();
+        }
+      }
+    });
+    const x = b.left;
+    const w = portrait ? b.width : b.width*0.47;
+    const y = b.top+b.height*(portrait ? 0.76 : 0.51);
+    ink(number,x,y,portrait ? 114 : 118,w,{family:DISPLAY,weight:700,color:beat.index===3 ? SECOND : PAPER});
+    ink(detail,x,y+(portrait ? 107 : 112),portrait ? 33 : 30,w,{color:PAPER});
+    const h = portrait ? 60 : 55;
+    const width = Math.min(w,660);
+    const by = b.bottom - h;
+    glass(x,by,width,h,t,beat.index<4 ? SECOND : ACCENT);
+    const unit = beat.index<3 ? "AUTO-RENEW   /   MONTHLY" : beat.index===3
+      ? "ANNUAL TOTAL   /   ROUNDED" : "TEAL  DEPOSITS    •    AMBER  RETURN";
+    ink(unit,x+19,by+h/2,23,width-38,{color:beat.index<4 ? SECOND : ACCENT});
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SHOTS);
+    const bounds = frameBounds();
+    atmosphere(t);
+    paintFilm(t, shot, bounds);
+    drawCutTransition(stage, t, CUTS, "flash", {
+      window: 0.12,
+      color: MUTED,
+      secondary: BASE,
+    });
+    drawImpactFlash(stage, t, CUTS, { color: PAPER, window: 0.13, strength: 0.15 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: stage.isPortrait ? stage.H * 0.85 : stage.H * 0.89,
+      size: 32,
+      color: PAPER,
+    });
+  });
+</script>
+</body>
+</html>

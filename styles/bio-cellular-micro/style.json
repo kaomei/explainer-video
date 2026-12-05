@@ -1,8 +1,8 @@
 {
   "id": "bio-cellular-micro",
   "station": "06-science-3d",
-  "stationTitleEn": "Science & Hardware",
-  "stationTitleZh": "科学探索与硬件拆解",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "stationTitleZh": "万物原理与三维视觉奇观",
   "order": 37,
   "titleEn": "Confocal Cell Microscopy",
   "titleZh": "荧光显微镜细胞世界",

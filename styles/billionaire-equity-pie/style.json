@@ -1,0 +1,42 @@
+{
+  "id": "billionaire-equity-pie",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+  "order": 68,
+  "titleEn": "Cap-Table Dilution From Seed to IPO",
+  "titleZh": "创业股权稀释与百亿敲钟",
+  "taglineEn": "An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.",
+  "taglineZh": "股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。",
+  "palette": [
+    "#201820",
+    "#FFCB74",
+    "#C77D88",
+    "#FAEBDD",
+    "#A397B8"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Founder equity stories",
+    "Venture funding rounds",
+    "IPO ownership breakdowns"
+  ],
+  "bestForZh": [
+    "创始人持股故事",
+    "融资轮次复盘",
+    "上市股权拆解"
+  ],
+  "demoTitleEn": "The Slice That Grew 9,600×",
+  "demoTitleZh": "越分越小，身价却涨了 9600 倍",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Engraved annular sectors",
+    "Round-to-round interpolation",
+    "Logarithmic wheel scale",
+    "Mechanical closing bell"
+  ]
+}

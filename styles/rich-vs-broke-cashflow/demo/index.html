@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two routes for one paycheck</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha, Easing
+  } from "/core/runtime/motion.js";
+  import {
+    resolveScene, drawCutTransition, drawStyledCaptions
+  } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+  } from "/core/runtime/cinema-fx.js";
+  import { drawRadialGlow } from "/core/runtime/primitives.js";
+
+  // cinema-fx uses this curve; older runtime easing tables omit it.
+  Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+  const DURATION = 20;
+  const SEED = 6489;
+  const COLOR = {
+    bg: "#12191E",
+    accent: "#55E4A5",
+    alt: "#FF645E",
+    paper: "#FAEDC0",
+    ink: "#EFB94C"
+  };
+
+  const SHOTS = [
+    {
+      start: 0, end: 3.4,
+      location: "Payday", figure: "One check",
+      subject: "Two directions",
+      detail: "Discretionary pay after essentials"
+    },
+    {
+      start: 3.4, end: 6.7,
+      location: "Left branch", figure: "Outflow",
+      subject: "The payment clears",
+      detail: "Auto loan · cash out each month"
+    },
+    {
+      start: 6.7, end: 10.05,
+      location: "Resale desk", figure: "Less back",
+      subject: "The car loses value",
+      detail: "Asset value falls while payments continue"
+    },
+    {
+      start: 10.05, end: 13.35,
+      location: "Right branch", figure: "Assets",
+      subject: "Build a return path",
+      detail: "Dividend shares · media rights · equity"
+    },
+    {
+      start: 13.35, end: 16.68,
+      location: "Distribution", figure: "Income",
+      subject: "Some cash comes back",
+      detail: "Dividends and royalties can vary"
+    },
+    {
+      start: 16.68, end: 20,
+      location: "Next payday", figure: "Reinvest",
+      subject: "Feed the wheel again",
+      detail: "Left spends down · right recirculates"
+    }
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.18, end: 3.36, text: "Both routes start with the same spare cash." },
+    { start: 3.52, end: 9.12, text: "Car payments leave as resale value falls." },
+    { start: 10.06, end: 15.24, text: "Shares and media rights can return income." },
+    { start: 15.4, end: 19.83, text: "Reinvested cash can feed the next cycle." }
+  ];
+  const EVENTS = [
+    { t: 0.12, sfx: "shutter" },
+    { t: 1.75, sfx: "pop" },
+    { t: 3.4, sfx: "sub_hit" },
+    { t: 6.7, sfx: "impact" },
+    { t: 9.38, sfx: "riser" },
+    { t: 10.05, sfx: "whoosh" },
+    { t: 13.35, sfx: "ping" },
+    { t: 16.68, sfx: "chime" }
+  ];
+
+  const stage = new ExplainerStage({
+    id: "rich-vs-broke-cashflow",
+    title: "Two routes for one paycheck",
+    duration: DURATION,
+    fps: 30,
+    bg: COLOR.bg,
+    captions: CAPTIONS,
+    chapters: SHOTS.map(({ start, end, location }) => ({ start, end, title: location })),
+    events: EVENTS
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "kinetic_drums";
+
+  const ctx = stage.ctx;
+  const rng = createRng(SEED);
+
+  function line(points, color, width = 2) {
+    ctx.beginPath();
+    for (const [index, [x, y]] of points.entries()) {
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function shape(points, fill, edge, width = 2) {
+    ctx.beginPath();
+    points.forEach(([x, y], j) => {
+      if (j === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, edge, width = 2) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function surface(x, y, w, h, r, fill, edge) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (edge) {
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = edge;
+      ctx.stroke();
+    }
+  }
+
+  function conduit(points, t, color, width = 4, pulses = 3) {
+    drawEnergyConduit(ctx, points, t, {
+      color, width, pulses, speed: 0.48, alpha: 0.9
+    });
+  }
+
+  const red = COLOR.alt;
+  const green = COLOR.accent;
+  const gold = COLOR.ink;
+  const casting = "#263337";
+  const dust = Array.from({ length: 30 }, () => ({
+    x: rng() * 600 - 300,
+    y: rng() * 82,
+    phase: rng()
+  }));
+
+  function rail(points, color, t, bore = 7) {
+    line(points, "#060D0D", bore + 14);
+    line(points, withAlpha(color, 0.45), bore + 8);
+    line(points, casting, bore + 3);
+    conduit(points, t, color, bore, 3);
+  }
+
+  function bolt(x, y, r) {
+    const corners = Array.from({ length: 6 }, (_, j) => {
+      const a = TAU * j / 6 + Math.PI / 6;
+      return [x + r * Math.cos(a), y + r * Math.sin(a)];
+    });
+    shape(corners, casting, COLOR.paper, 1.5);
+    oval(x, y, r * 0.35, r * 0.35, COLOR.bg);
+  }
+
+  function envelope(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    surface(-94, -44, 188, 90, 7, COLOR.paper, gold);
+    line([[-91, -41], [0, 18], [91, -41]], "#8C7955", 3);
+    line([[-88, 40], [-29, -1]], "#A99469", 2);
+    line([[88, 40], [29, -1]], "#A99469", 2);
+    oval(0, 12, 14, 14, gold, "#77603E");
+    ctx.restore();
+  }
+
+  function switchyard(t, p) {
+    rail([[0, -152], [0, -31]], gold, t, 11);
+    rail([[0, -31], [-75, 38], [-199, 38], [-256, 103], [-256, 164]], red, t);
+    rail([[0, -31], [75, 38], [199, 38], [256, 103], [256, 164]], green, t + 0.6);
+    for (const sign of [-1, 1]) {
+      const x = sign * 256;
+      const color = sign < 0 ? red : green;
+      line([[x - 14, 149], [x, 166], [x + 14, 149]], color, 5);
+    }
+    ctx.save();
+    ctx.translate(0, -31);
+    ctx.rotate(lerp(-0.63, 0.63, smoothstep(0.15, 0.72, p)));
+    surface(-12, -20, 24, 89, 8, gold, COLOR.paper);
+    bolt(0, 0, 12);
+    ctx.restore();
+    envelope(0, -158 + Math.sin(t * 2) * 6, 0.95);
+  }
+
+  function gear(x, y, radius, rotation, color, spokes = 7) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    const teeth = [];
+    for (let j = 0; j < 24; j++) {
+      for (const [phase, scale] of [[0, 0.9], [0.17, 1], [0.54, 1], [0.71, 0.9]]) {
+        const a = TAU * (j + phase) / 24;
+        teeth.push([Math.cos(a) * radius * scale, Math.sin(a) * radius * scale]);
+      }
+    }
+    shape(teeth, casting, color, 3);
+    oval(0, 0, radius * 0.77, radius * 0.77, COLOR.bg, color, 3);
+    for (let j = 0; j < spokes; j++) {
+      const a = TAU * j / spokes;
+      line([[Math.cos(a) * radius * 0.18, Math.sin(a) * radius * 0.18],
+            [Math.cos(a + 0.21) * radius * 0.74, Math.sin(a + 0.21) * radius * 0.74]], color, radius * 0.068);
+    }
+    oval(0, 0, radius * 0.21, radius * 0.21, color);
+    bolt(0, 0, radius * 0.12);
+    ctx.restore();
+  }
+
+  function vehicle(x, y, s, angle, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(s, s);
+    shape([[-92, 15], [-88, -15], [-58, -21], [-31, -55],
+           [32, -55], [63, -27], [96, -16], [102, 12], [90, 22], [-78, 22]],
+          red, "#FFBB9F", 2);
+    shape([[-44, -21], [-23, -48], [3, -48], [3, -21]], casting);
+    shape([[10, -48], [28, -48], [52, -21], [10, -21]], casting);
+    line([[-85, 3], [93, 3]], "#883D41", 2);
+    surface(78, -13, 17, 7, 3, COLOR.paper);
+    for (const wheel of [-56, 59]) {
+      oval(wheel, 21, 22, 22, "#131D21", COLOR.paper, 2);
+      oval(wheel, 21, 11, 11, casting, gold, 2);
+      const a = t * 3;
+      line([[wheel - Math.cos(a) * 7, 21 - Math.sin(a) * 7],
+            [wheel + Math.cos(a) * 7, 21 + Math.sin(a) * 7]], COLOR.paper, 2);
+    }
+    ctx.restore();
+  }
+
+  function drain(t, p) {
+    const path = [[-242, -117], [-153, -117], [-44, -22], [68, -22], [176, 75], [253, 75], [253, 182]];
+    rail(path, red, t);
+    gear(-176, 5, 67, t * 0.49, red, 4);
+    vehicle(lerp(-112, 124, p), lerp(-135, -4, p), 0.86, 0.39, t);
+    for (const speck of dust) {
+      const u = (t * 0.8 + speck.phase) % 1;
+      const x = 253 + (speck.x / 300) * (2 + u * 27);
+      const y = 181 + u * u * 57;
+      surface(x, y, 4 + u * 3, 2, 1, withAlpha(red, 1 - u));
+    }
+  }
+
+  function ledger(x, y, w, h, investing, t) {
+    const color = investing ? green : red;
+    const pad = w * 0.055;
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent: color, sheenTime: t, glow: true, radius: 22, shadowBlur: 18,
+      tintTop: investing ? "#183C34" : "#43292D", tintBottom: "#10191D"
+    });
+    stage.drawText(investing ? "Reinvested assets" : "Car resale value", x + pad, y + h * 0.105, {
+      family: "Arial, sans-serif", baseline: "middle", size: 52, weight: 700,
+      color: COLOR.paper, maxWidth: w - 2 * pad
+    });
+
+    const cx = x + w / 2;
+    const cy = y + h * 0.395;
+    const pipeY = y + h * 0.43;
+    const route = [[x + pad, pipeY], [cx - w * 0.32, pipeY],
+      [cx - w * 0.25, pipeY + h * 0.10], [cx + w * 0.24, pipeY + h * 0.10],
+      [cx + w * 0.31, pipeY], [x + w - pad, pipeY]];
+    const wheelScale = Math.min(w / 920, h / 950);
+    if (investing) {
+      const hubY = cy - 165 * wheelScale;
+      route.push([x + w - pad, hubY], [cx, hubY]);
+    } else {
+      route.push([x + w - pad, y + h * 0.55]);
+    }
+    rail(route, color, t, 9);
+    if (investing) {
+      flywheel(cx, cy, wheelScale, t, 0);
+      for (let i = 0; i < 3; i++) {
+        oval(cx, cy + (14 - i * 14) * wheelScale, 41 * wheelScale, 13 * wheelScale,
+          gold, "#70491F", 2);
+      }
+    } else {
+      vehicle(cx, cy, Math.min(w / 435, h / 305), 0, t);
+    }
+
+    const plotTop = y + h * 0.64;
+    const plotH = h * 0.22;
+    const left = x + pad;
+    const right = x + w - pad;
+    for (let j = 0; j <= 2; j++) {
+      const gy = plotTop + plotH * j / 2;
+      line([[left, gy], [right, gy]], withAlpha(color, 0.24), 1.5);
+    }
+    const curve = Array.from({ length: 41 }, (_, i) => {
+      const u = i / 40;
+      const value = investing ? (Math.exp(2 * u) - 1) / (Math.exp(2) - 1)
+                              : (1 - Math.exp(-2 * u)) / (1 - Math.exp(-2));
+      return [lerp(left, right, u), plotTop + plotH * (investing ? 1 - value : value)];
+    });
+    const wash = ctx.createLinearGradient(0, plotTop, 0, plotTop + plotH);
+    wash.addColorStop(0, withAlpha(color, 0.48));
+    wash.addColorStop(1, withAlpha(color, 0.04));
+    shape([...curve, [right, plotTop + plotH], [left, plotTop + plotH]], wash);
+    line(curve, withAlpha(color, 0.19), 15);
+    line(curve, color, 6);
+    for (const i of [0, 10, 20, 30, 40]) oval(...curve[i], 5, 5, COLOR.paper, color, 2);
+    const axis = { baseline: "middle", family: "Menlo, monospace", size: 22,
+      color: COLOR.paper, maxWidth: w * 0.40 };
+    stage.drawText("TODAY", left, y + h * 0.935, axis);
+    stage.drawText("OVER TIME", right, y + h * 0.935, { ...axis, align: "right" });
+  }
+
+  function compareLedgers(box, index, t) {
+    const { left, top, bottom, w } = box;
+    const headline = index === 2 ? "One paycheck, two paths" : "Reinvest the return";
+    stage.drawText(headline, left, top + 48, {
+      baseline: "middle", family: "Arial, sans-serif", size: 76, weight: 700,
+      color: COLOR.paper, maxWidth: w
+    });
+    const y = top + 114;
+    const gap = 24;
+    const h = bottom - y;
+    const stacked = stage.isPortrait;
+    const cardW = stacked ? w : (w - gap) / 2;
+    const cardH = stacked ? (h - gap) / 2 : h;
+    ledger(left, y, cardW, cardH, false, t);
+    ledger(stacked ? left : left + cardW + gap, stacked ? y + cardH + gap : y,
+      cardW, cardH, true, t);
+  }
+
+  function assetHub(x, y, kind) {
+    oval(x, y, 46, 46, COLOR.bg, green, 4);
+    oval(x, y, 38, 38, casting, withAlpha(COLOR.paper, 0.54), 1.5);
+    if (kind === 0) {
+      for (let i = 0; i < 3; i++) {
+        oval(x, y + 12 - i * 8, 19, 6, gold, COLOR.bg, 2);
+      }
+    } else if (kind === 1) {
+      shape([[x - 11, y - 18], [x + 17, y], [x - 11, y + 18]], COLOR.paper);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const h = 10 + i * 9;
+        surface(x - 21 + i * 15, y + 14 - h, 10, h, 2, green);
+      }
+    }
+  }
+
+  function flywheel(x, y, s, t, p) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    gear(0, 0, 125, t * 0.44 + p, green);
+    gear(132, 61, 49, -t * 1.13 - p * 2.5, gold, 4);
+    const orbit = [];
+    for (let i = 0; i <= 48; i++) {
+      const a = TAU * i / 48 - Math.PI / 2;
+      orbit.push([Math.cos(a) * 212, Math.sin(a) * 165]);
+    }
+    conduit(orbit, t, green, 4, 5);
+    [0, 16, 32].forEach((j, kind) => assetHub(...orbit[j], kind));
+    ctx.restore();
+  }
+
+  function distribution(t, p) {
+    flywheel(-86, 0, 0.82, t, p);
+    const branch = [[70, 75], [127, 75], [176, 24], [264, 24], [264, -64]];
+    rail(branch, gold, t);
+    envelope(264, -94 - 5 * Math.sin(t * 2), 0.65);
+    for (let j = 0; j < 4; j++) {
+      const u = (t * 0.47 + j * 0.25) % 1;
+      oval(264 + 6 * Math.sin(u * TAU), -5 - 71 * u, 7, 4, gold);
+    }
+  }
+
+  function drawSubject(index, p, t) {
+    const offset = noise2D(1.2, t * 0.6, SEED) * 12;
+    drawRadialGlow(ctx, -132 + offset, 43, 223, red, index < 3 ? 0.23 : 0.08);
+    drawRadialGlow(ctx, 137, -20, 239, green, index >= 3 ? 0.25 : 0.10);
+    for (let x = -360; x < 375; x += 34) {
+      line([[x, 205], [x + 12, 192]], withAlpha(COLOR.paper, 0.14), 2);
+    }
+    if (index === 0) switchyard(t, p);
+    if (index === 1) drain(t, p);
+    if (index === 4) distribution(t, p);
+    if (index === 5) {
+      envelope(0, -166, 0.55);
+      rail([[0, -136], [0, -103], [-207, -103], [-207, -54]], red, t, 4);
+      rail([[0, -136], [0, -103], [194, -103], [194, -54]], green, t + 0.4, 4);
+      ctx.save();
+      ctx.translate(-210, 26);
+      ctx.scale(0.54, 0.54);
+      drain(t, p);
+      ctx.restore();
+      flywheel(197, 40, 0.61, t, p);
+      rail([[239, 139], [76, 139], [76, -84], [23, -84], [23, -139]], gold, t, 3);
+    }
+  }
+
+  function machineBed(W, H, t, index) {
+    const split = [0, 2, 3, 5].includes(index);
+    const center = split ? W / 2 : W * (index < 3 ? 0.78 : 0.24);
+    const skew = W * 0.083;
+    const top = center + skew;
+    const bottom = center - skew;
+    shape([[0, 0], [top, 0], [bottom, H], [0, H]], withAlpha("#84343D", 0.21));
+    shape([[top, 0], [W, 0], [W, H], [bottom, H]], withAlpha("#215240", 0.28));
+    line([[top, 0], [bottom, H]], withAlpha(COLOR.paper, 0.17), 2);
+    const y = H * 0.815;
+    for (const side of [-1, 1]) {
+      const end = side < 0 ? 0 : W;
+      const color = side < 0 ? red : green;
+      line([[center + side * 18, y], [end, y]], withAlpha(color, 0.26), 4);
+      for (let j = 0; j < 17; j++) {
+        const u = (j / 17 + t * 0.049) % 1;
+        const x = lerp(center + side * 29, end, u);
+        line([[x - side * 6, y - 6], [x, y], [x - side * 6, y + 6]],
+             withAlpha(color, 0.4), 2);
+      }
+    }
+  }
+
+  function composition(index) {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 34;
+    const right = safe.right - 34;
+    const top = safe.top + 24;
+    const bottom = H * (isPortrait ? 0.75 : 0.77) - 26;
+    const w = right - left;
+    const h = bottom - top;
+    const reverse = !isPortrait && (index === 1 || index === 2);
+    const textWidth = isPortrait ? w - 26 : w * 0.35;
+    return {
+      left, right, top, bottom, w, h,
+      textWidth,
+      typeX: reverse ? right - textWidth : left + 10,
+      reverse,
+      artX: isPortrait ? (left + right) / 2 : left + w * (reverse ? 0.295 : 0.686),
+      artY: top + h * (isPortrait ? 0.66 : 0.48),
+      unit: Math.min(w * (isPortrait ? 0.96 : 0.58) / 880,
+                     h * (isPortrait ? 0.48 : 0.83) / 560)
+    };
+  }
+
+  function typeset(box, scene, p, t) {
+    const { isPortrait } = stage;
+    const { left, top, w, h, textWidth, bottom } = box;
+    const x = box.typeX;
+    const lineY = top + h * (isPortrait ? 0.031 : 0.19);
+    const opticalLift = (1 - smoothstep(0, 0.22, p)) * 10;
+    stage.drawText(scene.location.toUpperCase(), x, lineY, {
+      baseline: "middle", size: isPortrait ? 26 : 22, weight: 700,
+      family: "Menlo, monospace", letterSpacing: 2,
+      color: COLOR.accent, maxWidth: textWidth
+    });
+    const figureY = top + h * (isPortrait ? 0.155 : 0.415) + opticalLift;
+    stage.drawText(scene.figure, x, figureY, {
+      role: "headline", baseline: "middle", size: isPortrait ? 142 : 133,
+      family: "Arial, sans-serif", weight: 700,
+      color: COLOR.paper, maxWidth: textWidth
+    });
+    stage.drawText(scene.subject, x, top + h * (isPortrait ? 0.277 : 0.625), {
+      baseline: "middle", size: isPortrait ? 46 : 42,
+      family: "Arial, sans-serif", weight: 600,
+      color: COLOR.paper, maxWidth: textWidth
+    });
+
+    const stripH = isPortrait ? 83 : 69;
+    const stripW = Math.min(w, Math.max(isPortrait ? 690 : 600, scene.detail.length * 15 + 98));
+    const stripX = box.reverse ? box.right - stripW : left;
+    drawLiquidGlassCard(ctx, stripX, bottom - stripH, stripW, stripH, {
+      sheenTime: t, glow: true, accent: COLOR.accent,
+      tintTop: COLOR.bg, tintBottom: COLOR.bg,
+      radius: 9, shadowBlur: 12
+    });
+    line([[stripX + 18, bottom - stripH + 17], [stripX + 18, bottom - 17]],
+         COLOR.accent, 3);
+    stage.drawText(scene.detail, stripX + 37, bottom - stripH / 2, {
+      size: isPortrait ? 27 : 24, weight: 600, baseline: "middle",
+      family: "Arial, sans-serif", color: COLOR.paper, maxWidth: stripW - 60
+    });
+  }
+
+  stage.start(t => {
+    ctx.save();
+    const { W, H, isPortrait } = stage;
+    const { scene, index, progress } = resolveScene(t, SHOTS);
+    const box = composition(index);
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: COLOR.bg, bgBottom: "#0B111A",
+      primaryGlow: COLOR.accent, secondaryGlow: COLOR.ink,
+      glowAlpha: 0.20, gridAlpha: 0, coneAlpha: 0.06
+    });
+    machineBed(W, H, t, index);
+    drawBokehDust(ctx, W, H, t, {
+      count: 15, seed: SEED, color: COLOR.paper, accent: COLOR.accent, alpha: 0.24
+    });
+    if (index === 2 || index === 3) {
+      compareLedgers(box, index, t);
+    } else {
+      const camera = computeBeatCamera(t, CUTS, {
+        seed: SEED, driftX: 4, driftY: 3,
+        baseZoom: 1, pushZoom: 0.024, punchZoom: 0.018, punchShake: 1.4
+      });
+      stage.useCamera(camera, () => {
+        ctx.translate(box.artX, box.artY);
+        const lens = [1.18, 1.10, 1.09, 1.14, 1.13, 1.04][index];
+        ctx.scale(box.unit * lens, box.unit * lens);
+        drawSubject(index, progress, t);
+      });
+      typeset(box, scene, progress, t);
+    }
+    drawCutTransition(stage, t, CUTS, "shutter", {
+      window: 0.105, color: COLOR.bg, secondary: COLOR.ink
+    });
+    drawImpactFlash(stage, t, CUTS, {
+      color: COLOR.accent, window: 0.15, strength: 0.18
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: H - (isPortrait ? 267 : 137),
+      size: isPortrait ? 30 : 32, color: COLOR.paper
+    });
+    ctx.restore();
+  });
+</script>
+</body>
+</html>

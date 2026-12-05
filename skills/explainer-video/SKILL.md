@@ -1,7 +1,7 @@
 ---
 name: explainer-video
 description: >-
-  Directs and renders code-driven 3D product launch reels, GLSL shader films, hand-drawn animations, and high-retention explainer videos (16:9 & 9:16) across 50 templates in 8 creative categories (Three.js MacBook/iPhone showcases, spatial CSS3 glass, LiDAR point clouds, GLSL black holes, Vox halftone newsprint, investigative corkboards, university chalkboards, Bloomberg quant desks, kinetic stomp type), plus zero-config GitHub repo-to-3D-video compilation (`npx explainer-video <owner/repo>`), neural TTS, procedural Foley SFX, -14 LUFS audio mastering, and automated dual-aspect readcheck QA. Use whenever the user asks to create an explainer video, SaaS/repo launch video, 3D code animation, motion graphics video, or short-form reel.
+  Directs and renders code-driven faceless YouTube documentaries, 3D product launch reels, GLSL shader films, spotlight maps, and high-retention explainer videos (16:9 & 9:16) across 100 templates in 8 creator & developer categories (SunnyV2/Coffeezilla/Fern investigations, Johnny Harris spotlight maps, 3D wealth skyscrapers, Life in 4,000 Weeks grids, Dan Koe/Hormozi visual essays, Three.js MacBook/iPhone showcases, spatial liquid glass, GLSL black holes, viral Shorts countdowns), plus zero-config GitHub repo-to-3D-video compilation (`npx explainer-video <owner/repo>`), neural TTS, procedural Foley SFX, -14 LUFS audio mastering, and automated dual-aspect readcheck QA. Use whenever the user asks to create an explainer video, faceless YouTube video, SaaS/repo launch video, 3D code animation, motion graphics video, or short-form reel.
 ---
 
 # Explainer Video Studio (`explainer-video`)
@@ -20,7 +20,7 @@ node "$EXPLAINER_ROOT/bin/cli.mjs" <owner/repo-or-path> --style macbook-3d-showc
 ### Step 1 · Pick Style & Aspect Ratio
 1. Resolve the repository root (`$EXPLAINER_ROOT`, containing `core/runtime/stage.js` and `styles/`).
 2. Read [`styles/INDEX.md`](../../styles/INDEX.md) (or call `open_explainer_studio` / `list_explainer_styles` in Google Antigravity to open the interactive **Explainer Studio** side pane).
-3. Match the user's topic to one of the **50 templates across 8 categories** (or use the style named by the user), then read `styles/<style-id>/STYLE.md` and inspect `styles/<style-id>/demo/index.html` as your visual quality bar.
+3. Match the user's topic to one of the **100 templates across 8 categories** (or use the style named by the user), then read `styles/<style-id>/STYLE.md` and inspect `styles/<style-id>/demo/index.html` as your visual quality bar.
 4. Confirm target aspect ratio:
    - **`16:9`** (`1920×1080`, default for YouTube explainers, product launches, lectures).
    - **`9:16`** (`1080×1920`, for YouTube Shorts, Reels, TikTok).
@@ -42,7 +42,7 @@ python3 "$EXPLAINER_ROOT/core/audio/tts_align.py" \
 ```
 
 ### Step 3 · Author Deterministic Scene HTML
-Create `<project>/index.html` importing from `/core/runtime/stage.js`, `/core/runtime/motion.js`, `/core/runtime/cinema.js` (`resolveScene`, `drawCutTransition`, `drawStyledCaptions`, `drawCinemaAtmosphere`), `/core/runtime/primitives.js`, `/core/runtime/sketch-fx.js` (chalk, marker, watercolor, papercraft, Polaroids), `/core/runtime/shaders.js` (GLSL fragment shaders), and `/core/runtime/three-helpers.js` (Three.js PBR laptops, phones, isometric worlds):
+Create `<project>/index.html` importing from `/core/runtime/stage.js`, `/core/runtime/motion.js`, `/core/runtime/cinema.js` (`resolveScene`, `drawCutTransition`, `drawStyledCaptions`, `drawCinemaAtmosphere`), `/core/runtime/cinema-fx.js` (`computeBeatCamera`, `drawSpotlightBackdrop`, `drawBokehDust`, `drawLiquidGlassCard`, `drawEnergyConduit`, `drawImpactFlash`), `/core/runtime/primitives.js`, `/core/runtime/sketch-fx.js` (chalk, marker, watercolor, papercraft, Polaroids), `/core/runtime/shaders.js` (GLSL fragment shaders), and `/core/runtime/three-helpers.js` (Three.js PBR laptops, phones, isometric worlds):
 - **Multi-Act Cinema Structure**: Structure every film into 4–6 distinct camera acts with `resolveScene(t, SCENES)`, bespoke medium-matched captions (`drawStyledCaptions` — never a generic template box!), and filmic cuts (`drawCutTransition`).
 - **Pure Function of `t`**: Never call `Math.random()` or `Date.now()`. Use `createRng(seed)` and `noise2D(x, y, seed)` from `motion.js`.
 - **Anti-Slideshow Camera**: Wrap beats in `st.useCamera({ zoom, x, y, shake, t }, () => { ... })` so the frame breathes continuously.

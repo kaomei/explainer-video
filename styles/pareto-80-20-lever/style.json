@@ -1,0 +1,42 @@
+{
+  "id": "pareto-80-20-lever",
+  "station": "07-courses-books",
+  "stationTitleEn": "Mindset, Psychology & Books",
+  "stationTitleZh": "认知心理、自律觉醒与拆书",
+  "order": 87,
+  "titleEn": "The 80/20 Asymmetric Fulcrum",
+  "titleZh": "二八定律非对称杠杆模型",
+  "taglineEn": "Ten input slugs enter a brass lever and two carry most of the return.",
+  "taglineZh": "十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。",
+  "palette": [
+    "#181B1A",
+    "#E0A94D",
+    "#83BAAD",
+    "#F27D4B",
+    "#FAF0D9"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Sales concentration analysis",
+    "Solopreneur time audits",
+    "Business book summaries"
+  ],
+  "bestForZh": [
+    "销售集中度分析",
+    "个人经营时间审计",
+    "商业书籍精读"
+  ],
+  "demoTitleEn": "Two clients move the beam",
+  "demoTitleZh": "两个客户撬动整根横梁",
+  "tech": [
+    "Rigid-body beam rig",
+    "Engraved brass hardware",
+    "Packet conduits",
+    "Revenue tally"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

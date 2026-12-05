@@ -1,512 +1,277 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>43 · Celestial Astrolabe & Fractal Essay — explainer-video</title>
+  <meta charset="utf-8">
+  <title>Obsidian Essays · A Point of Aim</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "../../runtime/stage.js";
-  import { TAU, clamp, lerp, Easing, spring, createRng, noise2D, withAlpha } from "../../runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "../../runtime/cinema.js";
-  import { drawRadialGlow, drawCard } from "../../runtime/primitives.js";
+  import { TAU, Easing, createRng, lerp, smoothstep, withAlpha } from "../../runtime/motion.js";
+  import { resolveScene, drawCutTransition } from "../../runtime/cinema.js";
+  import { computeBeatCamera, drawSpotlightBackdrop, drawBokehDust, drawLiquidGlassCard,
+    drawEnergyConduit, drawImpactFlash } from "../../runtime/cinema-fx.js";
+  import { drawRadialGlow, drawVignette } from "../../runtime/primitives.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "astrolabe-hero", start: 0, end: 5.0 },
-    { id: "split-leverage", start: 5.0, end: 10.0 },
-    { id: "fractal-tree", start: 10.0, end: 15.0 },
-    { id: "thesis-poster", start: 15.0, end: 20.0 },
+  // Older motion.js builds omit the easing used by the shared camera rig.
+  Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
+  const beats = [
+    { start: 0,     title: ["The cost", "of noise."],       axiom: "Every loose end asks for a little light.", lens: 0.90, offset: -0.08 },
+    { start: 3.35,  title: ["A point", "of aim."],        axiom: "Choose the point before you draw the line.", lens: 1.04, offset: 0.06 },
+    { start: 6.7,   title: ["Narrow", "the field."],      axiom: "Close the aperture around one task.", lens: 1.19, offset: -0.08 },
+    { start: 10,    title: ["One clear", "line."],        axiom: "Give one thing the whole beam.", lens: 1.01, offset: 0.02 },
+    { start: 13.35, title: ["Let light", "multiply."],    axiom: "One focused hour gives the next a head start.", lens: 0.86, offset: -0.20 },
+    { start: 16.7,  title: ["Keep", "the focus."],        axiom: "Return to the same point tomorrow.", lens: 0.96, offset: -0.06 },
   ];
-
-  const CAPTIONS = [
-    { start: 0.35, end: 4.75, text: "Without a chosen point of aim, the modern world scatters your mind into entropy." },
-    { start: 5.2, end: 9.75, text: "Ninety-nine percent stay trapped in noise; one aligned hour pierces straight through." },
-    { start: 10.2, end: 14.75, text: "Each focused session branches and compounds into a sixty-four-node living system." },
-    { start: 15.2, end: 19.65, text: "Focus is applied negation—subtract the noise and let sovereign craft compound." },
-  ];
-
-  const EVENTS = [
-    { t: 0.25, sfx: "sub_hit" }, { t: 1.5, sfx: "chime" },
-    { t: 5.0, sfx: "whoosh" }, { t: 6.4, sfx: "riser" },
-    { t: 10.0, sfx: "sub_hit" }, { t: 12.2, sfx: "chime" },
-    { t: 15.0, sfx: "impact" }, { t: 16.4, sfx: "chime" },
-  ];
-
-  const PALETTE = { void: "#05060A", ivory: "#F8FAFC", gold: "#FACC15", cyan: "#38BDF8", slate: "#94A3B8", crimson: "#EF4444" };
-
+  const cuts = beats.slice(1).map(b => b.start);
+  const scenes = beats.map((b, i) => ({ ...b, end: beats[i + 1]?.start ?? 20 }));
+  const captions = scenes.map(b => ({ start: b.start, end: b.end, text: b.axiom }));
   const stage = new ExplainerStage({
-    id: "koe-obsidian-essay", title: "Focus Is Applied Negation: From Mental Entropy to 64x Craft",
-    duration: DURATION, fps: 30, bg: PALETTE.void, captions: CAPTIONS, events: EVENTS,
+    id: "koe-obsidian-essay", title: "Obsidian Essays · A Point of Aim", duration: 20, fps: 30,
+    bg: "#08090d", captions, chapters: beats.map(b => ({ start: b.start, title: b.title.join(" ") })),
+    events: beats.map((b, i) => ({ t: b.start, sfx: ["sub_hit", "chime", "riser", "impact", "whoosh", "chime"][i] })),
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.narration = captions.map(c => c.text).join(" ");
   stage.meta.bgm = "minimal_zen";
 
+  const gold = "#fac175", ice = "#c5e8f3", ivory = "#f6f3eb";
+  const mono = 'Menlo, Consolas, monospace';
   const rng = createRng(4319);
-  const CHAOS_PTS = Array.from({ length: 26 }, () => ({
-    ux: 0.1 + rng() * 0.8, uy: 0.14 + rng() * 0.72, red: rng() > 0.42, ph: rng() * TAU,
+  const stars = Array.from({ length: 140 }, () => ({
+    x: rng(), y: rng(), depth: 0.2 + rng(), phase: rng() * TAU,
   }));
-  const CHAOS_LINKS = [];
-  for (let i = 0; i < CHAOS_PTS.length; i++) {
-    CHAOS_LINKS.push([i, (i * 5 + 3) % CHAOS_PTS.length]);
-    CHAOS_LINKS.push([i, (i * 7 + 11) % CHAOS_PTS.length]);
-    if (i % 2 === 0) CHAOS_LINKS.push([i, (i + 9) % CHAOS_PTS.length]);
-  }
-
-  // Deterministic cosmic starfield
-  const STARS = Array.from({ length: 56 }, () => ({
-    ux: rng(), uy: rng(), r: 1.0 + rng() * 2.1, ph: rng() * TAU, gold: rng() > 0.65,
+  const fibers = Array.from({ length: 55 }, () => ({
+    phase: rng() * TAU, lift: rng() - 0.5, speed: rng() * 0.45 + 0.55, length: rng(),
   }));
 
-  function drawFourPointStar(ctx, x, y, r, color, alpha = 1) {
-    ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.fillStyle = color; ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU - Math.PI * 0.5, rad = i % 2 === 0 ? r : r * 0.26;
-      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-    }
-    ctx.closePath(); ctx.fill(); ctx.restore();
+  function path(ctx, points, close = false) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    if (close) ctx.closePath();
   }
 
-  function drawEngravedBorder(ctx, W, H, t) {
-    const pad = 42;
+  // The reticle closes like an iris. Its seven compass circles remain inscribed in the outer ring.
+  function astrolabe(ctx, r, t) {
+    const aperture = 1 - 0.27 * smoothstep(3.35, 10.1, t);
     ctx.save();
-    ctx.strokeStyle = "rgba(250, 204, 21, 0.28)"; ctx.lineWidth = 1.6;
-    ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
-    ctx.strokeStyle = "rgba(248, 250, 252, 0.12)"; ctx.lineWidth = 1;
-    ctx.strokeRect(pad + 10, pad + 10, W - (pad + 10) * 2, H - (pad + 10) * 2);
-
-    const corners = [[pad, pad, 0], [W - pad, pad, Math.PI * 0.5], [W - pad, H - pad, Math.PI], [pad, H - pad, Math.PI * 1.5]];
-    ctx.strokeStyle = "rgba(250, 204, 21, 0.52)"; ctx.lineWidth = 2;
-    for (const [cx, cy, a0] of corners) {
-      ctx.beginPath(); ctx.arc(cx, cy, 34, a0, a0 + Math.PI * 0.5); ctx.stroke();
-    }
-    for (const s of STARS) {
-      const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.ph));
-      ctx.fillStyle = withAlpha(s.gold ? PALETTE.gold : PALETTE.ivory, 0.38 * tw);
-      ctx.beginPath(); ctx.arc(s.ux * W, s.uy * H, s.r, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawCelestialAstrolabe(ctx, cx, cy, R, t, alpha = 1) {
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    ctx.translate(cx, cy);
-
-    drawRadialGlow(ctx, 0, 0, R * 1.32, PALETTE.gold, 0.24);
-    drawRadialGlow(ctx, 0, 0, R * 0.85, PALETTE.cyan, 0.16);
-
-    // 24 Radial Golden Sun-Rays
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * TAU + t * 0.06;
-      const rIn = R * 0.42;
-      const rOut = R * (i % 2 === 0 ? 1.2 : 1.06);
-      ctx.strokeStyle = i % 2 === 0 ? "rgba(250, 204, 21, 0.34)" : "rgba(248, 250, 252, 0.16)";
-      ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.2;
+    ctx.scale(r * aperture, r * aperture);
+    ctx.rotate(t * 0.042);
+    ctx.lineWidth = 1.2 / r;
+    for (let i = 0; i < 3; i++) {
+      ctx.strokeStyle = withAlpha(ice, 0.17 + 0.05 * i);
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
-      ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+      ctx.arc(0, 0, 0.93 + i * 0.16, 0, TAU);
       ctx.stroke();
     }
-
-    // Compass Crosshairs
-    ctx.strokeStyle = "rgba(248, 250, 252, 0.28)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-R * 1.26, 0); ctx.lineTo(R * 1.26, 0);
-    ctx.moveTo(0, -R * 1.18); ctx.lineTo(0, R * 1.18);
-    ctx.stroke();
-
-    // 4 Counter-Rotating Engraved Degree-Ticked Rings
-    const rings = [
-      { r: R, col: PALETTE.ivory, w: 3.2, spd: 0.14, ticks: 72, tickLen: 14 },
-      { r: R * 0.82, col: PALETTE.gold, w: 3.6, spd: -0.22, ticks: 48, tickLen: 12 },
-      { r: R * 0.64, col: PALETTE.cyan, w: 2.4, spd: 0.31, ticks: 36, tickLen: 10 },
-      { r: R * 0.47, col: PALETTE.gold, w: 2.8, spd: -0.4, ticks: 24, tickLen: 9 },
-    ];
-
-    rings.forEach((rg, ri) => {
-      ctx.save(); ctx.rotate(t * rg.spd);
-      ctx.strokeStyle = withAlpha(rg.col, 0.82); ctx.lineWidth = rg.w;
-      ctx.beginPath(); ctx.arc(0, 0, rg.r, 0, TAU); ctx.stroke();
-      ctx.strokeStyle = withAlpha(rg.col, 0.26); ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(0, 0, rg.r - rg.tickLen - 4, 0, TAU); ctx.stroke();
-
-      for (let k = 0; k < rg.ticks; k++) {
-        const a = (k / rg.ticks) * TAU, major = k % 6 === 0;
-        const len = major ? rg.tickLen * 1.45 : rg.tickLen * 0.72;
-        ctx.strokeStyle = withAlpha(rg.col, major ? 0.92 : 0.45);
-        ctx.lineWidth = major ? 2.2 : 1.1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (rg.r - len), Math.sin(a) * (rg.r - len));
-        ctx.lineTo(Math.cos(a) * rg.r, Math.sin(a) * rg.r);
-        ctx.stroke();
-      }
-      if (ri === 1) {
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.32)"; ctx.lineWidth = 1.6; ctx.beginPath();
-        for (let v = 0; v <= 8; v++) {
-          const a = ((v * 3) / 8) * TAU, px = Math.cos(a) * rg.r, py = Math.sin(a) * rg.r;
-          if (v === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
-
-    const planets = [
-      { r: R, spd: 0.48, ph: 0.4, sz: 10, col: PALETTE.gold }, { r: R, spd: 0.48, ph: 3.54, sz: 8, col: PALETTE.ivory },
-      { r: R * 0.82, spd: -0.62, ph: 1.2, sz: 11, col: PALETTE.cyan }, { r: R * 0.82, spd: -0.62, ph: 4.34, sz: 9, col: PALETTE.gold },
-      { r: R * 0.64, spd: 0.85, ph: 2.3, sz: 9.5, col: PALETTE.gold }, { r: R * 0.47, spd: -1.05, ph: 5.1, sz: 8, col: PALETTE.cyan },
-    ];
-    for (const pl of planets) {
-      const ang = pl.ph + t * pl.spd, px = Math.cos(ang) * pl.r, py = Math.sin(ang) * pl.r;
-      drawRadialGlow(ctx, px, py, pl.sz * 3.8, pl.col, 0.68);
-      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(px, py, pl.sz, 0, TAU); ctx.fill();
-      ctx.strokeStyle = pl.col; ctx.lineWidth = 3; ctx.stroke();
+    for (let i = 0; i < 96; i++) {
+      const major = i % 8 === 0, a = i * TAU / 96;
+      const inner = major ? 1.12 : 1.22;
+      ctx.strokeStyle = withAlpha(major ? gold : ice, major ? 0.76 : 0.41);
+      path(ctx, [[inner * Math.cos(a), inner * Math.sin(a)], [1.26 * Math.cos(a), 1.26 * Math.sin(a)]]);
+      ctx.stroke();
     }
-
-    // Velvet Obsidian Focal Core Disc behind Serif Headline
-    const coreGrad = ctx.createRadialGradient(0, 0, 12, 0, 0, R * 0.5);
-    coreGrad.addColorStop(0, "rgba(5, 6, 10, 0.94)");
-    coreGrad.addColorStop(0.75, "rgba(5, 6, 10, 0.82)");
-    coreGrad.addColorStop(1, "rgba(5, 6, 10, 0)");
-    ctx.fillStyle = coreGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 0.5, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawFractalTree(ctx, x, y, len, angle, depth, maxDepth, growProg, t) {
-    const genProg = clamp(growProg * maxDepth - (maxDepth - depth), 0, 1);
-    if (genProg <= 0.01) return;
-
-    const curLen = len * Easing.easeOutCubic(genProg);
-    const sway = Math.sin(t * 1.4 + depth * 0.9 + x * 0.004) * 0.018 * (maxDepth - depth + 1);
-    const a = angle + sway;
-    const x2 = x + Math.cos(a) * curLen;
-    const y2 = y + Math.sin(a) * curLen;
-
-    const isTip = depth === 1;
-    const col = depth >= 5 ? PALETTE.gold : depth >= 3 ? "#FDE68A" : depth === 2 ? PALETTE.ivory : PALETTE.cyan;
-    const w = [0, 2.2, 3.4, 5.2, 8.2, 12.5, 17][depth] || 3;
-
-    ctx.save();
-    if (depth >= 4) {
-      ctx.strokeStyle = withAlpha(PALETTE.gold, 0.24);
-      ctx.lineWidth = w * 2.4;
-      ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-    }
-    ctx.strokeStyle = col;
-    ctx.lineWidth = w;
-    ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
-
-    // Glowing node joint
-    ctx.fillStyle = depth >= 4 ? PALETTE.gold : PALETTE.ivory;
-    ctx.beginPath(); ctx.arc(x2, y2, Math.max(2.6, w * 0.52), 0, TAU); ctx.fill();
-    ctx.restore();
-
-    if (isTip && genProg > 0.55) {
-      const bloom = clamp((genProg - 0.55) / 0.45, 0, 1);
-      drawRadialGlow(ctx, x2, y2, 26 * bloom, PALETTE.gold, 0.48 * bloom);
-      drawFourPointStar(ctx, x2, y2, 11 * bloom, "#FFFBEB", bloom);
-    }
-
-    if (depth > 1) {
-      const spread = 0.44 - (maxDepth - depth) * 0.024;
-      const decay = 0.75;
-      drawFractalTree(ctx, x2, y2, len * decay, a - spread, depth - 1, maxDepth, growProg, t);
-      drawFractalTree(ctx, x2, y2, len * decay, a + spread, depth - 1, maxDepth, growProg, t);
-    }
-  }
-
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT } = resolveScene(t, SCENES);
-
-    // 1. Deep Obsidian Cosmos + Multi-Layered Sacred Luminance + Vernier Border
-    ctx.fillStyle = PALETTE.void;
-    ctx.fillRect(0, 0, W, H);
-    drawRadialGlow(ctx, W * 0.5, H * 0.46, Math.max(W, H) * 0.52, PALETTE.gold, 0.13);
-    drawRadialGlow(ctx, W * 0.22, H * 0.3, W * 0.38, PALETTE.cyan, 0.1);
-    drawEngravedBorder(ctx, W, H, t);
-
-    // 2. Act-by-Act Monumental Sacred Geometry Choreography
-    if (act === 0) {
-      const R = isPortrait ? 395 : 380; // 790px / 760px diameter hero astrolabe!
-      const cy = isPortrait ? H * 0.51 : H * 0.53;
-      const enter = clamp(spring(localT * 1.4, { stiffness: 130, damping: 17 }), 0, 1);
-      drawCelestialAstrolabe(ctx, W * 0.5, cy, R * lerp(0.88, 1, enter), t, enter);
-
-      stage.drawChip("SACRED GEOMETRY ESSAY · COGNITIVE MECHANICS", W * 0.5, isPortrait ? safe.top + 8 : safe.top - 2, {
-        align: "center", bg: "rgba(250, 204, 21, 0.14)", border: PALETTE.gold, color: "#FEF9C3", dotColor: PALETTE.gold, size: isPortrait ? 19 : 17,
-      });
-
-      stage.drawText("Entropy Steals", W * 0.5, cy - 22, {
-        size: isPortrait ? 68 : 76, weight: 900, family: 'Georgia, "Times New Roman", serif',
-        color: PALETTE.ivory, align: "center", maxWidth: safe.w - 40, shadowBlur: 24, shadowColor: "#05060A", role: "headline",
-      });
-      stage.drawText("Every Unaimed Hour.", W * 0.5, cy + (isPortrait ? 62 : 68), {
-        size: isPortrait ? 66 : 74, weight: 900, style: "italic", family: 'Georgia, "Times New Roman", serif',
-        color: PALETTE.gold, align: "center", maxWidth: safe.w - 40, shadowBlur: 24, shadowColor: "#05060A", role: "headline-2",
-      });
-
-      // Flanking Vernier Plaques
-      const plaques = [
-        { k: "DEFAULT MIND", v: "94% Entropy", col: PALETTE.slate },
-        { k: "AIMED CRAFT", v: "64× Leverage", col: PALETTE.gold },
-      ];
-      plaques.forEach((pl, i) => {
-        const px = isPortrait ? safe.left + 20 + i * 468 : (i === 0 ? safe.left + 8 : safe.right - 298);
-        const py = isPortrait ? 1425 : 468;
-        const pw = isPortrait ? 428 : 290;
-        drawCard(ctx, px, py, pw, 126, { radius: 16, fill: "rgba(10, 14, 24, 0.9)", stroke: withAlpha(pl.col, 0.55), accentTop: pl.col });
-        stage.drawText(pl.k, px + 22, py + 42, { size: 15, weight: 800, color: PALETTE.slate, decorative: true });
-        stage.drawText(pl.v, px + 22, py + 94, { size: 34, weight: 900, color: PALETTE.ivory, maxWidth: pw - 44 });
-      });
-    } else if (act === 1) {
-      // Act 1: Stark Split Contrast — Tangled Red/Gray Chaos Web vs 4-Lens Golden Laser Beam
-      const chipY = isPortrait ? safe.top + 4 : safe.top - 4;
-      stage.drawChip("COGNITIVE DIVERGENCE · SCATTERED VS ALIGNED", W * 0.5, chipY, {
-        align: "center", bg: "rgba(56, 189, 248, 0.14)", border: PALETTE.cyan, color: PALETTE.ivory, dotColor: PALETTE.gold, size: isPortrait ? 18 : 17,
-      });
-      stage.drawText("Noise Scatters. Alignment Pierces.", W * 0.5, chipY + (isPortrait ? 104 : 96), {
-        size: isPortrait ? 56 : 62, weight: 900, family: 'Georgia, "Times New Roman", serif',
-        color: PALETTE.ivory, align: "center", maxWidth: safe.w - 24, role: "headline",
-      });
-
-      const panelTop = isPortrait ? 310 : 202;
-      const panelH = isPortrait ? 1235 : 708;
-      const gap = isPortrait ? 24 : 36;
-      const panelW = (safe.w - gap) * 0.5;
-      const lx = safe.left;
-      const rx = safe.left + panelW + gap;
-
-      // LEFT CHAMBER: DISTRACTED MAJORITY (Tangled Red/Gray Chaos Web)
-      drawCard(ctx, lx, panelTop, panelW, panelH, {
-        radius: 22, fill: "rgba(16, 10, 16, 0.92)", stroke: "rgba(239, 68, 68, 0.58)", strokeWidth: 2, accentTop: PALETTE.crimson,
-      });
-      stage.drawText("DISTRACTED MAJORITY", lx + panelW * 0.5, panelTop + 54, {
-        size: isPortrait ? 26 : 30, weight: 900, color: "#FCA5A5", align: "center", maxWidth: panelW - 36,
-      });
-
-      const webBox = { x: lx + 24, y: panelTop + 92, w: panelW - 48, h: panelH - 184 };
-      const resolvedPts = CHAOS_PTS.map((pt, idx) => ({
-        x: webBox.x + pt.ux * webBox.w + noise2D(t * 2.8, idx * 1.7, 91) * 18,
-        y: webBox.y + pt.uy * webBox.h + noise2D(idx * 2.3, t * 2.8, 97) * 18,
-        red: pt.red,
-      }));
-      ctx.save();
-      for (const [ia, ib] of CHAOS_LINKS) {
-        const a = resolvedPts[ia], b = resolvedPts[ib];
-        ctx.strokeStyle = a.red ? "rgba(239, 68, 68, 0.42)" : "rgba(148, 163, 184, 0.28)";
-        ctx.lineWidth = a.red ? 2.1 : 1.4;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-      for (const p0 of resolvedPts) {
-        ctx.fillStyle = p0.red ? PALETTE.crimson : PALETTE.slate;
-        ctx.beginPath(); ctx.arc(p0.x, p0.y, p0.red ? 5.5 : 4, 0, TAU); ctx.fill();
-      }
-      ctx.restore();
-
-      stage.drawText("47 Open Loops · 0.1× Output", lx + panelW * 0.5, panelTop + panelH - 42, {
-        size: isPortrait ? 22 : 24, weight: 800, color: PALETTE.slate, align: "center", maxWidth: panelW - 36,
-      });
-
-      // RIGHT CHAMBER: 1 HOUR OF PURE LEVERAGE (Golden Laser Piercing 4 Aligned Lenses)
-      drawCard(ctx, rx, panelTop, panelW, panelH, {
-        radius: 22, fill: "rgba(9, 14, 26, 0.94)", stroke: PALETTE.gold, strokeWidth: 2.4, accentTop: PALETTE.gold,
-      });
-      stage.drawText("1 HOUR OF PURE LEVERAGE", rx + panelW * 0.5, panelTop + 54, {
-        size: isPortrait ? 25 : 30, weight: 900, color: PALETTE.gold, align: "center", maxWidth: panelW - 36,
-      });
-
-      const beamProg = Easing.easeOutCubic(clamp(localT / 1.15, 0, 1));
-      const lensNames = ["CLARITY", "CREATION", "SYSTEMS", "SCALE"];
-
-      if (!isPortrait) {
-        // Horizontal 4 aligned biconvex optical lenses + blazing golden laser beam
-        const midY = panelTop + panelH * 0.51;
-        const startX = rx + 54;
-        const endX = rx + panelW - 68;
-        const curEndX = lerp(startX, endX, beamProg);
-
-        drawRadialGlow(ctx, endX, midY, 150 * beamProg, PALETTE.gold, 0.55 * beamProg);
-        ctx.save();
-        // Outer golden beam cone narrowing into pure laser core
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.34)";
-        ctx.lineWidth = 26;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(startX, midY); ctx.lineTo(curEndX, midY); ctx.stroke();
-        ctx.strokeStyle = PALETTE.gold;
-        ctx.lineWidth = 9;
-        ctx.beginPath(); ctx.moveTo(startX, midY); ctx.lineTo(curEndX, midY); ctx.stroke();
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.moveTo(startX, midY); ctx.lineTo(curEndX, midY); ctx.stroke();
-
-        lensNames.forEach((nm, li) => {
-          const lxPos = rx + 135 + li * 162;
-          const lit = curEndX >= lxPos;
-          const lh = 250 - li * 22;
-          ctx.fillStyle = lit ? "rgba(56, 189, 248, 0.22)" : "rgba(148, 163, 184, 0.08)";
-          ctx.strokeStyle = lit ? PALETTE.cyan : PALETTE.slate;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(lxPos, midY, 20, lh * 0.5, 0, 0, TAU);
-          ctx.fill(); ctx.stroke();
-          if (lit) drawRadialGlow(ctx, lxPos, midY, 54, PALETTE.gold, 0.45);
-          ctx.fillStyle = "#E2E8F0";
-          ctx.font = "800 14px ui-monospace, Menlo, monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(nm, lxPos, midY + lh * 0.5 + 28);
-        });
-        ctx.restore();
-        if (beamProg > 0.85) drawFourPointStar(ctx, endX, midY, 44, "#FFFBEB", 1);
-      } else {
-        // Portrait: Vertical golden laser beam piercing 4 horizontal aligned optical lenses
-        const midX = rx + panelW * 0.5;
-        const startY = panelTop + 125;
-        const endY = panelTop + panelH - 120;
-        const curEndY = lerp(startY, endY, beamProg);
-
-        drawRadialGlow(ctx, midX, endY, 130 * beamProg, PALETTE.gold, 0.55 * beamProg);
-        ctx.save();
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.34)";
-        ctx.lineWidth = 24;
-        ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(midX, startY); ctx.lineTo(midX, curEndY); ctx.stroke();
-        ctx.strokeStyle = PALETTE.gold;
-        ctx.lineWidth = 8.5;
-        ctx.beginPath(); ctx.moveTo(midX, startY); ctx.lineTo(midX, curEndY); ctx.stroke();
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(midX, startY); ctx.lineTo(midX, curEndY); ctx.stroke();
-
-        lensNames.forEach((nm, li) => {
-          const lyPos = startY + 135 + li * 215;
-          const lit = curEndY >= lyPos;
-          const lw = 270 - li * 22;
-          ctx.fillStyle = lit ? "rgba(56, 189, 248, 0.22)" : "rgba(148, 163, 184, 0.08)";
-          ctx.strokeStyle = lit ? PALETTE.cyan : PALETTE.slate;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(midX, lyPos, lw * 0.5, 19, 0, 0, TAU);
-          ctx.fill(); ctx.stroke();
-          if (lit) drawRadialGlow(ctx, midX, lyPos, 50, PALETTE.gold, 0.45);
-          ctx.fillStyle = "#E2E8F0";
-          ctx.font = "800 13px ui-monospace, Menlo, monospace";
-          ctx.textAlign = "right";
-          ctx.fillText(nm, midX + lw * 0.5, lyPos - 26);
-        });
-        ctx.restore();
-        if (beamProg > 0.85) drawFourPointStar(ctx, midX, endY, 40, "#FFFBEB", 1);
-      }
-
-      stage.drawText("4 Lenses · 10.0× Leverage", rx + panelW * 0.5, panelTop + panelH - 42, {
-        size: isPortrait ? 22 : 24, weight: 800, color: "#FEF08A", align: "center", maxWidth: panelW - 36,
-      });
-    } else if (act === 2) {
-      // Act 2: Lush 6-Generation (63-Branch) Golden & Ivory Fractal Compounding Tree
-      const chipY = isPortrait ? safe.top + 4 : safe.top - 4;
-      stage.drawChip("EXPONENTIAL BIFURCATION · 6 GENERATIONS · 63 BRANCHES", W * 0.5, chipY, {
-        align: "center", bg: "rgba(250, 204, 21, 0.14)", border: PALETTE.gold, color: "#FEF9C3", dotColor: PALETTE.cyan, size: isPortrait ? 18 : 17,
-      });
-      stage.drawText("64-Node Compounding Fractal", W * 0.5, chipY + (isPortrait ? 104 : 96), {
-        size: isPortrait ? 56 : 64, weight: 900, family: 'Georgia, "Times New Roman", serif',
-        color: PALETTE.ivory, align: "center", maxWidth: safe.w - 24, role: "headline",
-      });
-
-      const rootX = W * 0.5;
-      const rootY = isPortrait ? 1510 : 895;
-      const trunkLen = isPortrait ? 250 : 194;
-      const growProg = clamp(0.32 + localT * 0.36, 0, 1);
-
-      // Concentric sacred canopy degree arcs behind fractal tree
-      ctx.save();
-      [0.38, 0.62, 0.86, 1.08].forEach((m, ai) => {
-        ctx.strokeStyle = ai % 2 === 0 ? "rgba(250, 204, 21, 0.18)" : "rgba(56, 189, 248, 0.15)";
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([8, 8]);
-        ctx.beginPath();
-        ctx.arc(rootX, rootY, trunkLen * 3.1 * m, Math.PI * 1.08, Math.PI * 1.92);
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      drawRadialGlow(ctx, rootX, rootY - trunkLen * 1.6, isPortrait ? 460 : 540, PALETTE.gold, 0.2);
-      drawFractalTree(ctx, rootX, rootY, trunkLen, -Math.PI * 0.5, 6, 6, growProg, t);
-
-      // Astrolabe Root Pedestal
-      ctx.save();
-      ctx.fillStyle = PALETTE.void;
-      ctx.strokeStyle = PALETTE.gold;
-      ctx.lineWidth = 3;
+    ctx.strokeStyle = withAlpha(ice, 0.22);
+    for (let i = 0; i < 7; i++) {
+      const a = i * TAU / 6, arm = i === 6 ? 0 : 0.48;
       ctx.beginPath();
-      ctx.arc(rootX, rootY, 64, Math.PI, TAU);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      ctx.restore();
-      stage.drawText("SEED · 1 HABIT", rootX, rootY - 18, {
-        size: 16, weight: 800, color: PALETTE.gold, align: "center", decorative: true,
-      });
-    } else {
-      // Act 3: Iconic Framed Philosophical Thesis Poster with Rotating Golden Seal
-      const px = isPortrait ? safe.left + 8 : 168;
-      const py = isPortrait ? safe.top + 24 : 92;
-      const pw = isPortrait ? safe.w - 16 : W - 336;
-      const ph = isPortrait ? 1390 : 806;
+      ctx.arc(Math.cos(a) * arm, Math.sin(a) * arm, 0.48, 0, TAU);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 2; i++) {
+      path(ctx, Array.from({ length: 3 }, (_, k) => {
+        const a = (2 * k + i) * TAU / 6;
+        return [0.96 * Math.cos(a), 0.96 * Math.sin(a)];
+      }), true);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
-      drawCard(ctx, px, py, pw, ph, {
-        radius: 26, fill: "rgba(9, 12, 22, 0.94)", stroke: PALETTE.gold, strokeWidth: 3, accentTop: PALETTE.gold,
-      });
+  function entropy(ctx, r, t, focus) {
+    // A shared endpoint pins the tangled filaments to the prism as their loops straighten.
+    for (const [i, f] of fibers.entries()) {
+      const pts = [];
+      for (let j = 0; j <= 42; j++) {
+        const u = j / 42, envelope = Math.sin(Math.PI * u) ** 0.8;
+        const phase = f.phase + t * f.speed;
+        const coil = Math.sin(TAU * u * (1.8 + f.length) + phase);
+        const x = lerp(-1.9 - f.length * 0.22, -0.21, u) + (1 - focus) * 0.39 * coil * envelope;
+        const y = (1 - u) * f.lift * (1.04 - focus) +
+          envelope * (1 - focus) * (0.56 * Math.cos(phase + u * TAU * 2.3) + 0.28 * coil);
+        pts.push([r * x, r * y]);
+      }
+      ctx.strokeStyle = withAlpha(i % 5 ? ice : gold, (i % 6 === 0 ? 0.63 : 0.25) * (1 - 0.68 * focus));
+      ctx.lineWidth = i % 6 ? 1 : 1.7;
+      path(ctx, pts);
+      ctx.stroke();
+      const [x, y] = pts[Math.floor(((t * 0.24 + f.length) % 1) * 42)];
+      ctx.fillStyle = withAlpha(ivory, 0.8);
+      ctx.fillRect(x - 1.3, y - 1.3, 2.6, 2.6);
+    }
+  }
+
+  // Triangular optical blank with a rotating cut, depth-sorted faces and polished facet edges.
+  function crystal(ctx, r, t) {
+    const yaw = 0.38 + Math.sin(t * 0.52) * 0.38;
+    const roll = -0.16 + 0.11 * Math.sin(t * 0.33);
+    const vertices = [];
+    for (const depth of [-0.25, 0.25]) {
+      for (const [x, y] of [[0, -0.87], [0.68, 0.56], [-0.66, 0.56]]) {
+        const dx = x * Math.cos(yaw) + depth * Math.sin(yaw);
+        const z = depth * Math.cos(yaw) - x * Math.sin(yaw);
+        const dy = y * 0.98 - z * 0.24, k = r / (1.9 - 0.22 * z) * 1.9;
+        vertices.push({ x: (dx * Math.cos(roll) - dy * Math.sin(roll)) * k,
+          y: (dy * Math.cos(roll) + dx * Math.sin(roll)) * k, z });
+      }
+    }
+    const faces = [[0, 1, 2], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5], [3, 4, 5]];
+    const depth = face => face.reduce((total, i) => total + vertices[i].z, 0) / face.length;
+    for (const face of faces.sort((a, b) => depth(a) - depth(b))) {
+      const pts = face.map(i => [vertices[i].x, vertices[i].y]);
+      const surface = ctx.createLinearGradient(-r * 0.5, -r * 0.7, r * 0.5, r * 0.62);
+      const glint = 0.32 + 0.15 * Math.sin(t * 0.87 + face[0] * 1.3);
+      surface.addColorStop(0, "rgba(227,250,255,.72)");
+      surface.addColorStop(glint, "rgba(55,82,103,.74)");
+      surface.addColorStop(glint + 0.04, "rgba(161,192,201,.62)");
+      surface.addColorStop(0.76, "rgba(26,32,49,.87)");
+      surface.addColorStop(1, "rgba(242,202,155,.75)");
+      path(ctx, pts, true);
+      ctx.fillStyle = surface;
+      ctx.fill();
+      ctx.strokeStyle = withAlpha(ice, 0.78);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+    const tip = vertices[3], edge = vertices[4];
+    const u = 0.5 + 0.47 * Math.sin(t * 0.93);
+    const gx = lerp(tip.x, edge.x, u), gy = lerp(tip.y, edge.y, u);
+    drawRadialGlow(ctx, gx, gy, r * 0.12, ice, 0.72);
+    ctx.fillStyle = ivory;
+    path(ctx, [[gx, gy - 10], [gx + 2, gy - 2], [gx + 10, gy], [gx + 2, gy + 2],
+      [gx, gy + 10], [gx - 2, gy + 2], [gx - 10, gy], [gx - 2, gy - 2]], true);
+    ctx.fill();
+  }
+
+  function transmittedLight(ctx, r, t, focus, throwLength) {
+    const power = smoothstep(6.65, 10.45, t);
+    const x = r * 0.36, y = -r * 0.07;
+    const endX = throwLength, endY = y - (endX - x) * 0.105;
+    if (power > 0) {
+      // A white-hot core and two wider, fainter veils preserve the silhouette of the cut glass.
       ctx.save();
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.22)";
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(px + 18, py + 18, pw - 36, ph - 36);
+      ctx.globalCompositeOperation = "screen";
+      const bloom = ctx.createLinearGradient(x, y, endX, endY);
+      bloom.addColorStop(0, withAlpha("#ffce81", power * 0.43));
+      bloom.addColorStop(0.38, withAlpha("#ed9f4f", power * 0.21));
+      bloom.addColorStop(1, withAlpha("#f4b775", 0));
+      ctx.fillStyle = bloom;
+      for (const width of [0.064, 0.16]) {
+        path(ctx, [[x, y - 2], [endX, endY - width * r], [endX, endY + width * r], [x, y + 2]], true);
+        ctx.fill();
+      }
       ctx.restore();
-
-      // Rotating Golden Astrolabe Seal
-      const sealY = py + (isPortrait ? 235 : 196);
-      const sealR = isPortrait ? 118 : 96;
-      drawCelestialAstrolabe(ctx, W * 0.5, sealY, sealR, t * 1.3, 1);
-      drawFourPointStar(ctx, W * 0.5, sealY, sealR * 0.42, PALETTE.gold, 1);
-
-      const titleY = py + (isPortrait ? 495 : 405);
-      stage.drawText("Focus Is Applied Negation.", W * 0.5, titleY, {
-        size: isPortrait ? 60 : 72, weight: 900, family: 'Georgia, "Times New Roman", serif',
-        color: PALETTE.ivory, align: "center", maxWidth: pw - 72, role: "headline",
-      });
-      stage.drawText("Subtract 99 distractions. Align 4 lenses. Compound 64-fold.", W * 0.5, titleY + (isPortrait ? 76 : 74), {
-        size: isPortrait ? 27 : 30, weight: 600, family: 'Georgia, serif',
-        color: "#FDE68A", align: "center", maxWidth: pw - 84,
-      });
-
-      const axioms = [
-        { k: "AXIOM I", v: "Eliminate Entropy", col: PALETTE.ivory },
-        { k: "AXIOM II", v: "Pierce One Target", col: PALETTE.cyan },
-        { k: "AXIOM III", v: "Compound 64×", col: PALETTE.gold },
-      ];
-      axioms.forEach((ax, idx) => {
-        const aw = isPortrait ? pw - 96 : (pw - 144) / 3;
-        const ah = isPortrait ? 168 : 168;
-        const axX = isPortrait ? px + 48 : px + 48 + idx * (aw + 24);
-        const axY = isPortrait ? titleY + 148 + idx * 194 : py + ph - 216;
-        drawCard(ctx, axX, axY, aw, ah, {
-          radius: 18, fill: "rgba(15, 23, 42, 0.85)", stroke: withAlpha(ax.col, 0.55), accentTop: ax.col,
-        });
-        stage.drawText(ax.k, axX + 26, axY + 50, { size: 16, weight: 800, color: ax.col, decorative: true });
-        stage.drawText(ax.v, axX + 26, axY + 112, { size: 32, weight: 900, color: "#FFFFFF", maxWidth: aw - 52 });
+    }
+    drawEnergyConduit(ctx, [[-2.1 * r, 0], [-0.31 * r, 0], [0.36 * r, -0.07 * r]], t,
+      { color: ice, width: 1.1 + 3.6 * focus, pulses: 3, speed: 0.43, alpha: 0.15 + 0.85 * focus });
+    const slope = -0.19;
+    for (const [i, col] of ["#d67459", gold, ivory].entries()) {
+      const end = [endX, y + (endX - x) * (slope + i * 0.022) / 1.69];
+      drawEnergyConduit(ctx, [[x, y], end], t + i * 0.08, {
+        color: col, width: i === 1 ? 5.8 : 1.9, pulses: 2, speed: 0.67, progress: 0.04 + power * 0.96, alpha: 0.95,
       });
     }
+    drawRadialGlow(ctx, x, y, r * (0.13 + 0.36 * power), gold, 0.15 + power * 0.53);
 
-    // 3. Cinema Grading, Minimal Whisper Captions & Golden Flash Cuts
-    drawCinemaAtmosphere(stage, t, { vignette: 0.36, grain: 0.18 });
-    drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", { color: "#F8FAFC" });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#FEF3C7", window: 0.18 });
+    // Six successive bifurcations, each appearing only after the light reaches its parent.
+    const spread = smoothstep(13.35, 18.6, t);
+    if (spread <= 0) return;
+    let nodes = [[r * 0.67, -0.105 * r]];
+    for (let level = 0; level < 6; level++) {
+      const growth = smoothstep(level / 7, (level + 1.7) / 7, spread);
+      if (growth <= 0) break;
+      const next = [];
+      for (const [px, py] of nodes) {
+        for (const direction of [-1, 1]) {
+          const ex = px + r * (0.21 - level * 0.016);
+          const ey = py + direction * r * 0.39 / (2 ** level);
+          const end = [lerp(px, ex, growth), lerp(py, ey, growth)];
+          path(ctx, [[px, py], end]);
+          ctx.strokeStyle = withAlpha(gold, 0.72 - level * 0.06);
+          ctx.lineWidth = 1.8 - level * 0.15;
+          ctx.stroke();
+          ctx.fillStyle = ivory;
+          ctx.fillRect(end[0] - 1.3, end[1] - 1.3, 2.6, 2.6);
+          next.push([ex, ey]);
+        }
+      }
+      nodes = next;
+    }
+  }
+
+  stage.start((t, st) => {
+    const { ctx, W, H, isPortrait: p, safe } = st;
+    const { scene, localT, index } = resolveScene(t, scenes);
+    const focus = smoothstep(1.8, 10.5, t);
+    const cx = W * (p ? 0.53 : 0.716), cy = H * (p ? 0.494 : 0.466);
+    const r = (p ? W * 0.236 : H * 0.226) * scene.lens;
+    drawSpotlightBackdrop(ctx, W, H, t, { bgTop: "#06070a", bgBottom: "#111318",
+      primaryGlow: "#737e8c", secondaryGlow: "#8c6953", glowAlpha: 0.16, coneAlpha: 0, gridAlpha: 0 });
+    const camera = computeBeatCamera(t, cuts, { pushZoom: 0.069, punchZoom: 0.038, driftX: 14, driftY: 8 });
+    st.useCamera({ ...camera, rotate: camera.angle }, () => {
+      for (const s of stars) {
+        const x = s.x * W - t * 0.75 * s.depth, y = s.y * H + 7 * Math.sin(t * 0.3 + s.phase) * s.depth;
+        ctx.fillStyle = withAlpha(ice, 0.2 + 0.46 * (1 + Math.sin(s.phase + t)) / 2);
+        ctx.fillRect(x, y, 1 + s.depth, 1 + s.depth);
+      }
+      drawBokehDust(ctx, W, H, t, { color: ice, accent: gold, count: 36, alpha: 0.38, seed: 431 });
+      // The macro of the iris gives way to a wider plate for the branching exposure.
+      const framing = [1.00, 1.10, p ? 1.25 : 1.38, 1.04, 0.94, 1.01][index];
+      ctx.translate(cx + r * scene.offset, cy + (index === 2 ? -0.05 * r : 0));
+      ctx.scale(framing, framing);
+      drawRadialGlow(ctx, 0, 0, r * 1.54, "#829ca8", 0.14 + focus * 0.10);
+      astrolabe(ctx, r, t);
+      entropy(ctx, r, t, focus);
+      crystal(ctx, r, t);
+      transmittedLight(ctx, r, t, focus, Math.max(W * 0.62, 2.15 * r));
+    });
+    if (!p) {
+      const falloff = ctx.createLinearGradient(W * 0.28, 0, W * 0.45, 0);
+      falloff.addColorStop(0, "rgba(10,11,14,.96)");
+      falloff.addColorStop(1, "rgba(10,11,14,0)");
+      ctx.fillStyle = falloff;
+      ctx.fillRect(0, 0, W * 0.45, H);
+    }
+    drawVignette(ctx, W, H, 0.34);
+
+    const left = safe.left + 28, top = safe.top + 18;
+    const bottom = H * (p ? 0.76 : 0.78) - 20;
+    const width = p ? safe.w - 56 : safe.w * 0.464;
+    const enter = 1 - smoothstep(0, 0.64, localT);
+    const typeY = p ? top + 75 : H * 0.265;
+    const typeSize = p ? 91 : 114, leading = typeSize + 24;
+    st.drawText("OBSIDIAN ESSAYS    /    OPTICS", left, top, { baseline: "top", size: 19, family: mono, letterSpacing: 2.1, color: ice });
+    scene.title.forEach((line, i) => st.drawText(line, left + (i ? 22 : 0) + enter * (i ? 2 : 17), typeY + i * leading, {
+      size: typeSize, family: 'Georgia, serif', weight: 400, style: i ? "italic" : "normal",
+      baseline: "top", maxWidth: width - 36, color: i ? gold : ivory, role: "headline",
+    }));
+
+    const h = p ? 150 : 133, y = bottom - h;
+    drawLiquidGlassCard(ctx, left, y, width, h, { radius: 5, tintTop: "rgba(28,32,36,.95)",
+      tintBottom: "rgba(11,13,17,.94)", accent: gold, sheenTime: t, glow: true, shadowBlur: 12 });
+    const inset = 24;
+    st.drawText("AXIOM  " + String(index + 1).padStart(2, "0"), left + inset, y + 19, {
+      size: 17, family: mono, letterSpacing: 2, color: gold, baseline: "top",
+    });
+    const meterRight = left + width - inset;
+    for (let k = 0; k < 25; k++) {
+      const height = k % 4 ? 6 : 12;
+      ctx.fillStyle = withAlpha(k / 25 <= focus ? gold : ice, 0.38 + 0.35 * Math.cos(k * 0.5 - t) ** 2);
+      ctx.fillRect(meterRight - (25 - k) * 6, y + 27 - height / 2, 2, height);
+    }
+    st.drawText(scene.axiom, left + inset, y + (p ? 78 : 67), { size: p ? 36 : 32,
+      weight: 400, family: 'Georgia, serif', color: ivory, baseline: "top", maxWidth: width - 2 * inset, role: "caption" });
+    drawImpactFlash(st, t, cuts, { color: gold, strength: 0.19, window: 0.19 });
+    drawCutTransition(st, t, cuts, "flash", { color: "#c1b198", window: 0.065 });
   });
 </script>
 </body>

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dead Letter Archive · Encrypted Breach & Chat Leak</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../../runtime/stage.js';
+import {
+  TAU, Easing, clamp, lerp, smoothstep, withAlpha, createRng, noise2D,
+} from "../../runtime/motion.js';
+import {
+  drawStyledCaptions, drawCutTransition, resolveScene,
+} from "../../runtime/cinema.js';
+import {
+  computeBeatCamera,
+  drawSpotlightBackdrop,
+  drawBokehDust,
+  drawLiquidGlassCard,
+  drawEnergyConduit,
+  drawImpactFlash,
+} from "../../runtime/cinema-fx.js';
+import { drawRadialGlow, drawVignette } from "../../runtime/primitives.js';
+
+// The beat camera uses this easing on runtimes that predate its motion export.
+Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+const PALETTE = ["#061416","#89F2BF","#F59876","#255C58","#E8F5E9"];
+const DISPLAY = "'Courier New', monospace";
+const SERIES = "DEAD LETTER   /   FICTIONAL CASE";
+const DURATION = 20;
+const CUTS = [3.34, 6.67, 10, 13.34, 16.67];
+const SHOTS = [
+  {
+    id: "archive",
+    first: "A sealed",
+    second: "archive.",
+    detail: "Exhibit A · encrypted chat export",
+  },
+  {
+    id: "relays",
+    first: "Three",
+    second: "relays.",
+    detail: "Tor circuit · reconstructed diagram",
+  },
+  {
+    id: "irc",
+    first: "The first",
+    second: "message.",
+    detail: "IRC log · recovered excerpt",
+  },
+  {
+    id: "telegram",
+    first: "A second",
+    second: "copy.",
+    detail: "Telegram export · matching excerpt",
+  },
+  {
+    id: "manifest",
+    first: "Count the",
+    second: "records.",
+    detail: "Manifest tally · six archive volumes",
+  },
+  {
+    id: "total",
+    first: "240M",
+    second: "exposed.",
+    detail: "Records exposed · fictional incident",
+  },
+].map((shot, i) => ({
+  ...shot,
+  start: i ? CUTS[i - 1] : 0,
+  end: CUTS[i] ?? DURATION,
+}));
+
+const CAPTIONS = [
+  { start: 0.24, end: 4.84, text: "The first exhibit is a sealed chat archive." },
+  { start: 5.04, end: 9.8, text: "Three relays appear in the reconstructed circuit." },
+  { start: 10.24, end: 14.98, text: "Two recovered conversations name the same archive." },
+  { start: 15.18, end: 19.86, text: "Its six volumes hold 240 million records." },
+];
+
+const EVENTS = [
+  { t: 0.15, sfx: "riser" },
+  { t: 0.84, sfx: "sub_hit" },
+  { t: CUTS[0], sfx: "whoosh" },
+  { t: CUTS[1], sfx: "shutter" },
+  { t: 8.1, sfx: "pop" },
+  { t: CUTS[2], sfx: "impact" },
+  { t: CUTS[3], sfx: "ping" },
+  { t: CUTS[4], sfx: "sub_hit" },
+  { t: 19.05, sfx: "chime" },
+];
+
+const stage = new ExplainerStage({
+  id: "darkweb-chat-breach",
+  title: "Dead Letter Archive",
+  duration: DURATION,
+  fps: 30,
+  bg: PALETTE[0],
+  captions: CAPTIONS,
+  events: EVENTS,
+  chapters: SHOTS.map(({ start, end, first, second }) => ({
+    start, end, title: first + ' ' + second,
+  })),
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(' ');
+stage.meta.bgm = "cyber_grid";
+
+const { ctx } = stage;
+
+const [ink, primary, secondary, slate, ivory] = PALETTE;
+const mono = '"Courier New", monospace';
+const sans = 'Arial, sans-serif';
+const width = 800;
+const height = 560;
+
+function line(x1, y1, x2, y2, color, thickness = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = thickness;
+  ctx.stroke();
+}
+
+function disc(x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function ring(x, y, r, color, thickness = 1) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = thickness;
+  ctx.stroke();
+}
+
+function box(x, y, w, h, radius, fill, edge) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function label(value, x, y, size, options = {}) {
+  stage.drawText(value, x, y, {
+    baseline: 'middle',
+    align: 'left',
+    family: mono,
+    weight: 700,
+    color: ivory,
+    maxWidth: 680,
+    role: 'label',
+    size,
+    ...options,
+  });
+}
+
+function glass(x, y, w, h, t, accent = primary) {
+  drawLiquidGlassCard(ctx, x, y, w, h, {
+    accent,
+    sheenTime: t,
+    glow: true,
+    radius: 14,
+    tintTop: withAlpha(slate, 0.88),
+    tintBottom: withAlpha(ink, 0.96),
+    shadowBlur: 14,
+  });
+}
+
+// The artwork has its own lens. The editorial type stays in screen space.
+function framing(shotId) {
+  const { safe, W, H, isPortrait } = stage;
+  const left = safe.left + (isPortrait ? 32 : 40);
+  const right = safe.right - (isPortrait ? 32 : 40);
+  const top = safe.top + (isPortrait ? 42 : 30);
+  const floor = H * (isPortrait ? 0.75 : 0.77) - 24;
+  const reverse = ["relays","telegram","total"].includes(shotId);
+  const close = ["archive","manifest"].includes(shotId);
+  const gutter = isPortrait ? 0 : 44;
+  const textWidth = isPortrait ? right - left : (right - left) * (close ? 0.35 : 0.405) - gutter;
+  const artLeft = isPortrait || reverse ? left : left + textWidth + gutter;
+  const artRight = isPortrait || !reverse ? right : right - textWidth - gutter;
+  const artTop = isPortrait && !reverse ? top + 430 : top + 22;
+  const artBottom = isPortrait && reverse ? floor - 440 : floor;
+  const scale = Math.min((artRight - artLeft) / width, (artBottom - artTop) / height);
+  return {
+    left: reverse && !isPortrait ? right - textWidth : left,
+    top: reverse && isPortrait ? floor - 409 : top,
+    artX: artLeft + (artRight - artLeft - width * scale) / 2,
+    artY: artTop + (artBottom - artTop - height * scale) / 2,
+    scale,
+    textWidth,
+  };
+}
+
+function editorial(frame, shot, p) {
+  const { left, top, textWidth } = frame;
+  const portrait = stage.isPortrait;
+  const headline = portrait ? 94 : 107;
+  const center = portrait ? top + 150 : top + 244;
+  const advance = portrait ? 116 : 134;
+  const rise = 10 * (1 - smoothstep(0, 0.23, p));
+  const textOptions = {
+    family: DISPLAY,
+    weight: 700,
+    color: ivory,
+    maxWidth: textWidth,
+    role: 'title',
+  };
+  line(left, top + 39, left + textWidth, top + 39, withAlpha(primary, 0.42));
+  label(SERIES, left, top + 8, portrait ? 24 : 22, {
+    maxWidth: textWidth,
+    color: primary,
+    role: 'section',
+  });
+  label(shot.first, left, center + rise, headline, textOptions);
+  label(shot.second, left, center + advance + rise, headline, textOptions);
+  label(shot.detail, left, center + advance + (portrait ? 108 : 124), portrait ? 27 : 25, {
+    weight: 500,
+    family: sans,
+    maxWidth: textWidth,
+  });
+}
+
+const rng = createRng(9208);
+const stars = Array.from({ length: 75 }, () => ({
+  x: 65 + rng() * 665,
+  y: 120 + rng() * 289,
+  strength: 0.10 + rng() * 0.35,
+}));
+const VOLUMES = [32, 48, 41, 36, 45, 38];
+const transcript = [
+  { source: 'IRC EXPORT', speaker: 'MICA', line: 'Parcel name?', reply: 'Dead Letter.' },
+  { source: 'TELEGRAM EXPORT', speaker: 'VALE', line: 'Which parcel?', reply: 'Dead Letter. Six volumes.' },
+];
+
+function phosphor(x, y, w, h, t) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  for (let row = y; row < y + h; row += 6) {
+    line(x, row, x + w, row, withAlpha(primary, 0.037));
+  }
+  const barY = y + (t * 43) % h;
+  const bar = ctx.createLinearGradient(0, barY - 25, 0, barY + 3);
+  bar.addColorStop(0, withAlpha(primary, 0));
+  bar.addColorStop(1, withAlpha(primary, 0.07));
+  ctx.fillStyle = bar;
+  ctx.fillRect(x, barY - 25, w, 28);
+  ctx.restore();
+}
+
+function seal(x, y, radius, t) {
+  const radiusPulse = radius * (1 + 0.035 * Math.sin(t * 4));
+  drawRadialGlow(ctx, x, y, radius * 2, primary, 0.34);
+  disc(x, y, radius, ink);
+  ring(x, y, radiusPulse, primary, 2);
+  for (let i = 0; i < 36; i++) {
+    const a = i / 36 * TAU + t * 0.1;
+    const r0 = radius * (i % 3 === 0 ? 1.08 : 1.16);
+    const r1 = radius * 1.24;
+    line(x + Math.cos(a) * r0, y + Math.sin(a) * r0,
+      x + Math.cos(a) * r1, y + Math.sin(a) * r1, primary);
+  }
+  ctx.beginPath();
+  ctx.arc(x, y - 6, radius * 0.25, Math.PI, TAU);
+  ctx.strokeStyle = ivory;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  box(x - 18, y - 6, 36, 27, 4, primary);
+  disc(x, y + 5, 3, ink);
+}
+
+function archive(t, p) {
+  ctx.save();
+  ctx.translate(400, 280);
+  ctx.rotate(-0.035 + 0.02 * p);
+  for (let i = 3; i >= 0; i--) {
+    box(-285 + i * 5, -151 - i * 6, 570, 320, 9,
+      i === 0 ? '#153331' : '#0C2223', withAlpha(primary, 0.32));
+  }
+  ctx.beginPath();
+  ctx.moveTo(-280, -145);
+  ctx.lineTo(0, 33);
+  ctx.lineTo(280, -145);
+  ctx.strokeStyle = primary;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  line(-283, 159, -69, -10, withAlpha(primary, 0.24), 2);
+  line(283, 159, 69, -10, withAlpha(primary, 0.24), 2);
+  seal(0, 18, 43, t);
+  for (let i = 0; i < 41; i++) {
+    const stripe = 1 + Math.floor(Math.abs(noise2D(i, 0.83, 92)) * 6);
+    ctx.fillStyle = withAlpha(ivory, 0.65);
+    ctx.fillRect(-250 + i * 4, 96, stripe, 31);
+  }
+  label('SEALED EXPORT', -248, -104, 22);
+  ctx.restore();
+}
+
+const relays = [[116, 320], [306, 207], [489, 294], [665, 177]];
+
+function circuit(t, p) {
+  glass(22, 34, 756, 485, t);
+  label('TOR   /   CIRCUIT RECONSTRUCTION', 53, 78, 24, { color: primary });
+  for (let i = 0; i < 13; i++) {
+    const y = 125 + i * 22;
+    ctx.beginPath();
+    for (let k = 0; k <= 62; k++) {
+      const x = 54 + k * 11;
+      const slope = noise2D(k * 0.09, i * 0.12, 81) * 46;
+      if (k === 0) ctx.moveTo(x, y + slope);
+      else ctx.lineTo(x, y + slope);
+    }
+    ctx.strokeStyle = withAlpha(primary, 0.12);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  for (const s of stars) {
+    disc(s.x, s.y, 1.7, withAlpha(ivory, s.strength));
+  }
+  const track = [];
+  relays.forEach(([x, y], i) => {
+    if (i) {
+      const [px, py] = relays[i - 1];
+      for (let step = 1; step < 20; step++) {
+        const u = step / 20;
+        track.push([lerp(px, x, u), lerp(py, y, u) - Math.sin(u * Math.PI) * 41]);
+      }
+    }
+    track.push([x, y]);
+  });
+  drawEnergyConduit(ctx, track, t, {
+    color: primary,
+    width: 4,
+    pulses: 3,
+    progress: lerp(0.06, 1, smoothstep(0, 0.78, p)),
+  });
+  relays.forEach(([x, y], i) => {
+    const on = p > i * 0.21;
+    disc(x, y, 8, on ? ivory : slate);
+    ring(x, y, 15, on ? primary : slate, 1.8);
+    if (on) ring(x, y, 19 + (t * 16 + i * 6) % 17, withAlpha(primary, 0.25));
+  });
+  phosphor(36, 111, 726, 305, t);
+  label('ORIGIN  →  GUARD  →  MIDDLE  →  EXIT', 53, 469, 21);
+}
+
+function decipher(text, p) {
+  const alphabet = '7QX#M4%N3@';
+  const complete = Math.floor(smoothstep(0.08, 0.71, p) * text.length);
+  return Array.from(text, (c, i) => {
+    if (i < complete || c === ' ') return c;
+    return alphabet[(i * 7 + Math.floor(p * 25)) % alphabet.length];
+  }).join('');
+}
+
+function bubble(x, y, w, message, accent, incoming) {
+  box(x, y, w, 83, 15, incoming ? '#203A36' : '#253235', withAlpha(accent, 0.52));
+  const tailX = incoming ? x + 22 : x + w - 22;
+  ctx.beginPath();
+  ctx.moveTo(tailX - 7, y + 80);
+  ctx.lineTo(tailX + 10, y + 96);
+  ctx.lineTo(tailX + 12, y + 80);
+  ctx.fillStyle = incoming ? '#203A36' : '#253235';
+  ctx.fill();
+  label(message, x + 23, y + 41, 28, { maxWidth: w - 46, color: ivory });
+}
+
+function messages(index, t, p) {
+  const entry = transcript[index - 2];
+  glass(27, 49, 746, 453, t, index === 2 ? primary : secondary);
+  label(entry.source, 65, 101, 27, { color: primary });
+  line(65, 138, 735, 138, withAlpha(primary, 0.36));
+  label(entry.speaker + '   /   RECOVERED', 74, 181, 21, { color: ivory });
+  bubble(73, 220, 360, entry.line, primary, true);
+  const x = lerp(178, 157, smoothstep(0, 0.2, p));
+  bubble(x, 350, 557, decipher(entry.reply, p), secondary, false);
+  phosphor(48, 150, 700, 316, t);
+}
+
+function tally(t, p, final) {
+  const end = VOLUMES.reduce((sum, count) => sum + count, 0);
+  const parts = final ? VOLUMES.length : smoothstep(0, 0.96, p) * VOLUMES.length;
+  const millions = VOLUMES.reduce((sum, count, i) => {
+    return sum + count * clamp(parts - i, 0, 1);
+  }, 0);
+  glass(26, 40, 748, 470, t, final ? secondary : primary);
+  label(final ? 'EXHIBIT CLOSED' : 'EXTRACT MANIFEST', 64, 86, 25, { color: primary });
+  for (let i = 0; i < VOLUMES.length; i++) {
+    const x = 70 + i * 112;
+    const h = VOLUMES[i] * 2.1;
+    const fill = clamp(parts - i, 0, 1);
+    box(x, 252 - h, 76, h, 4, '#172E2D', withAlpha(primary, 0.32));
+    if (fill > 0) {
+      ctx.fillStyle = withAlpha(primary, 0.65);
+      ctx.fillRect(x + 3, 251 - h * fill, 70, h * fill);
+    }
+    for (let n = 1; n < 5; n++) {
+      line(x + 3, 252 - n * h / 5, x + 73, 252 - n * h / 5, withAlpha(ink, 0.6), 2);
+    }
+  }
+  const count = final ? end : Math.floor(millions);
+  label(count + 'M', 400, 341, 92, { align: 'center', color: final ? secondary : ivory });
+  label('RECORDS EXPOSED', 400, 448, 30, { align: 'center' });
+}
+
+function renderExhibit(index, t, p) {
+  switch (index) {
+    case 0:
+      archive(t, p);
+      break;
+    case 1:
+      circuit(t, p);
+      break;
+    case 2:
+    case 3:
+      messages(index, t, p);
+      break;
+    default:
+      tally(t, p, index === 5);
+  }
+}
+
+stage.start(t => {
+  const { W, H } = stage;
+  const { index, scene, progress } = resolveScene(t, SHOTS);
+  const frame = framing(scene.id);
+  drawSpotlightBackdrop(ctx, W, H, t, {
+    bgTop: ink,
+    bgBottom: ink,
+    primaryGlow: primary,
+    secondaryGlow: slate,
+    glowAlpha: 0.12,
+    coneAlpha: 0.028,
+    gridAlpha: 0,
+  });
+  drawBokehDust(ctx, W, H, t, {
+    count: 24,
+    seed: 92,
+    color: ivory,
+    accent: primary,
+    alpha: 0.17,
+  });
+  const cam = computeBeatCamera(t, CUTS, {
+    seed: 92,
+    pushZoom: 0.016,
+    punchZoom: 0.014,
+    driftX: 3,
+    driftY: 2,
+    punchShake: 1,
+  });
+  stage.useCamera(cam, () => {
+    ctx.translate(frame.artX, frame.artY);
+    ctx.scale(frame.scale, frame.scale);
+    renderExhibit(index, t, progress);
+  });
+  drawVignette(ctx, W, H, 0.2);
+  editorial(frame, scene, progress);
+  drawCutTransition(stage, t, CUTS, 'glitch', {
+    window: 0.11,
+    color: ink,
+    secondary: slate,
+  });
+  drawImpactFlash(stage, t, CUTS, {
+    window: 0.13,
+    strength: 0.16,
+    color: primary,
+  });
+  drawStyledCaptions(stage, t, CAPTIONS, 'cinema_yellow', {
+    y: stage.isPortrait ? H * 0.83 : H * 0.865,
+    size: stage.isPortrait ? 26 : 29,
+    color: ivory,
+  });
+});
+</script>
+</body>
+</html>

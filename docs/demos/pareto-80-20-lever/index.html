@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two clients move the beam · The 80/20 Asymmetric Fulcrum</title>
+  </head>
+  <body>
+    <script type="module">
+      import { ExplainerStage } from "../../runtime/stage.js";
+      import {
+        Easing,
+        TAU,
+        lerp,
+        smoothstep,
+        withAlpha,
+        createRng,
+        noise2D,
+      } from "../../runtime/motion.js";
+      import { resolveScene, drawCutTransition, drawStyledCaptions } from "../../runtime/cinema.js";
+      import {
+        computeBeatCamera,
+        drawSpotlightBackdrop,
+        drawBokehDust,
+        drawLiquidGlassCard,
+        drawEnergyConduit,
+        drawImpactFlash,
+      } from "../../runtime/cinema-fx.js";
+      import { drawRadialGlow } from "../../runtime/primitives.js";
+
+      const DURATION = 20;
+      const [GROUND, PRIMARY, SECONDARY, ACCENT, INK] = [
+        "#181B1A",
+        "#E0A94D",
+        "#83BAAD",
+        "#F27D4B",
+        "#FAF0D9",
+      ];
+      const SCENES = [
+        { start: 0, end: 4, title: ["Ten clients"], note: "Give each client one weight." },
+        { start: 4, end: 8, title: ["80% Trivial Many"], note: "Eight clients bring in $2,000." },
+        { start: 8, end: 12, title: ["20% Vital Few"], note: "Two clients bring in $8,000." },
+        {
+          start: 12,
+          end: 16,
+          title: ["80% Revenue", "& Impact"],
+          note: "Watch the long arm lift the load.",
+        },
+        {
+          start: 16,
+          end: 20,
+          title: ["Protect the two"],
+          note: "Reserve your next service window for them.",
+        },
+      ];
+      const CUTS = SCENES.slice(1).map((scene) => scene.start);
+      const CAPTIONS = [
+        { start: 0.2, end: 3.78, text: "Ten clients bring in ten thousand dollars." },
+        { start: 4.2, end: 7.8, text: "Eight share just two thousand dollars." },
+        { start: 8.2, end: 15.65, text: "The other two move most of the weight." },
+        { start: 16.15, end: 19.75, text: "Give those relationships time on the calendar." },
+      ];
+      const EVENTS = [
+        { t: 0.1, sfx: "sub_hit" },
+        { t: 1.3, sfx: "pop" },
+        { t: 4, sfx: "shutter" },
+        { t: 5.7, sfx: "ping" },
+        { t: 8, sfx: "whoosh" },
+        { t: 11.15, sfx: "riser" },
+        { t: 12, sfx: "impact" },
+        { t: 16, sfx: "chime" },
+      ];
+      const stage = new ExplainerStage({
+        id: "pareto-80-20-lever",
+        title: "Two clients move the beam",
+        duration: DURATION,
+        fps: 30,
+        bg: GROUND,
+        captions: CAPTIONS,
+        events: EVENTS,
+        chapters: SCENES.map((scene) => ({
+          start: scene.start,
+          end: scene.end,
+          title: scene.title.join(" "),
+        })),
+      });
+      stage.meta.narration = CAPTIONS.map((cue) => cue.text).join(" ");
+      stage.meta.bgm = "kinetic_drums";
+
+      const MONO = "Menlo, Consolas, monospace";
+      const DISPLAY = "Helvetica Neue, Arial, sans-serif";
+      const SANS = "Helvetica Neue, Arial, sans-serif";
+
+      function line(ctx, x1, y1, x2, y2, color, width = 1) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function disc(ctx, x, y, r, fill) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      function ring(ctx, x, y, r, color, width = 1, start = 0, end = TAU) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, start, end);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function label(text, x, y, options = {}) {
+        stage.drawText(text, x, y, {
+          baseline: "middle",
+          family: MONO,
+          size: 22,
+          weight: 600,
+          color: INK,
+          ...options,
+        });
+      }
+
+      function layout() {
+        const { W, H, safe, isPortrait } = stage;
+        const left = safe.left + (isPortrait ? 28 : 40);
+        const bottom = H * (isPortrait ? 0.75 : 0.77);
+        const plotTop = isPortrait ? safe.top + 460 : safe.top + 20;
+        const plotWidth = isPortrait ? safe.w - 80 : safe.w * 0.55 - 44;
+        const scale = Math.min(plotWidth / 700, (bottom - plotTop - 44) / 580);
+        return {
+          left,
+          textWidth: isPortrait ? safe.w - 64 : safe.w * 0.42,
+          textTop: isPortrait ? safe.top + 56 : safe.top + 130,
+          plotX: isPortrait ? W / 2 : safe.right - plotWidth / 2 - 36,
+          plotY: (plotTop + bottom) / 2,
+          scale,
+        };
+      }
+
+      function drawCopy(ctx, frame, scene, localT) {
+        const { left, textTop, textWidth } = frame;
+        const portrait = stage.isPortrait;
+        const enter = smoothstep(0, 0.48, localT);
+        const x = left + (1 - enter) * 14;
+        label("PARETO  /  THE CLIENT MIX", left, textTop, {
+          size: portrait ? 22 : 21,
+          color: PRIMARY,
+          letterSpacing: 1.5,
+          maxWidth: textWidth,
+        });
+        const titleY = textTop + (portrait ? 107 : 122);
+        const leading = portrait ? 118 : 116;
+        scene.title.forEach((text, i) => {
+          label(text, x, titleY + leading * i, {
+            family: DISPLAY,
+            weight: 700,
+            size: portrait ? 89 : 87,
+            maxWidth: textWidth - 16,
+          });
+        });
+        const ruleY = titleY + leading * (scene.title.length - 1) + 69;
+        line(ctx, left, ruleY, left + 64 + enter * 35, ruleY, SECONDARY, 3);
+        label(scene.note, left, ruleY + 47, {
+          family: SANS,
+          weight: 400,
+          size: portrait ? 34 : 30,
+          maxWidth: textWidth - 10,
+        });
+      }
+
+      const PIVOT = { x: 88, y: 12 };
+      const LONG_ARM = -348;
+      const SHORT_ARM = 87;
+      const rng = createRng("brushed-brass");
+      const scratches = Array.from({ length: 48 }, () => ({
+        u: rng(),
+        depth: rng(),
+        length: 3 + rng() * 16,
+      }));
+
+      function metal(ctx, y, height) {
+        const g = ctx.createLinearGradient(0, y, 0, y + height);
+        g.addColorStop(0, "#FFF0B5");
+        g.addColorStop(0.18, PRIMARY);
+        g.addColorStop(0.52, "#A27642");
+        g.addColorStop(0.8, "#553D2A");
+        g.addColorStop(1, "#D1A77A");
+        return g;
+      }
+
+      function casting(ctx, points, fill, edge) {
+        ctx.beginPath();
+        points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      function screw(ctx, x, y, radius) {
+        disc(ctx, x, y, radius, "#6B6354");
+        ring(ctx, x, y, radius - 1, withAlpha(INK, 0.6));
+        line(ctx, x - radius * 0.5, y + radius * 0.34, x + radius * 0.5, y - radius * 0.34, GROUND, 2);
+      }
+
+      function collet(ctx, x, y, active) {
+        disc(ctx, x + 1, y + 4, 13, GROUND);
+        disc(ctx, x, y, 12.5, active ? PRIMARY : "#536257");
+        ring(ctx, x, y, 8.4, withAlpha(INK, active ? 0.82 : 0.36), 1.25);
+        line(ctx, x - 3, y, x + 3, y, GROUND, 1.7);
+      }
+
+      function manifold(ctx, t, index) {
+        const start = -230;
+        drawLiquidGlassCard(ctx, start - 31, -214, 521, 68, {
+          radius: 12,
+          tintTop: "#454C42",
+          tintBottom: "#242822",
+          sheenTime: t,
+          glow: true,
+          accent: PRIMARY,
+          shadowBlur: 12,
+        });
+        for (let i = 0; i < 10; i++) {
+          const x = start + i * 51;
+          const pair = i < 2;
+          const active = index === 0 || (index === 1 ? !pair : pair);
+          const y = -180 + Math.sin(t * 2.2 + i * 0.5) * (active ? 2.2 : 0.4);
+          collet(ctx, x, y, active);
+          if (active) {
+            const length = 5 + 9 * (0.5 + 0.5 * Math.sin(t * 3 - i));
+            line(ctx, x, -158, x, -158 + length, pair ? PRIMARY : SECONDARY, 2.3);
+          }
+        }
+      }
+
+      function feedPin(index, close) {
+        return [
+          (-230 + 51 * index - 23 * close) / (1 + close * 0.1),
+          (-146 + 9 * close) / (1 + close * 0.17),
+        ];
+      }
+
+      function noiseStreams(ctx, t, strength, close) {
+        for (let i = 0; i < 8; i++) {
+          const [startX, startY] = feedPin(i + 2, close);
+          ctx.beginPath();
+          for (let j = 0; j < 27; j++) {
+            const u = j / 26;
+            const taper = Math.sin(Math.PI * u);
+            const width = 20 * taper * strength;
+            const x = lerp(startX, 90 + 13 * i, u) + noise2D(j * 0.42, t * 2.4 + i, 87) * width;
+            const y = lerp(startY, -72 + i * 2, u);
+            if (j === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = withAlpha(SECONDARY, strength * (0.3 + 0.06 * (i % 4)));
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      function pinPosition(distance, angle) {
+        return {
+          x: PIVOT.x + distance * Math.cos(angle),
+          y: PIVOT.y + distance * Math.sin(angle),
+        };
+      }
+
+      function pedestal(ctx) {
+        casting(
+          ctx,
+          [
+            [50, 170],
+            [78, 20],
+            [98, 20],
+            [130, 170],
+          ],
+          metal(ctx, 20, 150),
+          "#66563D",
+        );
+        casting(
+          ctx,
+          [
+            [73, 143],
+            [88, 55],
+            [104, 143],
+          ],
+          "#383B33",
+          "#BC9A6A",
+        );
+        casting(
+          ctx,
+          [
+            [27, 170],
+            [148, 170],
+            [161, 183],
+            [15, 183],
+          ],
+          metal(ctx, 170, 13),
+          "#BA9967",
+        );
+        for (const x of [38, 138]) screw(ctx, x, 177, 4.4);
+        line(ctx, -307, 185, 301, 185, withAlpha(INK, 0.32), 1.5);
+      }
+
+      function ruleBeam(ctx, angle, t) {
+        ctx.save();
+        ctx.translate(PIVOT.x, PIVOT.y);
+        ctx.rotate(angle);
+        const left = LONG_ARM - 11;
+        const right = SHORT_ARM + 11;
+        casting(
+          ctx,
+          [
+            [left, -9],
+            [right, -12],
+            [right, 8],
+            [left, 9],
+          ],
+          metal(ctx, -12, 24),
+          "#ECE0A9",
+        );
+        for (let i = 0; i <= 40; i++) {
+          const x = lerp(LONG_ARM, SHORT_ARM, i / 40);
+          const len = i % 8 === 0 ? 11 : 5;
+          line(ctx, x, -8, x, -8 + len, GROUND, 1.3);
+        }
+        scratches.forEach((s) => {
+          const x = lerp(left + 10, right - 18, s.u);
+          const y = 1 + s.depth * 6;
+          line(ctx, x, y, x + s.length, y - 1, withAlpha(INK, 0.21), 0.6);
+        });
+        for (const x of [LONG_ARM, 0, SHORT_ARM]) screw(ctx, x, 0, x === 0 ? 16 : 6);
+        ring(ctx, 0, 0, 22, withAlpha(PRIMARY, 0.7), 2, t * 0.5, t * 0.5 + 1.6);
+        ctx.restore();
+      }
+
+      function ingot(ctx, x, y, color) {
+        casting(
+          ctx,
+          [
+            [x - 17, y],
+            [x - 13, y - 11],
+            [x + 15, y - 11],
+            [x + 18, y],
+          ],
+          color,
+          withAlpha(INK, 0.67),
+        );
+        line(ctx, x - 10, y - 8, x + 11, y - 8, withAlpha(INK, 0.48), 1.3);
+      }
+
+      function loadPan(ctx, pin, count, t, start, accent) {
+        const drop = 66;
+        for (const dx of [-49, 49]) {
+          line(ctx, pin.x, pin.y + 5, pin.x + dx, pin.y + drop, withAlpha(INK, 0.65), 1.7);
+        }
+        for (let i = 0; i < count; i++) {
+          const land = smoothstep(start + i * 0.15, start + i * 0.15 + 0.45, t);
+          if (!land) continue;
+          const x = pin.x + (i % 2 ? 18 : -18);
+          const y = pin.y + 65 - Math.floor(i / 2) * 12 - (1 - land) * 42;
+          ingot(ctx, x, y, accent);
+        }
+        casting(
+          ctx,
+          [
+            [pin.x - 52, pin.y + drop],
+            [pin.x + 52, pin.y + drop],
+            [pin.x + 37, pin.y + drop + 10],
+            [pin.x - 37, pin.y + drop + 10],
+          ],
+          metal(ctx, pin.y + drop, 10),
+          "#BA9967",
+        );
+      }
+
+      function revenueRuler(ctx, t) {
+        const split = smoothstep(8, 11.4, t);
+        for (let i = 0; i < 10; i++) {
+          const x = -234 + i * 47;
+          const selected = i < 8 * split;
+          ctx.fillStyle = selected ? PRIMARY : withAlpha(SECONDARY, 0.55);
+          ctx.fillRect(x, 224, 40, 13);
+          line(ctx, x, 243, x, i % 5 === 0 ? 256 : 249, withAlpha(INK, 0.54), 1);
+        }
+      }
+
+      function drawFilm(ctx, t, beat) {
+        const { index } = beat;
+        const engage = smoothstep(8.25, 13.45, t);
+        const swing = Math.sin(4.5 * (t - 12)) * Math.exp(-1.5 * Math.max(0, t - 12));
+        const angle = lerp(0.11, -0.2, engage) + (t >= 12 ? swing * 0.046 : 0);
+        const effort = pinPosition(LONG_ARM, angle);
+        const output = pinPosition(SHORT_ARM, angle);
+        // The feed ends follow the same rotating pins that suspend the pans.
+        drawRadialGlow(ctx, effort.x + 18, effort.y, 118, PRIMARY, 0.12 + 0.22 * engage);
+        manifold(ctx, t, index);
+        // Cut closer to the mechanism on the loading beats; keep the input register fixed.
+        ctx.save();
+        const near = smoothstep(7.88, 8.45, t) * (1 - smoothstep(15.9, 16.5, t));
+        ctx.translate(23 * near, -9 * near);
+        ctx.scale(1 + near * 0.1, 1 + near * 0.17);
+        noiseStreams(ctx, t, index === 1 ? 1 : 0.24, near);
+        if (index >= 2) {
+          for (let i = 0; i < 2; i++) {
+            const [x, y] = feedPin(i, near);
+            drawEnergyConduit(
+              ctx,
+              [
+                [x, y],
+                [x, -112 + i * 14],
+                [effort.x, -86 + i * 9],
+                [effort.x, effort.y - 12],
+              ],
+              t,
+              {
+                progress: smoothstep(8, 9.2, t),
+                color: PRIMARY,
+                width: 2.8,
+                pulses: 2,
+                speed: 0.5 + 0.05 * i,
+              },
+            );
+          }
+        }
+        pedestal(ctx);
+        ruleBeam(ctx, angle, t);
+        loadPan(ctx, effort, 2, t, 8.5, PRIMARY);
+        loadPan(ctx, output, 8, t, 0.32, SECONDARY);
+        ctx.restore();
+        revenueRuler(ctx, t);
+        if (index === 4) {
+          // A booking bracket locks around the priority pair on the final cut.
+          const p = smoothstep(16, 16.75, t);
+          const end = -249 + 91 * p;
+          line(ctx, -249, -225, end, -225, PRIMARY, 3);
+          for (const x of [-249, end]) line(ctx, x, -225, x, -216, PRIMARY, 3);
+        }
+      }
+
+      stage.start((t) => {
+        const { ctx, W, H } = stage;
+        const beat = resolveScene(t, SCENES);
+        drawSpotlightBackdrop(ctx, W, H, t, {
+          bgTop: GROUND,
+          bgBottom: "#252321",
+          primaryGlow: PRIMARY,
+          secondaryGlow: SECONDARY,
+          coneAlpha: 0.025,
+          glowAlpha: 0.14,
+          gridAlpha: 0,
+        });
+        drawBokehDust(ctx, W, H, t, {
+          color: SECONDARY,
+          accent: PRIMARY,
+          count: 26,
+          alpha: 0.19,
+          seed: 3393,
+        });
+        const frame = layout();
+        const camera =
+          typeof Easing.easeOutSine === "function"
+            ? computeBeatCamera(t, CUTS, {
+                pushZoom: 0.016,
+                punchZoom: 0.019,
+                driftX: 2.6,
+                driftY: 2,
+                punchShake: 0.65,
+                seed: 87,
+              })
+            : {
+                // Older motion bundles omit the sine easing used by the cinema camera.
+                zoom:
+                  1 +
+                  0.016 * Math.sin((beat.progress * Math.PI) / 2) +
+                  0.019 * (beat.index ? 1 - smoothstep(0, 0.28, beat.localT) : 0),
+                x: 2.6 * noise2D(t * 0.38, 1.7, 87),
+                y: 2 * noise2D(3.1, t * 0.34, 92),
+                angle: noise2D(t * 0.22, 8.4, 98) * 0.0045,
+                t,
+              };
+        stage.useCamera({ ...camera, rotate: camera.angle * 0.42 }, () => {
+          ctx.save();
+          ctx.translate(frame.plotX, frame.plotY);
+          ctx.scale(frame.scale, frame.scale);
+          drawFilm(ctx, t, beat, frame);
+          ctx.restore();
+        });
+        drawCopy(ctx, frame, beat.scene, beat.localT);
+        drawImpactFlash(stage, t, CUTS, {
+          color: PRIMARY,
+          strength: 0.12,
+          window: 0.18,
+        });
+        drawCutTransition(stage, t, CUTS, "shutter", {
+          color: PRIMARY,
+          secondary: GROUND,
+          window: 0.095,
+        });
+        drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+          color: "#FFF9EE",
+          size: stage.isPortrait ? 30 : 29,
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "id": "life-in-4000-weeks",
+  "station": "07-courses-books",
+  "stationTitleEn": "Mindset, Psychology & Books",
+  "stationTitleZh": "认知心理、自律觉醒与拆书",
+  "order": 83,
+  "titleEn": "Your Life in 4,000 Weeks Grid",
+  "titleZh": "人生只有 4000 周视觉冲击格",
+  "taglineEn": "An 80-by-50 calendar turns a lifetime budget into one week you can choose.",
+  "taglineZh": "80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。",
+  "palette": [
+    "#10141F",
+    "#57AEFF",
+    "#8392AA",
+    "#FF455F",
+    "#FFCC59"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Time-budget essays",
+    "Book chapter openers",
+    "Digital attention stories"
+  ],
+  "bestForZh": [
+    "时间分配随笔",
+    "拆书章节开场",
+    "屏幕注意力反思"
+  ],
+  "demoTitleEn": "What will you do with this week?",
+  "demoTitleZh": "这一周，你想如何度过？",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "4,000-cell raster",
+    "Cohort sweep",
+    "Optical cell magnification",
+    "Ordinal focus tracking"
+  ]
+}

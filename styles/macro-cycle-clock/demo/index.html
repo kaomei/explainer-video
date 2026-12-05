@@ -1,507 +1,411 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>32 · Dalio Economic Machine & Brass Gears — explainer-video</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Credit Escapement</title>
 </head>
 <body>
 <script type="module">
   import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, smoothstep, Easing, spring, createRng, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawTechGrid, drawRadialGlow, drawCard } from "/core/runtime/primitives.js";
+  import { TAU, clamp, lerp, smoothstep, createRng, withAlpha, Easing } from "/core/runtime/motion.js";
+  import { drawCutTransition } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera,
+    drawBokehDust,
+    drawEnergyConduit,
+    drawImpactFlash,
+    drawLiquidGlassCard,
+    drawSpotlightBackdrop,
+  } from "/core/runtime/cinema-fx.js";
+  import { drawVignette } from "/core/runtime/primitives.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "machine", start: 0.0, end: 5.0 },
-    { id: "stimulus", start: 5.0, end: 10.0 },
-    { id: "overheat", start: 10.0, end: 15.0 },
-    { id: "clock", start: 15.0, end: 20.0 },
+  // Older motion runtimes omit the sine curve expected by computeBeatCamera.
+  Easing.easeOutSine ??= (u) => Math.sin((clamp(u) * Math.PI) / 2);
+  const cuts = [4, 8, 12, 16];
+  const mono = "Menlo, Consolas, monospace";
+  const serif = 'Georgia, "Times New Roman", serif';
+  const sans = "Arial, Helvetica, sans-serif";
+
+  const beats = [
+    ["The credit cycle", "Borrowing brings future spending into the present.", "sub_hit"],
+    ["The price of credit", "Lower rates make new loans cheaper.", "chime"],
+    ["The flywheel turns", "Easy credit lifts demand and puts pressure on prices.", "ping"],
+    ["The brake engages", "Higher rates slow borrowing as debt payments rise.", "impact"],
+    ["The load eases", "As debts are repaid, room for new credit returns.", "chime"],
   ];
-
-  const CAPTIONS = [
-    { start: 0.35, end: 4.75, text: "The economy isn't chaos—it's five interlocking brass gears turning as one." },
-    { start: 5.2, end: 9.75, text: "Slash interest rates and cheap credit accelerates spending and asset multiples." },
-    { start: 10.2, end: 14.75, text: "Until inflation glows molten hot—forcing central banks to slam the brakes." },
-    { start: 15.2, end: 19.65, text: "Locate the needle on the four-quadrant cycle clock before the regime flips." },
-  ];
-
-  const EVENTS = [
-    { t: 0.25, sfx: "sub_hit" }, { t: 1.2, sfx: "whoosh" }, { t: 5.0, sfx: "shutter" }, { t: 5.8, sfx: "ping" },
-    { t: 10.0, sfx: "shutter" }, { t: 11.1, sfx: "impact" }, { t: 15.0, sfx: "shutter" }, { t: 16.4, sfx: "chime" },
-  ];
-
+  const captions = beats.map(([, text], i) => ({ start: i * 4, end: (i + 1) * 4, text }));
   const stage = new ExplainerStage({
-    id: "macro-cycle-clock", title: "How Central Bank Rates Drive the Economic Machine",
-    duration: DURATION, fps: 30, bg: "#08101E", captions: CAPTIONS, events: EVENTS,
+    id: "macro-cycle-clock",
+    title: "The Credit Escapement",
+    duration: 20,
+    fps: 30,
+    captions,
+    chapters: beats.map(([label], i) => ({ start: i * 4, end: (i + 1) * 4, title: label })),
+    events: beats.map((beat, i) => ({ t: i * 4, sfx: beat[2] })),
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
+  stage.meta.narration = captions.map((c) => c.text).join(" ");
   stage.meta.bgm = "editorial_pulse";
+  const ctx = stage.ctx;
+  const rng = createRng(3207);
+  const showCaptions = new URLSearchParams(location.search).get("nocap") !== "1";
 
-  function integrateDriverOmega(t) {
-    const steps = Math.max(1, Math.round(t / 0.02));
-    let acc = 0.35;
-    for (let i = 0; i < steps; i++) {
-      const s = (i + 0.5) * (t / steps);
-      let w = 0.58;
-      if (s >= 5 && s < 10) w = lerp(0.58, 1.55, smoothstep(5.0, 6.4, s));
-      else if (s >= 10) w = lerp(1.55, -0.92, smoothstep(10.6, 12.6, s));
-      acc += w * (t / steps);
-    }
-    return acc;
-  }
-
-  function currentOmega(t) {
-    if (t < 5) return 0.58;
-    if (t < 10) return lerp(0.58, 1.55, smoothstep(5.0, 6.4, t));
-    return lerp(1.55, -0.92, smoothstep(10.6, 12.6, t));
-  }
-
-  function drawToothedGear(ctx, cx, cy, outerR, innerR, teeth, angle, fillGrad, rimColor, opts = {}) {
-    const toothDepth = opts.toothDepth || Math.max(12, outerR * 0.105);
-    const rootR = outerR - toothDepth;
-    const step = TAU / teeth;
-    const spokes = opts.spokes || 6;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    if (opts.glowColor) {
-      const gg = ctx.createRadialGradient(0, 0, innerR * 0.4, 0, 0, outerR * 1.28);
-      gg.addColorStop(0, withAlpha(opts.glowColor, 0.38));
-      gg.addColorStop(0.65, withAlpha(opts.glowColor, 0.14));
-      gg.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = gg;
-      ctx.beginPath();
-      ctx.arc(0, 0, outerR * 1.28, 0, TAU);
-      ctx.fill();
-    }
-
-    ctx.rotate(angle);
-    ctx.shadowColor = "rgba(2, 6, 16, 0.72)";
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 10;
-    ctx.beginPath();
-    for (let i = 0; i < teeth; i++) {
-      const a = i * step;
-      const pts = [[a - 0.5 * step, rootR], [a - 0.25 * step, rootR], [a - 0.13 * step, outerR], [a + 0.13 * step, outerR], [a + 0.25 * step, rootR], [a + 0.5 * step, rootR]];
-      pts.forEach(([ang, rad], j) => (i === 0 && j === 0 ? ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad) : ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad)));
-    }
-    ctx.closePath();
-    ctx.fillStyle = fillGrad; ctx.fill();
-    ctx.shadowColor = "transparent";
-    ctx.lineWidth = 2.6; ctx.strokeStyle = rimColor; ctx.stroke();
-
-    ctx.beginPath(); ctx.arc(0, 0, rootR - 8, 0, TAU);
-    ctx.strokeStyle = withAlpha(rimColor, 0.48); ctx.lineWidth = 2; ctx.stroke();
-
-    const winInner = innerR * 1.18, winOuter = rootR * 0.78;
-    if (winOuter > winInner + 14) {
-      const sStep = TAU / spokes;
-      for (let s = 0; s < spokes; s++) {
-        ctx.beginPath();
-        ctx.arc(0, 0, winOuter, s * sStep + 0.16, (s + 1) * sStep - 0.16);
-        ctx.arc(0, 0, winInner, (s + 1) * sStep - 0.16, s * sStep + 0.16, true);
-        ctx.closePath();
-        ctx.fillStyle = "#060D1A"; ctx.fill();
-        ctx.strokeStyle = withAlpha(rimColor, 0.52); ctx.lineWidth = 1.8; ctx.stroke();
-      }
-    }
-
-    ctx.beginPath(); ctx.arc(0, 0, innerR, 0, TAU);
-    ctx.fillStyle = fillGrad; ctx.fill();
-    ctx.strokeStyle = rimColor; ctx.lineWidth = 2.8; ctx.stroke();
-
-    const boltR = innerR * 0.82;
-    for (let b = 0; b < 6; b++) {
-      const ba = (b / 6) * TAU;
-      ctx.beginPath(); ctx.arc(Math.cos(ba) * boltR, Math.sin(ba) * boltR, Math.max(3.8, innerR * 0.08), 0, TAU);
-      ctx.fillStyle = "#08101E"; ctx.fill();
-      ctx.strokeStyle = rimColor; ctx.lineWidth = 1.6; ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function makeMetalGrad(ctx, r, stops) {
-    const g = ctx.createLinearGradient(-r, -r, r, r);
-    stops.forEach(([pos, col]) => g.addColorStop(pos, col));
-    return g;
-  }
-
-  function drawTorqueArc(ctx, cx, cy, r, startA, sweepA, color, t) {
-    const pulse = 0.72 + 0.28 * Math.sin(t * 7.5);
-    const endA = startA + sweepA;
-    const ccw = sweepA < 0;
-    ctx.save();
-    ctx.strokeStyle = withAlpha(color, 0.92 * pulse);
-    ctx.lineWidth = 5.5;
-    ctx.setLineDash([16, 9]);
-    ctx.lineDashOffset = -t * 58 * Math.sign(sweepA);
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, startA, endA, ccw);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.translate(cx + Math.cos(endA) * r, cy + Math.sin(endA) * r);
-    ctx.rotate(endA + (ccw ? -Math.PI * 0.5 : Math.PI * 0.5));
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(14, 0);
-    ctx.lineTo(-9, -8);
-    ctx.lineTo(-9, 8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function buildGearTrain(isPortrait, theta0) {
-    const mod = isPortrait ? 6.9 : 8.6;
-    const toothDepth = mod * 2.12;
-    const specs = isPortrait
-      ? [
-          { key: "rates", label: "CENTRAL BANK", teeth: 20, dir: 0 },
-          { key: "credit", label: "CREDIT EXPANSION", teeth: 18, dir: 0.68 },
-          { key: "spend", label: "SPENDING & INCOME", teeth: 18, dir: 2.44 },
-          { key: "cpi", label: "INFLATION HEAT", teeth: 16, dir: 0.68 },
-          { key: "assets", label: "ASSET MULTIPLES", teeth: 18, dir: 2.44 },
-        ]
-      : [
-          { key: "rates", label: "CENTRAL BANK", teeth: 22, dir: 0 },
-          { key: "credit", label: "CREDIT EXPANSION", teeth: 18, dir: -0.34 },
-          { key: "spend", label: "SPENDING & INCOME", teeth: 20, dir: 0.44 },
-          { key: "cpi", label: "INFLATION HEAT", teeth: 16, dir: -0.44 },
-          { key: "assets", label: "ASSET MULTIPLES", teeth: 18, dir: 0.48 },
-        ];
-
-    const gears = [];
-    specs.forEach((sp, idx) => {
-      const pitchR = sp.teeth * mod;
-      const outerR = pitchR + toothDepth * 0.48;
-      const innerR = Math.max(54, pitchR * 0.48);
-      if (idx === 0) {
-        gears.push({ ...sp, cx: isPortrait ? 305 : 378, cy: isPortrait ? 612 : 528, pitchR, outerR, innerR, toothDepth, angle: theta0 });
-      } else {
-        const prev = gears[idx - 1];
-        const dist = prev.pitchR + pitchR;
-        const cx = prev.cx + Math.cos(sp.dir) * dist;
-        const cy = prev.cy + Math.sin(sp.dir) * dist;
-        const angle = (sp.dir + Math.PI) - (prev.angle - sp.dir) * (prev.teeth / sp.teeth) + Math.PI / sp.teeth;
-        gears.push({ ...sp, cx, cy, pitchR, outerR, innerR, toothDepth, angle });
-      }
+  function label(text, x, y, size, color, maxWidth, opts = {}) {
+    stage.drawText(text, x, y, {
+      family: mono,
+      weight: 600,
+      baseline: "middle",
+      size,
+      color,
+      maxWidth,
+      ...opts,
     });
-    return gears;
   }
 
-  const dustRng = createRng(3209);
-  const DUST = Array.from({ length: 28 }, () => ({ u: dustRng(), v: dustRng(), s: 1.4 + dustRng() * 2.4, ph: dustRng() * TAU }));
+  function line(x1, y1, x2, y2, color, width = 1) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  function disc(x, y, r, fill) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  const brass = "#efc879",
+    emerald = "#82e7b3",
+    paper = "#f2e7cc",
+    copper = "#f59b69";
+  const regimes = ["Neutral", "Easing", "Expansion", "Tightening", "Recovery"];
+  const settings = [4.25, 2.0, 2.0, 5.5, 3.75],
+    flow = [48, 76, 94, 31, 56];
+  const gears = [
+    { x: -144, y: 44, n: 22 },
+    { x: 0, y: 0, n: 38 },
+    { x: 140, y: -22, n: 18 },
+  ];
+  // Pitch radii use one tooth module. Derive each contact and tooth phase from the driver.
+  const pitch = 3.5;
+  for (const g of [gears[0], gears[2]]) {
+    const direction = Math.atan2(g.y, g.x),
+      spacing = pitch * (gears[1].n + g.n);
+    g.x = Math.cos(direction) * spacing;
+    g.y = Math.sin(direction) * spacing;
+    g.phase = direction + Math.PI + (gears[1].n * direction - Math.PI) / g.n;
+  }
+  const grit = Array.from({ length: 200 }, () => [rng(), rng(), rng()]);
+  function setting(values, i, age) {
+    return lerp(values[Math.max(0, i - 1)], values[i], smoothstep(0, 2.8, age));
+  }
+
+  // Integral of a cubic speed ramp gives continuous tooth phase on arbitrary seeks.
+  function rampArea(t, start, span) {
+    const z = clamp((t - start) / span);
+    return span * (z * z * z - 0.5 * z * z * z * z) + Math.max(0, t - start - span);
+  }
+  function driver(t) {
+    return (
+      0.17 * t +
+      0.17 * rampArea(t, 4, 2) +
+      0.14 * rampArea(t, 8, 2) -
+      0.39 * rampArea(t, 12, 2.8) +
+      0.09 * rampArea(t, 16, 3)
+    );
+  }
+
+  function gearBody(r, n) {
+    ctx.beginPath();
+    const step = TAU / n;
+    for (let k = 0; k < n; k++) {
+      for (const [fraction, offset] of [
+        [-0.5, -4],
+        [-0.32, -4],
+        [-0.18, 4.5],
+        [0.18, 4.5],
+        [0.32, -4],
+      ]) {
+        const a = (k + fraction) * step,
+          rr = r + offset;
+        const x = Math.cos(a) * rr,
+          y = Math.sin(a) * rr;
+        if (!k && fraction === -0.5) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+    }
+    ctx.closePath();
+    for (let k = 0; k < 6; k++) {
+      const angle = (k * TAU) / 6,
+        a = angle + 0.11,
+        b = angle + TAU / 6 - 0.11;
+      ctx.moveTo(Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75);
+      ctx.arc(0, 0, r * 0.75, a, b);
+      ctx.arc(0, 0, r * 0.31, b, a, true);
+      ctx.closePath();
+    }
+  }
+  function wheel(g, theta, active) {
+    const r = g.n * pitch;
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    // The lamp stays fixed while the spokes and their machined bevels turn under it.
+    const face = ctx.createLinearGradient(-r, -r, r * 0.8, r);
+    for (const [u, c] of [
+      [0, "#574023"],
+      [0.18, "#e0b367"],
+      [0.32, "#fff0bd"],
+      [0.43, "#b79556"],
+      [0.61, "#806134"],
+      [0.76, "#d8ad63"],
+      [1, "#5b4126"],
+    ])
+      face.addColorStop(u, c);
+    for (const depth of [9, 5, 0]) {
+      ctx.save();
+      ctx.translate(0, depth);
+      ctx.rotate(theta);
+      gearBody(r, g.n);
+      ctx.fillStyle = depth ? "#584328" : face;
+      ctx.fill("evenodd");
+      ctx.strokeStyle = depth ? "#342819" : "#f6d998";
+      ctx.lineWidth = depth ? 1 : 1.4;
+      ctx.stroke();
+      if (!depth) {
+        for (const ring of [0.81, 0.84, 0.88]) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * ring, 0, TAU);
+          ctx.strokeStyle = ring === 0.84 ? "#ecce89" : "#5d482e";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        for (let k = 0; k < 6; k++) {
+          const a = (k * TAU) / 6;
+          disc(Math.cos(a) * r * 0.53, Math.sin(a) * r * 0.53, 2.2, "#fff3c9");
+        }
+      }
+      ctx.restore();
+    }
+    disc(0, 2, r * 0.225, "#302d23");
+    disc(0, 0, r * 0.205, face);
+    disc(0, 0, r * 0.127, active ? emerald : "#234e40");
+    line(-r * 0.076, 1, r * 0.076, -2, "#284339", 2);
+    ctx.restore();
+  }
+
+  const framing = [
+    [0, 0, 1],
+    [-120, 27, 1.22],
+    [67, -20, 1.14],
+    [130, -16, 1.25],
+    [0, 0, 0.98],
+  ];
+  function mechanism(box, i, t, age) {
+    const { x, y, w, h } = box,
+      cx = x + w / 2,
+      cy = y + h / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, Math.min(w, h) * 0.14);
+    ctx.clip();
+    const bed = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.66);
+    bed.addColorStop(0, "#214c3c");
+    bed.addColorStop(0.68, "#0c2922");
+    bed.addColorStop(1, "#061915");
+    ctx.fillStyle = bed;
+    ctx.fillRect(x, y, w, h);
+    for (const [a, b, k] of grit) {
+      line(x + a * w, y + b * h, x + a * w + 2 + k * 9, y + b * h + 1, "#c4c9a427");
+    }
+    ctx.save();
+    const [fx, fy, zoom] = framing[i];
+    const scale = Math.min(w / 660, h / 360) * zoom * (1 + age * 0.012);
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale * 0.9);
+    ctx.translate(-fx * (0.6 + 0.24 * smoothstep(0, 3.8, age)), -fy);
+    const angle = driver(t);
+    // An engraved timing dial is visible through the cut-outs of all three wheels.
+    for (let k = 0; k < 120; k++) {
+      const a = (k * TAU) / 120,
+        r = k % 5 ? 153 : 146;
+      line(
+        r * Math.cos(a),
+        r * Math.sin(a),
+        159 * Math.cos(a),
+        159 * Math.sin(a),
+        k % 5 ? "#dbbc744f" : "#e4bf78aa",
+        k % 5 ? 1 : 2.2,
+      );
+    }
+    const trace = [
+      [-347, 126],
+      [-255, 126],
+      [-227, 98],
+      [-137, 98],
+      [-67, 29],
+      [10, 29],
+      [87, -48],
+      [266, -48],
+      [306, -82],
+      [357, -82],
+    ];
+    drawEnergyConduit(ctx, trace, t, { color: emerald, width: 4.5, speed: 0.17, pulses: 4 });
+    gears.forEach((g, n) =>
+      wheel(g, n === 1 ? angle : g.phase - (angle * gears[1].n) / g.n, n === [1, 0, 1, 2, 1][i]),
+    );
+    const debtPath = [
+      [-350, -111],
+      [-260, -111],
+      [-217, -68],
+      [-105, -68],
+      [-61, -112],
+      [53, -112],
+      [118, -154],
+      [335, -154],
+    ];
+    drawEnergyConduit(ctx, debtPath, t, { color: copper, width: i === 3 ? 4 : 2.5, speed: 0.13, pulses: 2 });
+    // Centre arbor doubles as the hand of the cycle clock.
+    const needle = -2.5 + 0.72 * i + 0.72 * smoothstep(0, 4, age);
+    ctx.rotate(needle);
+    ctx.beginPath();
+    ctx.moveTo(-31, -4);
+    ctx.lineTo(117, 0);
+    ctx.lineTo(-31, 5);
+    ctx.closePath();
+    ctx.fillStyle = "#71edb5";
+    ctx.fill();
+    disc(0, 0, 8, "#f0d99d");
+    ctx.restore();
+    const glint = ctx.createLinearGradient(x, y, x + w, y + h);
+    glint.addColorStop(0, "#fff1b820");
+    glint.addColorStop(0.38, "#fff1b800");
+    glint.addColorStop(1, "#06110e48");
+    ctx.fillStyle = glint;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, Math.min(w, h) * 0.14);
+    ctx.strokeStyle = "#ab925f";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    for (const a of [0.11, 0.89])
+      for (const b of [0.07, 0.93]) {
+        const xx = x + w * a,
+          yy = y + h * b;
+        disc(xx, yy, 6, "#aa945f");
+        line(xx - 3, yy + 1, xx + 3, yy - 1, "#423925", 1.7);
+      }
+  }
+
+  function instrument(box, i, t, age) {
+    const { x, y, w, h } = box,
+      hot = i === 3 ? copper : emerald;
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      radius: 13,
+      tintTop: "#213a30",
+      tintBottom: "#0b1a16",
+      accent: hot,
+      sheenTime: t,
+      glow: true,
+      shadowBlur: 18,
+    });
+    const pad = 26,
+      k = setting(flow, i, age),
+      rate = setting(settings, i, age);
+    label("CYCLE REGIME", x + pad, y + h * 0.1, 17, brass, w - 2 * pad, { letterSpacing: 2 });
+    label(regimes[i], x + pad, y + h * 0.285, Math.min(53, h * 0.16), paper, w - 2 * pad, {
+      family: serif,
+      weight: 500,
+    });
+    line(x + pad, y + h * 0.43, x + w - pad, y + h * 0.43, "#c8b9876a");
+    label("Model rate", x + pad, y + h * 0.57, 21, brass, w * 0.41, { family: sans });
+    label(rate.toFixed(2) + "%", x + w - pad, y + h * 0.57, 30, paper, w * 0.41, { align: "right" });
+    label("Credit flow", x + pad, y + h * 0.77, 21, brass, w * 0.41, { family: sans });
+    label(Math.round(k) + " / 100", x + w - pad, y + h * 0.77, 26, hot, w * 0.41, { align: "right" });
+    for (let n = 0; n < 38; n++) {
+      const xx = x + pad + ((w - 2 * pad) * n) / 38;
+      line(xx, y + h * 0.92 - 8, xx, y + h * 0.92, k > (n / 38) * 100 ? hot : "#56705e", 3);
+    }
+  }
 
   stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT } = resolveScene(t, SCENES);
-
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#091326");
-    bg.addColorStop(0.55, "#08101E");
-    bg.addColorStop(1, "#040811");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-    drawTechGrid(ctx, W, H, { spacing: 56, minor: "rgba(56, 189, 248, 0.04)", major: "rgba(245, 158, 11, 0.09)", majorEvery: 4, offsetX: t * 8 });
-    drawRadialGlow(ctx, W * 0.5, H * 0.52, Math.max(W, H) * 0.52, act === 1 ? "#10B981" : act === 2 ? "#EA580C" : "#F59E0B", 0.22);
-
-    let rateVal = 4.25, creditVal = "+$1.8T", cpiVal = "2.9%", multVal = "19.2x", spendVal = "+3.4%";
-    if (act === 1) {
-      const k = smoothstep(0.2, 2.2, localT);
-      rateVal = lerp(5.25, 2.0, k);
-      creditVal = `+$${lerp(1.8, 4.6, k).toFixed(1)}T`;
-      spendVal = `+${lerp(3.4, 7.8, k).toFixed(1)}%`;
-      cpiVal = `${lerp(2.9, 4.1, k).toFixed(1)}%`;
-      multVal = `${lerp(18.5, 26.4, k).toFixed(1)}x`;
-    } else if (act === 2) {
-      const k = smoothstep(0.15, 2.0, localT);
-      const hike = smoothstep(1.1, 3.4, localT);
-      rateVal = lerp(2.0, 5.5, hike);
-      creditVal = hike > 0.5 ? `-$${lerp(0.2, 1.4, hike).toFixed(1)}T` : "+$3.1T";
-      spendVal = `+${lerp(6.8, 1.9, hike).toFixed(1)}%`;
-      cpiVal = `${lerp(5.4, 6.8, k).toFixed(1)}%`;
-      multVal = `${lerp(25.8, 16.8, hike).toFixed(1)}x`;
-    } else if (act === 3) {
-      rateVal = 4.75; creditVal = "+$2.4T"; cpiVal = "3.4%";
-    }
-
-    const headlines = ["THE 5-GEAR ECONOMIC MACHINE", "RATE CUT STIMULUS SURGE", "CPI 6.8% OVERHEAT & BRAKE", "4-QUADRANT MACRO CYCLE CLOCK"];
-    const kickers = [
-      "DALIO MACRO TRANSMISSION · PHYSICAL POWERTRAIN",
-      "MONETARY EASING · LIQUIDITY TORQUE ACCELERATION",
-      "INFLATION PRESSURE · CENTRAL BANK TIGHTENING",
-      "REGIME COMPASS · REFLATION TO DELEVERAGING",
-    ];
-    const stats = [
-      { k: "POLICY RATE", v: `${rateVal.toFixed(2)}%`, c: act === 1 ? "#10B981" : "#F59E0B" },
-      { k: "CREDIT IMPULSE", v: creditVal, c: "#38BDF8" },
-      { k: "HEADLINE CPI", v: cpiVal, c: act === 2 ? "#FB923C" : "#E2E8F0" },
-    ];
-
-    if (isPortrait) {
-      stage.drawChip(kickers[act], W * 0.5, safe.top - 4, { align: "center", bg: "rgba(245,158,11,0.16)", border: "rgba(245,158,11,0.55)", color: "#FDE68A", size: 17 });
-      stage.drawText(headlines[act], W * 0.5, safe.top + 86, { size: 56, weight: 900, letterSpacing: -1.5, color: "#F8FAFC", align: "center", maxWidth: safe.w - 12, role: "headline" });
-      drawCard(ctx, safe.left, 258, safe.w, 96, { radius: 16, fill: "rgba(11,22,42,0.92)", stroke: "rgba(245,158,11,0.35)" });
-      stats.forEach((st, i) => {
-        const sx = safe.left + (i + 0.5) * (safe.w / 3);
-        stage.drawText(st.k, sx, 286, { size: 15, weight: 700, color: "#94A3B8", align: "center", maxWidth: 260 });
-        stage.drawText(st.v, sx, 334, { size: 30, weight: 900, color: st.c, align: "center", maxWidth: 260 });
-      });
-    } else {
-      stage.drawChip(kickers[act], safe.left, 48, { align: "left", bg: "rgba(245,158,11,0.16)", border: "rgba(245,158,11,0.55)", color: "#FDE68A", size: 17 });
-      stage.drawText(headlines[act], safe.left, 144, { size: 60, weight: 900, letterSpacing: -1.8, color: "#F8FAFC", align: "left", maxWidth: 1090, role: "headline" });
-      const tx = 1216, tw = safe.right - tx;
-      drawCard(ctx, tx, 46, tw, 112, { radius: 16, fill: "rgba(11,22,42,0.92)", stroke: "rgba(245,158,11,0.38)" });
-      stats.forEach((st, i) => {
-        const sx = tx + (i + 0.5) * (tw / 3);
-        stage.drawText(st.k, sx, 78, { size: 14, weight: 700, color: "#94A3B8", align: "center", maxWidth: 185 });
-        stage.drawText(st.v, sx, 130, { size: 31, weight: 900, color: st.c, align: "center", maxWidth: 185 });
-      });
-    }
-
-    const theta0 = integrateDriverOmega(t);
-    const omega = currentOmega(t);
-
-    if (act < 3) {
-      const shake = act === 2 && localT > 0.9 && localT < 2.2 ? 5.5 : 0;
-      const camZoom = act === 1 ? lerp(1.0, 1.03, smoothstep(0, 3, localT)) : 1.0;
-
-      stage.useCamera({ zoom: camZoom, shake, t }, () => {
-        const cx0 = isPortrait ? 60 : 84, cy0 = isPortrait ? 378 : 182;
-        const cw = isPortrait ? 960 : 1752, ch = isPortrait ? 1198 : 736;
-        drawCard(ctx, cx0, cy0, cw, ch, {
-          radius: 26,
-          fill: "rgba(10, 19, 36, 0.88)",
-          stroke: "rgba(245, 158, 11, 0.42)",
-          strokeWidth: 2.2,
-          accentTop: act === 1 ? "#10B981" : act === 2 ? "#EA580C" : "#F59E0B",
-        });
-
-        [[cx0 + 22, cy0 + 22], [cx0 + cw - 22, cy0 + 22], [cx0 + 22, cy0 + ch - 22], [cx0 + cw - 22, cy0 + ch - 22]].forEach(([rx, ry]) => {
-          ctx.beginPath();
-          ctx.arc(rx, ry, 7, 0, TAU);
-          ctx.fillStyle = "#F59E0B";
-          ctx.fill();
-        });
-
-        const gears = buildGearTrain(isPortrait, theta0);
-        const liveReadouts = [
-          act === 1 ? "5.25% -> 2.00%" : act === 2 ? "BRAKE -> 5.50%" : `RATE ${rateVal.toFixed(2)}%`,
-          `CREDIT ${creditVal}`,
-          `INCOME ${spendVal}`,
-          act === 2 ? "CPI 6.8% HOT!" : `CPI ${cpiVal}`,
-          `P/E ${multVal}`,
-        ];
-
-        ctx.save();
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.22)";
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        gears.forEach((g, idx) => (idx === 0 ? ctx.moveTo(g.cx, g.cy) : ctx.lineTo(g.cx, g.cy)));
-        ctx.stroke();
-        ctx.restore();
-
-        gears.forEach((g, idx) => {
-          let stops = [[0, "#FEF3C7"], [0.35, "#F59E0B"], [0.72, "#B45309"], [1, "#78350F"]];
-          let rim = "#FDE68A", glowColor = null;
-          if (idx === 0 && act === 1) {
-            stops = [[0, "#D1FAE5"], [0.38, "#10B981"], [0.75, "#D97706"], [1, "#065F46"]];
-            rim = "#6EE7B7"; glowColor = "#10B981";
-          } else if (idx === 1) {
-            stops = [[0, "#E0F2FE"], [0.4, "#38BDF8"], [0.78, "#0369A1"], [1, "#0C4A6E"]];
-            rim = "#BAE6FD"; if (act === 1) glowColor = "#38BDF8";
-          } else if (idx === 2) {
-            stops = [[0, "#D1FAE5"], [0.42, "#10B981"], [0.8, "#047857"], [1, "#064E3B"]];
-            rim = "#A7F3D0";
-          } else if (idx === 3) {
-            stops = act === 2
-              ? [[0, "#FFEDD5"], [0.35, "#FB923C"], [0.72, "#EA580C"], [1, "#9A3412"]]
-              : [[0, "#FED7AA"], [0.4, "#D97706"], [0.78, "#9A3412"], [1, "#431407"]];
-            rim = act === 2 ? "#FDBA74" : "#FCD34D";
-            if (act === 2) glowColor = "#EA580C";
-          } else if (idx === 4 && act === 1) {
-            glowColor = "#F59E0B";
-          }
-          ctx.save();
-          ctx.translate(g.cx, g.cy);
-          const grad = makeMetalGrad(ctx, g.outerR, stops);
-          ctx.restore();
-          drawToothedGear(ctx, g.cx, g.cy, g.outerR, g.innerR, g.teeth, g.angle, grad, rim, { toothDepth: g.toothDepth, glowColor });
-        });
-
-        if (act === 1) {
-          drawTorqueArc(ctx, gears[0].cx, gears[0].cy, gears[0].outerR + 20, -2.4, 1.35, "#10B981", t);
-          drawTorqueArc(ctx, gears[1].cx, gears[1].cy, gears[1].outerR + 18, -2.1, -1.35, "#F59E0B", t);
-          drawTorqueArc(ctx, gears[4].cx, gears[4].cy, gears[4].outerR + 18, -1.5, 1.4, "#F59E0B", t);
-        }
-
-        if (act === 2) {
-          const clampP = spring(Math.max(0, localT - 0.65), { stiffness: 170, damping: 16 });
-          const g0 = gears[0];
-          const shoeX = g0.cx - g0.outerR - lerp(38, 2, clamp(clampP, 0, 1.05));
-          ctx.save();
-          ctx.fillStyle = "#DC2626";
-          ctx.strokeStyle = "#FCA5A5";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.roundRect(shoeX - 28, g0.cy - 68, 30, 136, 10);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#94A3B8";
-          ctx.fillRect(cx0 + 12, g0.cy - 14, Math.max(8, shoeX - 28 - (cx0 + 12)), 28);
-          ctx.restore();
-          if (omega < 0) {
-            drawTorqueArc(ctx, gears[0].cx, gears[0].cy, gears[0].outerR + 20, -1.0, -1.35, "#EF4444", t);
-            drawTorqueArc(ctx, gears[3].cx, gears[3].cy, gears[3].outerR + 18, -2.3, 1.35, "#FB923C", t);
-          }
-        }
-
-        if (isPortrait) {
-          const gx = 696, gw = 292;
-          const gauges = [
-            { y: 500, title: "LIQUIDITY VALVE", pct: act === 1 ? 0.9 : act === 2 ? 0.28 : 0.58, col: "#10B981", tag: act === 1 ? "WIDE OPEN" : act === 2 ? "CHOKED" : "BALANCED" },
-            { y: 785, title: "INFLATION THERMO", pct: act === 2 ? 0.94 : act === 1 ? 0.52 : 0.36, col: "#EA580C", tag: cpiVal },
-            { y: 1070, title: "EQUITY MULTIPLE", pct: act === 1 ? 0.88 : act === 2 ? 0.42 : 0.64, col: "#F59E0B", tag: multVal },
-          ];
-          gauges.forEach((gg) => {
-            drawCard(ctx, gx, gg.y, gw, 240, { radius: 18, fill: "rgba(7,14,28,0.92)", stroke: withAlpha(gg.col, 0.5) });
-            stage.drawText(gg.title, gx + gw * 0.5, gg.y + 38, { size: 16, weight: 800, color: "#94A3B8", align: "center", maxWidth: gw - 24 });
-            stage.drawText(gg.tag, gx + gw * 0.5, gg.y + 92, { size: 32, weight: 900, color: gg.col, align: "center", maxWidth: gw - 24 });
-            ctx.fillStyle = "rgba(255,255,255,0.09)";
-            ctx.beginPath(); ctx.roundRect(gx + 26, gg.y + 150, gw - 52, 26, 13); ctx.fill();
-            ctx.fillStyle = gg.col;
-            ctx.beginPath(); ctx.roundRect(gx + 26, gg.y + 150, (gw - 52) * gg.pct, 26, 13); ctx.fill();
-          });
-        }
-
-        gears.forEach((g, idx) => {
-          const pw = isPortrait ? 182 : 196, ph = 66;
-          drawCard(ctx, g.cx - pw * 0.5, g.cy - ph * 0.5, pw, ph, {
-            radius: 12, fill: "rgba(6, 12, 24, 0.94)", stroke: idx === 3 && act === 2 ? "#FB923C" : "rgba(245, 158, 11, 0.65)", strokeWidth: 1.8, shadowBlur: 14,
-          });
-          stage.drawText(g.label, g.cx, g.cy - 13, { size: isPortrait ? 14 : 15, weight: 800, color: "#CBD5E1", align: "center", baseline: "middle", maxWidth: pw - 16 });
-          stage.drawText(liveReadouts[idx], g.cx, g.cy + 15, {
-            size: isPortrait ? 18 : 20, weight: 900, family: 'ui-monospace, "SF Mono", Menlo, monospace',
-            color: idx === 3 && act === 2 ? "#FDBA74" : idx === 0 && act === 1 ? "#6EE7B7" : "#FDE68A", align: "center", baseline: "middle", maxWidth: pw - 16,
-          });
-        });
-
-        const bannerText = act === 0 ? "INVERSE TOOTH MESHING · 1 MONETARY DRIVER SYNCHRONIZES ALL 5 SECTORS"
-          : act === 1 ? "STIMULUS BOOST · -325 BPS RATE CUT SURGES CREDIT & P/E MULTIPLES"
-          : "TIGHTENING BRAKE ENGAGED · REVERSE TORQUE COOLS OVERHEATED CPI";
-        stage.drawChip(bannerText, W * 0.5, cy0 + 24, {
-          align: "center", bg: "rgba(8, 16, 30, 0.92)", border: act === 2 ? "#FB923C" : act === 1 ? "#10B981" : "#F59E0B",
-          color: "#F8FAFC", dotColor: act === 2 ? "#EF4444" : "#10B981", size: isPortrait ? 17 : 18,
-        });
-
-        const barY = isPortrait ? 1466 : 828, barX = cx0 + 40, barW = cw - 80;
-        drawCard(ctx, barX, barY, barW, 68, { radius: 14, fill: "rgba(6, 12, 24, 0.9)", stroke: "rgba(56, 189, 248, 0.3)" });
-        const normTorque = clamp(omega / 1.6, -1, 1);
-        const trackX = barX + (isPortrait ? 270 : 340), trackW = barW - (isPortrait ? 470 : 620);
-        const midX = trackX + trackW * 0.5;
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
-        ctx.beginPath(); ctx.roundRect(trackX, barY + 23, trackW, 22, 11); ctx.fill();
-        ctx.fillStyle = normTorque >= 0 ? "#10B981" : "#EF4444";
-        const fillW = Math.abs(normTorque) * (trackW * 0.48);
-        ctx.beginPath(); ctx.roundRect(normTorque >= 0 ? midX : midX - fillW, barY + 23, Math.max(6, fillW), 22, 11); ctx.fill();
-
-        stage.drawText("SYSTEM TORQUE", barX + 24, barY + 34, { size: 18, weight: 800, color: "#94A3B8", baseline: "middle", maxWidth: 230 });
-        stage.drawText(
-          omega >= 0 ? `+${(omega * 62).toFixed(0)} RPM EXPANSION` : `${(omega * 62).toFixed(0)} RPM TIGHTENING`,
-          barX + barW - 24,
-          barY + 34,
-          { size: 18, weight: 900, family: 'ui-monospace, "SF Mono", monospace', color: omega >= 0 ? "#6EE7B7" : "#FCA5A5", align: "right", baseline: "middle", maxWidth: 250 }
-        );
-      });
-    } else {
-      const dialCx = W * 0.5, dialCy = isPortrait ? 725 : 554, dialR = isPortrait ? 330 : 322;
-      const pop = Easing.easeOutCubic(clamp(localT / 0.8, 0, 1));
-
-      ctx.save();
-      ctx.translate(dialCx, dialCy);
-      ctx.scale(lerp(0.92, 1, pop), lerp(0.92, 1, pop));
-
-      ctx.beginPath(); ctx.arc(0, 0, dialR + 24, 0, TAU);
-      ctx.fillStyle = makeMetalGrad(ctx, dialR + 26, [[0, "#FEF3C7"], [0.45, "#F59E0B"], [1, "#78350F"]]); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, 0, dialR, 0, TAU); ctx.fillStyle = "#060D1A"; ctx.fill();
-
-      const innerGrad = makeMetalGrad(ctx, dialR * 0.52, [[0, "rgba(245,158,11,0.22)"], [1, "rgba(180,83,9,0.08)"]]);
-      drawToothedGear(ctx, 0, 0, dialR * 0.52, dialR * 0.2, 24, t * 0.35, innerGrad, "rgba(245,158,11,0.25)");
-
-      [[-Math.PI, -Math.PI * 0.5, "#10B981"], [-Math.PI * 0.5, 0, "#38BDF8"], [0, Math.PI * 0.5, "#F59E0B"], [Math.PI * 0.5, Math.PI, "#D97706"]].forEach(([a0, a1, col]) => {
-        ctx.beginPath(); ctx.arc(0, 0, dialR - 26, a0 + 0.04, a1 - 0.04);
-        ctx.strokeStyle = col; ctx.lineWidth = 26; ctx.stroke();
-      });
-
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.25)"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(-dialR + 45, 0); ctx.lineTo(dialR - 45, 0); ctx.moveTo(0, -dialR + 45); ctx.lineTo(0, dialR - 45); ctx.stroke();
-
-      for (let m = 0; m < 60; m++) {
-        const ma = (m / 60) * TAU, innerT = m % 5 === 0 ? dialR - 56 : dialR - 46;
-        ctx.strokeStyle = m % 5 === 0 ? "#FDE68A" : "rgba(255,255,255,0.22)"; ctx.lineWidth = m % 5 === 0 ? 3 : 1.2;
-        ctx.beginPath(); ctx.moveTo(Math.cos(ma) * innerT, Math.sin(ma) * innerT); ctx.lineTo(Math.cos(ma) * (dialR - 38), Math.sin(ma) * (dialR - 38)); ctx.stroke();
-      }
-
-      const sweepSpring = spring(localT * 1.15, { stiffness: 120, damping: 14 });
-      const needleAng = lerp(-2.45, -0.42, clamp(sweepSpring, 0, 1.06)) + Math.sin(t * 3.2) * 0.02;
-      ctx.save(); ctx.rotate(needleAng);
-      ctx.shadowColor = "rgba(245, 158, 11, 0.85)"; ctx.shadowBlur = 20; ctx.fillStyle = "#FDE047";
-      ctx.beginPath(); ctx.moveTo(dialR - 52, 0); ctx.lineTo(-28, -13); ctx.lineTo(-14, 0); ctx.lineTo(-28, 13); ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      ctx.beginPath(); ctx.arc(Math.cos(needleAng) * (dialR - 58), Math.sin(needleAng) * (dialR - 58), 14 + 6 * Math.sin(t * 6), 0, TAU);
-      ctx.fillStyle = "rgba(253, 224, 71, 0.35)"; ctx.fill();
-      ctx.restore();
-
-      const qOffX = dialR * 0.44, qOffY = dialR * 0.41;
-      [
-        ["I · REFLATION", dialCx - qOffX, dialCy - qOffY, "#6EE7B7"],
-        ["II · BOOM", dialCx + qOffX, dialCy - qOffY, "#7DD3FC"],
-        ["IV · DELEVERAGE", dialCx - qOffX, dialCy + qOffY, "#FDBA74"],
-        ["III · EUPHORIA", dialCx + qOffX, dialCy + qOffY, "#FDE047"],
-      ].forEach(([txt, lx, ly, col]) => {
-        stage.drawText(txt, lx, ly, { size: 20, weight: 900, color: col, align: "center", baseline: "middle", maxWidth: 190 });
-      });
-
-      stage.drawChip("WE ARE HERE · LATE BOOM", dialCx, dialCy - 21, {
-        align: "center", bg: "rgba(8, 16, 30, 0.96)", border: "#FDE047", color: "#FEF08A", dotColor: "#F59E0B", size: 19,
-      });
-
-      [
-        { title: "I · REFLATION", sub: "Rates Cut · Bonds & Tech Lead", metric: "GDP +1.8% · CPI 2.1%", col: "#10B981" },
-        { title: "II · EXPANSION BOOM", sub: "Credit Surge · Equities Rally", metric: "GDP +4.2% · CPI 3.4%", col: "#38BDF8" },
-        { title: "III · EUPHORIA", sub: "CPI Overheat · Commodities Peak", metric: "GDP +3.6% · CPI 6.8%", col: "#F59E0B" },
-        { title: "IV · DELEVERAGING", sub: "Rate Brake · Cash & Defensives", metric: "GDP -0.8% · Credit Tight", col: "#D97706" },
-      ].forEach((ds, i) => {
-        const cw = isPortrait ? 454 : 456, ch = isPortrait ? 204 : 268;
-        const dx = isPortrait ? safe.left + (i % 2) * (cw + 28) : i % 2 === 0 ? safe.left : safe.right - cw;
-        const dy = isPortrait ? 1112 + Math.floor(i / 2) * (ch + 24) : 238 + Math.floor(i / 2) * (ch + 36);
-        drawCard(ctx, dx, dy, cw, ch, {
-          radius: 20,
-          fill: i === 1 ? "rgba(14, 34, 62, 0.94)" : "rgba(10, 19, 36, 0.9)",
-          stroke: withAlpha(ds.col, i === 1 ? 0.9 : 0.45),
-          strokeWidth: i === 1 ? 2.6 : 1.6,
-          accentTop: ds.col,
-        });
-        stage.drawText(ds.title, dx + 26, dy + (isPortrait ? 52 : 66), { size: 24, weight: 900, color: ds.col, maxWidth: cw - 52 });
-        stage.drawText(ds.sub, dx + 26, dy + (isPortrait ? 104 : 132), { size: 20, weight: 600, color: "#E2E8F0", maxWidth: cw - 52 });
-        stage.drawText(ds.metric, dx + 26, dy + (isPortrait ? 158 : 204), { size: 21, weight: 800, family: 'ui-monospace, "SF Mono", monospace', color: "#F8FAFC", maxWidth: cw - 52 });
-      });
-    }
-
-    ctx.save();
-    DUST.forEach((d) => {
-      const px = (d.u * W + t * 22) % W, py = (d.v * H - t * 14 + H) % H;
-      ctx.fillStyle = `rgba(253, 224, 71, ${0.14 + 0.1 * Math.sin(t * 2 + d.ph)})`;
-      ctx.beginPath(); ctx.arc(px, py, d.s, 0, TAU); ctx.fill();
+    const { W, H, isPortrait: p, safe } = stage;
+    const i = Math.min(4, Math.floor(t / 4)),
+      age = t - i * 4;
+    const x = safe.left + 35,
+      w = safe.w - 70,
+      top = safe.top + 37,
+      bottom = H * (p ? 0.76 : 0.78);
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: "#10251f",
+      bgBottom: "#07100f",
+      primaryGlow: brass,
+      secondaryGlow: emerald,
+      glowAlpha: 0.15,
+      gridAlpha: 0,
+      coneAlpha: 0.035,
     });
-    ctx.restore();
-
-    drawCinemaAtmosphere(stage, t, { vignette: 0.36, lightLeak: act === 3 ? 0.28 : 0.12 });
-    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow");
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: "#F59E0B", secondary: "#08101E" });
+    // Oversized engine-turning pattern continues into the clear subtitle field.
+    for (let n = 0; n < 31; n++) {
+      ctx.beginPath();
+      ctx.ellipse(
+        W * 0.86,
+        H * 0.86,
+        W * (0.19 + n * 0.008),
+        H * (0.15 + n * 0.004),
+        -0.44 + t * 0.007,
+        0,
+        TAU,
+      );
+      ctx.strokeStyle = "#e0c28a10";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    const y = top + 140,
+      h = bottom - 105 - y;
+    const machine = p
+      ? { x: x + 25, y: y + 6, w: w - 50, h: h * 0.56 }
+      : { x: x + 28, y: y + 22, w: w * 0.639, h: h - 48 };
+    const meter = p
+      ? { x: x + 55, y: y + h * 0.613, w: w - 110, h: h * 0.349 }
+      : { x: x + w * 0.705, y: y + 42, w: w * 0.269, h: h - 88 };
+    const cam = computeBeatCamera(t, cuts, {
+      pushZoom: 0.031,
+      punchZoom: 0.017,
+      driftX: 4,
+      driftY: 3,
+      seed: 3207,
+    });
+    cam.x += framing[i][0] * 0.031;
+    cam.y -= p ? 9 : 2;
+    stage.useCamera(cam, () => {
+      const a = p
+        ? [machine.x + machine.w * 0.65, machine.y + machine.h]
+        : [machine.x + machine.w, machine.y + machine.h * 0.55];
+      const b = p ? [meter.x + meter.w * 0.65, meter.y] : [meter.x, meter.y + meter.h * 0.55];
+      drawEnergyConduit(ctx, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], t, {
+        color: i === 3 ? copper : emerald,
+        width: 3,
+        pulses: 1,
+        speed: 0.35,
+      });
+      mechanism(machine, i, t, age);
+      instrument(meter, i, t, age);
+    });
+    drawBokehDust(ctx, W, H, t, { color: brass, accent: emerald, count: 42, seed: 3207, alpha: 0.3 });
+    drawVignette(ctx, W, H, 0.26);
+    label("THE ECONOMIC MACHINE", x, top, 19, brass, w * 0.66, { letterSpacing: 3 });
+    label("CYCLE  /  0" + (i + 1), x + w, top, 19, brass, w * 0.29, { align: "right" });
+    label(beats[i][0], x, top + 67, p ? 63 : 78, paper, w, { family: serif, weight: 500 });
+    line(x, bottom - 76, x + w, bottom - 76, "#b79a67aa");
+    if (showCaptions)
+      label(captions[i].text, x, bottom - 36, p ? 25 : 30, paper, w, { family: serif, role: "caption" });
+    drawCutTransition(stage, t, cuts, "glitch", { window: 0.08 });
+    drawImpactFlash(stage, t, cuts, { color: i === 3 ? copper : brass, window: 0.18, strength: 0.28 });
   });
 </script>
 </body>

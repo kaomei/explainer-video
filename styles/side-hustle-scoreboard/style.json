@@ -1,0 +1,42 @@
+{
+  "id": "side-hustle-scoreboard",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "stationTitleZh": "AI 工作流与科技横评",
+  "order": 79,
+  "titleEn": "5 Digital Models Ranked by Real ROI",
+  "titleZh": "五大数字副业回报实测榜",
+  "taglineEn": "Put five creator businesses on the same ninety-day score sheet.",
+  "taglineZh": "用同一张九十天成绩单比较五种数字业务。",
+  "palette": [
+    "#101C20",
+    "#EDFA70",
+    "#57E3BF",
+    "#647B87",
+    "#F5F7EE"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Creator business comparisons",
+    "ROI case studies",
+    "Digital product reviews"
+  ],
+  "bestForZh": [
+    "创作者商业对比",
+    "投入回报案例",
+    "数字产品评测"
+  ],
+  "demoTitleEn": "The $1K Test · Five models on one score sheet",
+  "demoTitleZh": "首个千美元测试 · 五种模式同榜",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Ranked telemetry",
+    "Animated bullet bars",
+    "ROI calculation",
+    "Winner spotlight"
+  ]
+}

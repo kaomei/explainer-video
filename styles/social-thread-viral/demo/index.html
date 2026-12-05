@@ -1,375 +1,190 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>09 · Viral X Thread & Chat Receipts — explainer-video</title>
-  <style>
-    .stv-root { position:absolute; inset:0; overflow:hidden; background:radial-gradient(120% 90% at 50% 15%, #131d33 0%, #090D16 58%, #04060B 100%); color:#F8FAFC; font-family:Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
-    .stv-grid { position:absolute; inset:0; pointer-events:none; background-image:linear-gradient(rgba(29,155,240,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(29,155,240,0.06) 1px, transparent 1px); background-size:60px 60px; mask-image:radial-gradient(circle at 50% 50%, black 38%, transparent 90%); -webkit-mask-image:radial-gradient(circle at 50% 50%, black 38%, transparent 90%); }
-    .stv-orb { position:absolute; border-radius:50%; filter:blur(74px); pointer-events:none; opacity:0.5; }
-    .stv-header { position:absolute; left:96px; right:96px; top:38px; display:flex; flex-direction:column; align-items:center; gap:9px; z-index:20; }
-    .portrait .stv-header { left:68px; right:68px; top:130px; gap:12px; }
-    .stv-pill { display:inline-flex; align-items:center; gap:9px; padding:7px 20px; border-radius:999px; background:rgba(29,155,240,0.16); border:1px solid rgba(29,155,240,0.55); font-size:15px; font-weight:800; letter-spacing:1.3px; color:#BAE6FD; }
-    .stv-pill i { width:9px; height:9px; border-radius:50%; background:#1D9BF0; box-shadow:0 0 10px #1D9BF0; display:block; }
-    .stv-headline { margin:0; text-align:center; font-size:58px; font-weight:900; line-height:1.06; letter-spacing:-2px; max-width:1580px; color:#F8FAFC; text-shadow:0 10px 28px rgba(0,0,0,0.75); }
-    .portrait .stv-headline { font-size:54px; max-width:910px; line-height:1.09; }
-    .stv-stage { position:absolute; left:0; right:0; top:164px; height:760px; perspective:1350px; display:flex; align-items:center; justify-content:center; }
-    .portrait .stv-stage { top:318px; height:1265px; }
-    .x-card { width:1400px; height:710px; border-radius:28px; padding:30px 36px; background:linear-gradient(160deg, rgba(20,28,46,0.9), rgba(10,14,24,0.96)); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1.5px solid rgba(29,155,240,0.42); box-shadow:0 42px 95px rgba(0,0,0,0.82), 0 0 60px rgba(29,155,240,0.2); display:flex; flex-direction:column; justify-content:space-between; }
-    .portrait .x-card { width:920px; height:1185px; padding:30px; }
-    .x-author { display:flex; align-items:center; justify-content:space-between; }
-    .x-ava { width:62px; height:62px; border-radius:50%; background:linear-gradient(135deg, #1D9BF0, #10B981); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:#FFF; box-shadow:0 0 24px rgba(29,155,240,0.48); }
-    .x-copy { font-size:29px; font-weight:800; line-height:1.34; color:#F8FAFC; letter-spacing:-0.5px; }
-    .portrait .x-copy { font-size:31px; line-height:1.38; }
-    .cmp-box { flex:1; margin:16px 0; border-radius:22px; padding:22px 26px; background:rgba(6,9,16,0.85); border:1px solid rgba(255,255,255,0.12); display:grid; grid-template-columns:1fr 1.18fr; gap:22px; }
-    .portrait .cmp-box { grid-template-columns:1fr; gap:18px; padding:22px; }
-    .cmp-old { border-radius:18px; padding:20px 24px; background:linear-gradient(155deg, rgba(244,63,94,0.16), rgba(15,10,18,0.8)); border:1.5px solid rgba(244,63,94,0.48); display:flex; flex-direction:column; justify-content:space-between; }
-    .cmp-new { border-radius:18px; padding:20px 24px; background:linear-gradient(155deg, rgba(16,185,129,0.18), rgba(10,22,34,0.88)); border:1.5px solid rgba(16,185,129,0.58); display:flex; flex-direction:column; justify-content:space-between; }
-    .x-metrics { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.1); }
-    .portrait .x-metrics { grid-template-columns:1fr 1fr; gap:14px; }
-    .xm-pill { padding:12px 18px; border-radius:16px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; }
-    .chat-wrap { width:1380px; height:710px; display:flex; flex-direction:column; gap:14px; }
-    .portrait .chat-wrap { width:920px; height:1185px; gap:16px; }
-    .reply-strip { padding:16px 24px; border-radius:20px; background:rgba(20,29,48,0.9); border:1.5px solid rgba(29,155,240,0.45); display:flex; align-items:center; gap:16px; }
-    .dm-win { flex:1; border-radius:26px; overflow:hidden; background:linear-gradient(165deg, rgba(16,22,36,0.95), rgba(9,13,22,0.98)); border:1.5px solid rgba(255,255,255,0.15); box-shadow:0 38px 90px rgba(0,0,0,0.82); display:flex; flex-direction:column; }
-    .dm-top { height:52px; padding:0 24px; background:rgba(29,155,240,0.1); border-bottom:1px solid rgba(255,255,255,0.09); display:flex; align-items:center; justify-content:space-between; font-family:ui-monospace, Menlo, monospace; font-size:15px; font-weight:800; color:#93C5FD; }
-    .dm-list { flex:1; padding:20px 28px; display:flex; flex-direction:column; justify-content:space-around; gap:10px; }
-    .bub-row { display:flex; flex-direction:column; max-width:78%; gap:6px; }
-    .portrait .bub-row { max-width:92%; }
-    .bub-row.right { align-self:flex-end; align-items:flex-end; }
-    .bub-box { padding:14px 22px; border-radius:20px; font-size:22px; font-weight:700; line-height:1.32; background:rgba(30,41,59,0.92); border:1.5px solid rgba(148,163,184,0.3); }
-    .bub-row.right .bub-box { background:linear-gradient(135deg, rgba(29,155,240,0.3), rgba(16,185,129,0.2)); border-color:#1D9BF0; }
-    .reacts { display:flex; gap:8px; }
-    .rx-chip { padding:3px 11px; border-radius:999px; background:rgba(255,255,255,0.09); border:1px solid rgba(250,204,21,0.45); font-size:14px; font-weight:800; color:#FEF08A; }
-    .receipt-card { width:980px; height:465px; border-radius:26px; padding:28px 36px; background:linear-gradient(160deg, rgba(18,26,42,0.97), rgba(9,13,22,0.99)); border:2px solid rgba(16,185,129,0.55); box-shadow:0 44px 100px rgba(0,0,0,0.88), 0 0 60px rgba(16,185,129,0.22); display:flex; flex-direction:column; justify-content:space-between; }
-    .portrait .receipt-card { width:660px; height:720px; padding:28px 30px; }
-    .proof-box { padding:22px 28px; border-radius:20px; background:rgba(16,185,129,0.13); border:1.5px solid rgba(16,185,129,0.5); text-align:center; }
-    .anat-wrap { width:1440px; height:690px; display:flex; flex-direction:column; justify-content:space-between; gap:24px; }
-    .portrait .anat-wrap { width:920px; height:1170px; gap:20px; }
-    .anat-grid { flex:1; display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
-    .portrait .anat-grid { grid-template-columns:1fr; gap:16px; }
-    .anat-card { border-radius:24px; padding:28px; background:linear-gradient(160deg, rgba(22,31,52,0.92), rgba(10,14,24,0.96)); border:2px solid rgba(29,155,240,0.5); box-shadow:0 28px 65px rgba(0,0,0,0.72); display:flex; flex-direction:column; justify-content:space-between; }
-    .portrait .anat-card { padding:22px 26px; }
-    .formula-bar { padding:22px 36px; border-radius:22px; background:linear-gradient(90deg, rgba(29,155,240,0.24), rgba(244,63,94,0.24), rgba(16,185,129,0.26)); border:2px solid #FACC15; box-shadow:0 20px 55px rgba(250,204,21,0.22); text-align:center; font-size:34px; font-weight:900; letter-spacing:-0.8px; }
-    .portrait .formula-bar { font-size:28px; padding:22px 24px; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The 4.8M View Thread</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, spring, springStagger, Easing, createRng, withAlpha, formatCompact } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawSketchCircle, drawMarkerStroke } from "/core/runtime/sketch-fx.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { TAU, clamp, lerp, Easing, withAlpha } from "/core/runtime/motion.js";
+import { resolveScene, drawCutTransition } from "/core/runtime/cinema.js";
+import {
+  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+} from "/core/runtime/cinema-fx.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "hero-post", start: 0.0, end: 5.0 },
-    { id: "chat-leak", start: 5.0, end: 10.0 },
-    { id: "receipt-zoom", start: 10.0, end: 15.0 },
-    { id: "anatomy", start: 15.0, end: 20.0 },
-  ];
+// The beat camera expects this easing on older motion runtimes as well.
+Easing.easeOutSine ??= u => Math.sin(clamp(u, 0, 1) * Math.PI / 2);
 
-  const CAPTIONS = [
-    { start: 0.35, end: 4.75, text: "One founder X post hit four point eight million views overnight." },
-    { start: 5.25, end: 9.75, text: "Leaked team chats went wild over two hundred lines of code." },
-    { start: 10.25, end: 14.75, text: "Zoom the receipt—zero agency bill and pure deterministic JS." },
-    { start: 15.25, end: 19.65, text: "Hook plus proof plus open source equals four point eight million reach." },
-  ];
+const cutTimes = [4, 8, 12, 16];
+const starts = [0, ...cutTimes];
+const titles = ["The post","The receipt","First repost","The cascade","Reach"];
+const script = [
+  "One anonymous post starts with twelve hundred views.",
+  "The author attaches the code behind the render.",
+  "One repost carries the clip beyond its original audience.",
+  "Each new branch sends viewers back to the source.",
+  "By morning, the thread has 4.8 million views."
+];
+const chapters = starts.map((start, i) => ({
+  start, end: starts[i + 1] ?? 20, title: titles[i]
+}));
+const captions = chapters.map(({ start, end }, i) => ({
+  start: start + 0.16, end: end - 0.12, text: script[i]
+}));
+const stage = new ExplainerStage({
+  id: "social-thread-viral", title: "The 4.8M View Thread", duration: 20, fps: 30, chapters, captions,
+  events: chapters.map(({ start }, i) => ({ t: start, sfx: i === chapters.length - 1 ? "impact" : i % 2 ? "whoosh" : "ping" }))
+});
+stage.meta.narration = script.join(" ");
+stage.meta.bgm = "kinetic_drums";
+const ctx = stage.ctx;
+const mono = 'Menlo, Consolas, monospace';
+const sans = '"Helvetica Neue", Arial, sans-serif';
+const hideCaptions = new URLSearchParams(location.search).get("nocap") === "1";
 
-  const EVENTS = [
-    { t: 0.2, sfx: "pop" }, { t: 0.95, sfx: "riser" },
-    { t: 5.0, sfx: "shutter" }, { t: 5.3, sfx: "pop" }, { t: 5.8, sfx: "pop" }, { t: 6.3, sfx: "ping" },
-    { t: 10.0, sfx: "whoosh" }, { t: 11.1, sfx: "highlighter" }, { t: 12.2, sfx: "stamp" },
-    { t: 15.0, sfx: "impact" }, { t: 16.1, sfx: "chime" },
-  ];
-
-  const stage = new ExplainerStage({
-    id: "social-thread-viral",
-    title: "How 200 Lines of JS Sparked a 4.8M-View X Thread",
-    duration: DURATION,
-    fps: 30,
-    bg: "#090D16",
-    captions: CAPTIONS,
-    events: EVENTS,
+function label(value, x, y, size, width, options = {}) {
+  stage.drawText(value, x, y, {
+    family: sans, weight: 700, baseline: "middle", size, maxWidth: width, ...options
   });
-  stage.meta.narration = CAPTIONS.map((c) => c.text).join(" ");
-  stage.meta.bgm = "kinetic_drums";
+}
 
-  const HEADERS = [
-    { pill: "🔥 VIRAL X THREAD · LIVE FEED BREAKOUT", title: "4.8M Views Overnight. Zero Ad Spend." },
-    { pill: "💬 THREAD REPLY #2 · LEAKED FOUNDER DM", title: "Inside Slack Everyone Asked How It Worked" },
-    { pill: "🔍 1.35× OPTICAL ZOOM · SMOKING-GUN AUDIT", title: "Verified Receipt: $0 Agency Retainer" },
-    { pill: "⚡ VIRAL GROWTH ANATOMY · PLAYBOOK", title: "The 3-Part Formula Behind 4.8M Reach" },
-  ];
 
-  const BUBBLES = [
-    { side: "left", who: "@maya_vp · Design VP", txt: "Wait—that 3D launch trailer on X wasn't After Effects?!", rx: ["👀 14"] },
-    { side: "right", who: "@IndieFounder ✓ · Author", txt: "Zero AE! 200 lines of deterministic JS rendering DOM + Canvas at 60fps.", rx: ["🔥 42", "⚡ 27"] },
-    { side: "left", who: "@liam_cto · Series B CTO", txt: "Checked the repo—it outputs 16:9 YouTube AND 9:16 Shorts from one file?!", rx: ["🤯 19"] },
-    { side: "right", who: "@IndieFounder ✓ · Author", txt: "Dropping the invoice receipt now: $0 Agency Bill · 100% MIT Open Source ✅", rx: ["🚀 64", "💎 31"] },
-  ];
+const ink="#EBF1E5", lime="#C5FF71", blue="#92D8D2";
+const serif='Georgia, "Times New Roman", serif';
+const headlines=["Who shared the clip?", "Inside the attachment.", "The first repost.", "How the thread spread.", "Back to the source."];
+const viewMarks=[1200,7900,46300,426000,3180000,4800000];
+const postTilt = (t,age) => 0.09*Math.sin(t*0.9)+0.24*Math.exp(-age*2);
 
-  const rng = createRng(9091);
-  const SPARKS = Array.from({ length: 28 }, () => ({
-    x: rng(), y: rng(), sp: 0.12 + rng() * 0.18, r: 2.2 + rng() * 3.2, ph: rng() * TAU,
-    col: ["#1D9BF0", "#F43F5E", "#FACC15", "#10B981"][Math.floor(rng() * 4)],
-  }));
+function portraitMark(x,y,r) {
+  ctx.fillStyle="#34544A"; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+  ctx.fillStyle=lime; ctx.beginPath(); ctx.arc(x,y-r*0.24,r*0.28,0,TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x,y+r*0.34,r*0.51,r*0.21,0,0,TAU); ctx.fill();
+}
 
-  stage.domLayer.innerHTML = `
-    <div class="stv-root" id="stv-root">
-      <div class="stv-orb" style="width:660px;height:660px;background:#1D9BF0;left:5%;top:8%;"></div>
-      <div class="stv-orb" style="width:600px;height:600px;background:#F43F5E;right:6%;top:18%;"></div>
-      <div class="stv-orb" style="width:580px;height:580px;background:#10B981;left:32%;bottom:5%;"></div>
-      <div class="stv-grid"></div>
+function post(w,h,t,receipt,age) {
+  drawLiquidGlassCard(ctx,-w/2,-h/2,w,h,{accent:blue,sheenTime:t,glow:true,
+    tintTop:"#253531",tintBottom:"#101C1A",radius:17});
+  const x=-w/2+30, y=-h/2;
+  portraitMark(x+16,y+35,16);
+  label("@renderlog",x+53,y+35,23,w*0.52,{color:ink});
+  label("X",w/2-25,y+35,27,36,{align:"right",color:ink});
+  ctx.fillStyle="#466457"; ctx.fillRect(x,y+66,w-60,1);
+  if (receipt) {
+    label("ATTACHMENT  /  scene.js",x,y+h*0.34,20,w-64,{family:mono,color:blue});
+    label("200 lines",x,y+h*0.56,Math.min(80,h*0.22),w-64,{family:serif,weight:500,color:ink});
+    const end=x+(w-62)*0.77*clamp(age*1.7,0.015,1);
+    drawEnergyConduit(ctx,[[x,y+h*0.72],[end,y+h*0.72-3]],t,{color:lime,width:3});
+    label("The full render source is attached.",x,y+h-30,22,w-62,{color:ink,weight:500});
+  } else {
+    label("“This entire clip",x,y+h*0.43,Math.min(54,h*0.145),w-60,{family:serif,weight:500,color:ink});
+    label("is made of code.”",x,y+h*0.66,Math.min(54,h*0.145),w-60,{family:serif,weight:500,color:ink});
+    label("ORIGINAL POST  /  22:14",x,y+h-26,17,w-60,{family:mono,color:blue});
+  }
+}
 
-      <div class="stv-header">
-        <div class="stv-pill"><i></i><span id="stv-pill-txt"></span></div>
-        <h1 class="stv-headline" id="stv-title" data-rc="headline"></h1>
-      </div>
-
-      <!-- ACT 0: Huge 3D-Tilted Dark-Glass X Hero Post -->
-      <div class="stv-stage" id="sc-x">
-        <div class="x-card" id="x-card">
-          <div class="x-author">
-            <div style="display:flex;align-items:center;gap:16px;">
-              <div class="x-ava">IF</div>
-              <div>
-                <div style="display:flex;align-items:center;gap:8px;font-size:24px;font-weight:900;">
-                  <span>IndieFounder</span>
-                  <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1D9BF0"/><path d="M7.5 12.3l2.9 2.9 6.2-6.4" fill="none" stroke="#FFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  <span style="padding:3px 10px;border-radius:999px;background:rgba(244,63,94,0.2);border:1px solid #F43F5E;font-size:12px;color:#FDA4AF;">#1 TECH THREAD</span>
-                </div>
-                <div style="font-size:16px;color:#94A3B8;font-weight:600;">@IndieFounder · 3h · Thread 1/5</div>
-              </div>
-            </div>
-            <div style="padding:10px 24px;border-radius:999px;background:#F8FAFC;color:#090D16;font-size:16px;font-weight:900;">Following</div>
-          </div>
-
-          <div class="x-copy">
-            We fired our <span style="color:#F43F5E;">$45,000 agency quote</span> and coded our entire 60fps 3D launch film in <span style="color:#38BDF8;">200 lines of pure JS</span>. Side-by-side receipt below 🧵👇
-          </div>
-
-          <div class="cmp-box">
-            <div class="cmp-old">
-              <div>
-                <div style="font-size:13px;font-weight:900;letter-spacing:1.2px;color:#FDA4AF;">❌ LEGACY MOTION AGENCY</div>
-                <div style="font-size:48px;font-weight:900;color:#F43F5E;margin-top:8px;letter-spacing:-1.5px;">$45,000</div>
-                <div style="font-size:16px;color:#CBD5E1;margin-top:6px;">21-Day Wait · Extra $8.5K for 9:16 Cut</div>
-              </div>
-              <div style="padding:10px 14px;border-radius:10px;background:rgba(244,63,94,0.2);color:#FECDD3;font-family:ui-monospace,monospace;font-size:14px;font-weight:800;">STATUS: CANCELED QUOTE</div>
-            </div>
-            <div class="cmp-new">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                <div>
-                  <div style="font-size:13px;font-weight:900;letter-spacing:1.2px;color:#6EE7B7;">⚡ PURE CODE ENGINE (MIT)</div>
-                  <div style="font-size:48px;font-weight:900;color:#10B981;margin-top:8px;letter-spacing:-1.5px;">$0.00</div>
-                </div>
-                <span style="padding:5px 12px;border-radius:8px;background:rgba(29,155,240,0.24);border:1px solid #1D9BF0;color:#BAE6FD;font-family:ui-monospace,monospace;font-size:13px;font-weight:800;">60FPS · 16:9 + 9:16</span>
-              </div>
-              <div style="padding:12px 16px;border-radius:12px;background:#050811;border:1px solid rgba(56,189,248,0.3);font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#BAE6FD;">
-                <span style="color:#F472B6;">export</span> stage = renderLaunch({ lines: <span style="color:#FACC15;">200</span>, cost: <span style="color:#10B981;">0</span> });
-              </div>
-            </div>
-          </div>
-
-          <div class="x-metrics">
-            <div class="xm-pill"><span style="color:#94A3B8;font-weight:700;">📊 Views</span><b id="xm-views" style="font-size:24px;color:#1D9BF0;">4.8M</b></div>
-            <div class="xm-pill"><span style="color:#94A3B8;font-weight:700;">❤️ Likes</span><b id="xm-likes" style="font-size:24px;color:#F43F5E;">38.4K</b></div>
-            <div class="xm-pill"><span style="color:#94A3B8;font-weight:700;">🔖 Bookmarks</span><b id="xm-saves" style="font-size:24px;color:#FACC15;">19.2K</b></div>
-            <div class="xm-pill"><span style="color:#94A3B8;font-weight:700;">🔁 Reposts</span><b style="font-size:24px;color:#10B981;">6.4K</b></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ACT 1: Smooth 3D Scroll into Thread Reply #2 + Leaked 4-Bubble Dark Chat -->
-      <div class="stv-stage" id="sc-chat" style="display:none;">
-        <div class="chat-wrap" id="chat-wrap">
-          <div class="reply-strip">
-            <div class="x-ava" style="width:46px;height:46px;font-size:18px;">IF</div>
-            <div style="flex:1;">
-              <div style="font-size:15px;font-weight:800;color:#1D9BF0;">@IndieFounder ✓ · Thread Reply 2/5</div>
-              <div style="font-size:19px;font-weight:800;color:#F8FAFC;">"20 minutes after posting, founder Slack channels started leaking this:"</div>
-            </div>
-          </div>
-          <div class="dm-win">
-            <div class="dm-top">
-              <span>🔒 #design-founders-vip · Leaked Chat Receipt</span>
-              <span style="color:#10B981;">● 142 ONLINE</span>
-            </div>
-            <div class="dm-list">
-              ${BUBBLES.map((b, i) => `
-                <div class="bub-row ${b.side}" id="bub-${i}">
-                  <span style="font-size:13px;font-weight:800;color:#94A3B8;font-family:ui-monospace,monospace;">${b.who}</span>
-                  <div class="bub-box">${b.txt}</div>
-                  <div class="reacts">${b.rx.map((r) => `<span class="rx-chip">${r}</span>`).join("")}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ACT 2: 1.35x Camera Zoom onto Smoking-Gun Receipt Card -->
-      <div class="stv-stage" id="sc-rec" style="display:none;">
-        <div class="receipt-card" id="rec-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:14px;">
-            <span style="font-family:ui-monospace,monospace;font-size:16px;font-weight:800;color:#94A3B8;">AUDIT LEDGER #X-4800 · LAUNCH VIDEO</span>
-            <span style="padding:5px 14px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid #10B981;color:#6EE7B7;font-size:13px;font-weight:900;">✓ VERIFIED RECEIPT</span>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:12px;padding:6px 0;">
-            <div style="display:flex;justify-content:space-between;font-size:22px;font-weight:700;color:rgba(248,250,252,0.45);text-decoration:line-through;text-decoration-color:#F43F5E;text-decoration-thickness:3px;">
-              <span>Motion Studio Retainer (20s Spot)</span><span>$45,000.00</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:rgba(248,250,252,0.42);text-decoration:line-through;text-decoration-color:#F43F5E;text-decoration-thickness:3px;">
-              <span>9:16 Shorts Re-Layout Surcharge</span><span>$8,500.00</span>
-            </div>
-          </div>
-          <div class="proof-box" id="proof-box">
-            <div style="font-size:14px;font-weight:900;letter-spacing:1.4px;color:#FACC15;">TOTAL PRODUCTION INVOICE</div>
-            <div style="font-size:46px;font-weight:900;color:#10B981;letter-spacing:-1.4px;margin-top:6px;">$0 Agency Bill · 200 Lines of JS</div>
-            <div style="font-size:16px;font-weight:700;color:#E2E8F0;margin-top:8px;">Deterministic 60fps · 16:9 + 9:16 · Unlimited Renders</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ACT 3: Viral Growth Anatomy 3-Card Breakdown -->
-      <div class="stv-stage" id="sc-anat" style="display:none;">
-        <div class="anat-wrap">
-          <div class="anat-grid">
-            <div class="anat-card" id="an-0" style="border-color:#1D9BF0;">
-              <div>
-                <span style="font-family:ui-monospace,monospace;font-size:14px;font-weight:900;color:#1D9BF0;">01 · CONTRARIAN HOOK</span>
-                <h3 style="font-size:32px;font-weight:900;margin:12px 0 8px;">Kill the $45K Myth</h3>
-                <p style="font-size:17px;color:#CBD5E1;margin:0;line-height:1.42;">Lead with a concrete cost contrast that stops founder scroll in 0.8 seconds.</p>
-              </div>
-              <div style="font-size:40px;font-weight:900;color:#1D9BF0;">18.4% CTR</div>
-            </div>
-            <div class="anat-card" id="an-1" style="border-color:#F43F5E;">
-              <div>
-                <span style="font-family:ui-monospace,monospace;font-size:14px;font-weight:900;color:#F43F5E;">02 · SMOKING-GUN PROOF</span>
-                <h3 style="font-size:32px;font-weight:900;margin:12px 0 8px;">Show Raw Receipts</h3>
-                <p style="font-size:17px;color:#CBD5E1;margin:0;line-height:1.42;">Pair real DMs with an undeniable $0 audit card that triggers mass bookmarks.</p>
-              </div>
-              <div style="font-size:40px;font-weight:900;color:#FACC15;">19.2K Saves</div>
-            </div>
-            <div class="anat-card" id="an-2" style="border-color:#10B981;">
-              <div>
-                <span style="font-family:ui-monospace,monospace;font-size:14px;font-weight:900;color:#10B981;">03 · OPEN-SOURCE GIFT</span>
-                <h3 style="font-size:32px;font-weight:900;margin:12px 0 8px;">Ship 200-Line Repo</h3>
-                <p style="font-size:17px;color:#CBD5E1;margin:0;line-height:1.42;">Let developers clone and verify the 60fps engine themselves in one command.</p>
-              </div>
-              <div style="font-size:40px;font-weight:900;color:#10B981;">6.4K Reposts</div>
-            </div>
-          </div>
-          <div class="formula-bar" id="formula-bar">
-            <span style="color:#38BDF8;">Hook</span> + <span style="color:#F43F5E;">Proof</span> + <span style="color:#10B981;">Open Source</span> = <span style="color:#FACC15;">4.8M Organic Reach</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  const elRoot = stage.domLayer.querySelector("#stv-root");
-  const elPill = stage.domLayer.querySelector("#stv-pill-txt");
-  const elTitle = stage.domLayer.querySelector("#stv-title");
-  const elScX = stage.domLayer.querySelector("#sc-x");
-  const elXCard = stage.domLayer.querySelector("#x-card");
-  const elViews = stage.domLayer.querySelector("#xm-views");
-  const elLikes = stage.domLayer.querySelector("#xm-likes");
-  const elSaves = stage.domLayer.querySelector("#xm-saves");
-  const elScChat = stage.domLayer.querySelector("#sc-chat");
-  const elChatWrap = stage.domLayer.querySelector("#chat-wrap");
-  const elBubs = BUBBLES.map((_, i) => stage.domLayer.querySelector(`#bub-${i}`));
-  const elScRec = stage.domLayer.querySelector("#sc-rec");
-  const elRecCard = stage.domLayer.querySelector("#rec-card");
-  const elProofBox = stage.domLayer.querySelector("#proof-box");
-  const elScAnat = stage.domLayer.querySelector("#sc-anat");
-  const elAnats = [0, 1, 2].map((i) => stage.domLayer.querySelector(`#an-${i}`));
-  const elFormula = stage.domLayer.querySelector("#formula-bar");
-
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-
-    elRoot.classList.toggle("portrait", isPortrait);
-    elPill.textContent = HEADERS[act].pill;
-    elTitle.textContent = HEADERS[act].title;
-    elTitle.style.opacity = String(clamp(localT * 4.2, 0.3, 1));
-
-    elScX.style.display = act === 0 ? "flex" : "none";
-    elScChat.style.display = act === 1 ? "flex" : "none";
-    elScRec.style.display = act === 2 ? "flex" : "none";
-    elScAnat.style.display = act === 3 ? "flex" : "none";
-
-    // Rising social engagement sparks on Canvas
-    SPARKS.forEach((s) => {
-      const sy = ((s.y - t * s.sp) % 1 + 1) % 1 * H;
-      const sx = s.x * W + Math.sin(t * 1.8 + s.ph) * 22;
-      ctx.fillStyle = withAlpha(s.col, 0.44);
-      ctx.beginPath();
-      ctx.arc(sx, sy, s.r, 0, TAU);
-      ctx.fill();
-    });
-
-    if (act === 0) {
-      const s0 = spring(localT * 2.0, { stiffness: 200, damping: 18 });
-      const rx = lerp(9.5, 5.5, Easing.easeInOutCubic(p));
-      const ry = lerp(-10.5, -3.5, Easing.easeInOutCubic(p));
-      elXCard.style.transform = `scale(${(lerp(0.88, 1, clamp(s0, 0, 1.03)) * (isPortrait ? 0.96 : 0.95)).toFixed(3)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-
-      const surge = Easing.easeOutQuart(clamp(localT / 2.1, 0, 1));
-      elViews.textContent = formatCompact(lerp(640000, 4800000, surge), 1);
-      elLikes.textContent = formatCompact(lerp(5200, 38400, surge), 1);
-      elSaves.textContent = formatCompact(lerp(2400, 19200, surge), 1);
-    } else if (act === 1) {
-      const s1 = spring(localT * 1.9, { stiffness: 195, damping: 19 });
-      const rx = lerp(7, 3, Easing.easeOutCubic(p));
-      elChatWrap.style.transform = `translateY(${((1 - clamp(s1, 0, 1)) * 36).toFixed(1)}px) scale(${isPortrait ? 0.96 : 0.95}) rotateX(${rx.toFixed(2)}deg)`;
-      elBubs.forEach((b, i) => {
-        const bp = springStagger(localT, i, 0.05, 0.22, { stiffness: 220, damping: 18 });
-        b.style.opacity = String(clamp(bp * 2.2, 0, 1));
-        b.style.transform = `translateY(${((1 - clamp(bp, 0, 1)) * 24).toFixed(1)}px) scale(${clamp(bp, 0.9, 1.02).toFixed(3)})`;
-      });
-    } else if (act === 2) {
-      const zoomP = Easing.easeInOutCubic(clamp(localT / 1.35, 0, 1));
-      const zoom = lerp(1.0, 1.35, zoomP);
-      elRecCard.style.transform = `scale(${zoom.toFixed(3)})`;
-
-      // Exact DOM-tracked Canvas Hand-Drawn Crimson + Yellow Highlighter Circle & Arrow around Proof Box
-      const wrapR = stage.wrapper.getBoundingClientRect();
-      const boxR = elProofBox.getBoundingClientRect();
-      const invS = wrapR.width > 0 ? W / wrapR.width : 1;
-      const cx = ((boxR.left + boxR.right) * 0.5 - wrapR.left) * invS;
-      const cy = ((boxR.top + boxR.bottom) * 0.5 - wrapR.top) * invS;
-      const rx = (boxR.width * invS) * 0.46;
-      const ry = (boxR.height * invS) * 0.52;
-      const drawP = clamp((localT - 0.5) / 0.85, 0, 1);
-
-      drawSketchCircle(ctx, cx, cy, rx, ry, drawP, { color: "#F43F5E", width: 7, wobble: 3.2, seed: 41 });
-      drawSketchCircle(ctx, cx, cy, rx + 9, ry + 7, clamp((localT - 0.68) / 0.85, 0, 1), { color: "#FACC15", width: 4.5, wobble: 2.6, seed: 77 });
-
-      const arrP = clamp((localT - 1.0) / 0.65, 0, 1);
-      const tipX = isPortrait ? cx + rx * 0.42 : cx + rx * 0.82;
-      const tipY = cy - ry - 12;
-      const startX = isPortrait ? tipX + 115 : tipX + 145;
-      const startY = tipY - 125;
-      drawMarkerStroke(ctx, [[startX, startY], [lerp(startX, tipX, 0.55) + 18, lerp(startY, tipY, 0.55)], [tipX, tipY]], arrP, { color: "#FACC15", width: 7, seed: 19 });
-      drawMarkerStroke(ctx, [[tipX + 34, tipY - 6], [tipX, tipY], [tipX + 12, tipY - 34]], clamp((arrP - 0.6) * 2.5, 0, 1), { color: "#FACC15", width: 7, seed: 21 });
-    } else {
-      elAnats.forEach((c, i) => {
-        const ap = springStagger(localT, i, 0.04, 0.12, { stiffness: 210, damping: 18 });
-        c.style.opacity = String(clamp(ap * 2, 0, 1));
-        c.style.transform = `translateY(${((1 - clamp(ap, 0, 1)) * 34).toFixed(1)}px) scale(${clamp(ap, 0.88, 1.02).toFixed(3)})`;
-      });
-      const fp = spring((localT - 0.28) * 2.0, { stiffness: 210, damping: 17 });
-      elFormula.style.opacity = String(clamp((localT - 0.2) * 4, 0, 1));
-      elFormula.style.transform = `scale(${clamp(fp, 0.85, 1.03).toFixed(3)})`;
+// Each depth has twice as many seats. A child appears only after its incoming trace.
+function cascade(w,h,t,depth,age) {
+  const x0=-w/2+38, y0=-h/2+57, spanY=h-111, spanX=w-79;
+  const point=(d,j)=>[x0+spanX*d/depth,y0+spanY*(j+0.5)/2**d];
+  label("REPOST PATH",x0,-h/2+18,17,w*0.43,{family:mono,color:blue});
+  for (let d=0;d<=depth;d++) {
+    const reveal=clamp((age-0.32*(d-1))/0.65,0,1);
+    for(let j=0;j<2**d;j++) {
+      const [x,y]=point(d,j);
+      if(d) {
+        const [px,py]=point(d-1,Math.floor(j/2));
+        drawEnergyConduit(ctx,[[px,py],[px+(x-px)*0.32,py],[x-(x-px)*0.18,y],[x,y]],
+          t+j*0.17,{color:d%2 ? blue : lime,width:d===1 ? 3.3 : 1.9,pulses:1,progress:reveal});
+        if(reveal<0.98) continue;
+      }
+      const r=d===0 ? 17 : d===depth ? 4 : 7;
+      ctx.beginPath(); ctx.arc(x,y,r+3+2*Math.sin(t*3+j),0,TAU); ctx.strokeStyle=withAlpha(lime,0.4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fillStyle=d===0 ? lime : blue; ctx.fill();
     }
+  }
+  label(depth===1 ? "SOURCE  →  TWO NEW AUDIENCES" : "SOURCE  →  SIXTEEN REPOST PATHS",
+    x0,h/2-18,17,w-64,{family:mono,color:lime});
+}
 
-    drawCinemaAtmosphere(stage, t, { vignette: 0.34, lightLeak: act === 3 ? 0.26 : 0.1 });
-    drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", { accent: "#FACC15", activeText: "#090D16" });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "flash", { color: "#BAE6FD", window: 0.16 });
+function evidence(x,y,w,h,t,beat,age) {
+  const yaw=postTilt(t,age);
+  ctx.save(); ctx.translate(x+w/2,y+h/2);
+  // Foreshorten the horizontal axis and pitch the card toward the moving spot.
+  ctx.transform(Math.cos(yaw),Math.sin(yaw)*0.09,-0.035*Math.cos(t*0.5),0.99,0,0);
+  if(beat<=1 || beat===4) post(w,h,t,beat===1,age);
+  else {
+    drawLiquidGlassCard(ctx,-w/2,-h/2,w,h,{accent:lime,sheenTime:t,glow:true,tintTop:"#1D3229",tintBottom:"#0C1511"});
+    cascade(w,h,t,beat===2 ? 1 : 4,age);
+  }
+  ctx.restore();
+}
+
+function reach(x,y,w,h,t,views,beat) {
+  const digits=views>=1e6 ? (views/1e6).toFixed(1)+"M" : (views/1e3).toFixed(1)+"K";
+  const color=beat>=3 ? lime : ink;
+  label("THREAD ANALYTICS",x,y+18,18,w-12,{family:mono,color:blue});
+  label(digits,x-3,y+h*0.34,Math.min(h*0.36,w*0.25),w-10,{family:serif,weight:500,color});
+  label("Views",x,y+h*0.61,30,w-10,{family:serif,weight:500,style:"italic",color:ink});
+  const bars=44, pitch=w/bars;
+  for (let i=0;i<bars;i++) {
+    const u=i/(bars-1);
+    const wave=0.48+0.52*Math.abs(Math.sin(t*1.8-u*6.8));
+    const amp=(0.11+u*u*0.82)*wave*(0.66+beat*0.085);
+    const bh=3+amp*h*0.19;
+    ctx.fillStyle=i/(bars-1)<t/20 ? lime : "#547667";
+    ctx.fillRect(x+i*pitch,y+h*0.92-bh,pitch*0.61,bh);
+  }
+  const mark=x+w*clamp(t/20,0,1);
+  ctx.fillStyle=blue; ctx.fillRect(mark-1,y+h*0.74,2,h*0.21);
+}
+
+
+stage.start(t => {
+  const { W, H, isPortrait: tall, safe } = stage;
+  const { index: beat, localT, progress } = resolveScene(t, chapters);
+  const w = tall ? 760 : 1480;
+  const h = tall ? 1080 : 620;
+  const ceiling = safe.top + 4;
+  const floor = H * (tall ? 0.76 : 0.78);
+  const scale = Math.min((safe.w - 172) / w, (floor - ceiling - 86) / h);
+  const left = (W - w * scale) / 2;
+  const top = (ceiling + floor - h * scale) / 2;
+  const captionColor=ink,cutColor=lime;
+  drawSpotlightBackdrop(ctx,W,H,t,{bgTop:"#0C1A17",bgBottom:"#07100F",primaryGlow:"#548E75",secondaryGlow:blue,gridAlpha:0.022,gridSpacing:78,coneAlpha:0.045});
+  // Raking pool of light moves from the source post to the analytics.
+  const sx=W*(0.44+0.20*Math.sin(t*0.5)), sy=H*(0.38+0.05*Math.cos(t*0.8));
+  const lamp=ctx.createRadialGradient(sx,sy,3,sx,sy,W*0.48);
+  lamp.addColorStop(0,"rgba(207,246,173,.13)"); lamp.addColorStop(1,"rgba(207,246,173,0)");
+  ctx.fillStyle=lamp; ctx.fillRect(0,0,W,H);
+  drawBokehDust(ctx,W,H,t,{count:62,color:blue,accent:lime,seed:904});
+  const cam=computeBeatCamera(t,cutTimes,{seed:904,pushZoom:0.035,punchZoom:0.034,driftX:8,driftY:5,punchShake:1});
+  cam.x+=beat>=3 ? 8 : -8;
+  stage.useCamera(cam,()=>{
+    ctx.translate(left,top); ctx.scale(scale,scale);
+    label("THREAD INVESTIGATION",0,20,19,w*0.56,{family:mono,color:lime});
+    label(titles[beat].toUpperCase(),w,20,18,w*0.38,{family:mono,align:"right",color:blue});
+    label(headlines[beat],0,tall ? 99 : 89,tall ? 62 : 82,w-8,{family:serif,weight:500,color:ink});
+    const sheet=tall ? [13,190,w-26,423] : [7,172,w*0.57,350];
+    const meter=tall ? [18,668,w-36,304] : [w*0.63,177,w*0.36,350];
+    evidence(...sheet,t,beat,localT);
+    const countPhase = beat === 4 ? clamp(localT / 2.6, 0, 1) : progress;
+    const views=Math.round(viewMarks[beat]*Math.pow(viewMarks[beat+1]/viewMarks[beat],countPhase));
+    reach(...meter,t,views,beat);
   });
+  const cue = captions[beat];
+  if (!hideCaptions && t >= cue.start && t < cue.end) {
+    const alpha = clamp(Math.min(t - cue.start, cue.end - t) / 0.12, 0, 1);
+    stage.drawText(cue.text, W / 2, top + (h - 8) * scale, {
+      size: (tall ? 25 : 23) * scale, weight: 500, family: sans, color: captionColor,
+      align: "center", baseline: "middle", maxWidth: w * scale - 24, alpha, role: "caption"
+    });
+  }
+  drawCutTransition(stage, t, cutTimes, "glitch", { color: cutColor, secondary: "#121418", window: 0.105 });
+  drawImpactFlash(stage, t, cutTimes, { color: cutColor, window: 0.18, strength: 0.17 });
+});
 </script>
 </body>
 </html>

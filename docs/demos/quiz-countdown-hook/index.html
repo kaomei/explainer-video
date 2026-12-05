@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One punch through three folds</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "../../runtime/stage.js";
+  import {
+    TAU, clamp, lerp, Easing, createRng, noise2D, withAlpha
+  } from "../../runtime/motion.js";
+  import {
+    resolveScene, drawCutTransition, drawStyledCaptions
+  } from "../../runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+  } from "../../runtime/cinema-fx.js";
+
+  // cinema-fx expects this easing on runtime versions that omit the sine curve.
+  Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+  const SCENES = [
+    {"id":"Fold test","start":0,"end":4},
+    {"id":"Choose an answer","start":4,"end":8},
+    {"id":"Against the clock","start":8,"end":12},
+    {"id":"Break the seal","start":12,"end":16},
+    {"id":"Unfold the proof","start":16,"end":20}
+  ];
+  const CUTS = SCENES.slice(1).map(scene => scene.start);
+  const CAPTIONS = [
+    {"start":0.25,"end":3.85,"text":"Fold a sheet in half three times."},
+    {"start":4.1,"end":6.85,"text":"Punch one hole through the stack."},
+    {"start":7.05,"end":11.7,"text":"How many holes will you see?"},
+    {"start":16.1,"end":19.8,"text":"Each unfold doubles the count."}
+  ];
+  const EVENTS = [
+    {"t":0.2,"sfx":"pop"},
+    {"t":2.4,"sfx":"whoosh"},
+    {"t":4,"sfx":"shutter"},
+    {"t":7,"sfx":"ping"},
+    {"t":8,"sfx":"ping"},
+    {"t":9,"sfx":"ping"},
+    {"t":10,"sfx":"ping"},
+    {"t":11,"sfx":"ping"},
+    {"t":11.65,"sfx":"riser"},
+    {"t":12,"sfx":"sub_hit"},
+    {"t":12.6,"sfx":"impact"},
+    {"t":16,"sfx":"chime"}
+  ];
+
+  const [ink, hot, cool, white, muted] = [
+    "#18122D",
+    "#C6A3FF",
+    "#5BEBAD",
+    "#FFF5DA",
+    "#66508A"
+  ];
+  const MONO = 'Menlo, Consolas, monospace';
+  const DISPLAY = "'Trebuchet MS', Arial, sans-serif";
+  const seed = 7081;
+  const stage = new ExplainerStage({
+    id: "quiz-countdown-hook",
+    title: "One punch through three folds",
+    bg: ink,
+    duration: 20,
+    fps: 30,
+    chapters: SCENES.map(({ start, end, id }) => ({ start, end, title: id })),
+    // Translate the editorial cue names into the offline mixer's patch names.
+    events: EVENTS.map(({ t, sfx }) => ({
+      t,
+      sfx: ({ sub_hit: "sub_drop", ping: "radar_ping" })[sfx] ?? sfx,
+    })),
+    captions: CAPTIONS,
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "cyber_grid";
+
+  const { ctx, W, H, safe, isPortrait } = stage;
+  const page = {
+    left: safe.left + 32,
+    top: safe.top + 28,
+    right: safe.right - 32,
+    bottom: H * (isPortrait ? 0.75 : 0.77) - 20,
+  };
+  page.w = page.right - page.left;
+  page.h = page.bottom - page.top;
+
+  function words(value, x, y, size, maxWidth, options = {}) {
+    stage.drawText(value, x, y, {
+      size,
+      maxWidth,
+      color: white,
+      family: DISPLAY,
+      weight: 700,
+      baseline: "middle",
+      align: "center",
+      ...options,
+    });
+  }
+
+  function line(points, color, width = 2, close = false) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (close) ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function face(points, color) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function disc(x, y, radius, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function glass(x, y, w, h, t, accent = hot) {
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent,
+      tintTop: withAlpha(ink, 0.95),
+      tintBottom: withAlpha(ink, 0.99),
+      radius: 18,
+      shadowBlur: 18,
+      borderAlpha: 0.64,
+      sheenTime: t,
+      glow: true,
+    });
+  }
+
+  // Keep a prop's aspect ratio while independently composing each orientation.
+  function place(x, y, scale, draw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    draw();
+    ctx.restore();
+  }
+
+  const ANSWERS = [
+    { key: "A", count: 3 },
+    { key: "B", count: 6 },
+    { key: "C", count: 8 },
+  ];
+  const START_CLOCK = 7;
+  const LOCK = START_CLOCK + 5;
+  const rng = createRng(seed);
+  const specks = Array.from({ length: 54 }, () => ({
+    x: rng() * W,
+    y: rng() * H,
+    angle: rng() * Math.PI,
+    size: lerp(5, 21, rng()),
+  }));
+
+  function atmosphere(t, { index }) {
+    const color = index >= 4 ? cool : hot;
+    // Drafting marks turn on the same grid as the fold diagram.
+    for (const s of specks) {
+      const x = s.x + 14 * Math.sin(t * 0.33 + s.angle);
+      const y = (s.y + t * 9) % H;
+      const a = s.angle + t * 0.12;
+      line([[x,y],[x+s.size*Math.cos(a),y+s.size*Math.sin(a)]],
+        withAlpha(color,0.19),2);
+    }
+    const cx = W * (isPortrait ? 0.5 : 0.3);
+    const cy = H * (isPortrait ? 0.35 : 0.48);
+    for (let i = 0; i < 8; i++) {
+      const radius = ((i + t*0.23) % 8 + 1) * W * 0.07;
+      ctx.beginPath();
+      ctx.arc(cx,cy,radius,0,TAU);
+      ctx.lineWidth = i % 2 ? 1 : 2;
+      ctx.strokeStyle = withAlpha(color,0.055);
+      ctx.stroke();
+    }
+  }
+
+  // Eight panels model the same sheet through all three hinges.
+  // Keep the original tile indices so coincident layers rotate together.
+  function foldVertex(x, y, column, row, angles) {
+    let z = 0;
+    if (column >= 2) {
+      const a = angles[0];
+      z = x * Math.sin(a);
+      x *= Math.cos(a);
+    }
+    if (row === 1) {
+      const a = angles[1];
+      const py = Math.cos(a)*y - Math.sin(a)*z;
+      z = Math.sin(a)*y + Math.cos(a)*z;
+      y = py;
+    }
+    if (column === 1 || column === 2) {
+      const a = angles[2];
+      const dx = x + 72;
+      x = -72 + Math.cos(a)*dx - Math.sin(a)*z;
+      z = Math.sin(a)*dx + Math.cos(a)*z;
+    }
+    return [x,y,z];
+  }
+
+  function project(vertex, focus) {
+    const [x,y,z] = vertex;
+    const depth = 580 / (580 - z * 0.42);
+    return [
+      (x-focus[0] + (y-focus[1])*0.18 + z*0.24)*depth,
+      ((y-focus[1])*0.82 - z*0.69)*depth,
+    ];
+  }
+
+  function paper(folds, punched, t) {
+    const panels = [];
+    const angles = [0,1,2].map(n =>
+      Math.PI*Easing.easeInOutCubic(clamp(folds-n)));
+    const focus = [
+      -72*clamp(folds) - 36*clamp(folds-2),
+      -36*clamp(folds-1),
+    ];
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 4; col++) {
+        const x = -144 + col*72;
+        const y = -72 + row*72;
+        const fold = (px,py) => foldVertex(px,py,col,row,angles);
+        const quad = [[x,y],[x+72,y],[x+72,y+72],[x,y+72]]
+          .map(([px,py]) => fold(px,py));
+        const center = fold(x+36,y+36);
+        panels.push({ row, col, quad, center, fold, x, y });
+      }
+    }
+    panels.sort((a,b) => a.center[2]-b.center[2]);
+    for (const panel of panels) {
+      const points = panel.quad.map(v => project(v,focus));
+      const shade = panel.center[2] / 160;
+      const base = (panel.row + panel.col) % 2 ? "#DED3DA" : white;
+      face(points,base);
+      face(points,withAlpha(muted,clamp(shade*0.38,0,0.38)));
+      line(points,withAlpha(ink,0.38),1.5,true);
+      if (punched) {
+        // A hole centered in each tile always misses the crease.
+        const rim = [];
+        for (let i = 0; i < 20; i++) {
+          const a = TAU*i/20;
+          rim.push(project(panel.fold(
+            panel.x+36+9*Math.cos(a),
+            panel.y+36+9*Math.sin(a)
+          ),focus));
+        }
+        face(rim,ink);
+        line(rim,withAlpha(cool,0.75),1,true);
+      }
+    }
+    if (folds === 3 && !punched) {
+      const lift = 9 + 5*Math.cos(t*3);
+      line([[0,-45-lift],[0,-10-lift]], hot, 2.5);
+      face([[-5,-15-lift],[0,-8-lift],[5,-15-lift]], hot);
+    }
+  }
+
+  function punch(t) {
+    const at = t-4;
+    if (at<0 || at>1.35) return;
+    const press = Easing.easeInOutCubic(at/0.52);
+    const release = Easing.easeInOutCubic((at-0.64)/0.71);
+    ctx.save();
+    ctx.globalAlpha = 1-release;
+    ctx.translate(0,-70+55*(press-release));
+    ctx.fillStyle = muted;
+    ctx.fillRect(-12,-42,24,49);
+    ctx.fillStyle = white;
+    ctx.fillRect(-9,7,18,7);
+    face([[-21,-46],[18,-46],[16,-34],[-18,-34]], hot);
+    line([[-9,-39],[-9,4]],white,1.4);
+    ctx.restore();
+  }
+
+  function dial(x, y, radius, t, left) {
+    const remaining = clamp((LOCK-t)/5);
+    const pulse = 1 - ((t-START_CLOCK)%1+1)%1;
+    const r = radius * (1+0.025*pulse*pulse);
+    const start = -Math.PI/2;
+    ctx.save();
+    ctx.translate(x,y);
+    disc(0,0,r*0.90,withAlpha(ink,0.95));
+    for (let i = 0; i < 60; i++) {
+      const a = start + TAU*i/60;
+      const major = i % 5 === 0;
+      const r0 = r*(major?0.77:0.83);
+      const r1 = r*0.88;
+      line([
+        [Math.cos(a)*r0,Math.sin(a)*r0],
+        [Math.cos(a)*r1,Math.sin(a)*r1],
+      ], i/60 < remaining ? hot : muted, major?3:1.4);
+    }
+    ctx.strokeStyle = withAlpha(muted,0.7);
+    ctx.lineWidth = r*0.061;
+    ctx.beginPath();
+    ctx.arc(0,0,r,start,start+TAU);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0,0,r,start,start+TAU*remaining);
+    ctx.strokeStyle = hot;
+    ctx.shadowColor = hot;
+    ctx.shadowBlur = 13;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    const a = start+TAU*remaining;
+    disc(r*Math.cos(a),r*Math.sin(a),r*0.05,white);
+    words(String(left),0,0,r*0.99,r*1.45,{weight:900,role:"headline"});
+    ctx.restore();
+  }
+
+  function lockSeal(x, y, r, t, localT) {
+    place(x,y,r/115, () => {
+      const lock = Easing.easeOutCubic(localT/0.42);
+      for (const s of [-1,1]) {
+        const gap = 30*(1-lock);
+        const xx = s*(50+gap);
+        line([[xx,-43],[xx+s*34,-43],[xx+s*34,65],[xx,65]],hot,4);
+      }
+      ctx.beginPath();
+      ctx.arc(0,-30-14*(1-lock),35,Math.PI,TAU);
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = white;
+      ctx.stroke();
+      face([[-52,-25],[52,-25],[52,56],[-52,56]],hot);
+      disc(0,7,9,ink);
+      face([[-4,10],[4,10],[7,32],[-7,32]],ink);
+      for (let i = 0; i < 5; i++) {
+        const a = i/5*TAU+t*0.35;
+        disc(Math.cos(a)*107,Math.sin(a)*107,3,cool);
+      }
+    });
+  }
+
+  function choices(x, y, w, h, t, solved) {
+    const gap = isPortrait ? 26 : 23;
+    const rowH = (h-gap*2)/3;
+    ANSWERS.forEach((answer,i) => {
+      const top = y+i*(rowH+gap);
+      const active = solved && answer.count === 8;
+      const accent = active ? cool : (solved ? muted : hot);
+      glass(x,top,w,rowH,t+i*0.09,accent);
+      const keyX = x + rowH*0.59;
+      disc(keyX,top+rowH/2,rowH*0.27,active?cool:muted);
+      words(answer.key,keyX,top+rowH/2,27,rowH*0.46,{
+        color:active?ink:white, family:MONO,
+      });
+      words(answer.count+" holes",x+rowH*1.14,top+rowH/2,40,w*0.55,{
+        color:active?cool:white,align:"left",
+      });
+      if (active) {
+        const tx = x+w-57;
+        const ty = top+rowH/2;
+        line([[tx-12,ty],[tx-3,ty+10],[tx+15,ty-12]],cool,5);
+      } else {
+        disc(x+w-53,top+rowH/2,5,accent);
+      }
+    });
+  }
+
+  function result(x, y, w, h, t, localT) {
+    glass(x,y,w,h,t,cool);
+    const fraction = 0.91;
+    const cx = x+w/2;
+    words("DEMO POLL",cx,y+h*0.13,20,w-80,{family:MONO,color:cool});
+    words("91%",cx,y+h*0.40,98,w-80,{color:white,weight:900});
+    words("GUESSED WRONG",cx,y+h*0.67,30,w-70,{family:MONO,color:cool});
+    const x0 = x+w*0.10;
+    const bar = w*0.80;
+    const y0 = y+h*0.85;
+    const travel = Easing.easeOutCubic(localT/1.0);
+    line([[x0,y0],[x0+bar,y0]],cool,13);
+    line([[x0,y0],[x0+bar*fraction*travel,y0]],hot,13);
+    // A tiny bright separator preserves the nine-percent tail.
+    line([[x0+bar*fraction,y0-10],[x0+bar*fraction,y0+10]],ink,3);
+  }
+
+  function compose(t, { index, localT }) {
+    const reveal = t >= 16;
+    const locked = t >= LOCK && !reveal;
+    const running = t >= START_CLOCK && t < LOCK;
+    const cx = page.left+page.w*(isPortrait?0.5:0.25);
+    const cy = page.top+page.h*(isPortrait?0.36:0.55);
+    const radius = isPortrait?180:174;
+    const x = page.left+page.w*(isPortrait?0.06:0.53);
+    const w = page.w*(isPortrait?0.88:0.45);
+    const h = isPortrait?407:368;
+    const y = isPortrait?page.bottom-h-26:cy-h/2;
+    const heading = [
+      "Three folds. One punch.",
+      "How many holes?",
+      "Choose before zero.",
+      "Answer locked.",
+      "Eight holes.",
+    ][index];
+    words(heading,W/2,page.top+48,isPortrait?65:72,page.w-55,{
+      role:"headline",color:reveal?cool:white,
+    });
+    if (running) {
+      dial(cx,cy,radius,t,Math.ceil(LOCK-t));
+    } else if (locked) {
+      lockSeal(cx,cy,radius,t,localT);
+    } else {
+      const amount = reveal
+        ? 3*(1-clamp(localT/2.5))
+        : clamp(t/3.45)*3;
+      const folded = amount/3;
+      const scale = (isPortrait?1.85:1.62)+folded*0.78;
+      place(cx,cy,scale, () => {
+        paper(amount,t>=4.52,t);
+        punch(t);
+      });
+    }
+    if (reveal) {
+      result(x,y,w,h,t,localT);
+    } else {
+      choices(x,y,w,h,t,locked && localT>=2.25);
+    }
+    const legendY = isPortrait?cy+radius+85:page.bottom-45;
+    let legend;
+    if (reveal) {
+      legend = "C   /   2 × 2 × 2";
+    } else if (locked) {
+      legend = "PENCILS DOWN";
+    } else if (running) {
+      legend = "SECONDS LEFT";
+    } else {
+      legend = t < 3.45 ? "FOLD IN HALF × 3" : "ONE HOLE";
+    }
+    words(legend,cx,legendY,24,isPortrait?page.w*0.85:page.w*0.45,{
+      color:reveal?cool:hot, family:MONO,
+    });
+    if (running) {
+      const startX = cx-radius*0.67;
+      const endX = cx+radius*0.67;
+      const trackY = legendY-31;
+      drawEnergyConduit(ctx,[[startX,trackY],[endX,trackY]],t,{
+        color:hot,progress:clamp((LOCK-t)/5),width:2,pulses:1,
+      });
+    }
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SCENES);
+    const camera = computeBeatCamera(t, CUTS, {
+      seed,
+      pushZoom: 0.057,
+      punchZoom: 0.036,
+      driftX: 7,
+      driftY: 5,
+      punchShake: 2,
+    });
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: ink,
+      bgBottom: "#090C10",
+      primaryGlow: hot,
+      secondaryGlow: cool,
+      glowAlpha: 0.18,
+      coneAlpha: 0.035,
+      gridAlpha: 0,
+    });
+    stage.useCamera({ ...camera, rotate: camera.angle }, () => {
+      atmosphere(t, shot);
+      drawBokehDust(ctx, W, H, t, {
+        seed,
+        count: 34,
+        color: white,
+        accent: cool,
+        alpha: 0.22,
+      });
+    });
+
+    // Objects move less than the tunnel or set behind them at the cut.
+    stage.useCamera({
+      zoom: 1 + (camera.zoom - 1) * 0.34,
+      x: camera.x * 0.3,
+      y: camera.y * 0.3,
+      rotate: camera.angle * 0.37,
+    }, () => compose(t, shot));
+    drawImpactFlash(stage, t, CUTS, {
+      color: white,
+      strength: 0.23,
+      window: 0.16,
+    });
+    drawCutTransition(stage, t, CUTS, "iris", {
+      color: ink,
+      secondary: ink,
+      window: 0.13,
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      size: isPortrait ? 31 : 30,
+      color: white,
+      y: isPortrait ? H - 320 : H - 125,
+    });
+  });
+</script>
+</body>
+</html>

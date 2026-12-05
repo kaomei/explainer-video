@@ -1,0 +1,42 @@
+{
+  "id": "wealth-scale-skyscraper",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "stationTitleZh": "万物原理与三维视觉奇观",
+  "order": 58,
+  "titleEn": "3D Million vs Billion Skyscraper Scale",
+  "titleZh": "百万到万亿三维财富高塔对比",
+  "taglineEn": "A survey crane follows four bullion monuments from a single cube into the clouds.",
+  "taglineZh": "测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。",
+  "palette": [
+    "#172835",
+    "#529C9F",
+    "#E8B653",
+    "#DCE7E2",
+    "#FAEDC4"
+  ],
+  "bgm": "bento_warm",
+  "bestForEn": [
+    "Million-to-billion comparisons",
+    "Orders of magnitude",
+    "Time-equivalent visualizations"
+  ],
+  "bestForZh": [
+    "百万与十亿量级对比",
+    "数量级科普",
+    "等值时间可视化"
+  ],
+  "demoTitleEn": "A Billion Dollars, One Second at a Time",
+  "demoTitleZh": "每秒一美元，多久攒到十亿？",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Volume-preserving bullion models",
+    "Three.js survey crane",
+    "Projected roof leaders",
+    "Procedural cloud banks"
+  ]
+}

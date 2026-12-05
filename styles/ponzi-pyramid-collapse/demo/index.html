@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>57 · Who Paid the First Investor?</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import {
+  TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha
+} from "/core/runtime/motion.js";
+import {
+  drawCutTransition, drawStyledCaptions
+} from "/core/runtime/cinema.js";
+import {
+  drawSpotlightBackdrop, drawBokehDust,
+  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+} from "/core/runtime/cinema-fx.js";
+import { THREE, createThreeStage } from "/core/runtime/three-helpers.js";
+
+const CUTS = [4, 8, 12, 16];
+const SHOTS = [
+  "Who paid the crown?",
+  "Follow the deposit",
+  "The payout holds",
+  "The inlet runs dry",
+  "The base gives way",
+];
+const CAPTIONS = [
+  { start: 0.3, end: 4.5, text: "The first investor got paid." },
+  { start: 4.7, end: 8.8, text: "Trace the gold back to a new deposit." },
+  { start: 9, end: 13.6, text: "The payout held as new money dried up." },
+  { start: 13.8, end: 19.8, text: "Without fresh deposits, the promise collapsed." },
+];
+const EVENTS = [
+  { t: 0.14, sfx: "sub_hit" },
+  { t: 2.3, sfx: "pop" },
+  { t: 4, sfx: "whoosh" },
+  { t: 6.8, sfx: "ping" },
+  { t: 8, sfx: "chime" },
+  { t: 10.9, sfx: "riser" },
+  { t: 12, sfx: "shutter" },
+  { t: 16, sfx: "impact" },
+  { t: 17.25, sfx: "sub_hit" },
+];
+// The mixer calls the production sub hit and ping by their synthesis names.
+const foleyNames = { sub_hit: "sub_drop", ping: "radar_ping" };
+const stage = new ExplainerStage({
+  id: "ponzi-pyramid-collapse",
+  title: "Who Paid the First Investor?",
+  duration: 20,
+  fps: 30,
+  bg: "#181419",
+  captions: CAPTIONS,
+  chapters: SHOTS.map((title, i) => ({ title, start: i * 4, end: i * 4 + 4 })),
+  events: EVENTS.map(event => ({ ...event, sfx: foleyNames[event.sfx] ?? event.sfx })),
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+stage.meta.bgm = "editorial_pulse";
+
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const DISPLAY = 'Georgia, Times New Roman, serif';
+const ink = "#F4EBD5";
+const accent = "#F9BE56";
+
+function label(text, x, y, size, options = {}) {
+  stage.drawText(text, x, y, {
+    size,
+    family: MONO,
+    weight: 600,
+    baseline: "middle",
+    color: ink,
+    role: "label",
+    maxWidth: stage.safe.right - 22 - x,
+    ...options,
+  });
+}
+
+function frameLayout() {
+  const { safe, H, isPortrait } = stage;
+  const left = safe.left + 24;
+  const right = safe.right - 24;
+  const top = safe.top + 12;
+  const bottom = H * (isPortrait ? 0.75 : 0.77) - 10;
+  return { left, right, top, bottom, width: right - left };
+}
+
+function heading(frame, shot, color = accent) {
+  const { left, top, width } = frame;
+  // Negative fill keeps pale lettering legible when the camera passes bright geometry.
+  const { ctx, W } = stage;
+  const fadeEnd = top + 185;
+  const shade = ctx.createLinearGradient(0, 0, 0, fadeEnd);
+  shade.addColorStop(0, "rgba(10,18,23,0.83)");
+  shade.addColorStop(0.65, "rgba(10,18,23,0.57)");
+  shade.addColorStop(1, "rgba(10,18,23,0)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, fadeEnd);
+  label("CASH LEDGER  /  FIVE COURSES", left, top + 19, stage.isPortrait ? 23 : 21, {
+    letterSpacing: 2,
+    color,
+    maxWidth: width,
+  });
+  label(SHOTS[shot], left - 1, top + (stage.isPortrait ? 109 : 103), stage.isPortrait ? 75 : 68, {
+    family: DISPLAY,
+    weight: 500,
+    role: "title",
+    maxWidth: width - 4,
+  });
+}
+
+function finish(t, color) {
+  drawCutTransition(stage, t, CUTS, "iris", {
+    window: 0.105,
+    color: "#181419",
+    secondary: color,
+  });
+  drawImpactFlash(stage, t, CUTS, { window: 0.19, color, strength: 0.16 });
+  drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+    y: stage.H * (stage.isPortrait ? 0.854 : 0.882),
+    size: stage.isPortrait ? 31 : 30,
+    color: ink,
+  });
+}
+
+const backdrop = document.createElement("canvas");
+backdrop.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+stage.wrapper.insertBefore(backdrop, stage.glContainer);
+const back = backdrop.getContext("2d");
+function lightSet(t, primary, secondary) {
+  // Half-resolution for soft studio light. Geometry and text keep the full resolution.
+  if (backdrop.width !== stage.W / 2 || backdrop.height !== stage.H / 2) {
+    backdrop.width = stage.W / 2;
+    backdrop.height = stage.H / 2;
+  }
+  drawSpotlightBackdrop(back, backdrop.width, backdrop.height, t, {
+    bgTop: "#181419",
+    bgBottom: "#100F13",
+    primaryGlow: primary,
+    secondaryGlow: secondary,
+    coneAlpha: 0.045,
+    gridAlpha: 0,
+  });
+}
+
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+function box(parent, material, x, y, z, w, h, d) {
+  const mesh = new THREE.Mesh(unitBox, material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(w, h, d);
+  parent.add(mesh);
+  return mesh;
+}
+
+function surface(color, roughness, metalness = 0) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
+
+const rig = createThreeStage(stage, {
+  shadows: true,
+  fov: 32,
+  keyColor: 0xffebcd,
+  keyPos: [-6, 10, 8],
+  keyIntensity: 3.6,
+  skyLight: 0xffe7c8,
+  groundLight: 0x383144,
+  rimColor: 0x72ffdd,
+  rimPos: [3, 4, -4],
+  rimIntensity: 16,
+  exposure: 1.05,
+});
+const { scene, camera } = rig;
+const keyShadow = rig.lights.key.shadow;
+Object.assign(keyShadow.camera, { left: -6.6, right: 6.6, top: 6.6, bottom: -6.6, far: 32 });
+keyShadow.camera.updateProjectionMatrix();
+keyShadow.normalBias = 0.025;
+const rng = createRng(57113);
+const gold = surface("#E7B34C", 0.27, 0.72);
+const brass = surface("#94703C", 0.44, 0.64);
+const stone = surface("#302C31", 0.86, 0.17);
+const red = "#EF5362";
+const pale = "#B0D4BE";
+const foundation = new THREE.Group();
+scene.add(foundation);
+
+function platter(radius, height, y, material, sides = 96) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, height, sides),
+    material,
+  );
+  mesh.position.y = y;
+  foundation.add(mesh);
+  return mesh;
+}
+
+platter(5.65, 0.34, -0.225, stone);
+platter(5.58, 0.055, -0.05, brass);
+platter(5.52, 0.05, -0.025, stone);
+for (let i = 0; i < 64; i++) {
+  const a = TAU * i / 64;
+  const long = i % 4 === 0;
+  const r = long ? 5.24 : 5.34;
+  const tick = box(foundation, brass, r * Math.sin(a), 0.008, r * Math.cos(a),
+    long ? 0.032 : 0.018, 0.014, long ? 0.43 : 0.23);
+  tick.rotation.y = a;
+}
+
+const courses = 5;
+const step = 1.17;
+const rise = 0.84;
+const shardPaths = [];
+const blocks = [];
+const tierMaterials = [];
+
+// Bevel the glass profile before extrusion so the rim catches both softboxes.
+const footprint = new THREE.Shape();
+footprint.moveTo(-0.50, -0.335);
+footprint.lineTo(0.50, -0.335);
+footprint.lineTo(0.50, 0.335);
+footprint.lineTo(-0.50, 0.335);
+footprint.closePath();
+const billet = new THREE.ExtrudeGeometry(footprint, {
+  depth: 0.98,
+  bevelEnabled: true,
+  bevelSegments: 1,
+  steps: 1,
+  bevelSize: 0.041,
+  bevelThickness: 0.04,
+});
+billet.translate(0, 0, -0.49);
+const edges = new THREE.EdgesGeometry(billet, 20);
+const edgeMaterial = new THREE.LineBasicMaterial({ color: "#B1CABA", transparent: true, opacity: 0.52 });
+const splitMaterial = new THREE.LineBasicMaterial({ color: "#FF9692" });
+const coreMaterials = Array.from({ length: courses }, (_, tier) =>
+  surface(tier > 2 ? "#AA7840" : "#345E57", 0.38, 0.46),
+);
+
+function makeFissure(parent, side) {
+  const x = (rng() - 0.5) * 0.39;
+  // Each branch lies just above the bevel on one of the two outward faces.
+  const coords = [
+    [x - 0.15, 0.36],
+    [x + 0.04, 0.20],
+    [x - 0.05, 0.08],
+    [x + 0.14, -0.08],
+    [x + 0.03, -0.17],
+    [x + 0.19, -0.34],
+  ];
+  const group = new THREE.Group();
+  for (const branch of [coords, [coords[2], [x - 0.18, 0.03], [x - 0.29, -0.08]]]) {
+    const pts = branch.map(([u, v]) => new THREE.Vector3(u, v, 0.536));
+    const geom = new THREE.BufferGeometry().setFromPoints(pts);
+    group.add(new THREE.Line(geom, splitMaterial));
+  }
+  group.rotation.y = side;
+  parent.add(group);
+  return group;
+}
+
+for (let tier = 0; tier < courses; tier++) {
+  const count = courses - tier;
+  const glass = new THREE.MeshPhysicalMaterial({
+    color: tier < 3 ? "#78B7A0" : "#F3CB7B",
+    roughness: 0.18,
+    metalness: 0.22,
+    clearcoat: 1,
+    transparent: true,
+    opacity: tier === 4 ? 0.88 : 0.42,
+    depthWrite: false,
+    emissive: "#79582A",
+    emissiveIntensity: 0.03,
+  });
+  tierMaterials.push(glass);
+  for (let row = 0; row < count; row++) {
+    for (let col = 0; col < count; col++) {
+      const x = (col - (count - 1) / 2) * step;
+      const z = (row - (count - 1) / 2) * step;
+      const y = rise * tier + 0.41;
+      const block = new THREE.Group();
+      const shell = new THREE.Mesh(billet, glass);
+      block.add(shell);
+      block.add(new THREE.LineSegments(edges, edgeMaterial));
+      box(block, coreMaterials[tier], 0, -0.04, 0, 0.76, 0.37, 0.77);
+      box(block, tier > 1 ? gold : brass, 0, -0.28, 0, 1.072, 0.073, 1.068);
+      if (tier === 4) {
+        box(block, gold, 0, 0.355, 0, 1.006, 0.065, 1.00);
+      }
+      const direction = Math.atan2(z, x) + (rng() - 0.5) * 0.68;
+      const record = {
+        block, x, y, z, tier, direction,
+        onset: 15.62 + tier * 0.38 + 0.42 * rng(),
+        travel: (0.86 + rng() * 1.85) * (1 - tier * 0.15),
+        turn: (rng() - 0.5) * 2.3,
+        kick: 0.35 + rng() * 0.58,
+      };
+      if (row === count - 1 || col === count - 1) {
+        const crack = makeFissure(block, row === count - 1 ? 0 : Math.PI / 2);
+        shardPaths.push({ crack, start: 12.22 + tier * 0.43 + rng() * 0.90 });
+      }
+      block.position.set(x, y, z);
+      blocks.push(record);
+      scene.add(block);
+    }
+  }
+}
+
+// A single brass token is cut with three concentric rings, readable in macro.
+// Opaque cores cast moving shadows through the clear envelopes onto the plinth.
+foundation.traverse(object => {
+  if (object.isMesh) object.receiveShadow = true;
+});
+for (const { block } of blocks) {
+  for (const part of block.children) {
+    if (!part.isMesh || part.material.transparent) continue;
+    part.castShadow = true;
+    part.receiveShadow = true;
+  }
+}
+
+const tokenMetal = new THREE.MeshStandardMaterial({
+  color: "#F5BF54", metalness: 0.55, roughness: 0.25,
+  emissive: "#FFC151", emissiveIntensity: 0.36,
+});
+const coinGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.045, 32);
+const ringGeo = new THREE.TorusGeometry(0.114, 0.008, 5, 22);
+const tokens = [];
+for (let i = 0; i < 12; i++) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(coinGeo, tokenMetal));
+  const rim = new THREE.Mesh(ringGeo, brass);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.y = 0.026;
+  g.add(rim);
+  scene.add(g);
+  tokens.push(g);
+}
+
+const channel = [
+  new THREE.Vector3(4.8, 0.18, 1.0),
+  new THREE.Vector3(3.4, 0.30, 1.65),
+  new THREE.Vector3(2.91, 0.69, 2.79),
+  new THREE.Vector3(2.34, 1.16, 2.34),
+  new THREE.Vector3(1.78, 1.96, 1.79),
+  new THREE.Vector3(1.19, 2.78, 1.20),
+  new THREE.Vector3(0.63, 3.59, 0.64),
+  new THREE.Vector3(0, 4.34, 0),
+];
+const path = new THREE.CatmullRomCurve3(channel, false, "catmullrom", 0.25);
+const pipe = new THREE.Mesh(
+  new THREE.TubeGeometry(path, 60, 0.025, 6, false),
+  new THREE.MeshBasicMaterial({ color: "#E9A94F" }),
+);
+scene.add(pipe);
+
+function inflow(t) {
+  return 1 - smoothstep(8.2, 12.15, t);
+}
+
+function animateMoney(t) {
+  const supply = inflow(t);
+  // Stop issuing new tokens at the inlet. Those already in transit finish the journey.
+  for (let i = 0; i < tokens.length; i++) {
+    const elapsed = t + i * 0.43;
+    const cycle = 5.16;
+    const phase = (elapsed % cycle) / cycle;
+    const birth = t - phase * cycle;
+    const token = tokens[i];
+    token.visible = birth < 11.8 && (birth < 8 || i % 3 / 3 < inflow(birth));
+    token.position.copy(path.getPointAt(phase));
+    token.rotation.set(0.58 + phase, elapsed * 1.3, 0.42);
+    token.scale.setScalar(1 + 0.23 * Math.sin(Math.PI * phase));
+  }
+  pipe.visible = t < 15;
+  for (let tier = 0; tier < courses; tier++) {
+    const m = tierMaterials[tier];
+    const paid = smoothstep(tier * 0.56, 3 + tier * 0.56, t);
+    const alarm = smoothstep(12.15 + tier * 0.4, 13.55 + tier * 0.4, t);
+    const glint = 0.5 + 0.5 * Math.cos(t * 3.1 - tier * 1.4);
+    m.emissive.set(tier > 2 ? "#FFBA45" : "#76A68E").lerp(new THREE.Color("#E43840"), alarm);
+    m.emissiveIntensity = 0.055 + paid * (tier / 4) ** 2 * (0.36 + glint * 0.34)
+      + alarm * (1 - supply) * 0.15;
+  }
+  for (const { crack, start } of shardPaths) {
+    crack.visible = t >= start;
+    crack.scale.y = 0.02 + 0.98 * smoothstep(start, start + 0.42, t);
+  }
+}
+
+function tumble(t) {
+  for (const b of blocks) {
+    const age = Math.max(0, t - b.onset);
+    const slide = 1 - Math.exp(-2.0 * age);
+    const travel = b.travel * slide;
+    const lift = b.kick * Math.sin(Math.PI * clamp(age / 0.67));
+    const fall = Math.min(0.5 * 7.2 * age * age, b.y - 0.42);
+    const roll = Math.sin(b.turn * slide);
+    const rest = 0.047 * Math.abs(roll);
+    b.block.position.set(
+      b.x + Math.cos(b.direction) * travel,
+      b.y - Math.max(0, fall) + lift + rest,
+      b.z + Math.sin(b.direction) * travel,
+    );
+    b.block.rotation.set(0.36 * roll, b.turn * slide, b.turn * 0.58 * slide);
+  }
+}
+
+const angles = [0.86, 0.90, 0.51, 0.63, 0.95];
+const radii = [9.6, 6.9, 5.8, 7.5, 12.4];
+const eyeHeight = [4.3, 2.8, 2.1, 2.3, 7.1];
+function aim(shot, p, t) {
+  const center = new THREE.Vector3(0, 1.90, 0);
+  if (shot === 1) center.copy(path.getPointAt(0.15 + 0.78 * p));
+  if (shot === 2) center.y = 3.18;
+  if (shot === 3) center.set(1.06, 1.1, 1.12);
+  if (shot === 4) center.y = 1.15 - p * 0.4;
+  const fit = stage.isPortrait ? (shot === 4 || shot === 0 ? 1.96 : 1.52) : 1.05;
+  const theta = angles[shot] + p * (shot === 4 ? -0.32 : 0.23);
+  const r = radii[shot] * fit * (1 - 0.07 * p);
+  const vibration = Math.exp(-Math.pow((t - 16.6) / 0.5, 2));
+  camera.position.set(
+    center.x + r * Math.sin(theta),
+    center.y + eyeHeight[shot] * fit + noise2D(t * 9, 2, 57) * 0.15 * vibration,
+    center.z + r * Math.cos(theta),
+  );
+  camera.lookAt(center);
+}
+
+function cashLedger(frame, t) {
+  const ctx = stage.ctx;
+  const w = Math.min(frame.width, 640);
+  const h = 112;
+  const x = frame.left;
+  const y = frame.bottom - h;
+  const supply = inflow(t);
+  const incoming = Math.round(8 * supply);
+  const payout = t < 15 ? 6 : Math.round(6 * (1 - smoothstep(15, 16, t)));
+  const signal = incoming < payout || t >= 15 ? red : accent;
+  drawLiquidGlassCard(ctx, x, y, w, h, {
+    radius: 9, glow: true, sheenTime: t, accent: signal,
+    tintTop: "rgba(50,44,39,0.94)", tintBottom: "rgba(24,22,23,0.96)",
+  });
+  label("IN  " + incoming + "     PAID  " + payout + "     UNITS / BEAT", x + 24, y + 32, 24, {
+    color: ink,
+    maxWidth: w - 48,
+  });
+  const lineY = y + 80;
+  const barW = (w - 65) / 12;
+  for (let i = 0; i < 12; i++) {
+    ctx.fillStyle = withAlpha(i < incoming ? accent : pale, i < incoming ? 0.92 : 0.15);
+    ctx.fillRect(x + 24 + barW * i, lineY - 10, barW - 5, 15);
+  }
+  const goal = x + 24 + barW * payout;
+  ctx.fillStyle = ink;
+  ctx.fillRect(goal, lineY - 19, 2, 32);
+  drawEnergyConduit(ctx, [[x + 25, lineY + 13], [x + 25 + (w - 69) * supply, lineY + 13]], t, {
+    color: signal, width: 1.75, pulses: 2, alpha: supply,
+  });
+}
+
+stage.start(t => {
+  const shot = Math.min(4, Math.floor(t / 4));
+  const p = clamp((t - shot * 4) / 4);
+  const signal = shot >= 3 ? red : accent;
+  const frame = frameLayout();
+  lightSet(t, signal, "#507C71");
+  animateMoney(t);
+  tumble(t);
+  aim(shot, p, t);
+  rig.render();
+  drawBokehDust(stage.ctx, stage.W, stage.H, t, {
+    count: 25, seed: 5708, color: pale, accent: signal, alpha: 0.19,
+  });
+  heading(frame, shot, signal);
+  cashLedger(frame, t);
+  finish(t, signal);
+});
+</script>
+</body>
+</html>

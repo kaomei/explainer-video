@@ -1,0 +1,42 @@
+{
+  "id": "ai-automation-pipeline",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "stationTitleZh": "AI 工作流与科技横评",
+  "order": 76,
+  "titleEn": "Autonomous Content & Lead Pipeline",
+  "titleZh": "全自动 AI 工作流引擎",
+  "taglineEn": "Follow a single brief through a five-station publishing machine.",
+  "taglineZh": "追踪一条选题信号穿过五个自动发布工位。",
+  "palette": [
+    "#071B24",
+    "#5DF5C2",
+    "#FFB65C",
+    "#3D8996",
+    "#EEFFF8"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Publishing automation",
+    "Lead generation demos",
+    "Agent workflow walkthroughs"
+  ],
+  "bestForZh": [
+    "内容发布自动化",
+    "线索收集演示",
+    "智能体工作流拆解"
+  ],
+  "demoTitleEn": "Night Shift · One signal to a scheduled post",
+  "demoTitleZh": "夜班控制室 · 从信号到定时发布",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Circuit routing",
+    "Packet telemetry",
+    "Waveform synthesis",
+    "Print registration"
+  ]
+}

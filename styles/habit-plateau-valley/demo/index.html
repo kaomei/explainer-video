@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The quiet part of practice · Valley of Disappointment Curve</title>
+  </head>
+  <body>
+    <script type="module">
+      import { ExplainerStage } from "/core/runtime/stage.js";
+      import {
+        Easing,
+        TAU,
+        lerp,
+        smoothstep,
+        withAlpha,
+        createRng,
+        noise2D,
+      } from "/core/runtime/motion.js";
+      import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
+      import {
+        computeBeatCamera,
+        drawSpotlightBackdrop,
+        drawBokehDust,
+        drawLiquidGlassCard,
+        drawEnergyConduit,
+        drawImpactFlash,
+      } from "/core/runtime/cinema-fx.js";
+      import { drawRadialGlow } from "/core/runtime/primitives.js";
+
+      const DURATION = 20;
+      const [GROUND, PRIMARY, SECONDARY, ACCENT, INK] = [
+        "#14262C",
+        "#9FD0AD",
+        "#EFA86C",
+        "#E4D799",
+        "#EDF2DD",
+      ];
+      const SCENES = [
+        {
+          start: 0,
+          end: 4,
+          title: ["Linear", "expectation"],
+          note: "You pencil in a little progress every day.",
+        },
+        {
+          start: 4,
+          end: 8,
+          title: ["Compounding", "reality"],
+          note: "Early repetitions barely lift the line.",
+        },
+        {
+          start: 8,
+          end: 12,
+          title: ["Valley of", "disappointment"],
+          note: "The gap is widest before it begins to close.",
+        },
+        {
+          start: 12,
+          end: 16,
+          title: ["Breakthrough", "threshold"],
+          note: "The measured curve crosses the forecast.",
+        },
+        {
+          start: 16,
+          end: 20,
+          title: ["Keep a practice log"],
+          note: "Count the sessions while results take shape.",
+        },
+      ];
+      const CUTS = SCENES.slice(1).map((scene) => scene.start);
+      const CAPTIONS = [
+        { start: 0.22, end: 3.8, text: "On paper, practice pays off in a straight line." },
+        { start: 4.18, end: 8, text: "Early gains can be hard to see." },
+        { start: 8.25, end: 15.75, text: "The gap narrows as small gains compound." },
+        { start: 16.15, end: 19.8, text: "Record each session, even on quiet days." },
+      ];
+      const EVENTS = [
+        { t: 0.15, sfx: "shutter" },
+        { t: 1.1, sfx: "ping" },
+        { t: 4, sfx: "sub_hit" },
+        { t: 8, sfx: "whoosh" },
+        { t: 10.1, sfx: "pop" },
+        { t: 12, sfx: "riser" },
+        { t: 14.4, sfx: "impact" },
+        { t: 16, sfx: "chime" },
+      ];
+      const stage = new ExplainerStage({
+        id: "habit-plateau-valley",
+        title: "The quiet part of practice",
+        duration: DURATION,
+        fps: 30,
+        bg: GROUND,
+        captions: CAPTIONS,
+        events: EVENTS,
+        chapters: SCENES.map((scene) => ({
+          start: scene.start,
+          end: scene.end,
+          title: scene.title.join(" "),
+        })),
+      });
+      stage.meta.narration = CAPTIONS.map((cue) => cue.text).join(" ");
+      stage.meta.bgm = "docu_drone";
+
+      const MONO = "Menlo, Consolas, monospace";
+      const DISPLAY = "Georgia, Cambria, serif";
+      const SANS = "Helvetica Neue, Arial, sans-serif";
+
+      function line(ctx, x1, y1, x2, y2, color, width = 1) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function disc(ctx, x, y, r, fill) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      function ring(ctx, x, y, r, color, width = 1, start = 0, end = TAU) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, start, end);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function label(text, x, y, options = {}) {
+        stage.drawText(text, x, y, {
+          baseline: "middle",
+          family: MONO,
+          size: 22,
+          weight: 600,
+          color: INK,
+          ...options,
+        });
+      }
+
+      function layout() {
+        const { W, H, safe, isPortrait } = stage;
+        const left = safe.left + (isPortrait ? 28 : 40);
+        const bottom = H * (isPortrait ? 0.75 : 0.77);
+        const plotTop = isPortrait ? safe.top + 460 : safe.top + 20;
+        const plotWidth = isPortrait ? safe.w - 80 : safe.w * 0.55 - 44;
+        const scale = Math.min(plotWidth / 700, (bottom - plotTop - 44) / 580);
+        return {
+          left,
+          textWidth: isPortrait ? safe.w - 64 : safe.w * 0.42,
+          textTop: isPortrait ? safe.top + 56 : safe.top + 130,
+          plotX: isPortrait ? W / 2 : safe.right - plotWidth / 2 - 36,
+          plotY: (plotTop + bottom) / 2,
+          scale,
+        };
+      }
+
+      function drawCopy(ctx, frame, scene, localT) {
+        const { left, textTop, textWidth } = frame;
+        const portrait = stage.isPortrait;
+        const enter = smoothstep(0, 0.48, localT);
+        const x = left + (1 - enter) * 14;
+        label("ATOMIC HABITS  /  PRACTICE NOTES", left, textTop, {
+          size: portrait ? 22 : 21,
+          color: PRIMARY,
+          letterSpacing: 1.5,
+          maxWidth: textWidth,
+        });
+        const titleY = textTop + (portrait ? 107 : 122);
+        const leading = portrait ? 118 : 116;
+        scene.title.forEach((text, i) => {
+          label(text, x, titleY + leading * i, {
+            family: DISPLAY,
+            weight: 500,
+            size: portrait ? 89 : 87,
+            maxWidth: textWidth - 16,
+          });
+        });
+        const ruleY = titleY + leading * (scene.title.length - 1) + 69;
+        line(ctx, left, ruleY, left + 64 + enter * 35, ruleY, SECONDARY, 3);
+        label(scene.note, left, ruleY + 47, {
+          family: SANS,
+          weight: 400,
+          size: portrait ? 34 : 30,
+          maxWidth: textWidth - 10,
+        });
+      }
+
+      const FIELD = { left: -279, right: 277, top: -189, floor: 153 };
+      const RATE = 3.1;
+      const forecast = (u) => 0.64 * u;
+      const result = (u) => (0.97 * Math.expm1(RATE * u)) / Math.expm1(RATE);
+      const gap = (u) => forecast(u) - result(u);
+      const xAt = (u) => lerp(FIELD.left, FIELD.right, u);
+      const yAt = (value) => lerp(FIELD.floor, FIELD.top, value);
+
+      // Exclude the common origin and solve the second intersection.
+      function crossing() {
+        let lo = 0.4;
+        let hi = 1;
+        for (let k = 0; k < 28; k++) {
+          const mid = (lo + hi) / 2;
+          if (gap(mid) > 0) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+      const CROSS = crossing();
+      const WIDEST = Math.log((0.64 * Math.expm1(RATE)) / (0.97 * RATE)) / RATE;
+      const rng = createRng("relief-plate");
+      const grit = Array.from({ length: 180 }, () => ({
+        x: lerp(FIELD.left, FIELD.right, rng()),
+        y: lerp(FIELD.top, FIELD.floor, rng()),
+        size: rng() * 1.5 + 0.5,
+      }));
+
+      function graphPath(ctx, fn, a, b) {
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const u = lerp(a, b, i / 80);
+          const x = xAt(u);
+          const y = yAt(fn(u));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+      }
+
+      function graphPaper(ctx) {
+        ctx.save();
+        for (let i = 0; i <= 10; i++) {
+          const x = xAt(i / 10);
+          line(ctx, x, FIELD.top, x, FIELD.floor, withAlpha(PRIMARY, 0.37), 1.5);
+          line(ctx, x, FIELD.floor + 3, x, FIELD.floor + (i % 5 ? 8 : 14), INK, 1.3);
+        }
+        for (let i = 0; i <= 6; i++) {
+          const y = yAt(i / 6);
+          line(ctx, FIELD.left, y, FIELD.right, y, withAlpha(PRIMARY, 0.37), 1.5);
+          line(ctx, FIELD.left - 7, y, FIELD.left, y, INK);
+        }
+        grit.forEach((p) => {
+          disc(ctx, p.x, p.y, p.size, withAlpha(INK, 0.13));
+        });
+        line(ctx, FIELD.left, FIELD.top - 5, FIELD.left, FIELD.floor, withAlpha(INK, 0.75), 1.8);
+        line(ctx, FIELD.left, FIELD.floor, FIELD.right + 11, FIELD.floor, withAlpha(INK, 0.75), 1.8);
+        ctx.restore();
+      }
+
+      function prediction(ctx, t) {
+        const end = lerp(0.08, 1, smoothstep(0, 2.8, t));
+        graphPath(ctx, forecast, 0, end);
+        ctx.save();
+        ctx.setLineDash([15, 10]);
+        ctx.lineDashOffset = -t * 3;
+        ctx.strokeStyle = withAlpha(ACCENT, 0.9);
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+        const px = xAt(end);
+        const py = yAt(forecast(end));
+        disc(ctx, px, py, 4.4, ACCENT);
+      }
+
+      function terrain(ctx, end, t) {
+        const fill = ctx.createLinearGradient(0, FIELD.top, 0, FIELD.floor);
+        fill.addColorStop(0, "#9EFAC2");
+        fill.addColorStop(0.58, withAlpha("#54CBAC", 0.75));
+        fill.addColorStop(1, withAlpha("#307E78", 0.33));
+        graphPath(ctx, result, 0, end);
+        ctx.lineTo(xAt(end), FIELD.floor);
+        ctx.lineTo(FIELD.left, FIELD.floor);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        // Etched strata stay physically below the measured surface.
+        for (let j = 1; j <= 13; j++) {
+          ctx.beginPath();
+          for (let i = 0; i <= 66; i++) {
+            const u = (end * i) / 66;
+            const jitter = 4 * noise2D(u * 9, j * 0.5, 88);
+            const y = yAt(result(u)) + 15 * j + jitter + Math.sin(u * 12 + j + t * 0.15) * 2;
+            if (i === 0) ctx.moveTo(xAt(u), y);
+            else ctx.lineTo(xAt(u), y);
+          }
+          ctx.strokeStyle = withAlpha(PRIMARY, 0.42);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function valley(ctx, reveal) {
+        if (reveal <= 0) return;
+        const end = CROSS * reveal;
+        graphPath(ctx, forecast, 0, end);
+        for (let i = 60; i >= 0; i--) {
+          const u = (end * i) / 60;
+          ctx.lineTo(xAt(u), yAt(result(u)));
+        }
+        ctx.closePath();
+        ctx.fillStyle = withAlpha(SECONDARY, 0.34);
+        ctx.fill();
+        ctx.save();
+        ctx.clip();
+        for (let x = FIELD.left - 220; x < FIELD.right + 190; x += 12) {
+          line(ctx, x, FIELD.floor, x + 260, FIELD.top, withAlpha(SECONDARY, 0.62));
+        }
+        ctx.restore();
+      }
+
+      function gapCalipers(ctx, t) {
+        const open = smoothstep(8, 8.7, t) * (1 - smoothstep(11.7, 12.2, t));
+        if (!open) return;
+        const x = xAt(WIDEST);
+        const a = yAt(forecast(WIDEST));
+        const b = yAt(result(WIDEST));
+        const end = lerp(b, a, open);
+        ctx.save();
+        ctx.globalAlpha = open;
+        const badgeX = FIELD.left + 24;
+        const badgeY = FIELD.top + 40;
+        line(ctx, badgeX + 103, badgeY + 20, x, a - 5, SECONDARY, 2.5);
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY - 21, 206, 42, 8);
+        ctx.fillStyle = "#FFD09A";
+        ctx.fill();
+        label("Widest gap", badgeX + 103, badgeY, {
+          align: "center", size: 25, family: SANS, color: GROUND, weight: 700,
+        });
+        ctx.restore();
+        line(ctx, x, end, x, b, SECONDARY, 2.6);
+        for (const y of [end, b]) {
+          line(ctx, x - 7, y, x + 7, y, SECONDARY, 2.6);
+          disc(ctx, x, y, 3.2, INK);
+        }
+      }
+
+      function surveyStake(ctx, t, cursor) {
+        const x = xAt(CROSS);
+        const y = yAt(result(CROSS));
+        const ignite = smoothstep(CROSS - 0.045, CROSS, cursor);
+        const rise = smoothstep(12, 13, t);
+        if (!rise) return;
+        ctx.save();
+        ctx.setLineDash([3, 6]);
+        line(
+          ctx,
+          x,
+          FIELD.floor,
+          x,
+          lerp(FIELD.floor, FIELD.top + 4, rise),
+          withAlpha(SECONDARY, 0.72),
+          2,
+        );
+        ctx.restore();
+        if (!ignite) return;
+        drawRadialGlow(ctx, x, y, 58 + ignite * 25, SECONDARY, 0.53 * ignite);
+        for (let j = 0; j < 4; j++) {
+          const phase = (t * 0.42 + j / 4) % 1;
+          ring(ctx, x, y, 7 + phase * 35, withAlpha(SECONDARY, (1 - phase) * ignite * 0.7), 1.6);
+        }
+        disc(ctx, x, y, 5.2, "#FFF4DB");
+      }
+
+      function sessionLog(ctx, t, cursor) {
+        // One notch per practice session; the graph's pen and log share a cursor.
+        drawLiquidGlassCard(ctx, FIELD.left, 194, FIELD.right - FIELD.left, 46, {
+          radius: 6,
+          sheenTime: t,
+          glow: true,
+          accent: PRIMARY,
+          shadowBlur: 9,
+          tintTop: "#203C3E",
+          tintBottom: "#14282C",
+        });
+        for (let i = 0; i < 32; i++) {
+          const x = lerp(FIELD.left + 16, FIELD.right - 16, i / 31);
+          const reached = i / 31 <= cursor;
+          line(
+            ctx,
+            x,
+            224,
+            x,
+            i % 4 ? 213 : 205,
+            withAlpha(reached ? PRIMARY : INK, reached ? 0.95 : 0.26),
+            3,
+          );
+        }
+      }
+
+      function progressAt(t) {
+        if (t < 4) return 0.02;
+        if (t < 8) return lerp(0.02, 0.34, smoothstep(4, 7.9, t));
+        if (t < 12) return lerp(0.34, 0.66, smoothstep(8, 12, t));
+        if (t < 14.4) return lerp(0.66, CROSS, smoothstep(12, 14.4, t));
+        return lerp(CROSS, 1, smoothstep(14.4, 17.6, t));
+      }
+
+      function drawFilm(ctx, t, beat) {
+        const cursor = progressAt(t);
+        // The camera inspects the hollow and then follows the crossing uphill.
+        const inspect = smoothstep(7.8, 8.75, t) * (1 - smoothstep(11.5, 12.4, t));
+        ctx.save();
+        ctx.translate(0, -10 - inspect * 17);
+        ctx.scale(1 + 0.055 * inspect, 1 + 0.08 * inspect);
+        graphPaper(ctx);
+        valley(ctx, smoothstep(7.85, 8.85, t));
+        // Show the curve in context while the moving pen marks logged sessions.
+        if (beat.index >= 2) {
+          terrain(ctx, 1, t);
+          graphPath(ctx, result, 0, 1);
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = "#80E9BA";
+          ctx.stroke();
+        } else {
+          terrain(ctx, cursor, t);
+        }
+        prediction(ctx, t);
+        if (beat.index >= 1) {
+          const points = Array.from({ length: 49 }, (_, i) => {
+            const u = (cursor * i) / 48;
+            return [xAt(u), yAt(result(u))];
+          });
+          drawEnergyConduit(ctx, points, t, {
+            width: 8.5,
+            pulses: 1,
+            speed: 0.28,
+            color: PRIMARY,
+          });
+          const x = xAt(cursor);
+          const y = yAt(result(cursor));
+          disc(ctx, x, y, 6.2, INK);
+          ring(ctx, x, y, 10, withAlpha(PRIMARY, 0.7), 1.8);
+        }
+        gapCalipers(ctx, t);
+        surveyStake(ctx, t, cursor);
+        ctx.restore();
+        if (beat.index >= 1) {
+          line(ctx, FIELD.left, -259, FIELD.left + 32, -259, "#80E9BA", 7);
+          label("Measured", FIELD.left + 45, -259, { size: 22, family: SANS });
+          ctx.save();
+          ctx.setLineDash([8, 5]);
+          line(ctx, -46, -259, -10, -259, ACCENT, 5);
+          ctx.restore();
+          label("Linear expectation", 4, -259, { size: 22, family: SANS });
+        }
+        sessionLog(ctx, t, cursor);
+        label("Practice sessions →", FIELD.left, 264, {
+          size: 18,
+          family: SANS,
+          color: INK,
+          weight: 500,
+        });
+      }
+
+      stage.start((t) => {
+        const { ctx, W, H } = stage;
+        const beat = resolveScene(t, SCENES);
+        drawSpotlightBackdrop(ctx, W, H, t, {
+          bgTop: GROUND,
+          bgBottom: "#0A1C25",
+          primaryGlow: PRIMARY,
+          secondaryGlow: SECONDARY,
+          coneAlpha: 0.025,
+          glowAlpha: 0.14,
+          gridAlpha: 0,
+        });
+        drawBokehDust(ctx, W, H, t, {
+          color: SECONDARY,
+          accent: PRIMARY,
+          count: 26,
+          alpha: 0.19,
+          seed: 3432,
+        });
+        const frame = layout();
+        const camera =
+          typeof Easing.easeOutSine === "function"
+            ? computeBeatCamera(t, CUTS, {
+                pushZoom: 0.016,
+                punchZoom: 0.019,
+                driftX: 2.6,
+                driftY: 2,
+                punchShake: 0.65,
+                seed: 88,
+              })
+            : {
+                // Older motion bundles omit the sine easing used by the cinema camera.
+                zoom:
+                  1 +
+                  0.016 * Math.sin((beat.progress * Math.PI) / 2) +
+                  0.019 * (beat.index ? 1 - smoothstep(0, 0.28, beat.localT) : 0),
+                x: 2.6 * noise2D(t * 0.38, 1.7, 88),
+                y: 2 * noise2D(3.1, t * 0.34, 93),
+                angle: noise2D(t * 0.22, 8.4, 99) * 0.0045,
+                t,
+              };
+        stage.useCamera({ ...camera, rotate: camera.angle * 0.42 }, () => {
+          ctx.save();
+          ctx.translate(frame.plotX, frame.plotY);
+          ctx.scale(frame.scale, frame.scale);
+          drawFilm(ctx, t, beat, frame);
+          ctx.restore();
+        });
+        drawCopy(ctx, frame, beat.scene, beat.localT);
+        drawImpactFlash(stage, t, CUTS, {
+          color: PRIMARY,
+          strength: 0.12,
+          window: 0.18,
+        });
+        drawCutTransition(stage, t, CUTS, "flash", {
+          color: PRIMARY,
+          secondary: GROUND,
+          window: 0.095,
+        });
+        drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", {
+          color: "#FFF9EE",
+          y: stage.safe.bottom - 55,
+          size: stage.isPortrait ? 30 : 29,
+        });
+      });
+    </script>
+  </body>
+</html>

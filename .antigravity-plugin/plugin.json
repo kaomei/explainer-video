@@ -1,13 +1,13 @@
 {
   "name": "explainer-video",
   "displayName": "Explainer Video Studio",
-  "version": "3.0.0",
-  "description": "50 deterministic film and explainer video styles across 8 creative disciplines — from 3D hardware launches and spatial UI to newsprint investigations, university chalkboards, and GLSL shaders (16:9 & 9:16, MIT).",
+  "version": "4.0.0",
+  "description": "100 deterministic explainer & motion-graphics video templates across 8 faceless YouTube & developer disciplines — from SunnyV2/Fern investigations, spotlight maps, and 3D wealth skyscrapers to MacBook hardware launches, viral Shorts hooks, and GLSL shaders (16:9 & 9:16, MIT).",
   "logo": "logo.svg",
   "suggestedPrompts": [
-    "Open Explainer Studio and help me pick from the 50 visual styles for a launch or explainer video",
+    "Open Explainer Studio and help me pick from the 100 visual templates for a faceless YouTube explainer or launch video",
     "Make a 20-second Three.js 3D MacBook launch video (macbook-3d-showcase) for my open-source AI tool",
-    "Create a 9:16 Vox Paper & Highlighter or Chalkboard explainer video with voiceover and -14 LUFS audio"
+    "Create a 9:16 investigative documentary or spotlight map explainer video with voiceover and -14 LUFS audio"
   ],
   "author": {
     "name": "Crazy Mei (@CrazyKaomei)",

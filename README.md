@@ -7,7 +7,7 @@
 
 # Explainer Video
 
-**50 deterministic film and explainer styles for your coding agent — written entirely in code.**
+**100 deterministic film and explainer styles for your coding agent — written entirely in code.**
 
 [**Open Live Gallery ↗**](https://kaomei.github.io/explainer-video/) · [Style Index](styles/INDEX.md) · [Director Guide](DIRECTOR.md) · [Architecture](ARCHITECTURE.md) · [简体中文](README.zh-CN.md)
 
@@ -19,7 +19,7 @@
 
 **`explainer-video`** turns **Google Antigravity**, **Claude Code**, **OpenAI Codex**, and **Cursor** into a code-driven motion studio. Instead of relying on timeline editors or generative-video models that garble text and diagrams, every frame is rendered deterministically from standard web primitives (`HTML5`, `Canvas`, `CSS3 3D`, `Three.js`, and `GLSL` shaders), paired with word-aligned neural narration, procedural Foley audio, `-14 LUFS` loudness normalization, and automated visual QA (`readcheck`).
 
-- **50 curated visual styles** organized across 8 creative disciplines — from 3D hardware launches and spatial glass walkthroughs to halftone newsprint, university chalkboards, and raymarched shaders.
+- **100 curated visual styles** organized across 8 creative disciplines — from 3D hardware launches and spatial glass walkthroughs to halftone newsprint, university chalkboards, and raymarched shaders.
 - **Native dual aspect ratios** — every style adapts layout, camera framing, and typography cleanly between `16:9` (1920×1080) and `9:16` (1080×1920).
 - **Automated Readcheck QA** — verifies screen-space text bounding boxes, collisions, and frame-to-frame motion in headless Chromium prior to encoding.
 - **First-class Antigravity Studio** — ships with an interactive MCP side-pane (`Explainer Studio`) alongside portable `SKILL.md` definitions for Claude Code, Codex, and Cursor.
@@ -105,17 +105,17 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## <a id="styles"></a>The 50 Styles
+## <a id="styles"></a>The 100 Styles
 
-**01** [Product Launches](#01-product-launch) · **02** [Short-Form & Social](#02-viral-shorts) · **03** [AI, Code & DevTools](#03-ai-tech) · **04** [Journalism & Docs](#04-documentary) · **05** [Finance & Macro](#05-finance-maps) · **06** [Science & Hardware](#06-science-3d) · **07** [Essays & Learning](#07-courses-books) · **08** [Brand & Craft](#08-creative-brand)
+**01** [Product & App Showcases](#01-product-launch) · **02** [Viral Shorts & Countdowns](#02-viral-shorts) · **03** [AI Workflows & Tech Reviews](#03-ai-tech) · **04** [Investigations, Scams & True Crime](#04-documentary) · **05** [Business, Money & Global Maps](#05-finance-maps) · **06** [How Things Work & 3D Cutaways](#06-science-3d) · **07** [Mindset, Psychology & Books](#07-courses-books) · **08** [Cinematic Essays & Visual Craft](#08-creative-brand)
 
 <br/>
 
-### <a id="01-product-launch"></a>Product Launches
+### <a id="01-product-launch"></a>Product & App Showcases
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#01-product-launch"><img src="assets/readme/stations/01-product-launch-en-dark.webp#gh-dark-mode-only" width="100%" alt="01 · Product Launches" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#01-product-launch"><img src="assets/readme/stations/01-product-launch-en-light.webp#gh-light-mode-only" width="100%" alt="01 · Product Launches" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#01-product-launch"><img src="assets/readme/stations/01-product-launch-en-dark.webp#gh-dark-mode-only" width="100%" alt="01 · Product & App Showcases" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#01-product-launch"><img src="assets/readme/stations/01-product-launch-en-light.webp#gh-light-mode-only" width="100%" alt="01 · Product & App Showcases" /></a>
 </p>
 
 <table width="100%">
@@ -161,15 +161,31 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="styles/product-hunt-teaser/STYLE.md"><b>Launch Day Reel</b></a> <sub><code>product-hunt-teaser</code></sub><br/>
       <sub>Before-and-after workflow contrast, 3D product card flip, maker quotes, and launch-day milestone lockup.</sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="styles/before-after-ux-slider/STYLE.md"><img src="assets/readme/cards/before-after-ux-slider.webp" width="100%" alt="Interactive Before/After Wipe Showcase" /></a><br/>
+      <a href="styles/before-after-ux-slider/STYLE.md"><b>Interactive Before/After Wipe Showcase</b></a> <sub><code>before-after-ux-slider</code></sub><br/>
+      <sub>One checkout stays in register as a laser handle strips away competing controls.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/pricing-tier-magnet/STYLE.md"><img src="assets/readme/cards/pricing-tier-magnet.webp" width="100%" alt="SaaS Pricing & Pro-Tier Spotlight" /></a><br/>
+      <a href="styles/pricing-tier-magnet/STYLE.md"><b>SaaS Pricing & Pro-Tier Spotlight</b></a> <sub><code>pricing-tier-magnet</code></sub><br/>
+      <sub>Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/founder-mrr-milestone/STYLE.md"><img src="assets/readme/cards/founder-mrr-milestone.webp" width="100%" alt="Indie Hacker $0 to $50K MRR Milestone" /></a><br/>
+      <a href="styles/founder-mrr-milestone/STYLE.md"><b>Indie Hacker $0 to $50K MRR Milestone</b></a> <sub><code>founder-mrr-milestone</code></sub><br/>
+      <sub>Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.</sub>
+    </td>
   </tr>
 </table>
 
-### <a id="02-viral-shorts"></a>Short-Form & Social
+### <a id="02-viral-shorts"></a>Viral Shorts & Countdowns
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-en-dark.webp#gh-dark-mode-only" width="100%" alt="02 · Short-Form & Social" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-en-light.webp#gh-light-mode-only" width="100%" alt="02 · Short-Form & Social" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-en-dark.webp#gh-dark-mode-only" width="100%" alt="02 · Viral Shorts & Countdowns" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-en-light.webp#gh-light-mode-only" width="100%" alt="02 · Viral Shorts & Countdowns" /></a>
 </p>
 
 <table width="100%">
@@ -215,15 +231,55 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="styles/year-wrapped-recap/STYLE.md"><b>Annual Wrapped Reel</b></a> <sub><code>year-wrapped-recap</code></sub><br/>
       <sub>Kinetic geometric ribbons, rolling milestone odometers, ranked highlights, and summary persona card.</sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="styles/reddit-story-reel/STYLE.md"><img src="assets/readme/cards/reddit-story-reel.webp" width="100%" alt="Viral Thread & Storytime Card" /></a><br/>
+      <a href="styles/reddit-story-reel/STYLE.md"><b>Viral Thread & Storytime Card</b></a> <sub><code>reddit-story-reel</code></sub><br/>
+      <sub>Follow a midnight forum post into the spools of a lost cassette.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/top10-countdown-vault/STYLE.md"><img src="assets/readme/cards/top10-countdown-vault.webp" width="100%" alt="Cinema Top-10 Countdown Reveal" /></a><br/>
+      <a href="styles/top10-countdown-vault/STYLE.md"><b>Cinema Top-10 Countdown Reveal</b></a> <sub><code>top10-countdown-vault</code></sub><br/>
+      <sub>A metal drum counts down the paper planes that flew the farthest.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/quiz-countdown-hook/STYLE.md"><img src="assets/readme/cards/quiz-countdown-hook.webp" width="100%" alt="5-Second Brain-Teaser Quiz Reel" /></a><br/>
+      <a href="styles/quiz-countdown-hook/STYLE.md"><b>5-Second Brain-Teaser Quiz Reel</b></a> <sub><code>quiz-countdown-hook</code></sub><br/>
+      <sub>Three folds, one hole, and five seconds to call the result.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/receipt-expose-scroll/STYLE.md"><img src="assets/readme/cards/receipt-expose-scroll.webp" width="100%" alt="Itemized Cost Receipt Unroll" /></a><br/>
+      <a href="styles/receipt-expose-scroll/STYLE.md"><b>Itemized Cost Receipt Unroll</b></a> <sub><code>receipt-expose-scroll</code></sub><br/>
+      <sub>An adding machine follows a cabin quote all the way to checkout.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/day30-challenge-tracker/STYLE.md"><img src="assets/readme/cards/day30-challenge-tracker.webp" width="100%" alt="30-Day Experiment Scoreboard" /></a><br/>
+      <a href="styles/day30-challenge-tracker/STYLE.md"><b>30-Day Experiment Scoreboard</b></a> <sub><code>day30-challenge-tracker</code></sub><br/>
+      <sub>A printmaker's order log stamps every sale and every quiet day.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/quote-highlighter-reel/STYLE.md"><img src="assets/readme/cards/quote-highlighter-reel.webp" width="100%" alt="Editorial Book Quote Highlighter" /></a><br/>
+      <a href="styles/quote-highlighter-reel/STYLE.md"><b>Editorial Book Quote Highlighter</b></a> <sub><code>quote-highlighter-reel</code></sub><br/>
+      <sub>An open clothbound book becomes a two-color pull quote you can pass on.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/viral-retention-hook/STYLE.md"><img src="assets/readme/cards/viral-retention-hook.webp" width="100%" alt="3-Second Pattern-Interrupt Hook" /></a><br/>
+      <a href="styles/viral-retention-hook/STYLE.md"><b>3-Second Pattern-Interrupt Hook</b></a> <sub><code>viral-retention-hook</code></sub><br/>
+      <sub>A drop jumps back into the pipette, posing a question that holds the cut together.</sub>
+    </td>
   </tr>
 </table>
 
-### <a id="03-ai-tech"></a>AI, Code & DevTools
+### <a id="03-ai-tech"></a>AI Workflows & Tech Reviews
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-en-dark.webp#gh-dark-mode-only" width="100%" alt="03 · AI, Code & DevTools" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-en-light.webp#gh-light-mode-only" width="100%" alt="03 · AI, Code & DevTools" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-en-dark.webp#gh-dark-mode-only" width="100%" alt="03 · AI Workflows & Tech Reviews" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-en-light.webp#gh-light-mode-only" width="100%" alt="03 · AI Workflows & Tech Reviews" /></a>
 </p>
 
 <table width="100%">
@@ -263,13 +319,57 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>Log-scale intelligence-versus-cost scatter plot tracking frontier shifts and throughput bars.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/ai-automation-pipeline/STYLE.md"><img src="assets/readme/cards/ai-automation-pipeline.webp" width="100%" alt="Autonomous Content & Lead Pipeline" /></a><br/>
+      <a href="styles/ai-automation-pipeline/STYLE.md"><b>Autonomous Content & Lead Pipeline</b></a> <sub><code>ai-automation-pipeline</code></sub><br/>
+      <sub>Follow a single brief through a five-station publishing machine.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/old-vs-new-workflow/STYLE.md"><img src="assets/readme/cards/old-vs-new-workflow.webp" width="100%" alt="8 Hours Manual vs 4 Minutes AI" /></a><br/>
+      <a href="styles/old-vs-new-workflow/STYLE.md"><b>8 Hours Manual vs 4 Minutes AI</b></a> <sub><code>old-vs-new-workflow</code></sub><br/>
+      <sub>Run one edit through a tangled timeline and a single command.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/prompt-to-profit-loop/STYLE.md"><img src="assets/readme/cards/prompt-to-profit-loop.webp" width="100%" alt="One Asset -> Five Channels Flywheel" /></a><br/>
+      <a href="styles/prompt-to-profit-loop/STYLE.md"><b>One Asset -> Five Channels Flywheel</b></a> <sub><code>prompt-to-profit-loop</code></sub><br/>
+      <sub>Watch one research idea take five shapes and feed the next edition.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/side-hustle-scoreboard/STYLE.md"><img src="assets/readme/cards/side-hustle-scoreboard.webp" width="100%" alt="5 Digital Models Ranked by Real ROI" /></a><br/>
+      <a href="styles/side-hustle-scoreboard/STYLE.md"><b>5 Digital Models Ranked by Real ROI</b></a> <sub><code>side-hustle-scoreboard</code></sub><br/>
+      <sub>Put five creator businesses on the same ninety-day score sheet.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/api-cost-showdown/STYLE.md"><img src="assets/readme/cards/api-cost-showdown.webp" width="100%" alt="$420 SaaS Stack vs $0 Open-Source" /></a><br/>
+      <a href="styles/api-cost-showdown/STYLE.md"><b>$420 SaaS Stack vs $0 Open-Source</b></a> <sub><code>api-cost-showdown</code></sub><br/>
+      <sub>Break a monthly software bill into four replaceable line items.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/local-vs-cloud-stack/STYLE.md"><img src="assets/readme/cards/local-vs-cloud-stack.webp" width="100%" alt="Cloud Lock-In vs Local Sovereign AI" /></a><br/>
+      <a href="styles/local-vs-cloud-stack/STYLE.md"><b>Cloud Lock-In vs Local Sovereign AI</b></a> <sub><code>local-vs-cloud-stack</code></sub><br/>
+      <sub>Follow a single prompt from a throttled cloud gate into a shielded GPU.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/tool-stack-blueprint/STYLE.md"><img src="assets/readme/cards/tool-stack-blueprint.webp" width="100%" alt="Solo Creator Tech Stack Layers" /></a><br/>
+      <a href="styles/tool-stack-blueprint/STYLE.md"><b>Solo Creator Tech Stack Layers</b></a> <sub><code>tool-stack-blueprint</code></sub><br/>
+      <sub>Explode a one-person production line into four glass plates and follow one idea through it.</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
-### <a id="04-documentary"></a>Journalism & Docs
+### <a id="04-documentary"></a>Investigations, Scams & True Crime
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#04-documentary"><img src="assets/readme/stations/04-documentary-en-dark.webp#gh-dark-mode-only" width="100%" alt="04 · Journalism & Docs" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#04-documentary"><img src="assets/readme/stations/04-documentary-en-light.webp#gh-light-mode-only" width="100%" alt="04 · Journalism & Docs" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#04-documentary"><img src="assets/readme/stations/04-documentary-en-dark.webp#gh-dark-mode-only" width="100%" alt="04 · Investigations, Scams & True Crime" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#04-documentary"><img src="assets/readme/stations/04-documentary-en-light.webp#gh-light-mode-only" width="100%" alt="04 · Investigations, Scams & True Crime" /></a>
 </p>
 
 <table width="100%">
@@ -309,13 +409,69 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>Three-panel simultaneous telemetry feed—radar, comms audio, and pressure gauges—counting down to zero.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><img src="assets/readme/cards/sunnyv2-rise-fall.webp" width="100%" alt="Creator Rise & Fall Chronicle" /></a><br/>
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><b>Creator Rise & Fall Chronicle</b></a> <sub><code>sunnyv2-rise-fall</code></sub><br/>
+      <sub>A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/coffeezilla-wallet-trace/STYLE.md"><img src="assets/readme/cards/coffeezilla-wallet-trace.webp" width="100%" alt="Forensic Crypto Scam Trace" /></a><br/>
+      <a href="styles/coffeezilla-wallet-trace/STYLE.md"><b>Forensic Crypto Scam Trace</b></a> <sub><code>coffeezilla-wallet-trace</code></sub><br/>
+      <sub>Follow one pool through three mixer branches to a marina invoice.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/voice-tape-wiretap/STYLE.md"><img src="assets/readme/cards/voice-tape-wiretap.webp" width="100%" alt="Leaked Wiretap & Oscilloscope" /></a><br/>
+      <a href="styles/voice-tape-wiretap/STYLE.md"><b>Leaked Wiretap & Oscilloscope</b></a> <sub><code>voice-tape-wiretap</code></sub><br/>
+      <sub>Twin reels, stereo phosphor and a grease-pencil splice reconstruct six words on a leaked tape.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/courtroom-exhibit-desk/STYLE.md"><img src="assets/readme/cards/courtroom-exhibit-desk.webp" width="100%" alt="Spotlight Courtroom Exhibit" /></a><br/>
+      <a href="styles/courtroom-exhibit-desk/STYLE.md"><b>Spotlight Courtroom Exhibit</b></a> <sub><code>courtroom-exhibit-desk</code></sub><br/>
+      <sub>A tungsten lamp follows three exhibits from a signed order to a verdict on the timing of a wire.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/aviation-blackbox-radar/STYLE.md"><img src="assets/readme/cards/aviation-blackbox-radar.webp" width="100%" alt="Flight Radar & Black-Box Timeline" /></a><br/>
+      <a href="styles/aviation-blackbox-radar/STYLE.md"><b>Flight Radar & Black-Box Timeline</b></a> <sub><code>aviation-blackbox-radar</code></sub><br/>
+      <sub>A radar return drops away while two channels on the flight recorder keep writing.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/fern-3d-crime-room/STYLE.md"><img src="assets/readme/cards/fern-3d-crime-room.webp" width="100%" alt="3D Architectural Crime Reconstruction" /></a><br/>
+      <a href="styles/fern-3d-crime-room/STYLE.md"><b>3D Architectural Crime Reconstruction</b></a> <sub><code>fern-3d-crime-room</code></sub><br/>
+      <sub>A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/ponzi-pyramid-collapse/STYLE.md"><img src="assets/readme/cards/ponzi-pyramid-collapse.webp" width="100%" alt="3D Ponzi Liquidity Collapse" /></a><br/>
+      <a href="styles/ponzi-pyramid-collapse/STYLE.md"><b>3D Ponzi Liquidity Collapse</b></a> <sub><code>ponzi-pyramid-collapse</code></sub><br/>
+      <sub>Follow a deposit through five glass tiers until the bottom course gives way.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/darkweb-chat-breach/STYLE.md"><img src="assets/readme/cards/darkweb-chat-breach.webp" width="100%" alt="Encrypted Breach & Chat Leak" /></a><br/>
+      <a href="styles/darkweb-chat-breach/STYLE.md"><b>Encrypted Breach & Chat Leak</b></a> <sub><code>darkweb-chat-breach</code></sub><br/>
+      <sub>A sealed transcript, three relay hops and a record count reconstructed from a fictional archive.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/corporate-fraud-ledger/STYLE.md"><img src="assets/readme/cards/corporate-fraud-ledger.webp" width="100%" alt="X-Ray Cooked Books Ledger" /></a><br/>
+      <a href="styles/corporate-fraud-ledger/STYLE.md"><b>X-Ray Cooked Books Ledger</b></a> <sub><code>corporate-fraud-ledger</code></sub><br/>
+      <sub>Lift a glossy annual report into the light and read the obligations buried in its second layer.</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
-### <a id="05-finance-maps"></a>Finance & Macro
+### <a id="05-finance-maps"></a>Business, Money & Global Maps
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-en-dark.webp#gh-dark-mode-only" width="100%" alt="05 · Finance & Macro" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-en-light.webp#gh-light-mode-only" width="100%" alt="05 · Finance & Macro" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-en-dark.webp#gh-dark-mode-only" width="100%" alt="05 · Business, Money & Global Maps" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-en-light.webp#gh-light-mode-only" width="100%" alt="05 · Business, Money & Global Maps" /></a>
 </p>
 
 <table width="100%">
@@ -355,13 +511,73 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>Five meshing burnished-brass gears illustrating how interest rates, credit, and inflation interlock.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><img src="assets/readme/cards/hidden-monopoly-iceberg.webp" width="100%" alt="Surface Retail vs Hidden Profit Iceberg" /></a><br/>
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><b>Surface Retail vs Hidden Profit Iceberg</b></a> <sub><code>hidden-monopoly-iceberg</code></sub><br/>
+      <sub>Follow a paper burger wrapper below the waterline into a crystalline franchise estate.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/starbucks-bank-float/STYLE.md"><img src="assets/readme/cards/starbucks-bank-float.webp" width="100%" alt="Unregulated App Float Pipeline" /></a><br/>
+      <a href="styles/starbucks-bank-float/STYLE.md"><b>Unregulated App Float Pipeline</b></a> <sub><code>starbucks-bank-float</code></sub><br/>
+      <sub>Track a reload through brass plumbing, a vault wheel and the waiting time before redemption.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/rich-vs-broke-cashflow/STYLE.md"><img src="assets/readme/cards/rich-vs-broke-cashflow.webp" width="100%" alt="Paycheck Leak vs Asset Flywheel" /></a><br/>
+      <a href="styles/rich-vs-broke-cashflow/STYLE.md"><b>Paycheck Leak vs Asset Flywheel</b></a> <sub><code>rich-vs-broke-cashflow</code></sub><br/>
+      <sub>Watch a pay envelope split between a red drain and a dividend-driven return wheel.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/pricing-decoy-trap/STYLE.md"><img src="assets/readme/cards/pricing-decoy-trap.webp" width="100%" alt="Decoy Pricing Psychology" /></a><br/>
+      <a href="styles/pricing-decoy-trap/STYLE.md"><b>Decoy Pricing Psychology</b></a> <sub><code>pricing-decoy-trap</code></sub><br/>
+      <sub>Slide a third carton onto a cinema counter and watch the audience change its order.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/inflation-basket-shrink/STYLE.md"><img src="assets/readme/cards/inflation-basket-shrink.webp" width="100%" alt="Purchasing Power & Shrinkflation" /></a><br/>
+      <a href="styles/inflation-basket-shrink/STYLE.md"><b>Purchasing Power & Shrinkflation</b></a> <sub><code>inflation-basket-shrink</code></sub><br/>
+      <sub>Feed a hundred through a checkout scanner, weigh a shrinking pack and plot an indexed hedge.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/spotlight-map-flyover/STYLE.md"><img src="assets/readme/cards/spotlight-map-flyover.webp" width="100%" alt="Dark Topographic Spotlight Map" /></a><br/>
+      <a href="styles/spotlight-map-flyover/STYLE.md"><b>Dark Topographic Spotlight Map</b></a> <sub><code>spotlight-map-flyover</code></sub><br/>
+      <sub>A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/supply-chain-odyssey/STYLE.md"><img src="assets/readme/cards/supply-chain-odyssey.webp" width="100%" alt="12-Country Supply Chain Tracker" /></a><br/>
+      <a href="styles/supply-chain-odyssey/STYLE.md"><b>12-Country Supply Chain Tracker</b></a> <sub><code>supply-chain-odyssey</code></sub><br/>
+      <sub>A flagship passes from drawing board to checkout while its twelve-country production ledger settles.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/billionaire-equity-pie/STYLE.md"><img src="assets/readme/cards/billionaire-equity-pie.webp" width="100%" alt="Cap-Table Dilution From Seed to IPO" /></a><br/>
+      <a href="styles/billionaire-equity-pie/STYLE.md"><b>Cap-Table Dilution From Seed to IPO</b></a> <sub><code>billionaire-equity-pie</code></sub><br/>
+      <sub>An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/subscription-trap-leak/STYLE.md"><img src="assets/readme/cards/subscription-trap-leak.webp" width="100%" alt="Death by 12 Subscriptions" /></a><br/>
+      <a href="styles/subscription-trap-leak/STYLE.md"><b>Death by 12 Subscriptions</b></a> <sub><code>subscription-trap-leak</code></sub><br/>
+      <sub>Eight brass valves drain one household tank, then the same cash is diverted into ten years of deposits.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/empire-territory-timelapse/STYLE.md"><img src="assets/readme/cards/empire-territory-timelapse.webp" width="100%" alt="Market Conquest Map Timelapse" /></a><br/>
+      <a href="styles/empire-territory-timelapse/STYLE.md"><b>Market Conquest Map Timelapse</b></a> <sub><code>empire-territory-timelapse</code></sub><br/>
+      <sub>A parcel carrier spreads east by rail as a national volume-share dial advances through fourteen calendar years.</sub>
+    </td>
+  </tr>
 </table>
 
-### <a id="06-science-3d"></a>Science & Hardware
+### <a id="06-science-3d"></a>How Things Work & 3D Cutaways
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#06-science-3d"><img src="assets/readme/stations/06-science-3d-en-dark.webp#gh-dark-mode-only" width="100%" alt="06 · Science & Hardware" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#06-science-3d"><img src="assets/readme/stations/06-science-3d-en-light.webp#gh-light-mode-only" width="100%" alt="06 · Science & Hardware" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#06-science-3d"><img src="assets/readme/stations/06-science-3d-en-dark.webp#gh-dark-mode-only" width="100%" alt="06 · How Things Work & 3D Cutaways" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#06-science-3d"><img src="assets/readme/stations/06-science-3d-en-light.webp#gh-light-mode-only" width="100%" alt="06 · How Things Work & 3D Cutaways" /></a>
 </p>
 
 <table width="100%">
@@ -401,13 +617,37 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>Prussian-blue drafting sheet animating turbofan airflow vectors, planetary gears, and tolerances.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="3D Million vs Billion Skyscraper Scale" /></a><br/>
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>3D Million vs Billion Skyscraper Scale</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
+      <sub>A survey crane follows four bullion monuments from a single cube into the clouds.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/submarine-depth-descent/STYLE.md"><img src="assets/readme/cards/submarine-depth-descent.webp" width="100%" alt="Deep Ocean Trench Descent" /></a><br/>
+      <a href="styles/submarine-depth-descent/STYLE.md"><b>Deep Ocean Trench Descent</b></a> <sub><code>submarine-depth-descent</code></sub><br/>
+      <sub>Descend through fading sunlight to the trench floor with a depth tape and a live hull-pressure dial.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/jet-flight-corridor/STYLE.md"><img src="assets/readme/cards/jet-flight-corridor.webp" width="100%" alt="No-Fly Zone Terrain Profile" /></a><br/>
+      <a href="styles/jet-flight-corridor/STYLE.md"><b>No-Fly Zone Terrain Profile</b></a> <sub><code>jet-flight-corridor</code></sub><br/>
+      <sub>An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/dopamine-brain-spike/STYLE.md"><img src="assets/readme/cards/dopamine-brain-spike.webp" width="100%" alt="Cheap Dopamine Spike & Baseline Crash" /></a><br/>
+      <a href="styles/dopamine-brain-spike/STYLE.md"><b>Cheap Dopamine Spike & Baseline Crash</b></a> <sub><code>dopamine-brain-spike</code></sub><br/>
+      <sub>Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.</sub>
+    </td>
+  </tr>
 </table>
 
-### <a id="07-courses-books"></a>Essays & Learning
+### <a id="07-courses-books"></a>Mindset, Psychology & Books
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#07-courses-books"><img src="assets/readme/stations/07-courses-books-en-dark.webp#gh-dark-mode-only" width="100%" alt="07 · Essays & Learning" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#07-courses-books"><img src="assets/readme/stations/07-courses-books-en-light.webp#gh-light-mode-only" width="100%" alt="07 · Essays & Learning" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#07-courses-books"><img src="assets/readme/stations/07-courses-books-en-dark.webp#gh-dark-mode-only" width="100%" alt="07 · Mindset, Psychology & Books" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#07-courses-books"><img src="assets/readme/stations/07-courses-books-en-light.webp#gh-light-mode-only" width="100%" alt="07 · Mindset, Psychology & Books" /></a>
 </p>
 
 <table width="100%">
@@ -447,13 +687,49 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>Nine 3D slabs scaling 1.5x per step along a travertine arc from a tiny spark to a 4.8m monolith.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/life-in-4000-weeks/STYLE.md"><img src="assets/readme/cards/life-in-4000-weeks.webp" width="100%" alt="Your Life in 4,000 Weeks Grid" /></a><br/>
+      <a href="styles/life-in-4000-weeks/STYLE.md"><b>Your Life in 4,000 Weeks Grid</b></a> <sub><code>life-in-4000-weeks</code></sub><br/>
+      <sub>An 80-by-50 calendar turns a lifetime budget into one week you can choose.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/monk-mode-6months/STYLE.md"><img src="assets/readme/cards/monk-mode-6months.webp" width="100%" alt="6-Month Monk Mode Protocol" /></a><br/>
+      <a href="styles/monk-mode-6months/STYLE.md"><b>6-Month Monk Mode Protocol</b></a> <sub><code>monk-mode-6months</code></sub><br/>
+      <sub>Twelve interruptions fold into three daily actions and leave a six-month trace.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/hormozi-value-equation/STYLE.md"><img src="assets/readme/cards/hormozi-value-equation.webp" width="100%" alt="The Grand Slam Value Equation" /></a><br/>
+      <a href="styles/hormozi-value-equation/STYLE.md"><b>The Grand Slam Value Equation</b></a> <sub><code>hormozi-value-equation</code></sub><br/>
+      <sub>Move four offer controls and watch the fraction resolve into a hundredfold value index.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/ikigai-four-circles/STYLE.md"><img src="assets/readme/cards/ikigai-four-circles.webp" width="100%" alt="Ikigai 4-Lens Harmonic Convergence" /></a><br/>
+      <a href="styles/ikigai-four-circles/STYLE.md"><b>Ikigai 4-Lens Harmonic Convergence</b></a> <sub><code>ikigai-four-circles</code></sub><br/>
+      <sub>Four optical lenses bring one neighborhood bike workshop into focus.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/pareto-80-20-lever/STYLE.md"><img src="assets/readme/cards/pareto-80-20-lever.webp" width="100%" alt="The 80/20 Asymmetric Fulcrum" /></a><br/>
+      <a href="styles/pareto-80-20-lever/STYLE.md"><b>The 80/20 Asymmetric Fulcrum</b></a> <sub><code>pareto-80-20-lever</code></sub><br/>
+      <sub>Ten input slugs enter a brass lever and two carry most of the return.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/habit-plateau-valley/STYLE.md"><img src="assets/readme/cards/habit-plateau-valley.webp" width="100%" alt="Valley of Disappointment Curve" /></a><br/>
+      <a href="styles/habit-plateau-valley/STYLE.md"><b>Valley of Disappointment Curve</b></a> <sub><code>habit-plateau-valley</code></sub><br/>
+      <sub>Watch a slow practice curve carve a valley beneath a straight-line forecast.</sub>
+    </td>
+  </tr>
 </table>
 
-### <a id="08-creative-brand"></a>Brand & Craft
+### <a id="08-creative-brand"></a>Cinematic Essays & Visual Craft
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-en-dark.webp#gh-dark-mode-only" width="100%" alt="08 · Brand & Craft" /></a>
-  <a href="https://kaomei.github.io/explainer-video/#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-en-light.webp#gh-light-mode-only" width="100%" alt="08 · Brand & Craft" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-en-dark.webp#gh-dark-mode-only" width="100%" alt="08 · Cinematic Essays & Visual Craft" /></a>
+  <a href="https://kaomei.github.io/explainer-video/#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-en-light.webp#gh-light-mode-only" width="100%" alt="08 · Cinematic Essays & Visual Craft" /></a>
 </p>
 
 <table width="100%">
@@ -493,6 +769,30 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>Striped turf pitch pausing mid-play as telestrator arrows and space pockets illuminate the run.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><img src="assets/readme/cards/liquid-glass-manifesto.webp" width="100%" alt="Editorial Serif × Liquid Glass Manifesto" /></a><br/>
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><b>Editorial Serif × Liquid Glass Manifesto</b></a> <sub><code>liquid-glass-manifesto</code></sub><br/>
+      <sub>A glassblower’s five studies in light, from a molten gather to an almost invisible rim.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/vhs-analog-nostalgia/STYLE.md"><img src="assets/readme/cards/vhs-analog-nostalgia.webp" width="100%" alt="90s Camcorder VHS Documentary" /></a><br/>
+      <a href="styles/vhs-analog-nostalgia/STYLE.md"><b>90s Camcorder VHS Documentary</b></a> <sub><code>vhs-analog-nostalgia</code></sub><br/>
+      <sub>A home tape follows one family desk from floppy disks to its last CRT glow.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/mixed-media-zine/STYLE.md"><img src="assets/readme/cards/mixed-media-zine.webp" width="100%" alt="Punk Halftone Zine & Cutout Collage" /></a><br/>
+      <a href="styles/mixed-media-zine/STYLE.md"><b>Punk Halftone Zine & Cutout Collage</b></a> <sub><code>mixed-media-zine</code></sub><br/>
+      <sub>A greyhound runs from a rough pencil proof to a two-ink poster pasted up before dawn.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/neon-noir-timeline/STYLE.md"><img src="assets/readme/cards/neon-noir-timeline.webp" width="100%" alt="Cyber-Noir Rain & Spotlight Chronicle" /></a><br/>
+      <a href="styles/neon-noir-timeline/STYLE.md"><b>Cyber-Noir Rain & Spotlight Chronicle</b></a> <sub><code>neon-noir-timeline</code></sub><br/>
+      <sub>Five wet pieces of railway evidence reconstruct the final service to Platform Nine.</sub>
+    </td>
+  </tr>
 </table>
 
 ---
@@ -503,7 +803,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 # Turn any GitHub repo or local directory into a 3D launch MP4
 npx explainer-video vercel/ai --aspect both
 
-# List all 50 templates across 8 categories
+# List all 100 templates across 8 categories
 npx explainer-video list
 
 # Start local 60fps preview server & live gallery

@@ -1,0 +1,42 @@
+{
+  "id": "viral-retention-hook",
+  "station": "02-viral-shorts",
+  "stationTitleEn": "Viral Shorts & Countdowns",
+  "stationTitleZh": "爆款短视频与盘点打榜",
+  "order": 90,
+  "titleEn": "3-Second Pattern-Interrupt Hook",
+  "titleZh": "黄金 3 秒完播钩子解剖",
+  "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
+  "taglineZh": "水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。",
+  "palette": [
+    "#101222",
+    "#BAF75C",
+    "#A59EFD",
+    "#FF8474",
+    "#F5F4FA"
+  ],
+  "bgm": "cyber_grid",
+  "bestForEn": [
+    "Creator editing lessons",
+    "Short-form hook breakdowns",
+    "Retention analytics walkthroughs"
+  ],
+  "bestForZh": [
+    "创作者剪辑课",
+    "短视频开头拆解",
+    "留存数据讲解"
+  ],
+  "demoTitleEn": "Why did the drop go up?",
+  "demoTitleZh": "水滴为什么往上走？",
+  "tech": [
+    "Scroll velocity field",
+    "Radial shockwaves",
+    "Open-loop dial",
+    "Integrated retention trace"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

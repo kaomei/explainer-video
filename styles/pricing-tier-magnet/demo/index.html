@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The annual switch · SaaS Pricing & Pro-Tier Spotlight</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from '/core/runtime/stage.js';
+import {
+  TAU, Easing, clamp, lerp, smoothstep, withAlpha, createRng, noise2D,
+} from '/core/runtime/motion.js';
+import {
+  drawStyledCaptions, drawCutTransition, resolveScene,
+} from '/core/runtime/cinema.js';
+import {
+  computeBeatCamera,
+  drawSpotlightBackdrop,
+  drawBokehDust,
+  drawLiquidGlassCard,
+  drawEnergyConduit,
+  drawImpactFlash,
+} from '/core/runtime/cinema-fx.js';
+import { drawRadialGlow, drawVignette } from '/core/runtime/primitives.js';
+
+// The beat camera uses this easing on runtimes that predate its motion export.
+Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+const PALETTE = ["#0B1421","#B4EADA","#FFC279","#485B7B","#F3F8EF"];
+const DISPLAY = "Arial, sans-serif";
+const SERIES = "BILLING LAB   /   PRICING MODEL";
+const DURATION = 20;
+const CUTS = [3.34, 6.67, 10, 13.34, 16.67];
+const SHOTS = [
+  {
+    id: "plans",
+    first: "Three ways",
+    second: "in.",
+    detail: "Starter, Pro and Enterprise",
+  },
+  {
+    id: "focus",
+    first: "Gravity",
+    second: "favors Pro.",
+    detail: "Most popular · Pro workspace",
+  },
+  {
+    id: "switch",
+    first: "Switch to",
+    second: "annual.",
+    detail: "Save 20% on the Pro seat price.",
+  },
+  {
+    id: "invoice",
+    first: "The price",
+    second: "per seat.",
+    detail: "Annual invoice · monthly equivalent",
+  },
+  {
+    id: "cohort",
+    first: "Count the",
+    second: "new seats.",
+    detail: "Monthly recurring revenue · model",
+  },
+  {
+    id: "mrr",
+    first: "More seats.",
+    second: "More MRR.",
+    detail: "Annual cohort · monthly equivalent",
+  },
+].map((shot, i) => ({
+  ...shot,
+  start: i ? CUTS[i - 1] : 0,
+  end: CUTS[i] ?? DURATION,
+}));
+
+const CAPTIONS = [
+  { start: 0.24, end: 4.84, text: "Three plans enter. The spotlight settles on Pro." },
+  { start: 5.04, end: 9.8, text: "Annual billing takes twenty percent off each Pro seat." },
+  { start: 10.24, end: 14.98, text: "The model grows from one hundred seats to one hundred fifty." },
+  { start: 15.18, end: 19.86, text: "At $15.20 per seat, that’s $2,280 a month." },
+];
+
+const EVENTS = [
+  { t: 0.15, sfx: "riser" },
+  { t: 0.84, sfx: "sub_hit" },
+  { t: CUTS[0], sfx: "whoosh" },
+  { t: CUTS[1], sfx: "shutter" },
+  { t: 8.1, sfx: "pop" },
+  { t: CUTS[2], sfx: "impact" },
+  { t: CUTS[3], sfx: "ping" },
+  { t: CUTS[4], sfx: "sub_hit" },
+  { t: 19.05, sfx: "chime" },
+];
+
+const stage = new ExplainerStage({
+  id: "pricing-tier-magnet",
+  title: "The annual switch",
+  duration: DURATION,
+  fps: 30,
+  bg: PALETTE[0],
+  captions: CAPTIONS,
+  events: EVENTS,
+  chapters: SHOTS.map(({ start, end, first, second }) => ({
+    start, end, title: first + ' ' + second,
+  })),
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(' ');
+stage.meta.bgm = "bento_warm";
+
+const { ctx } = stage;
+
+const [ink, primary, secondary, slate, ivory] = PALETTE;
+const mono = '"Courier New", monospace';
+const sans = 'Arial, sans-serif';
+const width = 800;
+const height = 560;
+
+function line(x1, y1, x2, y2, color, thickness = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = thickness;
+  ctx.stroke();
+}
+
+function disc(x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function box(x, y, w, h, radius, fill, edge) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function label(value, x, y, size, options = {}) {
+  stage.drawText(value, x, y, {
+    baseline: 'middle',
+    align: 'left',
+    family: mono,
+    weight: 700,
+    color: ivory,
+    maxWidth: 680,
+    role: 'label',
+    size,
+    ...options,
+  });
+}
+
+function glass(x, y, w, h, t, accent = primary) {
+  drawLiquidGlassCard(ctx, x, y, w, h, {
+    accent,
+    sheenTime: t,
+    glow: true,
+    radius: 14,
+    tintTop: withAlpha(slate, 0.88),
+    tintBottom: withAlpha(ink, 0.96),
+    shadowBlur: 14,
+  });
+}
+
+// The artwork has its own lens. The editorial type stays in screen space.
+function framing(shotId) {
+  const { safe, W, H, isPortrait } = stage;
+  const left = safe.left + (isPortrait ? 32 : 40);
+  const right = safe.right - (isPortrait ? 32 : 40);
+  const top = safe.top + (isPortrait ? 42 : 30);
+  const floor = H * (isPortrait ? 0.75 : 0.77) - 24;
+  const reverse = ["focus","invoice","mrr"].includes(shotId);
+  const close = ["plans","switch"].includes(shotId);
+  const gutter = isPortrait ? 0 : 44;
+  const textWidth = isPortrait ? right - left : (right - left) * (close ? 0.35 : 0.405) - gutter;
+  const artLeft = isPortrait || reverse ? left : left + textWidth + gutter;
+  const artRight = isPortrait || !reverse ? right : right - textWidth - gutter;
+  const artTop = isPortrait && !reverse ? top + 430 : top + 22;
+  const artBottom = isPortrait && reverse ? floor - 440 : floor;
+  const scale = Math.min((artRight - artLeft) / width, (artBottom - artTop) / height);
+  return {
+    left: reverse && !isPortrait ? right - textWidth : left,
+    top: reverse && isPortrait ? floor - 409 : top,
+    artX: artLeft + (artRight - artLeft - width * scale) / 2,
+    artY: artTop + (artBottom - artTop - height * scale) / 2,
+    scale,
+    textWidth,
+  };
+}
+
+function editorial(frame, shot, p) {
+  const { left, top, textWidth } = frame;
+  const portrait = stage.isPortrait;
+  const headline = portrait ? 94 : 107;
+  const center = portrait ? top + 150 : top + 244;
+  const advance = portrait ? 116 : 134;
+  const rise = 10 * (1 - smoothstep(0, 0.23, p));
+  const textOptions = {
+    family: DISPLAY,
+    weight: 700,
+    color: ivory,
+    maxWidth: textWidth,
+    role: 'title',
+  };
+  line(left, top + 39, left + textWidth, top + 39, withAlpha(primary, 0.42));
+  label(SERIES, left, top + 8, portrait ? 24 : 22, {
+    maxWidth: textWidth,
+    color: primary,
+    role: 'section',
+  });
+  label(shot.first, left, center + rise, headline, textOptions);
+  label(shot.second, left, center + advance + rise, headline, textOptions);
+  label(shot.detail, left, center + advance + (portrait ? 108 : 124), portrait ? 27 : 25, {
+    weight: 500,
+    family: sans,
+    maxWidth: textWidth,
+  });
+}
+
+const BILLING = {
+  monthly: 19,
+  monthlyTerm: 8,
+  annualTerm: 12,
+  discount: 0.2,
+  startingSeats: 100,
+  endingSeats: 150,
+};
+const annualSeat = Math.round(BILLING.monthly * 100 * (1 - BILLING.discount)) / 100;
+const annualInvoice = (annualSeat * 12).toFixed(2);
+const plans = [
+  { name: 'Starter', price: '$0', color: '#91ABC9', glyph: 0 },
+  { name: 'Pro', price: '$' + BILLING.monthly, color: primary, glyph: 1 },
+  { name: 'Enterprise', price: 'Custom', color: secondary, glyph: 2 },
+];
+const rng = createRng(9502);
+const dust = Array.from({ length: 31 }, () => ({
+  phase: rng(),
+  orbit: rng() * TAU,
+  radius: 64 + rng() * 242,
+}));
+
+function field(t, emphasis) {
+  const cx = 400;
+  const cy = 278;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.11);
+  for (let i = 0; i < 11; i++) {
+    const rx = 105 + i * 24;
+    const ry = 56 + i * 13;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+    ctx.strokeStyle = withAlpha(primary, emphasis * (0.08 + i % 3 * 0.025));
+    ctx.lineWidth = i % 4 === 0 ? 2 : 1;
+    ctx.stroke();
+  }
+  for (const dot of dust) {
+    const a = dot.orbit + t * (0.15 + dot.phase * 0.14);
+    const x = Math.cos(a) * dot.radius;
+    const y = Math.sin(a) * dot.radius * 0.52;
+    const n = noise2D(dot.phase * 14, t * 0.25, 95);
+    disc(x, y + 6 * n, 1.7 + dot.phase, withAlpha(ivory, emphasis * 0.46));
+  }
+  ctx.restore();
+}
+
+function insignia(type, x, y, size, color, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.12 + Math.sin(t * 0.72) * 0.045);
+  ctx.scale(size, size);
+  if (type === 0) {
+    ctx.beginPath();
+    ctx.moveTo(-24, 18);
+    ctx.lineTo(0, -24);
+    ctx.lineTo(24, 18);
+    ctx.closePath();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    line(-13, 0, 13, 0, color, 2);
+  } else if (type === 1) {
+    for (let i = 0; i < 3; i++) {
+      const r = 13 + i * 9;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, 10, i * Math.PI / 3, 0, TAU);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+    disc(0, 0, 5, ivory);
+  } else {
+    for (let i = 0; i < 3; i++) {
+      const y = i * 12 - 12;
+      ctx.beginPath();
+      ctx.moveTo(-26, y);
+      ctx.lineTo(0, y - 13);
+      ctx.lineTo(26, y);
+      ctx.lineTo(0, y + 13);
+      ctx.closePath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function slab(plan, x, y, w, h, yaw, t, showPrice) {
+  ctx.save();
+  ctx.translate(x, y);
+  // Orthographic yaw compresses the face and exposes a narrow extruded edge.
+  ctx.transform(Math.cos(yaw), Math.sin(yaw) * 0.17, 0, 1, 0, 0);
+  const edge = Math.sin(yaw) * 18;
+  box(-w / 2 + edge, -h / 2 + 5, w, h, 13, '#46535F', withAlpha(plan.color, 0.58));
+  glass(-w / 2, -h / 2, w, h, t, plan.color);
+  insignia(plan.glyph, 0, -h * 0.27, Math.min(1.42, w / 185), plan.color, t);
+  const options = {
+    align: 'center',
+    family: sans,
+    color: ivory,
+    maxWidth: w - 26,
+  };
+  label(plan.name, 0, -h * 0.008, 35, options);
+  if (showPrice) {
+    label(plan.price, 0, h * 0.28, 30, {
+      ...options,
+      color: plan.color,
+      family: mono,
+    });
+  }
+  ctx.restore();
+}
+
+function gallery(t, p) {
+  field(t, 1);
+  const opening = smoothstep(0, 0.64, p);
+  const spread = lerp(202, 254, opening);
+  slab(plans[0], 400 - spread, 319, 213, 242, 0.40 + 0.1 * p, t, true);
+  slab(plans[2], 400 + spread, 295, 213, 242, -0.43 - 0.1 * p, t, true);
+  const y = 254 - 12 * opening;
+  drawRadialGlow(ctx, 400, y, 161, primary, 0.32);
+  slab(plans[1], 400, y, 233, 300, 0.06 * Math.sin(t), t, true);
+}
+
+function spotlight(t, p) {
+  field(t, 0.75);
+  const cx = 400;
+  const y = 263 + Math.cos(p * Math.PI) * 6;
+  for (const side of [-1, 1]) {
+    const points = [];
+    for (let i = 0; i <= 32; i++) {
+      const u = i / 32;
+      points.push([cx + side * lerp(354, 156, u), y + Math.sin(u * Math.PI) * 66 * side]);
+    }
+    drawEnergyConduit(ctx, points, t, {
+      color: side < 0 ? primary : secondary,
+      pulses: 2, width: 3, speed: 0.65,
+    });
+  }
+  drawRadialGlow(ctx, cx, y, 191, primary, 0.38);
+  slab(plans[1], cx, y, 327, 369, Math.sin(t * 0.7) * 0.25, t, true);
+  label('MOST POPULAR', cx, 506, 24, { color: primary, align: 'center' });
+}
+
+function billingCard(cx, annual, state, t) {
+  const lift = annual ? state : 1 - state;
+  const accent = annual ? primary : secondary;
+  ctx.save();
+  ctx.translate(cx, 255 - 11 * lift);
+  const direction = annual ? -1 : 1;
+  ctx.transform(0.98, direction * 0.043, 0, 1, 0, 0);
+  box(-163 + direction * 8, -101 + 8, 326, 216, 15, '#344659', withAlpha(accent, 0.7));
+  glass(-163, -101, 326, 216, t, accent);
+  const text = { align: 'center', family: sans, maxWidth: 285 };
+  label(annual ? 'Annual' : 'Monthly', 0, -67, 30, { ...text, color: accent });
+  line(-130, -40, 130, -40, withAlpha(accent, 0.56), 1.7);
+  const price = annual ? Math.round(annualSeat) : BILLING.monthly;
+  label((annual ? '≈$' : '$') + price + '/mo', 0, 6, 61, text);
+  label(annual ? '$' + annualInvoice + ' billed yearly' : 'Billed each month', 0, 61, 22, text);
+  if (annual) {
+    box(-76, 90, 152, 40, 20, primary);
+    label('SAVE ' + BILLING.discount * 100 + '%', 0, 110, 21, { ...text, color: ink });
+  }
+  ctx.restore();
+}
+
+function billingSwitch(t, p) {
+  const state = smoothstep(0.18, 0.7, p);
+  field(t, 0.65);
+  line(211, 129, 211, 102, withAlpha(secondary, 0.7), 2);
+  line(211, 102, 589, 102, withAlpha(primary, 0.7), 2);
+  line(589, 102, 589, 129, withAlpha(primary, 0.7), 2);
+  line(400, 82, 400, 102, primary, 2);
+  box(221, 21, 358, 63, 32, ink, primary);
+  box(226 + state * 174, 26, 174, 53, 27, '#31575B', primary);
+  label('Monthly', 313, 53, 24, { align: 'center', family: sans, color: ivory });
+  label('Annual', 487, 53, 24, { align: 'center', family: sans, color: ivory });
+
+  billingCard(211, false, state, t);
+  billingCard(589, true, state, t);
+
+  // Compare modeled lifetime billings at the two displayed retention terms.
+  const monthlyLtv = BILLING.monthly * BILLING.monthlyTerm;
+  const annualLtv = annualSeat * BILLING.annualTerm;
+  const uplift = Math.round(100 * (annualLtv / monthlyLtv - 1));
+  const value = lerp(monthlyLtv, annualLtv, state);
+  glass(51, 411, 698, 115, t);
+  label('Modeled LTV uplift', 75, 443, 26, { family: sans });
+  label('+' + Math.round(uplift * state) + '%', 722, 443, 33, { align: 'right', color: primary });
+  const barW = 647;
+  box(76, 470, barW, 10, 5, slate);
+  box(76, 470, barW * value / annualLtv, 10, 5, primary);
+  const baseline = 76 + barW * monthlyLtv / annualLtv;
+  line(baseline, 465, baseline, 484, ivory, 3);
+  label('Assumes ' + BILLING.monthlyTerm + ' months on monthly or ' + BILLING.annualTerm + ' on annual',
+    76, 502, 19, { family: sans, weight: 500, maxWidth: barW });
+}
+
+function receipt(t, p) {
+  ctx.save();
+  ctx.translate(400, 276);
+  ctx.rotate(lerp(0.049, 0.003, smoothstep(0, 0.65, p)));
+  const paper = '#E4EBE3';
+  ctx.beginPath();
+  ctx.moveTo(-223, -211);
+  ctx.lineTo(223, -211);
+  ctx.lineTo(223, 192);
+  for (let i = 0; i < 20; i++) {
+    const x = 223 - i * 22.3;
+    ctx.lineTo(x - 11, 203);
+    ctx.lineTo(x - 22.3, 192);
+  }
+  ctx.closePath();
+  ctx.fillStyle = paper;
+  ctx.fill();
+  label('PRO  /  ANNUAL INVOICE', 0, -145, 25, { align: 'center', color: ink });
+  line(-181, -93, 181, -93, slate, 1.5);
+  label('$' + annualInvoice, 0, -12, 68, { align: 'center', color: ink });
+  label('$' + annualSeat.toFixed(2) + ' per seat / month', 0, 89, 24, { color: ink, align: 'center' });
+  for (let i = 0; i < 54; i++) {
+    const thick = 1 + (i * 7 % 4);
+    ctx.fillStyle = slate;
+    ctx.fillRect(-160 + i * 6, 139, thick, 24);
+  }
+  ctx.restore();
+}
+
+function revenue(t, p, final) {
+  const u = final ? 1 : smoothstep(0, 0.93, p);
+  const seats = Math.round(lerp(BILLING.startingSeats, BILLING.endingSeats, u));
+  const revenue = seats * annualSeat;
+  const previous = BILLING.startingSeats * BILLING.monthly;
+  const lift = Math.round(100 * (revenue / previous - 1));
+  glass(45, 45, 710, 469, t, final ? secondary : primary);
+  label(final ? 'RECURRING REVENUE' : 'ANNUAL PRO COHORT', 82, 94, 25);
+  const slots = 60;
+  for (let i = 0; i < slots; i++) {
+    const x = 90 + (i % 20) * 32;
+    const y = 157 + Math.floor(i / 20) * 28;
+    const filled = i / slots < seats / BILLING.endingSeats;
+    box(x, y, 22, 17, 5, filled ? primary : slate);
+  }
+  label(final ? '$' + revenue.toLocaleString('en-US') : seats + ' seats', 400, 313, 63, {
+    align: 'center', family: sans,
+  });
+  const badge = (lift >= 0 ? '+' : '') + lift + '% MRR';
+  stage.drawChip(badge, 400, 403, {
+    align: 'center',
+    size: 25,
+    color: ink,
+    bg: lift >= 0 ? primary : secondary,
+    border: null,
+    padX: 25,
+    padY: 12,
+  });
+}
+
+function renderExhibit(index, t, p) {
+  switch (index) {
+    case 0: gallery(t, p); break;
+    case 1: spotlight(t, p); break;
+    case 2: billingSwitch(t, p); break;
+    case 3: receipt(t, p); break;
+    default: revenue(t, p, index === 5);
+  }
+}
+
+stage.start(t => {
+  const { W, H } = stage;
+  const { index, scene, progress } = resolveScene(t, SHOTS);
+  const frame = framing(scene.id);
+  drawSpotlightBackdrop(ctx, W, H, t, {
+    bgTop: ink,
+    bgBottom: ink,
+    primaryGlow: primary,
+    secondaryGlow: slate,
+    glowAlpha: 0.12,
+    coneAlpha: 0.028,
+    gridAlpha: 0,
+  });
+  drawBokehDust(ctx, W, H, t, {
+    count: 24,
+    seed: 95,
+    color: ivory,
+    accent: primary,
+    alpha: 0.17,
+  });
+  const cam = computeBeatCamera(t, CUTS, {
+    seed: 95,
+    pushZoom: 0.016,
+    punchZoom: 0.014,
+    driftX: 3,
+    driftY: 2,
+    punchShake: 1,
+  });
+  stage.useCamera(cam, () => {
+    ctx.translate(frame.artX, frame.artY);
+    ctx.scale(frame.scale, frame.scale);
+    renderExhibit(index, t, progress);
+  });
+  drawVignette(ctx, W, H, 0.2);
+  editorial(frame, scene, progress);
+  drawCutTransition(stage, t, CUTS, 'iris', {
+    window: 0.11,
+    color: ink,
+    secondary: slate,
+  });
+  drawImpactFlash(stage, t, CUTS, {
+    window: 0.13,
+    strength: 0.16,
+    color: primary,
+  });
+  drawStyledCaptions(stage, t, CAPTIONS, 'cinema_yellow', {
+    y: stage.isPortrait ? H * 0.83 : H * 0.865,
+    size: stage.isPortrait ? 26 : 29,
+    color: ivory,
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "id": "habit-plateau-valley",
+  "station": "07-courses-books",
+  "stationTitleEn": "Mindset, Psychology & Books",
+  "stationTitleZh": "认知心理、自律觉醒与拆书",
+  "order": 88,
+  "titleEn": "Valley of Disappointment Curve",
+  "titleZh": "习惯复利的潜伏期与引爆点",
+  "taglineEn": "Watch a slow practice curve carve a valley beneath a straight-line forecast.",
+  "taglineZh": "沿练习曲线穿过预期线下方的低谷，直到积累显现。",
+  "palette": [
+    "#14262C",
+    "#9FD0AD",
+    "#EFA86C",
+    "#E4D799",
+    "#EDF2DD"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Atomic Habits discussions",
+    "Practice diaries",
+    "Coaching shorts"
+  ],
+  "bestForZh": [
+    "《掌控习惯》共读",
+    "练习日志",
+    "教练短视频"
+  ],
+  "demoTitleEn": "The quiet part of practice",
+  "demoTitleZh": "练习中安静的那一段",
+  "tech": [
+    "Sampled exponential curve",
+    "Clipped contour hatching",
+    "Crossing solver",
+    "Moving graph cursor"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

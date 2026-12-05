@@ -10,7 +10,6 @@
   import {
     TAU,
     clamp,
-    lerp,
     Easing,
     spring,
     withAlpha,
@@ -153,6 +152,96 @@
     ctx.restore();
   }
 
+  function drawCadencePad(ctx, x, y, w, h, label, phase, theme) {
+    const hit = Math.exp(-6 * phase);
+    const depth = 6 + 9 * (1 - hit);
+    ctx.save();
+    ctx.translate(x, y - depth + 3 * Math.sin(TAU * phase));
+    ctx.transform(1, 0, -0.10, 1, 0, 0);
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, h);
+    ctx.lineTo(w / 2, h);
+    ctx.lineTo(w / 2, 0);
+    ctx.lineTo(w / 2 + 8, depth);
+    ctx.lineTo(w / 2 + 8, h + depth);
+    ctx.lineTo(-w / 2 + 8, h + depth);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = C.black;
+    ctx.fillRect(-w / 2, 0, w, h);
+    ctx.strokeStyle = theme.fg;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-w / 2, 0, w, h);
+    ctx.fillStyle = withAlpha(C.lime, 0.35 + 0.65 * hit);
+    ctx.fillRect(-w * 0.40, h * 0.28, 5, h * 0.44);
+    stage.drawText(label, 0, h / 2, { size: h * 0.48, maxWidth: w * 0.70,
+      weight: 800, family: MONO, align: "center", baseline: "middle", color: C.white });
+    ctx.restore();
+  }
+
+  function drawStomp(ctx, safe, portrait, act, subT, t, theme, top, bottom) {
+    const cx = safe.left + safe.w / 2, h = bottom - top;
+    const cy = top + h * 0.43, w = safe.w * 0.91;
+    // Five subdivisions per 2.5-second phrase, restarting on the palette downbeat.
+    const beats = subT * 2, phase = beats % 1, hit = Math.exp(-7 * phase);
+    const size = Math.min(w * (portrait ? 0.27 : 0.16), h * 0.26);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(safe.left, top, safe.w, h);
+    ctx.clip();
+    for (let i = 0; i < 3; i++) {
+      const u = (beats + i) % 3 / 3;
+      ctx.strokeStyle = withAlpha(theme.accent, 0.82 * (1 - u));
+      ctx.lineWidth = 3 + (1 - u) * 9;
+      ctx.beginPath();
+      ctx.arc(cx, cy, w * (0.14 + u * 0.60), 0, TAU);
+      ctx.stroke();
+    }
+    if (act === 2) drawKineticSunburst(ctx, cx, cy, w * 0.23, w * 0.62, 28, t * 0.85, C.black, 0.24);
+    const bins = portrait ? 34 : 64, pitch = w / bins, eqY = top + h * 0.87;
+    for (let i = 0; i < bins; i++) {
+      const band = 0.5 + 0.5 * Math.cos(i * 0.42 - beats * 1.7);
+      const level = (0.22 + 0.78 * band) * (0.5 + 0.5 * hit);
+      const bh = h * (0.015 + 0.105 * level);
+      const x = cx - w / 2 + i * pitch;
+      ctx.fillStyle = theme.fg;
+      ctx.fillRect(x, eqY - bh, pitch * 0.68, bh);
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(x, eqY - bh - 7, pitch * 0.68, 4);
+    }
+    ctx.restore();
+
+    // Both lines kick around one fixed center. The plate never collapses on a cut.
+    const kick = 1 + 0.035 * hit;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(kick, kick);
+    const plateW = w * (portrait ? 0.96 : 0.84), plateH = size * 0.94;
+    const plateY = size * 0.12;
+    ctx.fillStyle = C.black;
+    ctx.fillRect(-plateW / 2 + 9, plateY + 10, plateW, plateH);
+    ctx.fillStyle = act === 1 ? theme.slab : C.white;
+    ctx.fillRect(-plateW / 2, plateY, plateW, plateH);
+    ctx.strokeStyle = act === 1 ? theme.accent : C.black;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(-plateW / 2, plateY, plateW, plateH);
+    const display = { weight: 900, family: DISPLAY, letterSpacing: -4, align: "center",
+      baseline: "middle", role: "headline" };
+    stage.drawText(act === 1 ? "WRITE" : "RENDER", 0, -size * 0.47,
+      { ...display, size, maxWidth: w * 0.92, color: theme.fg });
+    stage.drawText(act === 1 ? "ONE PROMPT." : "60 FPS.", 0, plateY + plateH / 2,
+      { ...display, size: size * 0.91, maxWidth: plateW * 0.93, color: act === 1 ? C.white : C.black });
+    if (act === 1) drawVectorCursor(ctx, plateW * 0.44, plateY + plateH - 4, 0.85 + 0.14 * hit, C.lime, C.black);
+    ctx.restore();
+
+    const padH = Math.min(66, h * 0.069);
+    ["KICK", "SNARE", "HI-HAT"].forEach((label, i) => {
+      drawCadencePad(ctx, cx + (i - 1) * w * 0.31, top + h * 0.92, w * 0.24, padH,
+        label, (beats * (i === 2 ? 2 : 1) + i * 0.5) % 1, theme);
+    });
+  }
+
   stage.start((t) => {
     const { ctx, W, H, isPortrait, safe } = stage;
     const { index: act, localT } = resolveScene(t, SCENES);
@@ -181,15 +270,16 @@
     const camZoom = 1 + 0.032 * beatHit;
     const camShake = beatHit > 0.35 ? 6 * beatHit : 0;
 
-    // Vertical layout coordinates strictly above H * 0.68!
+    // Keep the percussion stage clear of the caption rail.
     const topBracketY = isPortrait ? safe.top + 8 : safe.top + 4;
-    const botBracketY = isPortrait ? H * 0.64 : H * 0.67;
+    const midAct = act === 1 || act === 2;
+    const botBracketY = midAct ? safe.bottom - (isPortrait ? 146 : 108) : H * (isPortrait ? 0.64 : 0.67);
     const heroCx = W * 0.5;
     const fontSize = isPortrait ? 106 : 124;
     const lineGap = Math.round(fontSize * 1.58);
     const line1Y = isPortrait ? 560 : 326;
     const line2Y = line1Y + lineGap;
-    const pillTopY = isPortrait ? safe.top + 32 : safe.top + 18;
+    const pillTopY = safe.top + (isPortrait ? 48 : 34);
     const subBadgeY = isPortrait ? line2Y + 86 : line2Y + 56;
     const maxHeroW = safe.w - 84;
 
@@ -263,137 +353,11 @@
         });
       }
 
-      // =========================================================================
-      // ACT 1 (4.5-9.0s): Cobalt / Black Invert + "WRITE ONE PROMPT." + Cursor
-      // =========================================================================
-      if (act === 1) {
-        const s1 = clamp(spring(localT * 2.1, { stiffness: 250, damping: 16 }), 0, 1.06);
-        const s2 = clamp(spring((localT - 0.16) * 2.1, { stiffness: 250, damping: 16 }), 0, 1.06);
-
-        // Prompt frame slab around Line 2
-        const boxW = (isPortrait ? safe.w * 0.88 : 1080) * s2;
-        const boxH = fontSize * 1.14;
-        ctx.save();
-        ctx.fillStyle = theme.slab;
-        ctx.fillRect(heroCx - boxW * 0.5, line2Y - fontSize * 0.86, boxW, boxH);
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = 5;
-        ctx.strokeRect(heroCx - boxW * 0.5, line2Y - fontSize * 0.86, boxW, boxH);
-        ctx.restore();
-
-        stage.drawText("WRITE", heroCx, line1Y - (1 - s1) * 40, {
-          size: fontSize,
-          weight: 900,
-          family: DISPLAY,
-          letterSpacing: -4.5,
-          color: theme.fg,
-          align: "center",
-          maxWidth: maxHeroW,
-          role: "headline",
-        });
-
-        stage.drawText("ONE PROMPT.", heroCx, line2Y, {
-          size: fontSize,
-          weight: 900,
-          family: DISPLAY,
-          letterSpacing: -4.5,
-          color: C.white,
-          align: "center",
-          maxWidth: boxW - 48,
-          role: "headline",
-        });
-
-        // Swooping giant vector cursor + click shockwave
-        const curMove = Easing.easeOutCubic(clamp((localT - 0.3) / 0.85, 0, 1));
-        const curX = lerp(safe.right - 60, heroCx + boxW * 0.36, curMove);
-        const curY = lerp(botBracketY + 20, line2Y - 12, curMove);
-        const clickPulse = localT > 1.15 ? (localT - 1.15) % 1.35 : 0;
-
-        if (clickPulse > 0 && clickPulse < 0.85) {
-          ctx.save();
-          ctx.strokeStyle = withAlpha(C.lime, 1 - clickPulse / 0.85);
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.arc(curX, curY, 16 + clickPulse * 95, 0, TAU);
-          ctx.stroke();
-          ctx.restore();
-        }
-        const curScale = (isPortrait ? 1.25 : 1.4) * (clickPulse > 0 && clickPulse < 0.16 ? 0.84 : 1);
-        drawVectorCursor(ctx, curX, curY, curScale, C.lime, C.black);
-
-        stage.drawChip("$ npx explainer render launch.mp4", heroCx, subBadgeY, {
-          align: "center",
-          bg: C.lime,
-          border: C.black,
-          color: C.black,
-          family: MONO,
-          size: isPortrait ? 21 : 19,
-        });
+      if (act === 1 || act === 2) {
+        drawStomp(ctx, safe, isPortrait, act, subT, t, theme, pillTopY + 58, botBracketY - 12);
       }
 
-      // =========================================================================
-      // ACT 2 (9.0-13.5s): Hot Coral / Lime Invert + "RENDER 60 FPS." + Sunburst
-      // =========================================================================
-      if (act === 2) {
-        const sunCy = (line1Y + line2Y) * 0.5 - fontSize * 0.32;
-        const rIn = isPortrait ? 210 : 250;
-        const rOut = isPortrait ? 430 : 520;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(safe.left, topBracketY, safe.w, botBracketY - topBracketY);
-        ctx.clip();
-        drawKineticSunburst(ctx, heroCx, sunCy, rIn, rOut, 28, t * 0.85, C.black, 0.24);
-        ctx.restore();
-
-        // Crisp solid backing pills so sunburst never muddies glyphs
-        const w1 = isPortrait ? 660 : 780;
-        const w2 = isPortrait ? 680 : 820;
-        ctx.save();
-        ctx.fillStyle = C.black;
-        ctx.fillRect(heroCx - w1 * 0.5, line1Y - fontSize * 0.86, w1, fontSize * 1.08);
-        ctx.fillStyle = C.white;
-        ctx.fillRect(heroCx - w2 * 0.5, line2Y - fontSize * 0.86, w2, fontSize * 1.08);
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = C.black;
-        ctx.strokeRect(heroCx - w2 * 0.5, line2Y - fontSize * 0.86, w2, fontSize * 1.08);
-        ctx.restore();
-
-        stage.drawText("RENDER", heroCx, line1Y, {
-          size: fontSize,
-          weight: 900,
-          family: DISPLAY,
-          letterSpacing: -4,
-          color: C.white,
-          align: "center",
-          maxWidth: w1 - 40,
-          role: "headline",
-        });
-
-        stage.drawText("60 FPS.", heroCx, line2Y, {
-          size: fontSize,
-          weight: 900,
-          family: DISPLAY,
-          letterSpacing: -4,
-          color: C.black,
-          align: "center",
-          maxWidth: w2 - 40,
-          role: "headline",
-        });
-
-        stage.drawChip("ZERO MOTION BLUR · PIXEL-EXACT MP4", heroCx, subBadgeY, {
-          align: "center",
-          bg: C.black,
-          border: C.white,
-          color: C.lime,
-          family: MONO,
-          size: isPortrait ? 21 : 19,
-        });
-      }
-
-      // =========================================================================
-      // ACT 3 (13.5-18.0s): Obsidian Bg + Lime/White "OWN YOUR STUDIO." Lockup
-      // =========================================================================
+      // Finale lockup
       if (act === 3) {
         const s1 = clamp(spring(localT * 2.0, { stiffness: 220, damping: 17 }), 0, 1.05);
         const s2 = clamp(spring((localT - 0.18) * 2.0, { stiffness: 220, damping: 17 }), 0, 1.05);
@@ -405,7 +369,7 @@
         ctx.strokeRect(safe.left + 20, topBracketY + 18, safe.w - 40, botBracketY - topBracketY - 36);
 
         // Lime highlight slab behind STUDIO.
-        const studioW = (isPortrait ? 700 : 860) * s2;
+        const studioW = (isPortrait ? 700 : 860) * (0.78 + 0.22 * s2);
         ctx.fillStyle = C.lime;
         ctx.fillRect(heroCx - studioW * 0.5, line2Y - fontSize * 0.86, studioW, fontSize * 1.1);
         ctx.restore();
@@ -443,14 +407,13 @@
       }
     });
 
-    // Bottom safe-zone kinetic_pop captions (cleanly below H * 0.68!)
-    const capDarkBg = theme.bg === C.black || theme.bg === C.cobalt;
+    // Caption rail stays fixed through the camera punches.
     drawStyledCaptions(stage, t, CAPTIONS, "kinetic_pop", {
-      y: isPortrait ? H - 255 : H - 86,
+      y: safe.bottom - 42,
       size: isPortrait ? 44 : 38,
       accent: theme.bg === C.lime ? C.black : C.lime,
       activeText: theme.bg === C.lime ? C.lime : C.black,
-      color: capDarkBg ? C.white : C.white,
+      color: C.white,
     });
 
     drawCutTransition(stage, t, [4.5, 9.0, 13.5], "shutter", {

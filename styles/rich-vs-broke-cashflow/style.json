@@ -1,0 +1,42 @@
+{
+  "id": "rich-vs-broke-cashflow",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+  "order": 63,
+  "titleEn": "Paycheck Leak vs Asset Flywheel",
+  "titleZh": "穷富现金流分叉对比",
+  "taglineEn": "Watch a pay envelope split between a red drain and a dividend-driven return wheel.",
+  "taglineZh": "同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。",
+  "palette": [
+    "#12191E",
+    "#55E4A5",
+    "#FF645E",
+    "#FAEDC0",
+    "#EFB94C"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Household cashflow",
+    "Creator income models",
+    "Reinvestment explainers"
+  ],
+  "bestForZh": [
+    "家庭现金流",
+    "创作者收入",
+    "再投资机制"
+  ],
+  "demoTitleEn": "Two routes for one paycheck",
+  "demoTitleZh": "同一份工资的两条路径",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Split transmission",
+    "Ratchet flywheel",
+    "Depreciation chute",
+    "Return conduits"
+  ]
+}

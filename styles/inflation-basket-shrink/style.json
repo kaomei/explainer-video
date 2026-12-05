@@ -1,0 +1,42 @@
+{
+  "id": "inflation-basket-shrink",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+  "order": 65,
+  "titleEn": "Purchasing Power & Shrinkflation",
+  "titleZh": "通胀缩水与百元购买力变迁",
+  "taglineEn": "Feed a hundred through a checkout scanner, weigh a shrinking pack and plot an indexed hedge.",
+  "taglineZh": "让百元钞穿过收银台，称一袋缩水商品，再用曲线比较购买力。",
+  "palette": [
+    "#202A27",
+    "#AED991",
+    "#FF945F",
+    "#F5EDD3",
+    "#679D94"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "CPI comparisons",
+    "Package downsizing",
+    "Real-return explainers"
+  ],
+  "bestForZh": [
+    "物价指数比较",
+    "商品减量",
+    "实际回报科普"
+  ],
+  "demoTitleEn": "The hundred-dollar grocery test",
+  "demoTitleZh": "一百美元还能买多少？",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Guilloché bill erosion",
+    "Checkout conveyor",
+    "Package dial scale",
+    "Indexed hedge plot"
+  ]
+}

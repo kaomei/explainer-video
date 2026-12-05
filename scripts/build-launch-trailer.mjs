@@ -5,7 +5,7 @@
  * in BOTH `16:9` (1920×1080) and `9:16` (1080×1920):
  * - 0.00s–2.81s: 6-World Cold-Open Visual Whiplash Hook ("NO AI SLOP · NO AFTER EFFECTS · 100% Pure Code.")
  * - 2.81s–7.50s: Live Split-Screen `npx explainer-video shadcn-ui/ui` -> Instant 3D MacBook & 3D Commit Skyline
- * - 7.50s–15.00s: 8-Discipline Beat-Synced Rapid Showcase (0.94s cuts, optical punch-in zooms, 01/50..50/50 counter)
+ * - 7.50s–15.00s: 8-Discipline Beat-Synced Rapid Showcase (0.94s cuts, optical punch-in zooms, 01/100..97/100 counter)
  * - 15.00s–18.75s: Rounded Titanium 9:16 Trio + 4×3 Living 12-World Camera Pull-Back Bento Wall
  * - 18.75s–22.00s: Frosted Living-Motion Finale Lockup (`$ npx explainer-video <your-github-repo>`)
  * - Custom 128 BPM Percussive Kick/Clap/Sub-Bass Electronic Sizzle Track mastered to -14 LUFS!
@@ -51,25 +51,26 @@ async function captureCleanClips(clipDir) {
     { key: "cosmos", target: "kurzgesagt-cosmos?nocap=1", start: 5.4, dur: 4.0 },
     { key: "shadcn_mac", target: `macbook-3d-showcase?nocap=1&payload=${SHADCN_PAYLOAD}`, start: 10.2, dur: 3.2 },
     { key: "shadcn_sky", target: `github-3d-skyline?nocap=1&payload=${SHADCN_PAYLOAD}`, start: 10.2, dur: 3.2 },
-    { key: "spatial", target: "saas-spatial-tour?nocap=1", start: 5.2, dur: 4.0 },
-    { key: "vox", target: "vox-halftone?nocap=1", start: 5.2, dur: 3.8 },
-    { key: "quant", target: "bloomberg-quant?nocap=1", start: 10.3, dur: 3.8 },
-    { key: "sketch", target: "rsa-whiteboard-story?nocap=1", start: 10.3, dur: 3.8 },
+    { key: "fern3d", target: "fern-3d-crime-room?nocap=1", start: 8.5, dur: 3.8 },
+    { key: "iceberg", target: "hidden-monopoly-iceberg?nocap=1", start: 8.5, dur: 3.8 },
+    { key: "mapspot", target: "spotlight-map-flyover?nocap=1", start: 8.5, dur: 3.8 },
+    { key: "skyscraper", target: "wealth-scale-skyscraper?nocap=1", start: 9.0, dur: 3.8 },
+    { key: "weeks4k", target: "life-in-4000-weeks?nocap=1", start: 8.8, dur: 3.8 },
+    { key: "sunny", target: "sunnyv2-rise-fall?nocap=1", start: 8.5, dur: 3.8 },
+    { key: "vox", target: "vox-halftone?nocap=1", start: 7.4, dur: 3.8 },
+    { key: "liquid", target: "liquid-glass-manifesto?nocap=1", start: 8.5, dur: 4.0 },
     { key: "quantum", target: "quantum-fluid-shader?nocap=1", start: 10.3, dur: 4.0 },
-    { key: "corkboard", target: "magnates-corkboard?nocap=1", start: 5.3, dur: 4.0 },
-    { key: "chalk", target: "mit-chalkboard-pro?nocap=1", start: 5.3, dur: 4.0 },
-    { key: "paper", target: "papercraft-diorama?nocap=1", start: 5.3, dur: 4.0 },
   ];
 
   const specs9 = [
     { key: "p_iphone", target: "iphone-spatial-reel?nocap=1", start: 5.2, dur: 4.2 },
     { key: "p_stomp", target: "kinetic-stomp-drums?nocap=1", start: 5.2, dur: 4.2 },
-    { key: "p_wrapped", target: "year-wrapped-recap?nocap=1", start: 5.2, dur: 4.2 },
+    { key: "p_fern", target: "fern-3d-crime-room?nocap=1", start: 8.5, dur: 4.2 },
     { key: "p_blackhole", target: "blackhole-glsl?nocap=1", start: 5.5, dur: 3.2 },
     { key: "p_shadcn", target: `macbook-3d-showcase?nocap=1&payload=${SHADCN_PAYLOAD}`, start: 10.2, dur: 4.8 },
     { key: "p_domino", target: "domino-chain-3d?nocap=1", start: 11.2, dur: 3.2 },
     { key: "p_book", target: "book-3d-summary?nocap=1", start: 10.3, dur: 3.2 },
-    { key: "p_cosmos", target: "kurzgesagt-cosmos?nocap=1", start: 5.4, dur: 3.2 },
+    { key: "p_weeks", target: "life-in-4000-weeks?nocap=1", start: 8.8, dur: 3.2 },
   ];
 
   const browser = await launchHeadlessBrowser();
@@ -296,17 +297,17 @@ CLIPS_16 = {
     k: decode_frames(os.path.join(CLIP_DIR, f"{k}.mp4"), 1920, 1080)
     for k in [
         "blackhole", "macbook", "domino", "lidar", "book3d", "cosmos",
-        "shadcn_mac", "shadcn_sky", "spatial", "vox", "quant", "sketch",
-        "quantum", "corkboard", "chalk", "paper"
+        "shadcn_mac", "shadcn_sky", "fern3d", "iceberg", "mapspot", "skyscraper",
+        "weeks4k", "sunny", "vox", "liquid", "quantum"
     ]
 }
 CLIPS_9 = {
     k: decode_frames(os.path.join(CLIP_DIR, f"{k}.mp4"), 540, 960)
-    for k in ["p_iphone", "p_stomp", "p_wrapped"]
+    for k in ["p_iphone", "p_stomp", "p_fern"]
 }
 CLIPS_9_FULL = {
     k: decode_frames(os.path.join(CLIP_DIR, f"{k}.mp4"), 1080, 1920)
-    for k in ["p_iphone", "p_stomp", "p_wrapped", "p_blackhole", "p_shadcn", "p_domino", "p_book", "p_cosmos"]
+    for k in ["p_iphone", "p_stomp", "p_fern", "p_blackhole", "p_shadcn", "p_domino", "p_book", "p_weeks"]
 }
 
 def get_zoomed_frame(frames, idx, zoom=1.0, target_size=(1920, 1080)):
@@ -386,19 +387,19 @@ F_FIN_IT_9 = load_serif_italic(44, False)
 
 HOOK_CUTS = ["blackhole", "macbook", "domino", "lidar", "book3d", "cosmos"]
 RAPID_8 = [
-    ("spatial",   "02 / 50", "SPATIAL COMMAND-K · CSS3 3D"),
-    ("vox",       "21 / 50", "INVESTIGATIVE NEWSPRINT · CANVAS"),
-    ("quant",     "27 / 50", "INSTITUTIONAL QUANT DESK · L2"),
-    ("sketch",    "40 / 50", "EDITORIAL SKETCHNOTE · VECTOR"),
-    ("quantum",   "45 / 50", "QUANTUM FLUID WAVEFIELD · GLSL"),
-    ("corkboard", "22 / 50", "EVIDENCE CORKBOARD · POLAROID"),
-    ("chalk",     "39 / 50", "UNIVERSITY CHALKBOARD · PHYSICS"),
-    ("paper",     "46 / 50", "CUT-PAPER STOP MOTION · LAYERED"),
+    ("fern3d",     "56 / 100", "3D CRIME ROOM CUTAWAY · THREE.JS"),
+    ("iceberg",    "61 / 100", "HIDDEN PROFIT ICEBERG · 3D DEPTH"),
+    ("mapspot",    "66 / 100", "TOPOGRAPHIC SPOTLIGHT MAP · RELIEF"),
+    ("skyscraper", "58 / 100", "MILLION VS BILLION · 3D CRANE"),
+    ("weeks4k",    "83 / 100", "LIFE IN 4,000 WEEKS · RASTER ZOOM"),
+    ("sunny",      "51 / 100", "CREATOR RISE & FALL · DOCU SUITE"),
+    ("vox",        "21 / 100", "INVESTIGATIVE NEWSPRINT · CANVAS"),
+    ("liquid",     "97 / 100", "LIQUID GLASS MANIFESTO · GLSL"),
 ]
 WALL_12 = [
-    "macbook", "blackhole", "vox", "cosmos",
-    "shadcn_sky", "book3d", "quantum", "domino",
-    "spatial", "lidar", "sketch", "paper"
+    "macbook", "fern3d", "iceberg", "blackhole",
+    "shadcn_sky", "mapspot", "skyscraper", "domino",
+    "weeks4k", "sunny", "vox", "liquid"
 ]
 
 # ---------------------------------------------------------------------------
@@ -517,10 +518,10 @@ def render_16x9(audio_wav):
                 frame = ImageEnhance.Brightness(frame).enhance(1.20)
 
             # Sleek frosted bottom-left studio counter badge
-            draw_frosted_pill(frame, (58, 956, 740, 1028), radius=22, tint=(6, 10, 20, 212), border=(255, 255, 255, 76), blur=18)
+            draw_frosted_pill(frame, (58, 956, 790, 1028), radius=22, tint=(6, 10, 20, 212), border=(255, 255, 255, 76), blur=18)
             d = ImageDraw.Draw(frame)
             d.text((88, 979), num_str, font=F_PILL_16, fill=(250, 204, 21))
-            d.text((196, 979), f"·  {label_str}", font=F_PILL_16, fill=(248, 250, 252))
+            d.text((212, 979), f"·  {label_str}", font=F_PILL_16, fill=(248, 250, 252))
 
         # SECTION 4A (15.00s - 16.875s): Studio Rounded Triple 9:16 Reels Showcase!
         elif t < 36 * BEAT:
@@ -544,8 +545,8 @@ def render_16x9(audio_wav):
             ys = [184 - int(10 * math.sin(su * math.pi)), 156 - int(14 * math.sin(su * math.pi)), 184 - int(10 * math.sin(su * math.pi))]
             for pi, (pkey, rim_c) in enumerate([
                 ("p_iphone", (148, 163, 184, 150)),
-                ("p_stomp", (56, 189, 248, 160)),
-                ("p_wrapped", (244, 114, 182, 160)),
+                ("p_fern", (56, 189, 248, 160)),
+                ("p_stomp", (244, 114, 182, 160)),
             ]):
                 sub_p = get_zoomed_frame(CLIPS_9[pkey], f_idx + pi * 5, zoom=1.02, target_size=(pw, ph))
                 paste_rounded_bezel(frame, sub_p, xs[pi], ys[pi], radius=38, border_col=rim_c, shadow=True)
@@ -579,9 +580,9 @@ def render_16x9(audio_wav):
                 frame = wall.crop(((1920 - cw_z)//2, (1080 - ch_z)//2, (1920 + cw_z)//2, (1080 + ch_z)//2)).resize((1920, 1080), Image.Resampling.BILINEAR)
 
                 # Center Frosted Scale Pill
-                draw_frosted_pill(frame, (470, 456, 1450, 624), radius=34, tint=(6, 9, 18, 218), border=(250, 204, 21, 120), blur=22)
+                draw_frosted_pill(frame, (450, 456, 1470, 624), radius=34, tint=(6, 9, 18, 218), border=(250, 204, 21, 120), blur=22)
                 d = ImageDraw.Draw(frame)
-                s_txt = "50 Templates  ·  $0 API Cost"
+                s_txt = "100 Templates  ·  $0 API Cost"
                 sw = d.textlength(s_txt, font=F_HEAD_16)
                 d.text((int(960 - sw / 2), 508), s_txt, font=F_HEAD_16, fill=(255, 255, 255))
             else:
@@ -605,7 +606,7 @@ def render_16x9(audio_wav):
                 tw = d.textlength(title, font=F_FIN_BIG_16)
                 d.text((int(960 - tw / 2), 368), title, font=F_FIN_BIG_16, fill=(255, 255, 255))
 
-                sub = "Fifty code-driven motion worlds."
+                sub = "100 code-driven motion worlds."
                 subw = d.textlength(sub, font=F_FIN_IT_16)
                 d.text((int(960 - subw / 2), 498), sub, font=F_FIN_IT_16, fill=(147, 197, 253))
 
@@ -641,18 +642,18 @@ def render_9x16(audio_wav):
         OUT_9
     ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    p_hooks = ["p_blackhole", "p_iphone", "p_domino", "p_stomp", "p_book", "p_cosmos"]
+    p_hooks = ["p_blackhole", "p_fern", "p_domino", "p_stomp", "p_weeks", "p_iphone"]
     p_rapid = [
-        ("p_iphone",    "03 / 50 · 3D IPHONE REEL"),
-        ("p_stomp",     "08 / 50 · KINETIC STOMP"),
-        ("p_wrapped",   "14 / 50 · WRAPPED RECAP"),
-        ("p_blackhole", "33 / 50 · BLACK HOLE GLSL"),
-        ("p_domino",    "44 / 50 · 24K DOMINO 3D"),
-        ("p_book",      "42 / 50 · 3D HARDCOVER"),
-        ("p_cosmos",    "36 / 50 · COSMOS VECTOR"),
-        ("p_shadcn",    "01 / 50 · 3D MACBOOK PBR"),
+        ("p_fern",      "56 / 100 · 3D CRIME ROOM"),
+        ("p_weeks",     "83 / 100 · 4,000 WEEKS GRID"),
+        ("p_iphone",    "03 / 100 · 3D IPHONE REEL"),
+        ("p_stomp",     "08 / 100 · KINETIC STOMP"),
+        ("p_blackhole", "33 / 100 · BLACK HOLE GLSL"),
+        ("p_domino",    "44 / 100 · 24K DOMINO 3D"),
+        ("p_book",      "42 / 100 · 3D HARDCOVER"),
+        ("p_shadcn",    "01 / 100 · 3D MACBOOK PBR"),
     ]
-    p_wall6 = ["p_iphone", "p_stomp", "p_wrapped", "p_blackhole", "p_domino", "p_book"]
+    p_wall6 = ["p_fern", "p_weeks", "p_iphone", "p_blackhole", "p_domino", "p_book"]
 
     for f in range(TOTAL_FRAMES):
         t = f / FPS
@@ -735,9 +736,9 @@ def render_9x16(audio_wav):
                 z = 1.32 - 0.32 * (1.0 - (1.0 - pu) ** 3)
                 cw_z, ch_z = int(1080 / z), int(1920 / z)
                 frame = wall.crop(((1080 - cw_z)//2, (1920 - ch_z)//2, (1080 + cw_z)//2, (1920 + ch_z)//2)).resize((1080, 1920), Image.Resampling.BILINEAR)
-                draw_frosted_pill(frame, (84, 868, 996, 1052), radius=34, tint=(6, 9, 18, 220), border=(250, 204, 21, 120), blur=22)
+                draw_frosted_pill(frame, (72, 868, 1008, 1052), radius=34, tint=(6, 9, 18, 220), border=(250, 204, 21, 120), blur=22)
                 d = ImageDraw.Draw(frame)
-                st = "50 Styles · $0 API Cost"
+                st = "100 Styles · $0 API Cost"
                 sw = d.textlength(st, font=F_HEAD_9)
                 d.text((int(540 - sw/2), 932), st, font=F_HEAD_9, fill=(255, 255, 255))
             else:
@@ -755,7 +756,7 @@ def render_9x16(audio_wav):
                 tw = d.textlength(t_txt, font=F_FIN_BIG_9)
                 d.text((int(540 - tw/2), 775), t_txt, font=F_FIN_BIG_9, fill=(255, 255, 255))
 
-                s_txt = "50 code-driven motion worlds."
+                s_txt = "100 code-driven motion worlds."
                 sw = d.textlength(s_txt, font=F_FIN_IT_9)
                 d.text((int(540 - sw/2), 895), s_txt, font=F_FIN_IT_9, fill=(147, 197, 253))
 

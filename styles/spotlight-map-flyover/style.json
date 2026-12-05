@@ -1,0 +1,42 @@
+{
+  "id": "spotlight-map-flyover",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+  "order": 66,
+  "titleEn": "Dark Topographic Spotlight Map",
+  "titleZh": "聚光灯暗黑地缘故事地图",
+  "taglineEn": "A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.",
+  "taglineZh": "聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。",
+  "palette": [
+    "#101921",
+    "#C5F07B",
+    "#F5BD76",
+    "#E3EBDF",
+    "#668F98"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Inland port economics",
+    "Mountain crossings",
+    "Trade corridor flyovers"
+  ],
+  "bestForZh": [
+    "内陆港口经济",
+    "山地交通要道",
+    "跨境贸易走廊"
+  ],
+  "demoTitleEn": "The Port Behind the Mountains",
+  "demoTitleZh": "群山背后的港口",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Oblique relief projection",
+    "Isoline terrain",
+    "Tracking spotlight",
+    "Freight trajectories"
+  ]
+}

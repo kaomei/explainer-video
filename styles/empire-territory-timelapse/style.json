@@ -1,0 +1,42 @@
+{
+  "id": "empire-territory-timelapse",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+  "order": 70,
+  "titleEn": "Market Conquest Map Timelapse",
+  "titleZh": "商业版图十年扩张延时",
+  "taglineEn": "A parcel carrier spreads east by rail as a national volume-share dial advances through fourteen calendar years.",
+  "taglineZh": "从单城配送起步，铁路节点逐年向东点亮，见证十年扩张与全国份额变化。",
+  "palette": [
+    "#181C30",
+    "#F7BD61",
+    "#989EF7",
+    "#F6EFE5",
+    "#657E9E"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Market concentration stories",
+    "Regional rollout timelines",
+    "Distribution network growth"
+  ],
+  "bestForZh": [
+    "市场集中度拆解",
+    "区域扩张时间线",
+    "配送网络成长史"
+  ],
+  "demoTitleEn": "How One Depot Took 74%",
+  "demoTitleZh": "一个货站如何拿下全国 74% 的市场",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Hex territory atlas",
+    "Calendar scrubber",
+    "Hub activation wave",
+    "Volume share animation"
+  ]
+}

@@ -1,462 +1,244 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>32 · Cinema IDE Refactor & Flamegraph — explainer-video</title>
+  <meta charset="utf-8">
+  <title>Profile of a lookup</title>
 </head>
 <body>
 <script type="module">
-  import { ExplainerStage } from "/core/runtime/stage.js";
-  import { TAU, clamp, lerp, spring, Easing, noise2D, withAlpha } from "/core/runtime/motion.js";
-  import { resolveScene, drawCutTransition, drawStyledCaptions, drawCinemaAtmosphere } from "/core/runtime/cinema.js";
-  import { drawTechGrid, drawRadialGlow, drawCard, drawWindowChrome, drawLineChart } from "/core/runtime/primitives.js";
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { TAU, clamp, lerp, Easing, createRng, withAlpha } from "/core/runtime/motion.js";
+import { drawCutTransition } from "/core/runtime/cinema.js";
+import {
+  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
+} from "/core/runtime/cinema-fx.js";
 
-  const DURATION = 20;
-  const SCENES = [
-    { id: "hotspot", start: 0.0, end: 5.0 },
-    { id: "gitdiff", start: 5.0, end: 10.0 },
-    { id: "flamegraph", start: 10.0, end: 15.0 },
-    { id: "benchmarks", start: 15.0, end: 20.0 },
-  ];
+// The camera rig expects this easing on runtime versions predating its export.
+Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
 
-  const CAPTIONS = [
-    { start: 0.4, end: 4.7, text: "profiler: nested O(n²) scan spiking P99 latency to 840ms under load" },
-    { start: 5.2, end: 9.7, text: "git diff: replace nested array scan with pre-indexed O(1) HashMap" },
-    { start: 10.3, end: 14.7, text: "bench: CPU flamegraph drops 840ms -> 3.8ms (220x speedup, -95% heap)" },
-    { start: 15.3, end: 19.6, text: "ci-verify: 148/148 production benchmarks passed with zero regressions" },
-  ];
+const cuts = [4, 8, 12, 16];
+const mono = 'Menlo, Consolas, monospace';
+const sans = '"Helvetica Neue", Arial, sans-serif';
+const red = "#FF6557", amber = "#FFB85C", green = "#6BF7AA", muted = "#ADC4BD";
+const hits = ["sub_hit", "type_tick", "impact", "chime"];
+const narration = [
+  "Each requested ID scans the same table of unique rows.",
+  "The nested scan burns 420 milliseconds in the sample profile.",
+  "Build a hash map once. Each ID now gets one average constant-time lookup.",
+  "The batch falls from 420 milliseconds to 3.8 milliseconds.",
+  "The index trades extra storage for about 111 times the throughput in this sample.",
+];
+const captions = narration.map((text, i) => ({ start: i * 4, end: (i + 1) * 4, text }));
+const stage = new ExplainerStage({
+  id: "cinema-code-diff", title: "Profile of a lookup", duration: 20, fps: 30, captions,
+  events: [{ t: 0.1, sfx: "sub_hit" }, ...cuts.map((t, i) => ({ t, sfx: hits[i] }))],
+});
+stage.meta.narration = narration.join(" ");
+stage.meta.bgm = "editorial_pulse";
+const ctx = stage.ctx;
 
-  const EVENTS = [
-    { t: 0.3, sfx: "sub_hit" }, { t: 1.2, sfx: "type_tick" }, { t: 5.0, sfx: "shutter" }, { t: 6.2, sfx: "whoosh" },
-    { t: 10.0, sfx: "shutter" }, { t: 11.4, sfx: "impact" }, { t: 15.0, sfx: "shutter" }, { t: 16.1, sfx: "chime" },
-  ];
-
-  const C = {
-    bg: "#0D1117", pane: "#161B22", border: "#30363D", red: "#F85149",
-    green: "#3FB950", blue: "#58A6FF", purple: "#D2A8FF", muted: "#8B949E", text: "#E6EDF3",
-  };
-  const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace';
-
-  const stage = new ExplainerStage({
-    id: "cinema-code-diff", title: "From O(n²) Bottleneck to 220x Speedup in 4 Lines",
-    duration: DURATION, fps: 30, bg: C.bg, captions: CAPTIONS, events: EVENTS,
+// Use the same type metrics for drawing, fitting and runtime readcheck.
+function type(str, x, y, size, maxWidth, opts = {}) {
+  return stage.drawText(str, x, y, {
+    family: sans, weight: 700, size, maxWidth, baseline: "middle", ...opts,
   });
-  stage.meta.narration = [
-    "A single nested O-of-N-squared loop is choking your API at 840 milliseconds.",
-    "Watch a clean four-line refactor swap quadratic scanning for an O-of-one HashMap lookup.",
-    "CPU flamegraphs collapse instantly from 840 milliseconds down to 3.8—a 220x speedup.",
-    "All 148 production benchmarks pass green with zero regressions.",
-  ].join(" ");
-  stage.meta.bgm = "editorial_pulse";
+}
 
-  function drawSyntaxRow(stage, x, y, lineNo, prefix, spans, maxW, opts = {}) {
-    const { ctx } = stage;
-    const { size = 22, rowBg = null, rowW = maxW + 90, barColor = null, alpha = 1, strike = 0 } = opts;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    if (rowBg) { ctx.fillStyle = rowBg; ctx.fillRect(x - 16, y - size * 1.08, rowW, size * 1.62); }
-    if (barColor) { ctx.fillStyle = barColor; ctx.fillRect(x - 16, y - size * 1.08, 5, size * 1.62); }
-    ctx.restore();
+const before = [
+  "return ids.map(id =>", "  rows.find(row =>", "    row.id === id));",
+];
+const after = [
+  "const index = new Map(", "  rows.map(r => [r.id, r]));", "return ids.map(id => index.get(id));",
+];
+const rng = createRng(3201);
+const packets = Array.from({ length: 36 }, (_, i) =>
+  ({ phase: rng(), depth: 0.4 + rng() * 0.6, lane: i % 6 }));
 
-    stage.drawText(String(lineNo).padStart(2, " "), x, y, { size: size - 3, weight: 600, family: MONO, color: "rgba(139,148,158,0.55)", alpha, decorative: true });
-    if (prefix) {
-      stage.drawText(prefix, x + 38, y, { size, weight: 800, family: MONO, color: prefix === "-" ? C.red : C.green, alpha, decorative: true });
-    }
-    const codeX = x + 68;
-    const fullPlain = spans.map((s) => s[0]).join("");
-    stage.drawText(fullPlain, codeX, y, { size, weight: 600, family: MONO, color: "rgba(0,0,0,0.01)", maxWidth: maxW, alpha });
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.font = `600 ${size}px ${MONO}`;
-    const rawTotal = ctx.measureText(fullPlain).width;
-    const sx = rawTotal > maxW ? maxW / rawTotal : 1;
-    ctx.translate(codeX, y);
-    ctx.scale(sx, 1);
-    let curX = 0;
-    for (const [txt, col] of spans) {
-      ctx.fillStyle = col;
-      ctx.fillText(txt, curX, 0);
-      curX += ctx.measureText(txt).width;
-    }
-    if (strike > 0.02) {
-      ctx.strokeStyle = withAlpha(C.red, 0.85);
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(0, -size * 0.3);
-      ctx.lineTo(curX * clamp(strike, 0, 1), -size * 0.3);
-      ctx.stroke();
-    }
-    ctx.restore();
+function memoryBus(x, y, w, h, t, indexed) {
+  const forks = indexed ? 4 : 6;
+  for (let i = 0; i < forks; i++) {
+    const v = i / (forks - 1) - 0.5;
+    const pts = [[x, y], [x + w * 0.27, y], [x + w * 0.49, y + v * h], [x + w, y + v * h]];
+    drawEnergyConduit(ctx, pts, t + i * 0.17, { color: indexed ? green : amber, width: 1.8, pulses: 1, speed: 0.47, alpha: 0.48 });
   }
-
-  function drawTopHeader(stage, chipText, chipColor, headline, enter) {
-    const { W, isPortrait, safe } = stage;
-    const cy = safe.top + 4;
-    stage.drawChip(chipText, W * 0.5, cy, {
-      align: "center", bg: withAlpha(chipColor, 0.14), border: withAlpha(chipColor, 0.58),
-      color: C.text, dotColor: chipColor, size: isPortrait ? 19 : 18, family: MONO, alpha: enter,
-    });
-    stage.drawText(headline, W * 0.5, cy + (isPortrait ? 84 : 78), {
-      size: isPortrait ? 43 : 48, weight: 900, letterSpacing: -1.4, color: C.text,
-      align: "center", maxWidth: safe.w - 24, alpha: enter, role: "headline",
-    });
+  for (const q of packets) {
+    const u = (q.phase + t * (0.2 + q.depth * 0.20)) % 1;
+    const lane = (q.lane % forks) / (forks - 1) - 0.5;
+    const py = y + lane * h * clamp((u - 0.27) / 0.22);
+    ctx.fillStyle = withAlpha(indexed ? green : red, 0.38 + 0.62 * q.depth);
+    ctx.fillRect(x + w * u, py - 2, 4 + 13 * q.depth, 3.5);
   }
+}
 
-  const SLOW_SPIKES = Array.from({ length: 24 }, (_, i) => 690 + 150 * (0.5 + 0.5 * noise2D(i * 0.85, 2.4, 32)));
+function sourcePane(x, y, w, h, t, indexed) {
+  const color = indexed ? green : red;
+  drawLiquidGlassCard(ctx, x, y, w, h, { accent: color, glow: true, sheenTime: t, radius: 12,
+    tintTop: indexed ? "#183330" : "#342527", tintBottom: "#0B151A" });
+  const inset = w * 0.045, right = x + w - inset;
+  type("lookup.ts", x + inset, y + h * 0.12, 28, w * 0.46, { family: mono, color: muted });
+  type(indexed ? "+ INDEX" : "− SCAN", right, y + h * 0.12, 27, w * 0.37,
+    { family: mono, align: "right", color });
+  ctx.fillStyle = withAlpha(color, 0.4);
+  ctx.fillRect(x + inset, y + h * 0.23, w - 2 * inset, 2);
 
-  stage.start((t) => {
-    const { ctx, W, H, isPortrait, safe } = stage;
-    const { index: act, localT, progress: p } = resolveScene(t, SCENES);
-
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, W, H);
-    drawTechGrid(ctx, W, H, {
-      spacing: 56, minor: "rgba(48, 54, 61, 0.25)", major: "rgba(88, 166, 255, 0.09)", majorEvery: 4, offsetX: -t * 10,
-    });
-
-    const camZoom = 1 + 0.018 * Math.sin(t * 0.5);
-    stage.useCamera({ x: 0, y: 0, zoom: camZoom, t }, () => {
-      if (act === 0) {
-        // ACT 0: O(n²) Crimson Bottleneck in Pro macOS IDE + Spiking 840ms Profiler
-        const enter = clamp(localT * 2.4, 0, 1);
-        drawTopHeader(stage, "CPU PROFILER · HOTSPOT DETECTED", C.red, "Nested O(n²) Loop Choking Latency at 840ms", enter);
-
-        const pulse = 0.5 + 0.5 * Math.sin(t * 6.5);
-        const winX = isPortrait ? safe.left : 140;
-        const winY = isPortrait ? 315 : 225;
-        const winW = isPortrait ? safe.w : 1080;
-        const winH = isPortrait ? 650 : 655;
-
-        drawRadialGlow(ctx, winX + winW * 0.5, winY + winH * 0.55, 420, C.red, 0.14 + 0.1 * pulse);
-        const chrome = drawWindowChrome(ctx, stage, winX, winY, winW, winH, {
-          title: "reconcileOrders.ts — CPU Flame Profiler", dark: true, radius: 20, accent: C.red,
-        });
-
-        const codeSize = isPortrait ? 21 : 23;
-        const stepY = isPortrait ? 58 : 62;
-        const maxCodeW = chrome.contentW - 88;
-        const baseCodeY = chrome.contentY + 42;
-        const hotAlpha = 0.13 + 0.14 * pulse;
-
-        const rows = [
-          { ln: 12, hot: false, spans: [["export function ", C.purple], ["reconcile", C.blue], ["(orders, fills) {", C.text]] },
-          { ln: 13, hot: false, spans: [["  const ", C.purple], ["matched = [];", C.text]] },
-          { ln: 14, hot: true, spans: [["  for ", C.purple], ["(const ord of orders) {", C.text]] },
-          { ln: 15, hot: true, spans: [["    for ", C.purple], ["(const f of fills) { ", C.text], ["// O(n²)!", C.red]] },
-          { ln: 16, hot: true, spans: [["      if ", C.purple], ["(f.orderId === ord.id) matched.push(f);", C.text]] },
-          { ln: 17, hot: true, spans: [["    }", C.text]] },
-          { ln: 18, hot: true, spans: [["  }", C.text]] },
-          { ln: 19, hot: false, spans: [["  return ", C.purple], ["matched;", C.text]] },
-        ];
-
-        rows.forEach((r, idx) => {
-          const reveal = clamp((localT - idx * 0.07) * 3.0, 0, 1);
-          drawSyntaxRow(stage, chrome.contentX, baseCodeY + idx * stepY, r.ln, "", r.spans, maxCodeW, {
-            size: codeSize,
-            rowBg: r.hot ? withAlpha(C.red, hotAlpha) : null,
-            rowW: chrome.contentW + 16,
-            barColor: r.hot ? C.red : null,
-            alpha: reveal,
-          });
-        });
-
-        // Side / Bottom Live Latency Spike Card
-        const profX = isPortrait ? safe.left : 1260;
-        const profY = isPortrait ? 1015 : 225;
-        const profW = isPortrait ? safe.w : 520;
-        const profH = isPortrait ? 495 : 655;
-
-        drawCard(ctx, profX, profY, profW, profH, {
-          radius: 20, fill: C.pane, stroke: withAlpha(C.red, 0.65), strokeWidth: 2, accentTop: C.red,
-        });
-        stage.drawText("P99 API LATENCY", profX + 32, profY + 56, {
-          size: 19, weight: 800, family: MONO, color: C.red, maxWidth: profW - 64,
-        });
-        const jitterMs = Math.round(832 + 16 * Math.sin(t * 7.2));
-        stage.drawText(`${jitterMs} ms`, profX + 32, profY + 138, {
-          size: isPortrait ? 64 : 68, weight: 900, letterSpacing: -2, color: "#FFFFFF", maxWidth: profW - 64,
-        });
-        stage.drawText("25,000 × 25,000 = 625M ops/req", profX + 32, profY + 188, {
-          size: 19, weight: 600, family: MONO, color: "#FFA198", maxWidth: profW - 64,
-        });
-
-        drawLineChart(
-          ctx, stage,
-          { x: profX + 32, y: profY + 235, w: profW - 64, h: profH - 285 },
-          SLOW_SPIKES, clamp(localT / 2.6, 0.15, 1),
-          { color: C.red, fillTopAlpha: 0.32, minVal: 200, maxVal: 920 }
-        );
-      } else if (act === 1) {
-        // ACT 1: Live Git-Diff Sweep (- Crimson Collapse, + Emerald HashMap Slide-In)
-        const enter = clamp(localT * 2.4, 0, 1);
-        drawTopHeader(stage, "GIT DIFF · VECTORIZED O(1) HASHMAP", C.green, "4-Line HashMap Refactor Eliminates Quadratic Scan", enter);
-
-        const winX = isPortrait ? safe.left : 170;
-        const winY = isPortrait ? 315 : 220;
-        const winW = isPortrait ? safe.w : 1580;
-        const winH = isPortrait ? 1160 : 665;
-
-        drawRadialGlow(ctx, W * 0.5, winY + winH * 0.5, 520, C.green, 0.14);
-        const chrome = drawWindowChrome(ctx, stage, winX, winY, winW, winH, {
-          title: "git diff reconcileOrders.ts  ( -5 lines / +4 lines )", dark: true, radius: 22, accent: C.green,
-        });
-
-        const sweep = Easing.easeInOutCubic(clamp((localT - 0.55) / 1.9, 0, 1));
-        const codeSize = isPortrait ? 20 : 23;
-        const lineStep = isPortrait ? 64 : 60;
-        const maxCodeW = chrome.contentW - 88;
-        let curY = chrome.contentY + 38;
-
-        // Context top line
-        drawSyntaxRow(stage, chrome.contentX, curY, 12, "", [
-          ["export function ", C.purple], ["reconcile", C.blue], ["(orders, fills) {", C.text],
-        ], maxCodeW, { size: codeSize });
-        curY += lineStep;
-
-        // Deleted crimson lines (strike-through & dim slightly as emerald slides in)
-        const delAlpha = lerp(1, 0.48, sweep);
-        const delRows = [
-          [13, [["  const ", C.purple], ["matched = [];", C.text]]],
-          [14, [["  for ", C.purple], ["(const ord of orders) {", C.text]]],
-          [15, [["    for ", C.purple], ["(const f of fills) if (f.orderId === ord.id) matched.push(f);", C.text]]],
-          [16, [["  }", C.text]]],
-        ];
-        delRows.forEach(([ln, spans], idx) => {
-          drawSyntaxRow(stage, chrome.contentX, curY + idx * (lineStep * 0.92), ln, "-", spans, maxCodeW, {
-            size: codeSize,
-            rowBg: withAlpha(C.red, 0.15 * delAlpha),
-            rowW: chrome.contentW + 16,
-            barColor: C.red,
-            alpha: delAlpha,
-            strike: clamp((localT - 0.3 - idx * 0.15) * 1.8, 0, 1),
-          });
-        });
-        curY += delRows.length * (lineStep * 0.92) + (isPortrait ? 28 : 16);
-
-        // Added emerald vectorized HashMap lines sliding in!
-        const addRows = [
-          [13, [["  const ", C.purple], ["byOrder = ", C.text], ["new Map", C.blue], ["(fills.map(f => [f.orderId, f]));", C.text]]],
-          [14, [["  return ", C.purple], ["orders.", C.text], ["flatMap", C.blue], ["(o => byOrder.has(o.id) ? [byOrder.get(o.id)] : []);", C.text]]],
-          [15, [["} ", C.text], ["// ✓ O(n + m) Linear Time · Zero Nested Scans", C.green]]],
-        ];
-        addRows.forEach(([ln, spans], idx) => {
-          const slide = Easing.easeOutCubic(clamp((localT - 0.85 - idx * 0.22) / 0.75, 0, 1));
-          if (slide <= 0.04) return;
-          drawSyntaxRow(stage, chrome.contentX + (1 - slide) * 36, curY + idx * lineStep, ln, "+", spans, maxCodeW, {
-            size: codeSize,
-            rowBg: withAlpha(C.green, 0.18 * slide),
-            rowW: chrome.contentW + 16,
-            barColor: C.green,
-            alpha: slide,
-          });
-        });
-
-        // Diff summary chips inside bottom of window (or stacked cleanly in 9:16)
-        const chipRowY = winY + winH - (isPortrait ? 175 : 74);
-        if (isPortrait) {
-          stage.drawChip("TIME COMPLEXITY: O(n²) -> O(n)", W * 0.5, chipRowY, {
-            align: "center", bg: "rgba(63, 185, 80, 0.16)", border: C.green, color: "#AFF5B4", size: 20, family: MONO,
-          });
-          stage.drawChip("ALLOCATIONS: -95.6% HEAP PRESSURE", W * 0.5, chipRowY + 66, {
-            align: "center", bg: "rgba(88, 166, 255, 0.16)", border: C.blue, color: "#CAE8FF", size: 20, family: MONO,
-          });
-        } else {
-          stage.drawChip("TIME COMPLEXITY: O(n²) -> O(n)", W * 0.5 - 260, chipRowY, {
-            align: "center", bg: "rgba(63, 185, 80, 0.16)", border: C.green, color: "#AFF5B4", size: 19, family: MONO,
-          });
-          stage.drawChip("ALLOCATIONS: -95.6% HEAP PRESSURE", W * 0.5 + 260, chipRowY, {
-            align: "center", bg: "rgba(88, 166, 255, 0.16)", border: C.blue, color: "#CAE8FF", size: 19, family: MONO,
-          });
-        }
-      } else if (act === 2) {
-        // ACT 2: Side-by-Side CPU Flamegraph & Latency Drop 840ms -> 3.8ms (220x SPEEDUP)
-        const enter = clamp(localT * 2.4, 0, 1);
-        drawTopHeader(stage, "FLAMEGRAPH & MEMORY TELEMETRY", C.blue, "Latency Drops 840ms -> 3.8ms · 220x Speedup", enter);
-
-        const dropK = Easing.easeOutQuart(clamp((localT - 0.35) / 2.2, 0, 1));
-        const curMs = lerp(840.0, 3.8, dropK);
-        const curHeap = Math.round(lerp(412, 18, dropK));
-        const curMult = Math.max(1, Math.round(lerp(1, 220, dropK)));
-
-        const leftBox = isPortrait
-          ? { x: safe.left, y: 315, w: safe.w, h: 560 }
-          : { x: 130, y: 230, w: 840, h: 650 };
-        const rightBox = isPortrait
-          ? { x: safe.left, y: 920, w: safe.w, h: 590 }
-          : { x: 1010, y: 230, w: 780, h: 650 };
-
-        // Left / Top Card: CPU Flamegraph Comparison
-        drawCard(ctx, leftBox.x, leftBox.y, leftBox.w, leftBox.h, {
-          radius: 22, fill: C.pane, stroke: C.border, strokeWidth: 2, accentTop: C.blue,
-        });
-        stage.drawText("CPU FLAMEGRAPH · WALL-TIME STACK", leftBox.x + 36, leftBox.y + 54, {
-          size: 20, weight: 800, family: MONO, color: C.blue, maxWidth: leftBox.w - 72,
-        });
-
-        const barMaxW = leftBox.w - 72;
-        const bx = leftBox.x + 36;
-
-        // BEFORE Flame Stack
-        const beforeY = leftBox.y + 115;
-        stage.drawText("BEFORE · v1 Nested Loop (98.4% CPU Busy)", bx, beforeY, {
-          size: 19, weight: 700, color: "#FFA198", maxWidth: barMaxW,
-        });
-        const flameBefore = [
-          { yOff: 22, wFrac: 1.0, col: "#B62324", label: "httpHandler() · 840.0ms" },
-          { yOff: 78, wFrac: 0.96, col: C.red, label: "reconcile() -> nestedScan O(n²) · 826.5ms" },
-          { yOff: 134, wFrac: 0.88, col: "#FF7B72", label: "GC MinorScavenge · 142ms" },
-        ];
-        flameBefore.forEach((fb) => {
-          ctx.fillStyle = fb.col;
-          ctx.beginPath();
-          ctx.roundRect(bx, beforeY + fb.yOff, barMaxW * fb.wFrac, 46, 8);
-          ctx.fill();
-          stage.drawText(fb.label, bx + 16, beforeY + fb.yOff + 30, {
-            size: 18, weight: 700, family: MONO, color: "#FFFFFF", maxWidth: barMaxW * fb.wFrac - 28,
-          });
-        });
-
-        // AFTER Flame Stack
-        const afterY = leftBox.y + (isPortrait ? 345 : 375);
-        stage.drawText("AFTER · v2 Vectorized HashMap (0.45% CPU)", bx, afterY, {
-          size: 19, weight: 700, color: "#7EE787", maxWidth: barMaxW,
-        });
-        ctx.fillStyle = "rgba(63, 185, 80, 0.12)";
-        ctx.strokeStyle = "rgba(63, 185, 80, 0.35)";
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.roundRect(bx, afterY + 24, barMaxW, 110, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const slimW = Math.max(24, barMaxW * lerp(0.85, 0.045, dropK));
-        ctx.fillStyle = C.green;
-        ctx.beginPath();
-        ctx.roundRect(bx, afterY + 24, slimW, 110, 10);
-        ctx.fill();
-        stage.drawText("Map.get() · 3.8ms  (99.5% CPU IDLE HEADROOM)", bx + slimW + 18, afterY + 86, {
-          size: isPortrait ? 19 : 20, weight: 800, family: MONO, color: "#7EE787", maxWidth: barMaxW - slimW - 28,
-        });
-
-        // Right / Bottom Card: Giant 220x Speedup & Memory Meter
-        drawRadialGlow(ctx, rightBox.x + rightBox.w * 0.5, rightBox.y + rightBox.h * 0.45, 340, C.green, 0.2);
-        drawCard(ctx, rightBox.x, rightBox.y, rightBox.w, rightBox.h, {
-          radius: 22, fill: C.pane, stroke: C.green, strokeWidth: 2.2, accentTop: C.green,
-        });
-
-        stage.drawChip(`${curMult}x SPEEDUP`, rightBox.x + rightBox.w * 0.5, rightBox.y + 38, {
-          align: "center", bg: "rgba(63, 185, 80, 0.2)", border: C.green, color: "#FFFFFF", dotColor: C.green, size: 24, family: MONO,
-        });
-
-        stage.drawText(`${curMs.toFixed(1)} ms`, rightBox.x + rightBox.w * 0.5, rightBox.y + (isPortrait ? 205 : 235), {
-          size: isPortrait ? 88 : 96, weight: 900, letterSpacing: -3, color: "#FFFFFF", align: "center", maxWidth: rightBox.w - 64,
-        });
-        stage.drawText("P99 RESPONSE LATENCY  (WAS 840.0 MS)", rightBox.x + rightBox.w * 0.5, rightBox.y + (isPortrait ? 262 : 296), {
-          size: 19, weight: 700, family: MONO, color: C.muted, align: "center", maxWidth: rightBox.w - 64,
-        });
-
-        // Heap Memory Drop Bar
-        const memY = rightBox.y + (isPortrait ? 355 : 410);
-        const memW = rightBox.w - 96;
-        const mx = rightBox.x + 48;
-        stage.drawText(`HEAP MEMORY ALLOCATED · ${curHeap} MB`, mx, memY, {
-          size: 19, weight: 800, family: MONO, color: C.purple, maxWidth: memW,
-        });
-        ctx.fillStyle = "rgba(255,255,255,0.08)";
-        ctx.beginPath();
-        ctx.roundRect(mx, memY + 24, memW, 34, 10);
-        ctx.fill();
-        ctx.fillStyle = dropK > 0.6 ? C.blue : C.purple;
-        ctx.beginPath();
-        ctx.roundRect(mx, memY + 24, Math.max(22, memW * lerp(0.94, 0.08, dropK)), 34, 10);
-        ctx.fill();
-
-        stage.drawText("Zero GC Pauses · Constant O(1) Lookup Table", rightBox.x + rightBox.w * 0.5, memY + 112, {
-          size: 20, weight: 700, color: "#CAE8FF", align: "center", maxWidth: memW,
-        });
-      } else {
-        // ACT 3: ✓ 148/148 BENCHMARKS PASSED Hero Lockup + 148-Dot Test Matrix
-        const enter = clamp(localT * 2.4, 0, 1);
-        drawTopHeader(stage, "CI VERIFICATION SUITE · ZERO REGRESSIONS", C.green, "Ship Faster Code With Mathematical Confidence", enter);
-
-        const cardW = isPortrait ? safe.w : 1380;
-        const cardH = isPortrait ? 1040 : 620;
-        const cx = W * 0.5;
-        const cy = isPortrait ? 875 : 555;
-        const bx = cx - cardW * 0.5;
-        const by = cy - cardH * 0.5;
-
-        drawRadialGlow(ctx, cx, cy, 480, C.green, 0.24);
-        drawCard(ctx, bx, by, cardW, cardH, {
-          radius: 28, fill: C.pane, stroke: C.green, strokeWidth: 2.8, accentTop: C.green,
-        });
-
-        const sweepCount = Math.min(148, Math.round(clamp(localT / 1.35, 0.2, 1) * 148));
-        const badgeSpring = spring(localT * 1.5, { stiffness: 170, damping: 16 });
-
-        stage.drawChip("GITHUB ACTIONS · RELEASE GATE VERIFIED", cx, by + 40, {
-          align: "center", bg: "rgba(63, 185, 80, 0.18)", border: C.green, color: "#7EE787", dotColor: C.green, size: 19, family: MONO,
-        });
-
-        stage.drawText(`✓ ${sweepCount}/148 BENCHMARKS PASSED`, cx, by + (isPortrait ? 168 : 158) + (1 - clamp(badgeSpring, 0, 1)) * 18, {
-          size: isPortrait ? 44 : 58, weight: 900, letterSpacing: -1.5, color: "#FFFFFF", align: "center", maxWidth: cardW - 64,
-        });
-
-        // 148-Dot Test Matrix (37x4 on 16:9, 19x8 capped at 148 on 9:16)
-        const cols = isPortrait ? 19 : 37;
-        const rowsCount = Math.ceil(148 / cols);
-        const gridW = cardW - (isPortrait ? 110 : 180);
-        const gridH = isPortrait ? 420 : 210;
-        const gx0 = cx - gridW * 0.5;
-        const gy0 = by + (isPortrait ? 250 : 225);
-        const cellX = gridW / cols;
-        const cellY = gridH / rowsCount;
-
-        for (let idx = 0; idx < 148; idx++) {
-          const col = idx % cols;
-          const row = Math.floor(idx / cols);
-          const lit = idx < sweepCount;
-          ctx.fillStyle = lit ? C.green : "rgba(139, 148, 158, 0.2)";
-          ctx.beginPath();
-          ctx.roundRect(gx0 + col * cellX + 3, gy0 + row * cellY + 4, cellX - 7, cellY - 9, 5);
-          ctx.fill();
-        }
-
-        // Bottom KPI Metric Trio
-        const stats = [
-          { k: "P99 LATENCY", v: "3.8 ms", col: C.green },
-          { k: "THROUGHPUT GAIN", v: "220x FASTER", col: C.blue },
-          { k: "HEAP FOOTPRINT", v: "-95.6% RAM", col: C.purple },
-        ];
-        if (isPortrait) {
-          stats.forEach((st, i) => {
-            const sy = by + 735 + i * 92;
-            stage.drawText(`${st.k}:  ${st.v}`, cx, sy, {
-              size: 28, weight: 800, family: MONO, color: st.col, align: "center", maxWidth: cardW - 80,
-            });
-          });
-        } else {
-          stats.forEach((st, i) => {
-            const sx = cx + (i - 1) * 410;
-            stage.drawText(st.k, sx, by + cardH - 108, {
-              size: 17, weight: 700, family: MONO, color: C.muted, align: "center", maxWidth: 340,
-            });
-            stage.drawText(st.v, sx, by + cardH - 54, {
-              size: 36, weight: 900, family: MONO, color: st.col, align: "center", maxWidth: 340,
-            });
-          });
-        }
-      }
-    });
-
-    drawCinemaAtmosphere(stage, t, { vignette: 0.36, scanlines: 0.025 });
-    drawStyledCaptions(stage, t, CAPTIONS, "terminal_cli", {
-      bg: "rgba(13, 17, 23, 0.94)", accent: C.green, color: "#7EE787",
-    });
-    drawCutTransition(stage, t, [5.0, 10.0, 15.0], "shutter", { color: C.blue, secondary: C.bg, window: 0.2 });
+  const lines = indexed ? after : before;
+  const focus = indexed ? 2 : 1, codeX = x + w * 0.12;
+  const codeSize = Math.min(37, h * 0.125);
+  lines.forEach((line, i) => {
+    const row = y + h * (0.35 + 0.177 * i);
+    if (i === focus) {
+      ctx.fillStyle = withAlpha(color, 0.15);
+      ctx.fillRect(x + 9, row - h * 0.08, w - 18, h * 0.16);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 9, row - h * 0.08, 5, h * 0.16);
+    }
+    type(String(i + 1), x + inset, row, codeSize * 0.77, w * 0.05, { family: mono, color: muted });
+    type(line, codeX, row, codeSize, right - codeX, { color: i === focus ? color : "#E0EBE6",
+      family: mono, weight: 600 });
   });
+  memoryBus(x + inset, y + h * 0.88, w - 2 * inset, h * 0.09, t, indexed);
+}
+
+const scanMs = 420, indexMs = 3.8;
+function benchmark(x, y, w, h, t) {
+  drawLiquidGlassCard(ctx, x, y, w, h, { accent: green, sheenTime: t, glow: true,
+    tintTop: "#17352E", tintBottom: "#0D1819" });
+  const inset = w * 0.04, colW = w * 0.435;
+  type("SAMPLE BENCHMARK", x + inset, y + h * 0.15, 29, w * 0.54, { family: mono, color: muted });
+  type("111× SPEEDUP", x + w - inset, y + h * 0.15, 39, w * 0.34,
+    { align: "right", color: green, weight: 800 });
+  // Each metric has a shared zero and scale for its two implementations.
+  const metrics = [
+    { label: "Latency", unit: "ms", values: [scanMs, indexMs], digits: 1 },
+    { label: "Throughput", unit: "batch/s", values: [1000 / scanMs, 1000 / indexMs], digits: 1 },
+  ];
+  metrics.forEach(({ label, unit, values, digits }, i) => {
+    const cx = x + inset + i * w * 0.485;
+    type(label + " · " + unit, cx, y + h * 0.35, 33, colW, { color: "#EDFFF4" });
+    values.forEach((value, j) => {
+      const color = j ? green : red, row = y + h * (0.54 + 0.25 * j), barY = row + h * 0.072;
+      type(j ? "INDEX" : "SCAN", cx, row, 23, colW * 0.40, { color, family: mono });
+      type(String(Number(value.toFixed(digits))), cx + colW, row, 32, colW * 0.50,
+        { family: mono, align: "right", color: "#EDFFF4" });
+      ctx.fillStyle = withAlpha(color, 0.17);
+      ctx.fillRect(cx, barY, colW, h * 0.048);
+      const bw = colW * value / Math.max(...values);
+      ctx.fillStyle = color;
+      ctx.fillRect(cx, barY, bw, h * 0.048);
+      ctx.fillStyle = "#E8FFF4";
+      ctx.fillRect(cx + ((t * 0.57) % 1) * Math.max(0, bw - 3), barY, Math.min(bw, 3), h * 0.048);
+    });
+  });
+}
+
+function diffView(x, y, w, h, t, portrait) {
+  const benchH = h * (portrait ? 0.28 : 0.35), gap = portrait ? 26 : 21;
+  const ideH = h - benchH - gap, inset = 14;
+  // Extruded back edge keeps the editor glass raised above the profiler.
+  drawLiquidGlassCard(ctx, x + 8, y + 9, w, ideH, { accent: muted, radius: 17, tintBottom: "#294740" });
+  drawLiquidGlassCard(ctx, x, y, w, ideH, { accent: green, sheenTime: t, radius: 17 });
+  const paneW = portrait ? w - 2 * inset : (w - 3 * inset) / 2;
+  const paneH = portrait ? (ideH - 3 * inset) / 2 : ideH - 2 * inset;
+  sourcePane(x + inset, y + inset, paneW, paneH, t, false);
+  sourcePane(x + inset + (portrait ? 0 : paneW + inset),
+    y + inset + (portrait ? paneH + inset : 0), paneW, paneH, t, true);
+  benchmark(x, y + ideH + gap, w, benchH, t);
+}
+
+// Each strip is a stack frame. Child intervals are contained in their parent;
+// the outlines retain the old time scale as samples retreat to the origin.
+const stacks = [
+  [[0,1]], [[0.015,0.84],[0.867,0.12]],
+  [[0.03,0.53],[0.58,0.25],[0.887,0.078]],
+  [[0.055,0.29],[0.36,0.17],[0.61,0.18]], [[0.09,0.19],[0.39,0.10]],
+];
+function profile(x, y, w, h, t, ratio, capture) {
+  drawLiquidGlassCard(ctx, x, y, w, h, { accent: capture ? red : green, sheenTime: t, glow: true, radius: 14 });
+  type("CPU   /   SAMPLED STACKS", x + w * 0.055, y + h * 0.12, 22, w * 0.88, { color: muted, family: mono });
+  const x0 = x + w * 0.06, width = w * 0.88;
+  stacks.forEach((level, depth) => level.forEach(([offset, span], i) => {
+    const fy = y + h * (0.71 - depth * 0.088), fh = h * 0.078;
+    ctx.fillStyle = "rgba(255,135,99,0.10)";
+    ctx.fillRect(x0 + offset * width, fy, span * width, fh);
+    const fill = ctx.createLinearGradient(0, fy, 0, fy + fh);
+    const colors = capture || ratio > 0.4 ? [amber, "#E6543F"] : [green, "#248B76"];
+    fill.addColorStop(0, colors[(i + depth) % 2]);
+    fill.addColorStop(1, colors[(i + depth + 1) % 2]);
+    ctx.fillStyle = fill;
+    ctx.fillRect(x0 + offset * width * ratio, fy, Math.max(1, span * width * ratio), fh);
+  }));
+  const scan = x0 + width * ((t * 0.32) % 1);
+  ctx.fillStyle = "rgba(236,255,247,0.48)";
+  ctx.fillRect(scan, y + h * 0.28, 2, h * 0.53);
+  type("0 ms", x0, y + h * 0.90, 21, w * 0.3, { family: mono, color: muted });
+  type("420 ms", x0 + width, y + h * 0.90, 21, w * 0.32, { family: mono, color: muted, align: "right" });
+}
+
+function indexBanks(x, y, w, h, t) {
+  drawLiquidGlassCard(ctx, x, y, w, h, { accent: green, sheenTime: t, glow: true });
+  type("HASH INDEX   /   RESIDENT", x + w * 0.06, y + h * 0.13, 22, w * 0.85, { family: mono, color: green });
+  const bankX = x + w * 0.67;
+  memoryBus(x + w * 0.07, y + h * 0.53, w * 0.59, h * 0.42, t, true);
+  for (let i = 0; i < 4; i++) {
+    const by = y + h * (0.32 + i * 0.14);
+    const light = 0.45 + 0.42 * Math.cos(t * 4.4 - i * 1.57);
+    ctx.fillStyle = withAlpha(green, 0.27 + light * 0.45);
+    ctx.fillRect(bankX, by - 14, w * 0.24, 28);
+    ctx.fillStyle = "#DEFFF0";
+    ctx.fillRect(bankX, by - 14, 5, 28);
+  }
+}
+
+stage.start(t => {
+  const { W, H, safe, isPortrait: p } = stage;
+  const act = Math.min(4, Math.floor(t / 4)), age = t - 4 * act;
+  const progress = Easing.easeInOutCubic(clamp((age - 0.28) / 2.6));
+  const ms = act === 3 ? lerp(scanMs, indexMs, progress) : scanMs;
+  const optimized = act >= 2;
+  const color = optimized ? green : red;
+  drawSpotlightBackdrop(ctx, W, H, t, { bgTop: "#0A1115", bgBottom: "#0D201E", primaryGlow: color,
+    secondaryGlow: "#246977", gridAlpha: 0.04, coneAlpha: 0.045 });
+  drawBokehDust(ctx, W, H, t, { color: muted, accent: color, seed: 3209, count: 34 });
+  const left = safe.left + (p ? 61 : 86), w = W - 2 * left;
+  const top = safe.top + (p ? 98 : 61), foot = H * (p ? 0.705 : 0.724);
+  stage.useCamera(computeBeatCamera(t, cuts, { pushZoom: 0.047, punchZoom: 0.034, seed: 32, driftX: 7 }), () => {
+    type("PERFORMANCE ENGINEERING    /    CPU PROFILE", left, top, 22, w, { family: mono, color: muted });
+    if (act === 2) {
+      const ideTop = top + (p ? 184 : 119);
+      type("Scan → index", left, top + (p ? 97 : 66), p ? 79 : 74, w * 0.68, { color: "#ECFFF5" });
+      type("O(1) LOOKUP", left + w, top + (p ? 97 : 66), 37, w * 0.28,
+        { family: mono, color: green, align: "right" });
+      diffView(left, ideTop, w, safe.bottom - (p ? 72 : 49) - ideTop, t, p);
+      return;
+    }
+    const tw = p ? w : w * 0.396;
+    const ty = p ? top + 134 : top + 198;
+    const head = ["O(n²)", scanMs + " ms", "", ms.toFixed(1) + " ms", "111×"][act];
+    type(head, left, act === 3 ? top + 100 : ty, act === 3 ? 86 : (p ? 138 : 121), tw, { weight: 800, color });
+    const names = ["Nested search", "Batch latency", "", "Batch latency", "Batch speedup"];
+    if (act === 3) {
+      type("BATCH LATENCY", left + w, top + 100, 28, w * 0.39,
+        { family: mono, align: "right", color: muted });
+    } else {
+      type(names[act], left, ty + 124, 53, tw, { family: mono, color: "#E4ECE8" });
+    }
+    const bx = p || act === 3 ? left : left + w * 0.44;
+    const by = act === 3 ? top + (p ? 226 : 176) : top + (p ? 374 : 99);
+    const bw = W - left - bx, bh = act === 3 ? (p ? 680 : 340) : (p ? 470 : 417);
+    if (act === 0) sourcePane(bx, by, bw, bh, t, false);
+    else if (act === 1 || act === 3) profile(bx, by, bw, bh, t, ms / scanMs, act === 1);
+    else indexBanks(bx, by, bw, bh, t);
+    const notes = ["Every ID scans the same rows.", "The wide stack is the repeated scan.",
+      "Build once. Look up each ID by key.", "Same batch. Same profiling scale.", "The index costs extra memory."];
+    const pts = Array.from({ length: 70 }, (_, i) => [left + w * i / 69, foot - 62 -
+      (optimized ? 3 : 13) * Math.abs(Math.sin(i * 0.29 - t * 3) * Math.cos(i * 1.9 + t))]);
+    drawEnergyConduit(ctx, pts, t, { color, width: 2.6, pulses: 3 });
+    type(notes[act], left, foot, 34, w, { weight: 500, color: "#DFEEE8" });
+  });
+  drawCutTransition(stage, t, cuts, "glitch", { window: 0.16 });
+  drawImpactFlash(stage, t, cuts, { color: optimized ? green : amber, strength: 0.24 });
+});
 </script>
 </body>
 </html>

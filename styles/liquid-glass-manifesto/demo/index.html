@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aperture • Notes on blowing glass</title>
+  </head>
+  <body>
+    <script type="module">
+      import { ExplainerStage } from "/core/runtime/stage.js";
+      import {
+        TAU,
+        clamp,
+        Easing,
+        createRng,
+        noise2D,
+        withAlpha,
+      } from "/core/runtime/motion.js";
+      import {
+        resolveScene,
+        drawStyledCaptions,
+        drawCutTransition,
+      } from "/core/runtime/cinema.js";
+      import {
+        computeBeatCamera,
+        drawSpotlightBackdrop,
+        drawBokehDust,
+        drawLiquidGlassCard,
+        drawEnergyConduit,
+        drawImpactFlash,
+      } from "/core/runtime/cinema-fx.js";
+      import { createShaderBackdrop } from "/core/runtime/shaders.js";
+
+      // cinema-fx uses this curve on the catalog runtime that predates its motion export.
+      Easing.easeOutSine ??= (u) => Math.sin((clamp(u) * Math.PI) / 2);
+
+      const CHAPTERS = [
+        { start: 0, end: 4, title: "Gather" },
+        { start: 4, end: 8, title: "Breath" },
+        { start: 8, end: 12, title: "Turn" },
+        { start: 12, end: 16, title: "Lip" },
+        { start: 16, end: 20, title: "Afterlight" },
+      ];
+      const CUTS = CHAPTERS.slice(1).map((chapter) => chapter.start);
+      const CAPTIONS = [
+        {
+          start: 0.25,
+          end: 3.75,
+          text: "The glass gathers at the end of the pipe.",
+        },
+        {
+          start: 4.25,
+          end: 7.8,
+          text: "One breath opens a hollow inside.",
+        },
+        {
+          start: 8.3,
+          end: 15.7,
+          text: "We turn the bowl and draw the rim thin.",
+        },
+        {
+          start: 16.3,
+          end: 19.7,
+          text: "In the light, only the edge remains.",
+        },
+      ];
+      const EVENTS = [
+        { t: 0.15, sfx: "riser" },
+        { t: 1.4, sfx: "ping" },
+        { t: 4, sfx: "sub_hit" },
+        { t: 5, sfx: "pop" },
+        { t: 8, sfx: "whoosh" },
+        { t: 12, sfx: "shutter" },
+        { t: 16, sfx: "impact" },
+        { t: 17.6, sfx: "chime" },
+      ];
+
+      const stage = new ExplainerStage({
+        id: "liquid-glass-manifesto",
+        title: "Aperture • Notes on blowing glass",
+        duration: 20,
+        fps: 30,
+        bg: "#141521",
+        chapters: CHAPTERS,
+        captions: CAPTIONS,
+        events: EVENTS,
+      });
+      stage.meta.narration = CAPTIONS.map((cue) => cue.text).join(" ");
+      stage.meta.bgm = "editorial_pulse";
+      stage.wrapper.style.background = stage.meta.bg;
+      const { ctx } = stage;
+      const sans = "Helvetica Neue, Arial, sans-serif";
+      const mono = "Menlo, Consolas, monospace";
+
+      function type(text, x, y, size, maxWidth, options = {}) {
+        stage.drawText(text, x, y, {
+          size,
+          maxWidth,
+          family: sans,
+          weight: 600,
+          baseline: "middle",
+          ...options,
+        });
+      }
+
+      const night = "#141521";
+      const celadon = "#A9DCD9";
+      const blush = "#E9B8A6";
+      const violet = "#8689CA";
+      const ivory = "#FCF4E9";
+      const serif = 'Georgia, "Times New Roman", serif';
+      const studies = [
+        {
+          word: "Gather.",
+          note: "Hot glass on the pipe",
+          angle: -0.53,
+          yaw: 0.3,
+          zoom: 0.85,
+        },
+        {
+          word: "Breathe.",
+          note: "The first pocket of air",
+          angle: -0.18,
+          yaw: 0.49,
+          zoom: 0.96,
+        },
+        {
+          word: "Turn.",
+          note: "Wall thickness in rotation",
+          angle: 0.43,
+          yaw: 0.56,
+          zoom: 1.24,
+        },
+        {
+          word: "Draw.",
+          note: "Opening the mouth",
+          angle: -0.48,
+          yaw: 0.7,
+          zoom: 1.06,
+        },
+        {
+          word: "Afterlight.",
+          note: "The finished vessel",
+          angle: 0.04,
+          yaw: 0.38,
+          zoom: 1.02,
+        },
+      ];
+
+      // Warped ribbons have two distinct edges. The back edge takes dye and the
+      // front edge gets a narrower grazing highlight as the virtual softbox turns.
+      const SILK = `
+float ribbon(vec2 uv, float layer, float phase, out float rim) {
+  float arc = sin(uv.x * 2.3 + phase + layer * 1.1);
+  float bend = sin(uv.x * 4.2 - phase * 0.7 + layer * 1.4);
+  float crease = noise2(vec2(uv.x * 1.9 + layer, phase * 0.25));
+  float center = arc * 0.23 + bend * 0.07 + crease * 0.17;
+  center += (layer - 2.0) * 0.20;
+  float d = uv.y - center;
+  float width = 0.07 + 0.085 * (0.5 + 0.5 * cos(uv.x * 2.7 + layer));
+  float face = exp(-abs(d) / width);
+  rim = exp(-abs(d + width * 0.33) * 78.0);
+  return face * (0.65 + 0.35 * cos(d / width * 2.4));
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution) / min(u_resolution.x, u_resolution.y);
+  uv = rot2(u_params.x + 0.09 * sin(u_time * 0.17)) * uv * u_params.y;
+  uv.x += 0.11 * sin(uv.y * 3.0 - u_time * 0.19);
+  float phase = u_time * 0.16 + u_params.z;
+  vec3 film = vec3(0.064, 0.065, 0.103);
+  for (int i = 0; i < 5; i++) {
+    float layer = float(i);
+    float rim;
+    float face = ribbon(uv + vec2(layer * 0.07, 0.0), layer, phase, rim);
+    vec3 dye = mix(u_c1, u_c3, 0.5 + 0.5 * sin(layer + uv.x * 2.1));
+    dye = mix(dye, u_c2, 0.55 * smoothstep(-0.35, 0.50, uv.x + sin(layer) * 0.25));
+    film = mix(film, dye * 0.85, face * 0.70);
+    film += dye * rim * (0.11 + 0.17 * u_params.w);
+  }
+  float grain = hash21(floor(gl_FragCoord.xy)) - 0.5;
+  gl_FragColor = vec4(film + grain * 0.012, 1.0);
+}
+`;
+      const shader = createShaderBackdrop(stage, SILK, {
+        c1: celadon,
+        c2: blush,
+        c3: violet,
+        renderScale: 0.64,
+      });
+
+      const rng = createRng("softbox imperfections");
+      const striae = Array.from({ length: 19 }, () => ({
+        phase: rng() * TAU,
+        weight: 0.5 + rng(),
+        drift: rng() * 0.2,
+      }));
+
+      function page() {
+        const { W, H, safe, isPortrait: tall } = stage;
+        const left = safe.left + (tall ? 36 : 52);
+        const right = safe.right - (tall ? 36 : 52);
+        const top = safe.top + 37;
+        const h = H * (tall ? 0.75 : 0.77) - top - 37;
+        return { W, H, tall, left, right, top, h, w: right - left };
+      }
+
+      function silhouette(u, i, age) {
+        const heat =
+          0.025 *
+          Math.sin(u * Math.PI * 2 + age * 1.2) *
+          Math.sin(Math.PI * u);
+        // u runs from pontil to lip. The blown stages keep their base heavier.
+        if (i === 0)
+          return (
+            0.07 + 0.64 * Math.pow(Math.sin(Math.PI * u), 0.66) + heat
+          );
+        if (i === 1)
+          return (
+            0.12 +
+            (0.7 + 0.17 * Easing.easeOutSine(age / 3)) *
+              Math.pow(Math.sin(Math.PI * u), 0.76) *
+              (0.9 + u * 0.2)
+          );
+        if (i === 2)
+          return (
+            0.19 + 0.78 * Math.pow(Math.sin(Math.PI * u * 0.87), 0.6)
+          );
+        if (i === 3)
+          return (
+            0.18 +
+            0.68 * Math.pow(Math.sin(Math.PI * u * 0.72), 0.62) +
+            Easing.easeOutCubic(age / 2.2) * 0.28 * u * u * u
+          );
+        return (
+          0.27 +
+          0.64 * Math.pow(Math.sin(Math.PI * u * 0.77), 0.64) +
+          0.13 * u * u
+        );
+      }
+
+      function vesselRig(f, i, age) {
+        const study = studies[i];
+        const upright = f.tall;
+        const focus = [0.72, 0.75, 0.77, 0.7, 0.74][i];
+        const x = upright
+          ? f.W * (0.53 + (focus - 0.73) * 0.7)
+          : f.left + f.w * focus;
+        const y = f.top + f.h * (upright ? 0.635 : 0.53);
+        const unit = Math.min(
+          f.w * (upright ? 0.34 : 0.21),
+          f.h * (upright ? 0.192 : 0.39),
+        );
+        const tilt = study.angle + Math.sin(age * 0.62) * 0.035;
+        const pitch = study.yaw + Math.sin(age * 0.51) * 0.055;
+        const scale =
+          unit * study.zoom * (1 + 0.035 * Easing.easeOutSine(age / 4));
+        // Orthographic projection keeps the bubble concentric with the rim.
+        function point(u, a, shell = 1) {
+          const radius = silhouette(u, i, age) * shell;
+          const X = Math.cos(a) * radius;
+          const Z = Math.sin(a) * radius;
+          const Y = (0.5 - u) * (i < 2 ? 1.68 : 1.55);
+          const v = Y * Math.cos(pitch) + Z * Math.sin(pitch);
+          return [
+            x + (X * Math.cos(tilt) - v * Math.sin(tilt)) * scale,
+            y + (X * Math.sin(tilt) + v * Math.cos(tilt)) * scale,
+          ];
+        }
+        return { point, x, y, scale };
+      }
+
+      function poly(points, fill, stroke, width = 1) {
+        ctx.beginPath();
+        points.forEach(([x, y], n) =>
+          n ? ctx.lineTo(x, y) : ctx.moveTo(x, y),
+        );
+        if (fill) {
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.lineWidth = width;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+      }
+
+      function ring(rig, u, start, length, color, width, shell = 1) {
+        const line = Array.from({ length: 81 }, (_, k) =>
+          rig.point(u, start + (length * k) / 80, shell),
+        );
+        poly(line, null, color, width);
+      }
+
+      function glassBody(rig, i, t) {
+        const across = 44;
+        const slices = 26;
+        // Trace each meridian from the lens-facing side. The side strips stay
+        // curved even in the low-poly turned view because they share vertices.
+        for (let n = 0; n < across; n++) {
+          const a = (Math.PI * n) / across;
+          const b = (Math.PI * (n + 1)) / across;
+          const rail = [];
+          for (let k = 0; k <= slices; k++)
+            rail.push(rig.point(k / slices, a));
+          for (let k = slices; k >= 0; k--)
+            rail.push(rig.point(k / slices, b));
+          const edge = Math.pow(Math.abs(Math.cos((a + b) * 0.5)), 3);
+          const spec = Math.pow(
+            Math.max(0, Math.cos(a * 4.6 + t * 0.47)),
+            18,
+          );
+          const dye = ctx.createLinearGradient(
+            rig.x,
+            rig.y - rig.scale,
+            rig.x,
+            rig.y + rig.scale,
+          );
+          dye.addColorStop(
+            0,
+            withAlpha(ivory, 0.16 + edge * 0.57 + spec * 0.18),
+          );
+          dye.addColorStop(
+            0.34,
+            withAlpha(celadon, 0.09 + edge * 0.47 + spec * 0.39),
+          );
+          dye.addColorStop(
+            0.68,
+            withAlpha(i === 0 ? blush : violet, 0.34 + edge * 0.28),
+          );
+          dye.addColorStop(1, withAlpha(blush, 0.26 + edge * 0.55));
+          poly(rail, dye);
+        }
+      }
+
+      function softbox(rig, i, t) {
+        for (const scratch of striae) {
+          const angle = scratch.phase + t * scratch.drift;
+          const line = [];
+          for (let k = 0; k <= 26; k++) {
+            const u = 0.04 + (k / 26) * 0.92;
+            line.push(
+              rig.point(
+                u,
+                angle + Math.sin(u * 4.4 + t * 0.24) * 0.34,
+                1.002,
+              ),
+            );
+          }
+          poly(
+            line,
+            null,
+            withAlpha(ivory, 0.1 + 0.12 * Math.cos(angle) ** 2),
+            scratch.weight,
+          );
+        }
+        // Two narrow rectangular softboxes reflect as curved strips down the wall.
+        for (const angle of [0.32, 2.55]) {
+          const pts = [];
+          const slide = Math.sin(t * 0.45) * 0.15;
+          for (let k = 0; k <= 32; k++) {
+            const u = 0.14 + (0.81 * k) / 32;
+            pts.push(rig.point(u, angle + slide + u * 0.17, 1.008));
+          }
+          poly(
+            pts,
+            null,
+            withAlpha(ivory, i === 4 ? 0.86 : 0.65),
+            rig.scale * 0.011,
+          );
+        }
+        ring(rig, 1, 0, TAU, ivory, 2.6);
+        ring(rig, 0.99, 0, Math.PI, celadon, 2, 0.985);
+        ring(rig, 0, 0, TAU, withAlpha(blush, 0.72), 2.2);
+      }
+
+      function bench(f, rig, i, t) {
+        const reach = rig.scale * (i === 0 ? 1.19 : 1.32);
+        const glow = ctx.createRadialGradient(
+          rig.x,
+          rig.y,
+          0,
+          rig.x,
+          rig.y,
+          reach * 1.45,
+        );
+        glow.addColorStop(0, withAlpha(night, 0.65));
+        glow.addColorStop(0.68, withAlpha(night, 0.22));
+        glow.addColorStop(1, withAlpha(night, 0));
+        ctx.fillStyle = glow;
+        ctx.fillRect(
+          rig.x - reach * 1.45,
+          rig.y - reach * 1.45,
+          reach * 2.9,
+          reach * 2.9,
+        );
+        if (i === 0 || i === 1) {
+          // The pipe meets the pontil at the mean of the two opposing rim points.
+          const a = rig.point(0, 0);
+          const b = rig.point(0, Math.PI);
+          const tip = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          const drift = Math.sin(t * 0.4) * 6;
+          const end = [tip[0] - reach * 0.5 + drift, tip[1] + reach];
+          poly([tip, end], null, "#48414D", 12);
+          poly([tip, end], null, withAlpha(ivory, 0.57), 2.6);
+        }
+        if (i === 2 || i === 3) {
+          for (let k = 0; k < 3; k++) {
+            const u = 0.23 + k * 0.28;
+            ring(
+              rig,
+              u,
+              Math.PI,
+              Math.PI,
+              withAlpha(celadon, 0.42),
+              1.3,
+              1.12,
+            );
+          }
+        }
+        if (i === 4) {
+          const line = [];
+          for (let k = 0; k <= 50; k++) {
+            const a = (k / 50) * Math.PI;
+            line.push(rig.point(1, a));
+          }
+          drawEnergyConduit(ctx, line, t, {
+            color: ivory,
+            width: 1.6,
+            speed: 0.17,
+            pulses: 1,
+            alpha: 0.85,
+          });
+        }
+      }
+
+      function renderSilk(f, t, beat) {
+        const i = beat.index;
+        shader.render(t, {
+          params: [
+            studies[i].angle * 0.66,
+            1.45 - 0.12 * i,
+            i * 0.36,
+            0.4 + 0.6 * beat.progress,
+          ],
+        });
+        // Keep the shader visible through the overlay. The same studio wash
+        // carries the silhouette when the host supplies only a Canvas context.
+        ctx.save();
+        ctx.globalAlpha = shader.gl ? 0.12 : 1;
+        drawSpotlightBackdrop(ctx, f.W, f.H, t, {
+          bgTop: night,
+          bgBottom: "#262A3E",
+          primaryGlow: celadon,
+          secondaryGlow: blush,
+          glowAlpha: 0.36,
+          coneAlpha: 0.035,
+          gridAlpha: 0,
+        });
+        ctx.restore();
+        const shade = ctx.createLinearGradient(
+          0,
+          0,
+          f.tall ? 0 : f.W,
+          f.tall ? f.H : 0,
+        );
+        shade.addColorStop(0, withAlpha(night, 0.7));
+        shade.addColorStop(0.45, withAlpha(night, 0.34));
+        shade.addColorStop(1, withAlpha(night, 0.02));
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, f.W, f.H);
+        drawBokehDust(ctx, f.W, f.H, t, {
+          color: ivory,
+          accent: blush,
+          alpha: 0.18,
+          count: 29,
+          seed: 9703,
+        });
+      }
+
+      function typeset(f, t, beat) {
+        const y = (u) => f.top + f.h * u;
+        const entry = Easing.easeOutCubic(beat.localT / 0.75);
+        const study = studies[beat.index];
+        const typeWidth = f.tall ? f.w : f.w * 0.56;
+        const jog = (1 - entry) * 24 + noise2D(t * 0.18, 1, 97) * 1.5;
+        type("APERTURE   /   GLASSWORKS", f.left, y(0.042), 22, f.w, {
+          family: sans,
+          weight: 700,
+          letterSpacing: 2.8,
+          color: ivory,
+        });
+        const headlineY = y(f.tall ? 0.205 : 0.39);
+        type(
+          study.word,
+          f.left + jog + 8,
+          headlineY,
+          f.tall ? 156 : 180,
+          typeWidth - 48,
+          {
+            family: serif,
+            style: "italic",
+            weight: 400,
+            letterSpacing: -5,
+            color: ivory,
+          },
+        );
+        type(
+          study.note,
+          f.left + 6,
+          y(f.tall ? 0.333 : 0.613),
+          f.tall ? 37 : 41,
+          typeWidth - 24,
+          {
+            color: ivory,
+            weight: 400,
+            letterSpacing: -0.6,
+          },
+        );
+        const w = Math.min(f.w, 420);
+        const cy = y(0.936);
+        drawLiquidGlassCard(ctx, f.left, cy - 31, w, 62, {
+          radius: 31,
+          accent: celadon,
+          sheenTime: t,
+          glow: true,
+          tintTop: "rgba(99,111,125,0.59)",
+          tintBottom: "rgba(37,37,55,0.70)",
+          borderAlpha: 0.65,
+          shadowBlur: 21,
+        });
+        const sample = [blush, celadon, violet, blush, ivory][beat.index];
+        ctx.fillStyle = sample;
+        ctx.beginPath();
+        ctx.arc(f.left + 32, cy, 8, 0, TAU);
+        ctx.fill();
+        type(
+          "MATERIAL STUDY    " +
+            String(beat.index + 1).padStart(2, "0") +
+            " / 05",
+          f.left + 58,
+          cy,
+          20,
+          w - 82,
+          { family: mono, color: ivory, weight: 500 },
+        );
+      }
+
+      stage.start((t) => {
+        const f = page();
+        const beat = resolveScene(t, CHAPTERS);
+        const rig = vesselRig(f, beat.index, beat.localT);
+        renderSilk(f, t, beat);
+        const camera = computeBeatCamera(t, CUTS, {
+          seed: 9703,
+          driftX: 5,
+          driftY: 3,
+          pushZoom: 0.021,
+          punchZoom: 0.016,
+          punchShake: 0.5,
+        });
+        stage.useCamera(camera, () => {
+          bench(f, rig, beat.index, t);
+          glassBody(rig, beat.index, t);
+          softbox(rig, beat.index, t);
+        });
+        typeset(f, t, beat);
+        drawCutTransition(stage, t, CUTS, "flash", {
+          color: violet,
+          window: 0.13,
+        });
+        drawImpactFlash(stage, t, CUTS, {
+          color: ivory,
+          strength: 0.13,
+          window: 0.18,
+        });
+        drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", {
+          y: stage.safe.bottom - 37,
+          size: stage.isPortrait ? 31 : 30,
+          color: ivory,
+        });
+      });
+    </script>
+  </body>
+</html>

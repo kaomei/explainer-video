@@ -1,0 +1,42 @@
+{
+  "id": "fern-3d-crime-room",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "stationTitleZh": "起底调查、塌房与真实悬案",
+  "order": 56,
+  "titleEn": "3D Architectural Crime Reconstruction",
+  "titleZh": "Fern 风三维案件空间还原",
+  "taglineEn": "A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.",
+  "taglineZh": "用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。",
+  "palette": [
+    "#101820",
+    "#596C78",
+    "#62E9F6",
+    "#F39878",
+    "#E6EBDF"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Spatial investigations",
+    "Witness timeline reconstructions",
+    "Forensic architecture"
+  ],
+  "bestForZh": [
+    "空间调查",
+    "目击时间线还原",
+    "建筑取证演示"
+  ],
+  "demoTitleEn": "Seven Seconds in Room B",
+  "demoTitleZh": "B 室消失的七秒",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Three.js cutaway architecture",
+    "Articulated witness figure",
+    "Clock registration",
+    "Isometric-to-hallway orbit"
+  ]
+}

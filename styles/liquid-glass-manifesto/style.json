@@ -1,0 +1,42 @@
+{
+  "id": "liquid-glass-manifesto",
+  "station": "08-creative-brand",
+  "stationTitleEn": "Cinematic Essays & Visual Craft",
+  "stationTitleZh": "电影感视觉随笔与先锋美学",
+  "order": 97,
+  "titleEn": "Editorial Serif × Liquid Glass Manifesto",
+  "titleZh": "液态毛玻璃与衬线宣言大片",
+  "taglineEn": "A glassblower’s five studies in light, from a molten gather to an almost invisible rim.",
+  "taglineZh": "跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。",
+  "palette": [
+    "#141521",
+    "#A9DCD9",
+    "#E9B8A6",
+    "#8689CA",
+    "#FCF4E9"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Design manifestos",
+    "Luxury object reveals",
+    "Material studies"
+  ],
+  "bestForZh": [
+    "设计理念宣言",
+    "精品器物揭幕",
+    "材料工艺随笔"
+  ],
+  "demoTitleEn": "Aperture • Notes on blowing glass",
+  "demoTitleZh": "Aperture 吹制玻璃手记",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "GLSL aurora silk",
+    "Projected glass profiles",
+    "Specular capsules",
+    "Italic editorial type"
+  ]
+}

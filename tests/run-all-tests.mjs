@@ -3,11 +3,11 @@
  * explainer-video · tests/run-all-tests.mjs
  * Comprehensive Automated Verification Suite:
  * 1. Core deterministic math, springs & PRNG unit tests.
- * 2. Full 50-style schema, determinism guard (zero Math.random / Date.now), and file completeness checks.
+ * 2. Full 100-style schema, determinism guard (zero Math.random / Date.now), and file completeness checks.
  * 3. MCP Server (`mcp/server.mjs`) JSON-RPC stdio protocol & SEP-1865 `ui://` resource checks.
  * 4. Plugin manifests validation (`.antigravity-plugin/plugin.json`, `plugin.json`, `.claude-plugin`, `.cursor-plugin`).
  * 5. Procedural audio SFX, offline TTS fallback, and -14 LUFS loudness mixer tests.
- * 6. Dual-aspect (`16:9` & `9:16`) headless browser Readcheck QA across all 50 styles!
+ * 6. Dual-aspect (`16:9` & `9:16`) headless browser Readcheck QA across all 100 styles!
  * 7. Gallery & README broken-link / missing-asset verification.
  */
 
@@ -53,7 +53,7 @@ async function testCoreMotion() {
 async function testStylesCatalogAndDeterminism() {
   console.log("\n[2/7] Styles Catalog Schema & Static Determinism Audit");
   const styles = loadAllStyles();
-  assert.equal(styles.length, 50, `Expected 50 styles, found ${styles.length}`);
+  assert.equal(styles.length, 100, `Expected 100 styles, found ${styles.length}`);
 
   const seenIds = new Set();
   const stations = new Set();
@@ -277,7 +277,7 @@ async function testDocsAndReadmes() {
 async function testRepoCliAndTrailer() {
   console.log("\n[8/8] Instant Repo-to-Video CLI & Official 22s Sizzle Trailer Checks");
   const listOut = execFileSync(process.execPath, [path.join(REPO_ROOT, "bin/cli.mjs"), "list"], { encoding: "utf-8" });
-  assert.ok(listOut.includes("50 Deterministic Templates"), "CLI list should report 50 templates");
+  assert.ok(listOut.includes("100 Deterministic Templates"), "CLI list should report 100 templates");
 
   const { inspectLocalRepository, encodePayloadBase64Url } = await import("../core/repo-ingest.mjs");
   const payload = inspectLocalRepository(REPO_ROOT);

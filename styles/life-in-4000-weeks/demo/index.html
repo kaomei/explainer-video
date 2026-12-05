@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What will you do with this week?</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import {
+  TAU, lerp, smoothstep, createRng, noise2D, withAlpha, Easing,
+} from "/core/runtime/motion.js";
+import {
+  resolveScene, drawCutTransition, drawStyledCaptions,
+} from "/core/runtime/cinema.js";
+import {
+  computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
+} from "/core/runtime/cinema-fx.js";
+
+const SHOTS = [
+  {
+    "start": 0,
+    "end": 4,
+    "heading": "4,000 weeks.",
+    "detail": "One square per week",
+    "readout": "80 COLUMNS   ×   50 ROWS"
+  },
+  {
+    "start": 4,
+    "end": 8,
+    "heading": "Youth.",
+    "detail": "960 weeks · blue",
+    "readout": "YEARS SPENT GROWING UP"
+  },
+  {
+    "start": 8,
+    "end": 12,
+    "heading": "Work & sleep.",
+    "detail": "2,240 weeks · slate",
+    "readout": "WEEKS EQUIVALENT   /   WORK + REST"
+  },
+  {
+    "start": 12,
+    "end": 16,
+    "heading": "Screen time.",
+    "detail": "480 weeks · crimson",
+    "readout": "WEEKS EQUIVALENT   /   SCREENS"
+  },
+  {
+    "start": 16,
+    "end": 20,
+    "heading": "Choose a week.",
+    "detail": "320 weeks · gold",
+    "readout": "ONE GOLD SQUARE   /   SEVEN DAYS"
+  }
+];
+// cinema-fx expects the half-sine ease on this runtime's easing table.
+Easing.easeOutSine ??= u => Math.sin(u * Math.PI / 2);
+const CUTS = SHOTS.slice(1).map(shot => shot.start);
+const CAPTIONS = [
+  {
+    "start": 0.18,
+    "end": 3.86,
+    "text": "Picture your life as four thousand squares."
+  },
+  {
+    "start": 4.1,
+    "end": 7.87,
+    "text": "Color the weeks spent growing up."
+  },
+  {
+    "start": 8.13,
+    "end": 15.84,
+    "text": "Work, sleep and screens take their share."
+  },
+  {
+    "start": 16.12,
+    "end": 19.88,
+    "text": "What will you do with one of the gold weeks?"
+  }
+];
+const EVENTS = [
+  { t: 0.1, sfx: "sub_hit" },
+  { t: 1.3, sfx: "riser" },
+  { t: 4, sfx: "whoosh" },
+  { t: 6.3, sfx: "ping" },
+  { t: 8, sfx: "shutter" },
+  { t: 12, sfx: "impact" },
+  { t: 13.8, sfx: "pop" },
+  { t: 16, sfx: "whoosh" },
+  { t: 18.5, sfx: "chime" }
+];
+
+const stage = new ExplainerStage({
+  id: "life-in-4000-weeks",
+  title: "What will you do with this week?",
+  duration: 20,
+  fps: 30,
+  bg: "#10141F",
+  captions: CAPTIONS,
+  events: EVENTS,
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+stage.meta.bgm = "editorial_pulse";
+
+const { ctx } = stage;
+const PAPER = "#F6F0E4";
+const INK = "#10141F";
+const ACCENT = "#FFCC59";
+const TYPE = "Georgia, serif";
+const MONO = "Menlo, Consolas, monospace";
+
+function line(points, color, width = 1) {
+  ctx.beginPath();
+  for (const [i, [x, y]] of points.entries()) {
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+
+function disc(x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function layout() {
+  const { W, H, safe, isPortrait } = stage;
+  const left = safe.left + 24;
+  const right = safe.right - 24;
+  const top = safe.top + 28;
+  const bottom = H * (isPortrait ? 0.75 : 0.77) - 14;
+  const width = right - left;
+  const art = isPortrait
+    ? { x: left + 4, y: top + 270, w: width - 8, h: bottom - top - 395 }
+    : { x: left + width * 0.33, y: top + 42, w: width * 0.67, h: bottom - top - 151 };
+  return { left, right, top, bottom, width, art, isPortrait };
+}
+
+function label(text, x, y, size, maxWidth, opts = {}) {
+  stage.drawText(text, x, y, {
+    size,
+    maxWidth,
+    weight: 600,
+    color: PAPER,
+    family: TYPE,
+    baseline: "middle",
+    ...opts,
+  });
+}
+
+const COLS = 80;
+const ROWS = 50;
+const PITCH = 8;
+const GRID_W = COLS * PITCH;
+const GRID_H = ROWS * PITCH;
+const YOUTH = "#57AEFF";
+const WORK = "#8392AA";
+const SCREEN = "#FF455F";
+const GOLD = "#FFCC59";
+const BANDS = [
+  { first: 0, count: 960, color: YOUTH },
+  { first: 960, count: 2240, color: WORK },
+  { first: 3200, count: 480, color: SCREEN },
+  { first: 3680, count: 320, color: GOLD },
+];
+const FOCUS = 3718;
+const rng = createRng("week-emulsion");
+const grain = Array.from({ length: COLS * ROWS }, () => rng());
+const PAPER_CELL = "#667282";
+const DARK_CELL = "#28303C";
+
+function accentFor(index) {
+  return index === 0 ? PAPER : BANDS[index - 1].color;
+}
+
+function position(index) {
+  return {
+    x: (index % COLS + 0.5) * PITCH - GRID_W / 2,
+    y: (Math.floor(index / COLS) + 0.5) * PITCH - GRID_H / 2,
+  };
+}
+
+function focusCamera(shot) {
+  const move = smoothstep(0.03, 0.89, shot.progress);
+  const selected = position(FOCUS);
+  switch (shot.index) {
+    case 0:
+      return { x: 0, y: 0, scale: lerp(1.04, 1.12, move) };
+    case 1:
+      return { x: -8, y: lerp(-26, -79, move), scale: 1.24 };
+    case 2:
+      return { x: 0, y: lerp(-12, 43, move), scale: 1.14 };
+    case 3:
+      return { x: -3, y: lerp(49, 115, move), scale: 1.32 };
+    default: {
+      // Ease in logarithmic space so the final 20× travel has an optical feel.
+      const zoom = smoothstep(0.22, 0.91, shot.progress);
+      return {
+        x: lerp(0, selected.x, zoom),
+        y: lerp(26, selected.y, zoom),
+        scale: 1.06 * Math.pow(27, zoom),
+      };
+    }
+  }
+}
+
+function borderTicks() {
+  const color = withAlpha(PAPER, 0.34);
+  for (let col = 0; col <= COLS; col += 5) {
+    const x = -GRID_W / 2 + col * PITCH;
+    const length = col % 10 === 0 ? 8 : 4;
+    line([[x, -GRID_H / 2 - 5], [x, -GRID_H / 2 - 5 - length]], color);
+    line([[x, GRID_H / 2 + 5], [x, GRID_H / 2 + 5 + length]], color);
+  }
+  for (let row = 0; row <= ROWS; row += 5) {
+    const y = -GRID_H / 2 + row * PITCH;
+    line([[-GRID_W / 2 - 10, y], [-GRID_W / 2 - 5, y]], color);
+    line([[GRID_W / 2 + 5, y], [GRID_W / 2 + 10, y]], color);
+  }
+}
+
+function brackets(x, y, w, h, arm, color, weight) {
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      const ex = x + sx * w / 2;
+      const ey = y + sy * h / 2;
+      line([[ex - sx * arm, ey], [ex, ey], [ex, ey - sy * arm]], color, weight);
+    }
+  }
+}
+
+function drawCalendar(shot, view) {
+  // Cull in calendar coordinates at macro magnification; ordinals never change.
+  const radiusX = 490 / view.scale;
+  const radiusY = 350 / view.scale;
+  const firstCol = Math.max(0, Math.floor((view.x - radiusX + GRID_W / 2) / PITCH));
+  const lastCol = Math.min(COLS, Math.ceil((view.x + radiusX + GRID_W / 2) / PITCH));
+  const firstRow = Math.max(0, Math.floor((view.y - radiusY + GRID_H / 2) / PITCH));
+  const lastRow = Math.min(ROWS, Math.ceil((view.y + radiusY + GRID_H / 2) / PITCH));
+  const fill = smoothstep(0, shot.index === 4 ? 0.22 : 0.78, shot.progress);
+  const current = BANDS[Math.max(0, shot.index - 1)];
+  const next = current.first + Math.floor(current.count * fill);
+  const initial = Math.floor(COLS * ROWS * smoothstep(0, 0.7, shot.progress));
+  for (let row = firstRow; row < lastRow; row++) {
+    // Each illustrative band occupies whole rows.
+    const band = BANDS.find(b => row * COLS < b.first + b.count);
+    for (let col = firstCol; col < lastCol; col++) {
+      const ordinal = row * COLS + col;
+      let color = DARK_CELL;
+      if (shot.index === 0) {
+        color = ordinal < initial ? PAPER_CELL : DARK_CELL;
+      } else if (ordinal < next) {
+        color = band.color;
+      }
+      const isSelected = shot.index === 4 && ordinal === FOCUS;
+      const edge = isSelected ? 6.6 : 6.05;
+      const point = position(ordinal);
+      ctx.globalAlpha = isSelected ? 1 : 0.75 + 0.24 * grain[ordinal];
+      ctx.fillStyle = color;
+      ctx.fillRect(point.x - edge / 2, point.y - edge / 2, edge, edge);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function sweepHead(shot, t, view) {
+  if (shot.progress > 0.87 || shot.index === 4) return;
+  const band = shot.index === 0
+    ? { first: 0, count: COLS * ROWS, color: PAPER }
+    : BANDS[shot.index - 1];
+  const phase = smoothstep(0, shot.index === 0 ? 0.7 : 0.78, shot.progress);
+  const end = band.first + Math.min(band.count - 1, Math.floor(band.count * phase));
+  const pos = position(end);
+  const start = Math.max(-GRID_W / 2, pos.x - 56);
+  drawEnergyConduit(ctx, [[start, pos.y], [pos.x + 3, pos.y]], t, {
+    width: 2 / view.scale,
+    color: band.color,
+    pulses: 1,
+    speed: 0.95,
+  });
+  disc(pos.x, pos.y, 2.9, PAPER);
+}
+
+function balanceStrip(shot) {
+  // A second scale holds the whole lifetime in view during the close-ups.
+  // One horizontal unit always represents the same fraction of 4,000.
+  const width = 700;
+  const left = -width / 2;
+  const top = 236;
+  const total = COLS * ROWS;
+  const growth = smoothstep(0, shot.index === 4 ? 0.22 : 0.78, shot.progress);
+  for (const [i, band] of BANDS.entries()) {
+    const x = left + width * band.first / total;
+    const span = width * band.count / total;
+    const lit = i < shot.index - 1 ? 1 : i === shot.index - 1 ? growth : 0;
+    ctx.fillStyle = DARK_CELL;
+    ctx.fillRect(x, top, span - 2, 5);
+    if (lit > 0) {
+      ctx.fillStyle = band.color;
+      ctx.fillRect(x, top, (span - 2) * lit, 5);
+    }
+    if (i === shot.index - 1) {
+      const marker = x + (span - 2) * lit;
+      line([[marker, top - 4], [marker, top + 8]], PAPER, 1.6);
+    }
+  }
+  for (let i = 0; i <= 4; i++) {
+    const x = left + width * i / 4;
+    line([[x, top + 9], [x, top + 13]], withAlpha(PAPER, 0.45));
+  }
+}
+
+function revealDays(progress, view) {
+  const focus = position(FOCUS);
+  const open = smoothstep(0.65, 0.9, progress);
+  const color = withAlpha(PAPER, 0.44 + 0.5 * open);
+  const arm = lerp(1.2, 0.7, open);
+  brackets(focus.x, focus.y, 7.2, 7.2, arm, color, 1.5 / view.scale);
+  if (open <= 0) return;
+  const left = focus.x - 2.73;
+  for (let day = 0; day < 7; day++) {
+    const amount = smoothstep(0.63 + day * 0.03, 0.75 + day * 0.03, progress);
+    const x = left + day * 0.79;
+    ctx.fillStyle = withAlpha(INK, 0.74 * amount);
+    ctx.fillRect(x, focus.y - 1.9, 0.55, 3.8);
+  }
+}
+
+function drawIllustration(t, shot) {
+  const view = focusCamera(shot);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-378, -221, 756, 442);
+  ctx.clip();
+  ctx.scale(view.scale, view.scale);
+  ctx.translate(-view.x, -view.y);
+  borderTicks();
+  drawCalendar(shot, view);
+  sweepHead(shot, t, view);
+  if (shot.index === 4) revealDays(shot.progress, view);
+  ctx.restore();
+
+  // The viewfinder remains fixed as the calendar travels behind it.
+  balanceStrip(shot);
+  const wear = 0.48 + 0.1 * noise2D(t * 0.3, 4, 83);
+  brackets(0, 0, 755, 441, 15, withAlpha(accentFor(shot.index), wear), 1.3);
+}
+
+function drawTitles(frame, shot, t) {
+  const { left, top, width, bottom, isPortrait } = frame;
+  const textWidth = isPortrait ? width : width * 0.32 - 18;
+  const titleY = isPortrait ? top + 112 : top + (bottom - top) * 0.38;
+  const ink = accentFor(shot.index);
+  label("A LIFE / IN WEEKS", left, top + 17, 21, width - 60, {
+    family: MONO,
+    color: ink,
+    letterSpacing: 2,
+  });
+  const settle = smoothstep(0, 0.55, shot.localT);
+  label(shot.scene.heading, left, titleY + (1 - settle) * 12,
+    isPortrait ? 86 : 78, textWidth, {
+      weight: 500,
+      letterSpacing: -2,
+    });
+  label(shot.scene.detail, left, titleY + (isPortrait ? 98 : 94),
+    isPortrait ? 35 : 29, textWidth, {
+      weight: 500,
+      color: PAPER,
+    });
+  if (shot.index > 0) {
+    const band = BANDS[shot.index - 1];
+    const swept = smoothstep(0, 0.78, shot.progress);
+    const assigned = band.first + Math.round(band.count * swept);
+    const balance = (COLS * ROWS - assigned).toLocaleString("en-US");
+    const metric = shot.index === 4 ? "1 week in focus" : balance + " left";
+    const numberY = isPortrait ? frame.art.y + 51 : titleY + 207;
+    label(metric, left, numberY, isPortrait ? 45 : 50, textWidth, {
+      family: TYPE,
+      color: ink,
+      weight: 500,
+    });
+  }
+  const stripY = bottom - 66;
+  drawLiquidGlassCard(ctx, left, stripY, width, 64, {
+    accent: ink,
+    radius: 12,
+    sheenTime: t,
+    glow: true,
+    shadowBlur: 8,
+    tintTop: withAlpha(INK, 0.90),
+    tintBottom: withAlpha(INK, 0.98),
+  });
+  label(shot.scene.readout, left + 23, stripY + 32,
+    isPortrait ? 26 : 24, width - 155, {
+      family: MONO,
+      color: ink,
+      letterSpacing: 0.7,
+    });
+  for (let i = 0; i < SHOTS.length; i++) {
+    const amount = i < shot.index ? 1 : i === shot.index ? shot.progress : 0;
+    const x = frame.right - 104 + i * 16;
+    ctx.fillStyle = withAlpha(ink, 0.18);
+    ctx.fillRect(x, stripY + 23, 8, 18);
+    ctx.fillStyle = ink;
+    ctx.fillRect(x, stripY + 41 - 18 * amount, 8, 18 * amount);
+  }
+}
+
+stage.start(t => {
+  const { W, H } = stage;
+  const frame = layout();
+  const shot = resolveScene(t, SHOTS);
+  const ink = accentFor(shot.index);
+  drawSpotlightBackdrop(ctx, W, H, t, {
+    bgTop: INK,
+    bgBottom: "#0A1019",
+    primaryGlow: ink,
+    secondaryGlow: "#FFCC59",
+    glowAlpha: 0.13,
+    gridSpacing: 56,
+    gridAlpha: 0.012,
+    coneAlpha: 0.035,
+  });
+  drawBokehDust(ctx, W, H, t, {
+    seed: 83,
+    count: 30,
+    color: PAPER,
+    accent: ink,
+    alpha: 0.16,
+  });
+
+  // Only the illustration moves through the lens. Type is set on the film plane.
+  const camera = computeBeatCamera(t, CUTS, {
+    seed: 83,
+    pushZoom: 0.034,
+    punchZoom: 0.028,
+    driftX: 4,
+    driftY: 3,
+    punchShake: 1.5,
+  });
+  const art = frame.art;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(art.x, art.y, art.w, art.h);
+  ctx.clip();
+  stage.useCamera({ ...camera, rotate: camera.angle }, () => {
+    const scale = Math.min(art.w / 880, art.h / 540);
+    ctx.translate(art.x + art.w / 2, art.y + art.h / 2);
+    ctx.scale(scale, scale);
+    drawIllustration(t, shot);
+  });
+  ctx.restore();
+  drawTitles(frame, shot, t);
+  drawImpactFlash(stage, t, CUTS, { color: ink, strength: 0.19, window: 0.12 });
+  drawCutTransition(stage, t, CUTS, "iris", { window: 0.11, color: INK });
+  drawStyledCaptions(stage, t, CAPTIONS, "minimal_whisper", {
+    y: stage.safe.bottom - 48,
+    size: stage.isPortrait ? 30 : 28,
+    color: PAPER,
+  });
+});
+</script>
+</body>
+</html>

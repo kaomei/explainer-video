@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tear Here · The $5,040 receipt</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, smoothstep, withAlpha, createRng, noise2D, Easing,
+  } from "/core/runtime/motion.js";
+  import {
+    resolveScene, drawStyledCaptions, drawCutTransition,
+  } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
+  } from "/core/runtime/cinema-fx.js";
+
+  const STYLE_ID = "api-cost-showdown";
+  const FILM_TITLE = "Tear Here · The $5,040 receipt";
+  const SEED = 8007;
+  const MUSIC = "cyber_grid";
+  const TRANSITION = "paper";
+  const CAPTION_STYLE = "minimal_whisper";
+  const [INK, MAIN, SECOND, MUTED, PAPER] = [
+    "#171923", "#FF9D79", "#A6F3B2", "#9888CE", "#FFF4DB",
+  ];
+  const HEADLINES = [
+    "$420 / month",
+    "Cut the editor fee",
+    "Replace the runner",
+    "Move the database",
+    "Rebuild the dashboard",
+    "$0 MIT Open-Source",
+  ];
+  const CAPTIONS = [
+    { start: 0.18, end: 3.98, text: "Four subscriptions add up to five thousand forty dollars a year." },
+    { start: 4.3, end: 9.08, text: "Replace the editor and the automation runner." },
+    { start: 9.4, end: 14.38, text: "Move the database and the dashboard onto your own stack." },
+    { start: 14.65, end: 19.77, text: "All four license fees disappear. Hosting is separate." },
+  ];
+  const EVENTS = [
+    { t: 0.18, sfx: "riser", gain: 0.5 },
+    { t: 0.92, sfx: "sub_hit", gain: 0.22 },
+    { t: 0.92, sfx: "sub_drop", gain: 0.54 },
+    { t: 3.33, sfx: "shutter", gain: 0.54 },
+    { t: 5.15, sfx: "ping", gain: 0.12 },
+    { t: 5.15, sfx: "radar_ping", gain: 0.42 },
+    { t: 6.67, sfx: "whoosh", gain: 0.5 },
+    { t: 10, sfx: "impact", gain: 0.65 },
+    { t: 13.33, sfx: "pop", gain: 0.5 },
+    { t: 16.67, sfx: "chime", gain: 0.55 },
+  ];
+
+  // Some runtime versions omit this easing used by the optical camera.
+  Easing.easeOutSine ??= progress => Math.sin(clamp(progress) * Math.PI / 2);
+
+  const CUTS = [3.33, 6.67, 10, 13.33, 16.67];
+  const SCENES = HEADLINES.map((title, index) => ({
+    title,
+    start: index === 0 ? 0 : CUTS[index - 1],
+    end: CUTS[index] ?? 20,
+  }));
+
+  const stage = new ExplainerStage({
+    id: STYLE_ID,
+    title: FILM_TITLE,
+    duration: 20,
+    fps: 30,
+    bg: INK,
+    chapters: SCENES,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = MUSIC;
+
+  const { ctx } = stage;
+  const mono = 'Menlo, Consolas, monospace';
+  const sans = 'Inter, -apple-system, "Segoe UI", sans-serif';
+
+  // The title track and the optical track are independent. Artwork can punch
+  // in on a cut while the reader keeps a stable baseline.
+  function frameBox() {
+    const { safe, H, isPortrait } = stage;
+    const bottom = H * (isPortrait ? 0.75 : 0.77) - 16;
+    const y = safe.top + 20;
+    return {
+      x: safe.left + 30,
+      y,
+      w: safe.w - 60,
+      h: bottom - y,
+    };
+  }
+
+  function region(box, left, top, width, height) {
+    return {
+      x: box.x + left * box.w,
+      y: box.y + top * box.h,
+      w: width * box.w,
+      h: height * box.h,
+    };
+  }
+
+  function label(value, x, y, width, options = {}) {
+    stage.drawText(value, x, y, {
+      size: 27,
+      weight: 600,
+      family: mono,
+      baseline: "middle",
+      maxWidth: width,
+      color: PAPER,
+      ...options,
+    });
+  }
+
+  function titleTrack(f, eyebrow, headline, color) {
+    label(eyebrow, f.x, f.y + 20, f.w, {
+      size: 22,
+      weight: 700,
+      color,
+      letterSpacing: 1.6,
+    });
+    label(headline, f.x, f.y + (stage.isPortrait ? 132 : 109), f.w, {
+      size: stage.isPortrait ? 76 : 82,
+      weight: 800,
+      family: mono,
+      letterSpacing: -3.0,
+      role: "headline",
+    });
+  }
+
+  function lens(box, t, paint) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+    const camera = computeBeatCamera(t, CUTS, {
+      pushZoom: 0.032,
+      punchZoom: 0.045,
+      driftX: 4,
+      driftY: 3,
+      punchShake: 1.8,
+      seed: SEED,
+    });
+    const x = box.x + box.w / 2;
+    const y = box.y + box.h / 2;
+    // Recenter the stage camera on the subject within this aperture.
+    camera.x += (x - stage.W / 2) * (1 - 1 / camera.zoom);
+    camera.y += (y - stage.H / 2) * (1 - 1 / camera.zoom);
+    stage.useCamera(camera, () => {
+      ctx.translate(x, y);
+      paint(box.w, box.h);
+    });
+    ctx.restore();
+  }
+
+  function path(points, color, width = 2) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function disc(x, y, r, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function panel(box, t, accent) {
+    drawLiquidGlassCard(ctx, box.x, box.y, box.w, box.h, {
+      accent,
+      sheenTime: t,
+      glow: true,
+      shadowBlur: 12,
+      borderAlpha: 0.55,
+      radius: 14,
+      tintTop: withAlpha(INK, 0.94),
+      tintBottom: withAlpha(INK, 0.98),
+    });
+  }
+
+  function cable(points, t, color, options = {}) {
+    drawEnergyConduit(ctx, points, t, {
+      color,
+      pulses: 2,
+      speed: 0.45,
+      width: 2.5,
+      ...options,
+    });
+  }
+
+  function atmosphere(t) {
+    const { W, H } = stage;
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: INK,
+      bgBottom: "#080B13",
+      primaryGlow: MAIN,
+      secondaryGlow: SECOND,
+      gridSpacing: stage.isPortrait ? 64 : 80,
+      gridAlpha: 0.024,
+      coneAlpha: 0.032,
+      glowAlpha: 0.16,
+    });
+    drawBokehDust(ctx, W, H, t, {
+      color: MAIN,
+      accent: SECOND,
+      seed: SEED,
+      count: 26,
+      alpha: 0.2,
+    });
+  }
+
+  const ITEMS = [
+    { bill: "Diagram editor", fee: 60, tool: "Excalidraw", job: "Sketch a storyboard" },
+    { bill: "Automation runner", fee: 120, tool: "Huginn", job: "Run scheduled agents" },
+    { bill: "Hosted data store", fee: 140, tool: "lowdb", job: "Store a local JSON ledger" },
+    { bill: "Dashboard builder", fee: 100, tool: "Chart.js", job: "Plot the monthly ledger" },
+  ];
+  const MONTH = ITEMS.reduce((sum, item) => sum + item.fee, 0);
+  const ANNUAL = MONTH * 12;
+  const dollars = n => "$" + Math.round(n).toLocaleString("en-US");
+  const rng = createRng(SEED);
+  const barWidths = Array.from({ length: 32 }, () => 1 + Math.floor(rng() * 4));
+  const fragments = Array.from({ length: 24 }, () => ({
+    drift: rng() - 0.5,
+    lift: rng() * 0.36 + 0.11,
+    spin: (rng() - 0.5) * 3,
+  }));
+
+  function paperShape(x, y, w, h) {
+    const teeth = 18;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w, y + h);
+    for (let i = 0; i < teeth; i++) {
+      const right = x + w * (1 - i / teeth);
+      ctx.lineTo(right - w / teeth / 2, y + h - 5);
+      ctx.lineTo(right - w / teeth, y + h);
+    }
+    ctx.closePath();
+  }
+
+  function barcode(x, y, w, h, color) {
+    const total = barWidths.reduce((n, v) => n + v + 2, 0);
+    const unit = w / total;
+    ctx.fillStyle = color;
+    let cursor = x;
+    for (const bar of barWidths) {
+      ctx.fillRect(cursor, y, unit * bar, h);
+      cursor += (bar + 2) * unit;
+    }
+  }
+
+  function receipt(x, y, w, h, tone, item) {
+    paperShape(x, y, w, h);
+    ctx.fillStyle = tone;
+    ctx.fill();
+    const gutter = w * 0.12;
+    const left = x + gutter;
+    const step = h * 0.095;
+    ctx.fillStyle = INK;
+    ctx.fillRect(left, y + h * 0.11, w * 0.32, h * 0.045);
+    for (let i = 0; i < 4; i++) {
+      const yy = y + h * 0.26 + i * step;
+      const fraction = ITEMS[i].fee / MONTH;
+      path([[left, yy], [left + w * (0.2 + fraction), yy]],
+        withAlpha(INK, i === item ? 1 : 0.42), i === item ? 4.5 : 2.5);
+      disc(x + w - gutter, yy, i === item ? 3.8 : 2.4, INK);
+    }
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    path([[left, y + h * 0.68], [x + w - gutter, y + h * 0.68]],
+      withAlpha(INK, 0.65), 1.5);
+    ctx.restore();
+    barcode(left, y + h * 0.75, w - gutter * 2, h * 0.095, INK);
+  }
+
+  function invoiceStack(w, h, t, u) {
+    const rh = Math.min(h * 0.68, w * 0.60);
+    const rw = rh * 0.76;
+    for (let i = 3; i >= 0; i--) {
+      ctx.save();
+      ctx.translate((i - 1.5) * rw * 0.24, (i - 1.5) * rh * 0.05);
+      const fan = smoothstep(0, 1.45, u) * 0.10;
+      ctx.rotate((i - 1.5) * (0.035 + fan) + Math.sin(t * 1.1) * 0.024);
+      receipt(-rw / 2, -rh / 2, rw, rh, [PAPER, MAIN, MUTED, SECOND][i], i);
+      ctx.restore();
+    }
+  }
+
+  function packageGlyph(i, x, y, r, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (i === 0) {
+      const square = r * 0.73;
+      ctx.rotate(-0.13);
+      ctx.strokeStyle = SECOND;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-square, -square, square * 2, square * 2);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => {
+        disc(dx * square, dy * square, 4, PAPER);
+      });
+      path([[-r * 0.36, r * 0.31], [r * 0.38, -r * 0.40]], SECOND, 5);
+    } else if (i === 1) {
+      const points = [[-r, 0], [-r * 0.2, -r * 0.64], [r * 0.7, -r * 0.64], [r, 0]];
+      cable(points, t, SECOND);
+      cable([points[0], [0, r * 0.64], points[3]], t + 0.4, MUTED);
+      points.forEach(([px, py]) => disc(px, py, 5, PAPER));
+    } else if (i === 2) {
+      for (let j = 2; j >= 0; j--) {
+        const yy = (j - 1) * r * 0.54;
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.ellipse(0, yy, r, r * 0.38, 0, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = SECOND;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      path([[-r, -r * 0.53], [-r, r * 0.53]], SECOND, 3);
+      path([[r, -r * 0.53], [r, r * 0.53]], SECOND, 3);
+    } else {
+      const heights = [0.46, 0.82, 0.68, 1.24];
+      heights.forEach((v, j) => {
+        const size = r * v * (1 + Math.sin(t * 2 + j) * 0.045);
+        ctx.fillStyle = j === 3 ? PAPER : SECOND;
+        ctx.fillRect((j - 1.8) * r * 0.48, r * 0.57 - size, r * 0.3, size);
+      });
+    }
+    ctx.restore();
+  }
+
+  // Cut the printed sheet into triangular pieces. Clipping the original
+  // print on every piece keeps each barcode stripe attached as it falls.
+  function shred(w, h, t, u, item) {
+    const rh = Math.min(h * 0.68, w * 0.57);
+    const rw = rh * 0.74;
+    const p = clamp((u - 0.84) / 1.45);
+    const reveal = smoothstep(0.95, 1.88, u);
+    const r = Math.min(h * 0.24, w * 0.18);
+    const bounce = 1 + Math.sin(reveal * Math.PI) * 0.16;
+    if (reveal > 0) {
+      ctx.save();
+      ctx.globalAlpha = reveal;
+      packageGlyph(item, 0, 0, r * bounce, t);
+      ctx.restore();
+    }
+    if (p <= 0) {
+      receipt(-rw / 2, -rh / 2, rw, rh, PAPER, item);
+      return;
+    }
+    if (p === 1) return;
+    const columns = 3;
+    const rows = 4;
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < columns; i++) {
+        const left = (i / columns - 0.5) * rw;
+        const top = (j / rows - 0.5) * rh;
+        const dx = rw / columns;
+        const dy = rh / rows;
+        const corners = [[left, top], [left + dx, top],
+          [left + dx, top + dy], [left, top + dy]];
+        for (let face = 0; face < 2; face++) {
+          const shard = fragments[(j * columns + i) * 2 + face];
+          const centerX = left + dx * 0.5;
+          const centerY = top + dy * 0.5;
+          const x = centerX + (centerX + shard.drift * w * 0.30) * p * 1.9;
+          const y = centerY - shard.lift * h * p + h * p * p * 0.65;
+          ctx.save();
+          ctx.globalAlpha = 1 - smoothstep(0.4, 1, p);
+          ctx.translate(x, y);
+          ctx.rotate(shard.spin * p);
+          ctx.translate(-centerX, -centerY);
+          ctx.beginPath();
+          const triangle = face === 0 ? [0, 1, 2] : [0, 2, 3];
+          triangle.forEach((k, n) => {
+            const [px, py] = corners[k];
+            if (n === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.clip();
+          receipt(-rw / 2, -rh / 2, rw, rh, PAPER, item);
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function reconciled(w, h, t) {
+    const span = Math.min(w * 0.76, h * 1.05);
+    const pitch = span / 4;
+    const r = pitch * 0.26;
+    const points = ITEMS.map((_, i) => [(i - 1.5) * pitch, (i % 2 - 0.5) * r * 2]);
+    cable(points, t, SECOND, { pulses: 3, width: 3 });
+    points.forEach(([x, y], i) => {
+      disc(x, y, r * 1.44, INK);
+      packageGlyph(i, x, y, r, t);
+    });
+  }
+
+  // Illustrative routing profiles share a flat $1 per million tokens.
+  // Each bar pair has its own scale: cost per 1,000 calls and a five-point target.
+  const PROFILES = [
+    { name: "Fast", tokens: 1000, target: 2 },
+    { name: "Balanced", tokens: 2000, target: 4 },
+    { name: "Deep", tokens: 4000, target: 5 },
+  ];
+
+  function facet(points, color) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function matrixBar(x, y, width, height, fraction, color) {
+    const run = width * fraction;
+    const dx = height * 0.66;
+    const dy = -height * 0.42;
+    ctx.fillStyle = withAlpha(color, 0.14);
+    ctx.fillRect(x, y, width, height);
+    for (let j = 1; j <= 4; j++) {
+      const tick = x + width * j / 4;
+      path([[tick, y], [tick, y + height]], withAlpha(color, 0.33), 1);
+    }
+    const face = ctx.createLinearGradient(x, y, x, y + height);
+    face.addColorStop(0, color);
+    face.addColorStop(1, withAlpha(color, 0.67));
+    ctx.fillStyle = face;
+    ctx.fillRect(x, y, run, height);
+    facet([[x, y], [x + dx, y + dy], [x + run + dx, y + dy], [x + run, y]], color);
+    facet([[x + run, y], [x + run + dx, y + dy],
+      [x + run + dx, y + height + dy], [x + run, y + height]], withAlpha(color, 0.55));
+    path([[x, y], [x + run, y]], PAPER, 1.8);
+  }
+
+  function routingMatrix(f, index, t) {
+    const balanced = index === 2;
+    const active = balanced ? 1 : 2;
+    const focus = PROFILES[active];
+    const box = region(f, 0, stage.isPortrait ? 0.18 : 0.24, 1, stage.isPortrait ? 0.80 : 0.75);
+    const { x, y, w, h } = box;
+    titleTrack(f, "EXAMPLE API BUDGET   /   " + (balanced ? "HUGINN RUNNER" : "LOWDB LEDGER"),
+      "Cost vs. intelligence", MAIN);
+    panel(box, t, MUTED);
+    const left = x + w * 0.04;
+    const costX = x + w * 0.24;
+    const scoreX = x + w * 0.625;
+    const colW = w * 0.32;
+    const hdr = { size: stage.isPortrait ? 23 : 25 };
+    label("PROFILE", left, y + h * 0.075, w * 0.18, hdr);
+    label("COST / 1K CALLS", costX, y + h * 0.075, colW, { ...hdr, color: MAIN });
+    label("INTELLIGENCE TARGET", scoreX, y + h * 0.075, colW, { ...hdr, color: SECOND });
+
+    const rowH = h * 0.185;
+    const thickness = Math.min(rowH * 0.29, w * 0.041);
+    // Project the whole rack on one oblique plane around its center.
+    const cx = x + w / 2;
+    const cy = y + h * 0.42;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.transform(1, -h * 0.029 / w, -w * 0.044 / (3 * rowH), 1, 0, 0);
+    ctx.translate(-cx, -cy);
+    PROFILES.forEach((profile, i) => {
+      const top = y + h * 0.14 + rowH * i;
+      const inset = w * 0.023;
+      facet([[x + inset * 1.35, top], [x + w - inset, top],
+        [x + w - inset * 1.35, top + rowH * 0.92], [x + inset, top + rowH * 0.92]],
+        withAlpha(MUTED, i === active ? 0.25 : 0.095));
+      const shelfY = top + rowH * 0.92;
+      facet([[x + inset, shelfY], [x + w - inset * 1.35, shelfY],
+        [x + w - inset * 1.35, shelfY + 5], [x + inset, shelfY + 5]],
+        withAlpha(MUTED, i === active ? 0.52 : 0.23));
+      if (i === active) path([[x + inset * 1.35, top + 3],
+        [x + inset, top + rowH * 0.92 - 3]], PAPER, 4);
+      label(profile.name, left, top + rowH * 0.46, w * 0.18, {
+        size: 40, weight: 700, family: sans
+      });
+      label(dollars(profile.tokens / 1000), costX, top + rowH * 0.27, colW, { size: 31 });
+      label(profile.target + " / 5", scoreX, top + rowH * 0.27, colW, { size: 31 });
+      matrixBar(costX, top + rowH * 0.57, colW, thickness, profile.tokens / 4000, MAIN);
+      matrixBar(scoreX, top + rowH * 0.57, colW, thickness, profile.target / 5, SECOND);
+    });
+    ctx.restore();
+
+    const right = x + w * 0.96;
+    path([[left, y + h * 0.735], [right, y + h * 0.735]], withAlpha(PAPER, 0.32), 2);
+    label("TOKEN BURN", left, y + h * 0.815, w * 0.30, { size: 29, color: MAIN });
+    label(focus.tokens.toLocaleString("en-US") + " tokens / call", right, y + h * 0.815,
+      w * 0.58, { align: "right", size: 40, family: sans, role: "metric" });
+    const cells = 32;
+    const pitch = (right - left) / cells;
+    const meterY = y + h * 0.895;
+    const meterH = Math.min(h * 0.045, 32);
+    const used = cells * focus.tokens / 4000;
+    ctx.save();
+    for (let i = 0; i < cells; i++) {
+      const on = i < used;
+      const hot = 0.5 + 0.5 * Math.cos(TAU * (i / used - t * 0.7));
+      ctx.shadowColor = MAIN;
+      ctx.shadowBlur = on ? 6 + 7 * hot : 0;
+      ctx.fillStyle = on ? withAlpha(MAIN, 0.75 + hot * 0.25) : withAlpha(MUTED, 0.26);
+      ctx.fillRect(left + pitch * i, meterY, pitch * 0.85, meterH);
+    }
+    ctx.restore();
+  }
+
+  function drawShot(f, index, u, t) {
+    if (index === 2 || index === 3) {
+      routingMatrix(f, index, t);
+      return;
+    }
+    const item = ITEMS[index - 1];
+    const vertical = stage.isPortrait;
+    const tag = index === 0 ? "MONTHLY BILL" : index === 5 ? "SETTLED" : "LINE " + index + " OF 4";
+    titleTrack(f, "LICENSE LEDGER   /   " + tag, HEADLINES[index], MAIN);
+    const reverse = index === 4;
+    const art = vertical ? region(f, 0, reverse ? 0.56 : 0.19, 1, reverse ? 0.42 : 0.46) :
+      region(f, reverse ? 0.47 : 0, 0.25, 0.53, 0.70);
+    const ledger = vertical ? region(f, 0, reverse ? 0.22 : 0.68, 1, 0.30) :
+      region(f, reverse ? 0 : 0.57, 0.27, 0.43, 0.68);
+    panel(art, t, item ? MAIN : SECOND);
+    lens(art, t, (w, h) => {
+      if (index === 0) invoiceStack(w, h, t, u);
+      else if (index === 5) reconciled(w, h, t);
+      else shred(w, h, t, u, index - 1);
+    });
+    const settled = ITEMS.slice(0, Math.max(0, index - 1))
+      .reduce((n, row) => n + row.fee, 0);
+    const savings = (settled + (item ? item.fee * smoothstep(0.84, 2.3, u) : 0)) * 12;
+    const line = item ? item.bill + "   " + dollars(item.fee) + "/mo" :
+      index === 0 ? "Annual software bill" : "Annual license savings";
+    const value = dollars(index === 0 || index === 5 ? ANNUAL : savings);
+    const source = item ? item.tool + "   /   MIT" : index === 0 ? "Four subscriptions" : "$0 monthly license bill";
+    const note = item ? item.job : index === 0 ? "Sample budget · 12 billing cycles" : "Self-hosted · operating costs separate";
+    label(line, ledger.x, ledger.y + ledger.h * 0.06, ledger.w, { size: 27, color: MAIN });
+    const annualFigure = value + "/yr" + (item ? " saved" : "");
+    label(annualFigure, ledger.x, ledger.y + ledger.h * 0.33, ledger.w, {
+      family: sans,
+      size: 81,
+      role: "metric",
+      color: index === 0 ? PAPER : SECOND,
+    });
+    label(source, ledger.x, ledger.y + ledger.h * 0.65, ledger.w, { size: 38, weight: 800 });
+    label(note, ledger.x, ledger.y + ledger.h * 0.90, ledger.w, { size: 25, color: SECOND });
+  }
+
+  stage.start(t => {
+    ctx.save();
+    const shot = resolveScene(t, SCENES);
+    const frame = frameBox();
+    atmosphere(t);
+    drawShot(frame, shot.index, shot.localT, t);
+    drawImpactFlash(stage, t, CUTS, {
+      color: SECOND,
+      window: 0.13,
+      strength: 0.17,
+    });
+    drawCutTransition(stage, t, CUTS, TRANSITION, {
+      color: MAIN,
+      secondary: INK,
+      window: 0.11,
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, CAPTION_STYLE, {
+      color: PAPER,
+      size: stage.isPortrait ? 29 : 27,
+      y: stage.safe.bottom - 45,
+    });
+    ctx.restore();
+  });
+</script>
+</body>
+</html>

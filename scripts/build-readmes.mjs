@@ -174,7 +174,7 @@ ${stationBlocks}---
 # Turn any GitHub repo or local directory into a 3D launch MP4
 npx explainer-video vercel/ai --aspect both
 
-# List all 50 templates across 8 categories
+# List all 100 templates across 8 categories
 npx explainer-video list
 
 # Start local 60fps preview server & live gallery

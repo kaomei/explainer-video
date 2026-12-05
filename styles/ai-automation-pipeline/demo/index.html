@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night Shift · One signal to a scheduled post</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, smoothstep, withAlpha, createRng, noise2D, Easing,
+  } from "/core/runtime/motion.js";
+  import {
+    resolveScene, drawStyledCaptions, drawCutTransition,
+  } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash,
+  } from "/core/runtime/cinema-fx.js";
+
+  const STYLE_ID = "ai-automation-pipeline";
+  const FILM_TITLE = "Night Shift · One signal to a scheduled post";
+  const SEED = 7603;
+  const MUSIC = "cyber_grid";
+  const TRANSITION = "glitch";
+  const CAPTION_STYLE = "terminal_cli";
+  const [INK, MAIN, SECOND, MUTED, PAPER] = [
+    "#071B24", "#5DF5C2", "#FFB65C", "#3D8996", "#EEFFF8",
+  ];
+  const HEADLINES = [
+    "Trend Scraper",
+    "Claude Script",
+    "Neural Voice",
+    "Code Video",
+    "Scheduled Post",
+    "24/7 AUTOPILOT",
+  ];
+  const CAPTIONS = [
+    { start: 0.18, end: 3.98, text: "A trend spike starts the night shift." },
+    { start: 4.3, end: 9.08, text: "One brief becomes a script, then a voice track." },
+    { start: 9.75, end: 13.75, text: "The renderer times each cut to the voice." },
+    { start: 14.1, end: 19.77, text: "The scheduler queues the post with a signup link." },
+  ];
+  const EVENTS = [
+    { t: 0.16, sfx: "riser", gain: 0.5 },
+    { t: 0.82, sfx: "sub_hit", gain: 0.22 },
+    { t: 0.82, sfx: "sub_drop", gain: 0.54 },
+    { t: 3.33, sfx: "shutter", gain: 0.54 },
+    { t: 5.3, sfx: "ping", gain: 0.12 },
+    { t: 5.3, sfx: "radar_ping", gain: 0.42 },
+    { t: 6.67, sfx: "whoosh", gain: 0.5 },
+    { t: 10, sfx: "impact", gain: 0.65 },
+    { t: 13.33, sfx: "pop", gain: 0.5 },
+    { t: 16.67, sfx: "chime", gain: 0.55 },
+  ];
+
+  // Some runtime versions omit this easing used by the optical camera.
+  Easing.easeOutSine ??= progress => Math.sin(clamp(progress) * Math.PI / 2);
+
+  const CUTS = [3.33, 6.67, 10, 13.33, 16.67];
+  const SCENES = HEADLINES.map((title, index) => ({
+    title,
+    start: index === 0 ? 0 : CUTS[index - 1],
+    end: CUTS[index] ?? 20,
+  }));
+
+  const stage = new ExplainerStage({
+    id: STYLE_ID,
+    title: FILM_TITLE,
+    duration: 20,
+    fps: 30,
+    bg: INK,
+    chapters: SCENES,
+    captions: CAPTIONS,
+    events: EVENTS,
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = MUSIC;
+
+  const { ctx } = stage;
+  const mono = 'Menlo, Consolas, monospace';
+  const sans = 'Inter, -apple-system, "Segoe UI", sans-serif';
+
+  // The title track and the optical track are independent. Artwork can punch
+  // in on a cut while the reader keeps a stable baseline.
+  function frameBox() {
+    const { safe, H, isPortrait } = stage;
+    const bottom = H * (isPortrait ? 0.75 : 0.77) - 16;
+    const y = safe.top + 20;
+    return {
+      x: safe.left + 30,
+      y,
+      w: safe.w - 60,
+      h: bottom - y,
+    };
+  }
+
+  function region(box, left, top, width, height) {
+    return {
+      x: box.x + left * box.w,
+      y: box.y + top * box.h,
+      w: width * box.w,
+      h: height * box.h,
+    };
+  }
+
+  function label(value, x, y, width, options = {}) {
+    stage.drawText(value, x, y, {
+      size: 27,
+      weight: 600,
+      family: mono,
+      baseline: "middle",
+      maxWidth: width,
+      color: PAPER,
+      ...options,
+    });
+  }
+
+  function titleTrack(f, eyebrow, headline, color) {
+    label(eyebrow, f.x, f.y + 20, f.w, {
+      size: 22,
+      weight: 700,
+      color,
+      letterSpacing: 1.6,
+    });
+    label(headline, f.x, f.y + (stage.isPortrait ? 132 : 109), f.w, {
+      size: stage.isPortrait ? 76 : 82,
+      weight: 800,
+      family: sans,
+      letterSpacing: -2.4,
+      role: "headline",
+    });
+  }
+
+  function lens(box, t, paint) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+    const camera = computeBeatCamera(t, CUTS, {
+      pushZoom: 0.032,
+      punchZoom: 0.045,
+      driftX: 4,
+      driftY: 3,
+      punchShake: 1.8,
+      seed: SEED,
+    });
+    const x = box.x + box.w / 2;
+    const y = box.y + box.h / 2;
+    // Recenter the stage camera on the subject within this aperture.
+    camera.x += (x - stage.W / 2) * (1 - 1 / camera.zoom);
+    camera.y += (y - stage.H / 2) * (1 - 1 / camera.zoom);
+    stage.useCamera(camera, () => {
+      ctx.translate(x, y);
+      paint(box.w, box.h);
+    });
+    ctx.restore();
+  }
+
+  function path(points, color, width = 2) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  function disc(x, y, r, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function panel(box, t, accent) {
+    drawLiquidGlassCard(ctx, box.x, box.y, box.w, box.h, {
+      accent,
+      sheenTime: t,
+      glow: true,
+      shadowBlur: 12,
+      borderAlpha: 0.55,
+      radius: 14,
+      tintTop: withAlpha(INK, 0.94),
+      tintBottom: withAlpha(INK, 0.98),
+    });
+  }
+
+  function cable(points, t, color, options = {}) {
+    drawEnergyConduit(ctx, points, t, {
+      color,
+      pulses: 2,
+      speed: 0.45,
+      width: 2.5,
+      ...options,
+    });
+  }
+
+  function atmosphere(t) {
+    const { W, H } = stage;
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: INK,
+      bgBottom: "#080B13",
+      primaryGlow: MAIN,
+      secondaryGlow: SECOND,
+      gridSpacing: stage.isPortrait ? 64 : 80,
+      gridAlpha: 0.024,
+      coneAlpha: 0.032,
+      glowAlpha: 0.16,
+    });
+    drawBokehDust(ctx, W, H, t, {
+      color: MAIN,
+      accent: SECOND,
+      seed: SEED,
+      count: 26,
+      alpha: 0.2,
+    });
+  }
+
+  const STATIONS = [
+    { name: "Trend Scraper", ms: 184, code: "RSS / INPUT", output: "Topic detected" },
+    { name: "Claude Script", ms: 762, code: "TEXT / DRAFT", output: "Script committed" },
+    { name: "Neural Voice", ms: 428, code: "PCM / AUDIO", output: "Voice track ready" },
+    { name: "Code Video", ms: 1240, code: "RGB / RENDER", output: "Frames assembled" },
+    { name: "Scheduled Post", ms: 96, code: "UTC / QUEUE", output: "Signup link attached" },
+  ];
+
+  const random = createRng(SEED);
+  const longestStage = Math.max(...STATIONS.map(s => s.ms));
+  const samples = Array.from({ length: 41 }, () => random());
+  const draft = Array.from({ length: 6 }, () => 0.42 + random() * 0.53);
+
+  function arc(x, y, r, start, end, color, width) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, start, end);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  // Etched pads on a PCB. Each package has a cut corner that establishes
+  // orientation when the view changes from the signal to the whole board.
+  function packageOutline(x, y, r, color) {
+    const notch = r * 0.45;
+    const perimeter = [
+      [x - r + notch, y - r],
+      [x + r, y - r],
+      [x + r, y + r],
+      [x - r, y + r],
+      [x - r, y - r + notch],
+      [x - r + notch, y - r],
+    ];
+    ctx.fillStyle = INK;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    path(perimeter, color, 2);
+    for (let pin = -2; pin <= 2; pin++) {
+      const offset = pin * r / 3;
+      path([[x + offset, y - r], [x + offset, y - r - 5]], color);
+      path([[x + offset, y + r], [x + offset, y + r + 5]], color);
+    }
+  }
+
+  function drawBus(w, h, t, active) {
+    const pitch = w * 0.185;
+    const r = Math.min(pitch * 0.21, h * 0.23);
+    const sockets = STATIONS.map((_, i) => [
+      (i - 2) * pitch,
+      Math.sin(i * Math.PI / 2) * h * 0.14,
+    ]);
+    sockets.slice(1).forEach(([x, y], i) => {
+      const [sx, sy] = sockets[i];
+      cable([
+        [sx + r, sy],
+        [(x + sx) / 2, sy],
+        [(x + sx) / 2 + 12, y],
+        [x - r, y],
+      ], t - i * 0.14, i < active ? MAIN : MUTED, {
+        pulses: i < active ? 2 : 0,
+        width: 2,
+      });
+    });
+    sockets.forEach(([x, y], i) => {
+      const col = i === active ? SECOND : i < active ? MAIN : MUTED;
+      packageOutline(x, y, r, col);
+      if (i < active) {
+        path([[x - r / 2, y], [x - 1, y + r / 3], [x + r / 2, y - r / 3]], col, 3);
+      } else {
+        disc(x, y, r * (i === active ? 0.44 : 0.15), col);
+      }
+    });
+  }
+
+  function trend(w, h, t, u) {
+    const r = Math.min(w * 0.33, h * 0.41);
+    for (let i = 1; i <= 4; i++) {
+      arc(0, 0, r * i / 4, 0, TAU, withAlpha(MAIN, 0.24), 1.5);
+    }
+    const bearing = t * 1.8 - 1;
+    for (let i = 1; i <= 20; i++) {
+      arc(0, 0, r * 0.97, bearing - i * 0.023, bearing,
+        withAlpha(MAIN, 0.017), 2 + i * 1.1);
+    }
+    path([[0, 0], [Math.cos(bearing) * r, Math.sin(bearing) * r]], MAIN, 2.5);
+    for (let i = 0; i < 13; i++) {
+      const a = samples[i] * TAU;
+      const d = (0.15 + samples[i + 13] * 0.75) * r;
+      const hot = i === 2 && u > 0.4;
+      const x = Math.cos(a) * d;
+      const y = Math.sin(a) * d;
+      disc(x, y, hot ? 7 : 3, hot ? SECOND : MAIN);
+      if (hot) arc(x, y, 12 + u * 2, 0, TAU, SECOND, 2);
+    }
+  }
+
+  function script(w, h, t, u) {
+    const width = Math.min(w * 0.61, h * 1.25);
+    const left = -width / 2;
+    const row = h * 0.106;
+    draft.forEach((fraction, i) => {
+      const y = (i - 2.5) * row;
+      const progress = smoothstep(i * 0.29, i * 0.29 + 0.65, u);
+      const end = left + width * fraction * progress;
+      path([[left, y], [left + width * fraction, y]], withAlpha(MAIN, 0.12), 8);
+      path([[left, y], [end, y]], i === 0 ? SECOND : MAIN, i === 0 ? 11 : 6);
+      if (progress > 0 && progress < 1) disc(end + 9, y, 6, PAPER);
+    });
+    cable([[left - 28, -3 * row], [left - 28, 3 * row]], t, MUTED, { width: 2 });
+  }
+
+  function voice(w, h, t, u) {
+    const stride = w * 0.78 / samples.length;
+    samples.forEach((s, i) => {
+      const x = (i - 20) * stride;
+      const env = 0.15 + Math.pow(Math.sin(i / 40 * Math.PI), 0.7);
+      const wave = Math.abs(Math.sin(i * 0.54 - t * 3.3 + s * 3));
+      const amp = h * 0.28 * env * (0.18 + wave * 0.82);
+      path([[x, -amp], [x, amp]], i / 40 < u / 3 ? MAIN : MUTED, stride * 0.48);
+    });
+    const head = lerp(-20, 20, clamp(u / 2.9)) * stride;
+    path([[head, -h * 0.39], [head, h * 0.39]], SECOND, 2.5);
+    disc(head, -h * 0.39, 5, SECOND);
+  }
+
+  function video(w, h, t, u) {
+    const cw = Math.min(w * 0.55, h * 1.03);
+    const ch = cw * 9 / 16;
+    for (let i = 3; i >= 0; i--) {
+      const slide = (i - 1.5) * cw * 0.12;
+      const top = -ch / 2 - slide * 0.36;
+      ctx.fillStyle = i === 0 ? INK : withAlpha(MUTED, 0.44);
+      ctx.fillRect(-cw / 2 + slide, top, cw, ch);
+      ctx.strokeStyle = i === 0 ? MAIN : MUTED;
+      ctx.strokeRect(-cw / 2 + slide, top, cw, ch);
+      if (i !== 0) continue;
+      const start = -cw / 2 + slide;
+      for (let k = 0; k < 24; k++) {
+        const height = (0.22 + samples[k] * 0.51) * ch;
+        const x = start + k / 24 * cw;
+        ctx.fillStyle = k / 24 < u / 2.5 ? MAIN : MUTED;
+        ctx.fillRect(x + 2, top + ch - height, cw / 24 - 4, height);
+      }
+      const scan = start + ((t * 0.46) % 1) * cw;
+      path([[scan, top], [scan, top + ch]], SECOND, 3);
+    }
+  }
+
+  function queue(w, h, t, u) {
+    const r = Math.min(h * 0.32, w * 0.19);
+    const x = -w * 0.14;
+    arc(x, 0, r, 0, TAU, MAIN, 3);
+    for (let i = 0; i < 12; i++) {
+      const a = i * TAU / 12;
+      path([[x + Math.cos(a) * r * 0.81, Math.sin(a) * r * 0.81],
+        [x + Math.cos(a) * r * 0.93, Math.sin(a) * r * 0.93]], MUTED);
+    }
+    const hand = lerp(-Math.PI / 2, Math.PI / 2, smoothstep(0, 2.2, u));
+    path([[x, -r * 0.45], [x, 0], [x + r * 0.75 * Math.cos(hand), r * 0.75 * Math.sin(hand)]], SECOND, 5);
+    const end = w * 0.27;
+    cable([[x + r, 0], [end, 0]], t, MAIN);
+    packageOutline(end, 0, r * 0.4, MAIN);
+    path([[end - 10, 0], [end - 3, 7], [end + 11, -8]], PAPER, 3);
+  }
+
+  function dashboard(f, t) {
+    const ledger = region(f, 0, 0.25, 1, 0.73);
+    panel(ledger, t, MAIN);
+    const railX = ledger.x + ledger.w * 0.074;
+    const rows = STATIONS.map((_, i) => ledger.y + ledger.h * (0.1 + i * 0.195));
+    cable(rows.map(y => [railX, y]), t, MAIN);
+    STATIONS.forEach((s, i) => {
+      const y = rows[i];
+      const duration = String(s.ms).padStart(4, " ");
+      disc(railX, y, 8, SECOND);
+      label(s.name + "  /  " + duration + " ms", railX + 32, y, ledger.w * 0.81, {
+        size: stage.isPortrait ? 33 : 37,
+      });
+      const width = ledger.w * (stage.isPortrait ? 0.17 : 0.31);
+      const right = ledger.x + ledger.w * 0.95;
+      const bar = width * s.ms / longestStage;
+      path([[right - width, y], [right, y]], withAlpha(MUTED, 0.45), 4);
+      path([[right - width, y], [right - width + bar, y]], MAIN, 5);
+      const packet = right - width + bar * ((t * 0.73 + i / 5) % 1);
+      disc(packet, y, 4, PAPER);
+    });
+  }
+
+  const instruments = [trend, script, voice, video, queue];
+
+  function drawShot(f, index, u, t) {
+    titleTrack(f, index === 5 ? "NIGHT SHIFT   /   EXECUTION LOG" :
+      "NIGHT SHIFT   /   " + STATIONS[index].code, HEADLINES[index], MAIN);
+    if (index === 5) {
+      dashboard(f, t);
+      return;
+    }
+    const vertical = stage.isPortrait;
+    const scope = vertical ? region(f, 0, 0.22, 1, 0.48) : region(f, 0, 0.25, 0.59, 0.69);
+    const telemetry = vertical ? region(f, 0, 0.74, 1, 0.24) : region(f, 0.63, 0.29, 0.37, 0.65);
+    panel(scope, t, MAIN);
+    lens(scope, t, (w, h) => instruments[index](w, h, t, u));
+    const step = STATIONS[index];
+    const elapsed = Math.round(step.ms * smoothstep(0, 2.52, u));
+    label(elapsed + " ms", telemetry.x, telemetry.y + telemetry.h * 0.14, telemetry.w, {
+      size: vertical ? 65 : 75,
+      color: SECOND,
+      role: "metric",
+    });
+    const activities = ["Scanning feeds…", "Drafting script…", "Voicing script…", "Timing frames…", "Queuing post…"];
+    label(u >= 2.52 ? step.output : activities[index], telemetry.x,
+      telemetry.y + telemetry.h * 0.48, telemetry.w, {
+      size: 32,
+      family: sans,
+    });
+    const bus = region(telemetry, 0, 0.62, 1, 0.37);
+    lens(bus, t, (w, h) => drawBus(w, h, t, u > 2.52 ? index + 1 : index));
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SCENES);
+    const frame = frameBox();
+    atmosphere(t);
+    drawShot(frame, shot.index, shot.localT, t);
+    drawImpactFlash(stage, t, CUTS, {
+      color: SECOND,
+      window: 0.13,
+      strength: 0.17,
+    });
+    drawCutTransition(stage, t, CUTS, TRANSITION, {
+      color: MAIN,
+      secondary: INK,
+      window: 0.11,
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, CAPTION_STYLE, {
+      color: PAPER,
+      size: stage.isPortrait ? 29 : 27,
+    });
+  });
+</script>
+</body>
+</html>

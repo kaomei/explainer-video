@@ -1,7 +1,7 @@
 {
   "name": "explainer-video",
-  "version": "3.0.0",
-  "description": "Code-driven motion graphics & explainer video engine — 50 deterministic templates across 8 categories (16:9 & 9:16, TTS + Foley + -14 LUFS audio, MIT).",
+  "version": "4.0.0",
+  "description": "Code-driven motion graphics & explainer video engine — 100 deterministic templates across 8 faceless YouTube & developer categories (16:9 & 9:16, TTS + Foley + -14 LUFS audio, MIT).",
   "author": {
     "name": "Crazy Mei (@CrazyKaomei)",
     "url": "https://github.com/kaomei"

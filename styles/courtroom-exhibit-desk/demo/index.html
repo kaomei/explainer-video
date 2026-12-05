@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nine minutes early · Spotlight Courtroom Exhibit</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "/core/runtime/stage.js";
+import { TAU, clamp, lerp, Easing, createRng, noise2D, withAlpha } from "/core/runtime/motion.js";
+import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
+import {
+  computeBeatCamera,
+  drawSpotlightBackdrop,
+  drawBokehDust,
+  drawLiquidGlassCard,
+  drawEnergyConduit,
+  drawImpactFlash,
+} from "/core/runtime/cinema-fx.js";
+
+// The beat camera uses sine easing on runtime versions that predate its motion export.
+Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+const ID = "courtroom-exhibit-desk";
+const DURATION = 20;
+const SEED = 1566;
+const [ink, accent, signal, paper, muted] = ["#201611","#FFD291","#AD3A2C","#F9EACF","#987A5C"];
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const DISPLAY = 'Georgia, serif';
+const CUTS = [3.3,6.65,10,13.35,16.7];
+const TITLES = [
+  "Three exhibits",
+  "The signed order",
+  "The transfer",
+  "Under oath",
+  "Nine minutes",
+  "The finding",
+];
+const SCENES = TITLES.map((title, i) => ({
+  title,
+  start: i === 0 ? 0 : CUTS[i - 1],
+  end: CUTS[i] ?? DURATION,
+}));
+const CAPTIONS = [
+  { start: 0.2, end: 3.15, text: "The court opened three exhibits." },
+  { start: 3.55, end: 6.5, text: "The order was signed at nine ten." },
+  { start: 7.15, end: 13.65, text: "The wire cleared nine minutes earlier." },
+  { start: 14.1, end: 19.8, text: "The records settled the sequence." },
+];
+const EVENTS = [
+  { t: 0, sfx: "sub_hit" },
+  { t: 3.3, sfx: "whoosh" },
+  { t: 6.65, sfx: "shutter" },
+  { t: 8.1, sfx: "pop" },
+  { t: 10, sfx: "ping" },
+  { t: 13.35, sfx: "riser" },
+  { t: 17.32, sfx: "impact" },
+  { t: 18.7, sfx: "chime" },
+];
+
+const stage = new ExplainerStage({
+  id: ID,
+  title: "Nine minutes early",
+  duration: DURATION,
+  fps: 30,
+  bg: ink,
+  chapters: SCENES,
+  captions: CAPTIONS,
+  events: EVENTS,
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+stage.meta.bgm = "docu_drone";
+
+const ctx = stage.ctx;
+const rand = createRng(SEED);
+
+function path(points, color, width = 2, closed = false) {
+  ctx.beginPath();
+  for (const [i, [x, y]] of points.entries()) {
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  if (closed) {
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  } else {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+}
+
+function disc(x, y, r, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function ring(x, y, r, color, width = 1, start = 0, end = TAU) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, start, end);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function panel(x, y, w, h, t, hue = accent) {
+  drawLiquidGlassCard(ctx, x, y, w, h, {
+    sheenTime: t,
+    glow: true,
+    accent: hue,
+    tintTop: withAlpha(ink, 0.96),
+    tintBottom: withAlpha(ink, 0.88),
+    radius: 8,
+    shadowBlur: 14,
+  });
+}
+
+function type(value, x, y, size, opts = {}) {
+  return stage.drawText(value, x, y, {
+    size,
+    weight: 700,
+    family: MONO,
+    baseline: "middle",
+    align: "center",
+    color: paper,
+    maxWidth: 810,
+    ...opts,
+  });
+}
+
+function conduit(points, t, color = accent, progress = 1, width = 2) {
+  drawEnergyConduit(ctx, points, t, {
+    color,
+    progress,
+    pulses: 2,
+    speed: 0.41,
+    width,
+    alpha: 0.88,
+  });
+}
+
+const manila = "#DEBE87";
+const graphite = "#392D22";
+const paperGrain = Array.from({length:116},()=>({
+  x: rand(),
+  y: rand(),
+  length: rand()*4+1,
+  density: rand()*0.11+0.025,
+}));
+
+function cardstock(x,y,w,h,tab,tone) {
+  const tabX = x+19+tab*(w-103)*0.46;
+  const edge = [
+    [x,y],[tabX,y],[tabX+8,y-12],[tabX+70,y-12],[tabX+80,y],
+    [x+w,y],[x+w,y+h],[x,y+h],
+  ];
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.46)";
+  ctx.shadowBlur = 9;
+  ctx.shadowOffsetY = 6;
+  path(edge,tone,1,true);
+  ctx.restore();
+  path([...edge,edge[0]],"#876D49",1);
+  for(const grain of paperGrain) {
+    const xx = x+grain.x*(w-6);
+    const yy = y+grain.y*h;
+    path([[xx,yy],[xx+grain.length,yy+0.4]],withAlpha(graphite,grain.density),0.8);
+  }
+  path([[x+7,y+h-5],[x+w-7,y+h-5]],withAlpha(graphite,0.24),1);
+}
+
+function poolOfLight(t) {
+  // The beam and its hotspot share the moving shade position.
+  const x = Math.sin(t*0.91)*177;
+  const y = -152;
+  const landing = x*0.81+56;
+  const wash = ctx.createRadialGradient(landing,70,7,landing,70,260);
+  const filament = 0.18 + 0.016*noise2D(t*7.5,1,SEED);
+  wash.addColorStop(0,withAlpha(accent,filament));
+  wash.addColorStop(0.65,withAlpha(accent,0.055));
+  wash.addColorStop(1,withAlpha(accent,0));
+  ctx.fillStyle = wash;
+  ctx.fillRect(-450,-170,900,350);
+  const ray = ctx.createLinearGradient(x,y,landing,133);
+  ray.addColorStop(0,withAlpha(accent,0.21));
+  ray.addColorStop(1,withAlpha(accent,0));
+  path([[x-20,y],[x+20,y],[landing+206,147],[landing-206,147]],ray,1,true);
+  path([[-380,-173],[-285,-158],[x-8,-177],[x,-162]],muted,4);
+  disc(-285,-158,6,accent);
+  path([[x-16,-168],[x+7,-170],[x+26,-152],[x-27,-151]],"#53402F",1,true);
+  path([[x-26,-151],[x+26,-152]],accent,3);
+}
+
+// In the vertical cut, move the subject and its readout to separate optical centres.
+function portraitPlane(x, y, destY, scale = 1) {
+  if (!stage.isPortrait) return;
+  ctx.translate(0, destY);
+  ctx.scale(scale, scale);
+  ctx.translate(-x, -y);
+}
+
+function folders(t,p) {
+  const offsets = [-225,0,225];
+  for (let i=0;i<3;i++) {
+    const x = stage.isPortrait ? (i-1)*84 : offsets[i];
+    const lift = i===1 ? -17 : 8;
+    const fileY = stage.isPortrait ? -309+i*169 : -83+lift;
+    ctx.save();
+    ctx.translate(x,fileY);
+    ctx.rotate((i-1)*(stage.isPortrait ? 0.17 : 0.065));
+    if (stage.isPortrait) ctx.scale(1.28,1.28);
+    cardstock(-102,0,204,191,i,["#CFAC74","#E1C48E","#C9AB79"][i]);
+    const slip = i===1 ? 15*Math.sin(p*Math.PI) : 0;
+    ctx.fillStyle = paper;
+    ctx.fillRect(-81,23-slip,162,92);
+    for(let row=0;row<4;row++) {
+      path([[-67,36+row*13-slip],[50-row*9,36+row*13-slip]],withAlpha(graphite,0.39),1.5);
+    }
+    path([[-102,60],[-62,76],[102,61],[102,189],[-102,189]],manila,1,true);
+    // Stagger the printed file letters so they remain legible across the open fan.
+    const letterY = stage.isPortrait ? 73 : [32,105,152][i];
+    type(["A","B","C"][i],-58,letterY,34,{family:DISPLAY,color:graphite});
+    // The corresponding edge marks can be counted when a folder is only partly exposed.
+    for(let mark=0; mark<=i; mark++) {
+      ctx.fillStyle = signal;
+      ctx.fillRect(9+mark*15,103,8,43);
+    }
+    ctx.restore();
+  }
+  poolOfLight(t);
+  type("EXHIBIT INVENTORY",0,stage.isPortrait ? 351 : 155,24,{color:accent});
+}
+
+function signature(x,y,p) {
+  const points = [];
+  for(let i=0;i<=90;i++) {
+    const u = i/90;
+    if(u>p) break;
+    const h = 20*(1-u)+2;
+    points.push([x+u*122+4*Math.sin(u*45),y-Math.sin(u*35)*h-5*Math.sin(u*11)]);
+  }
+  if(points.length>1) path(points,graphite,2);
+}
+
+function order(t,p) {
+  cardstock(-286,-111,572,237,0,manila);
+  ctx.fillStyle = paper;
+  ctx.fillRect(-260,-94,520,194);
+  type("EXHIBIT A   /   RELEASE ORDER",0,-61,22,{color:graphite});
+  type("Signed at 09:10",0,9,49,{color:graphite,family:DISPLAY});
+  path([[-208,76],[-23,76]],muted,1);
+  signature(-190,70,clamp(p*1.75));
+  const hole = [[185,52],[205,52],[205,78],[185,78],[185,52]];
+  path(hole,signal,1.8);
+  path([[188,66],[193,72],[203,56]],signal,2);
+  poolOfLight(t);
+}
+
+function ledger(t,p) {
+  cardstock(-332,-115,664,252,1,manila);
+  ctx.fillStyle = paper;
+  ctx.fillRect(-315,-97,630,215);
+  type("EXHIBIT B   /   BANK LEDGER",0,-68,23,{color:graphite});
+  for(let i=0;i<4;i++) {
+    path([[-294,-36+i*44],[294,-36+i*44]],withAlpha(graphite,0.33),1);
+  }
+  path([[-97,-36],[-97,95]],withAlpha(graphite,0.35),1);
+  type("09:01     WIRE CLEARED",0,1,34,{color:graphite,maxWidth:555});
+  const pressure = clamp((p-0.23)*7);
+  if(pressure>0) {
+    ctx.save();
+    ctx.translate(141,75-13*(1-pressure));
+    ctx.rotate(-0.07);
+    ctx.strokeStyle = withAlpha(signal,pressure);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-114,-27,228,54);
+    type("POSTED",0,1,32,{color:signal,alpha:pressure});
+    ctx.restore();
+  }
+  poolOfLight(t);
+}
+
+function sworn(t,p) {
+  panel(-343,-124,686,251,t,accent);
+  cardstock(-316,-100,632,211,2,paper);
+  type("EXHIBIT C   /   SWORN ACCOUNT",0,-65,23,{color:graphite});
+  type("“I saw the order signed.”",0,4,45,{color:graphite,family:DISPLAY,maxWidth:570});
+  type("09:10    •    CLERK PRESENT",0,78,22,{color:signal});
+  const tab = 256+3*Math.sin(t);
+  path([[tab,-110],[tab,-79],[tab+6,-71],[tab+13,-77],[tab+13,-114]],muted,3);
+  poolOfLight(t);
+}
+
+function interval(t,p) {
+  const y = 16;
+  const end = 324;
+  const start = -324;
+  for(let i=0;i<10;i++) {
+    const x = lerp(start,end,i/9);
+    path([[x,y-12],[x,y+12]],muted,2);
+    if(i===0 || i===9) ring(x,y,16,accent,2);
+  }
+  conduit([[start,y],[end,y]],t,accent,clamp(p*1.55),4);
+  type("09:01    /    09:10",0,-77,49,{family:DISPLAY,color:paper});
+  type("WIRE CLEARS             ORDER SIGNED",0,93,23,{color:accent});
+}
+
+function gavel(t,p,local) {
+  const hit = 0.62;
+  const fall = clamp(local/hit);
+  const rebound = Math.max(0,local-hit);
+  const angle = lerp(-0.83,0.14,fall*fall)-0.17*Math.exp(-rebound*8)*Math.abs(Math.sin(rebound*23));
+  ctx.save();
+  portraitPlane(-185,45,-115,1.63);
+  ctx.translate(-239,106);
+  const wood = ctx.createLinearGradient(0,-10,0,28);
+  wood.addColorStop(0,"#946444");
+  wood.addColorStop(0.23,"#573421");
+  wood.addColorStop(1,"#302017");
+  ctx.fillStyle = wood;
+  ctx.beginPath();
+  ctx.ellipse(59,11,98,23,0,0,TAU);
+  ctx.fill();
+  ctx.translate(-88,-60);
+  ctx.rotate(angle);
+  path([[0,-7],[164,-12],[165,11],[0,7]],"#A27750",1,true);
+  disc(0,0,8,"#A27750");
+  ctx.translate(158,0);
+  ctx.fillStyle = wood;
+  ctx.fillRect(-37,-40,74,80);
+  for(const yy of [-44,-32,27,38]) {
+    ctx.fillStyle = yy===-32 || yy===27 ? accent : "#926A47";
+    ctx.fillRect(-43,yy,86,7);
+  }
+  ctx.restore();
+  ctx.save();
+  portraitPlane(-185,45,-115,1.63);
+  if(rebound>0 && rebound<0.7) {
+    const r = 17+65*rebound;
+    ring(-174,113,r,withAlpha(accent,0.45*(1-rebound/0.7)),2,0.14,Math.PI-0.14);
+  }
+  ctx.restore();
+  ctx.save();
+  portraitPlane(165,0,214,1.34);
+  type("THE FINDING",177,-72,23,{color:accent});
+  type("Premature wire",166,13,48,{family:DISPLAY,maxWidth:415});
+  path([[-27,66],[359,66]],signal,3);
+  ctx.restore();
+}
+
+function paintEvidence(act,t,local,p) {
+  switch(act) {
+    case 0:
+      folders(t,p);
+      break;
+    case 1:
+      order(t,p);
+      break;
+    case 2:
+      ledger(t,p);
+      break;
+    case 3:
+      sworn(t,p);
+      break;
+    case 4:
+      interval(t,p);
+      break;
+    default:
+      gavel(t,p,local);
+  }
+}
+
+function evidenceRail(act,t,p) {
+  const {safe,H,W} = stage;
+  const y = H*(stage.isPortrait ? 0.632 : 0.74);
+  const x = safe.left+30;
+  const right = safe.right-30;
+  const pitch = (right-x)/40;
+  path([[x,y],[right,y]],withAlpha(muted,0.63));
+  for(let i=0;i<=40;i++) {
+    const xx = x+pitch*i;
+    const major = i%5===0;
+    const height = major ? (stage.isPortrait ? 29 : 12) : 5;
+    path([[xx,y-height],[xx,y]],i/40<=t/DURATION ? accent : muted,major ? 2 : 1);
+  }
+  const head = lerp(x,right,t/DURATION);
+  path([[head-6,y+8],[head+6,y+8],[head,y+1]],signal,1,true);
+  if(stage.isPortrait) {
+    const items = ["Exhibit inventory","Release order","Bank ledger","Sworn testimony","Sequence of events","Court finding"];
+    type(items[act],W/2,y+94,30,{family:DISPLAY,color:accent});
+    path([[x,y+149],[right,y+149]],withAlpha(muted,0.46));
+  }
+}
+
+function editorialHeader(act, t) {
+  const { W, H, safe } = stage;
+  const left = safe.left + 26;
+  const right = safe.right - 26;
+  const top = safe.top + (stage.isPortrait ? 50 : 34);
+  const header = "THE EXHIBIT DESK  /  54";
+  type(header, left, top, stage.isPortrait ? 25 : 21, {
+    align: "left",
+    color: accent,
+    maxWidth: safe.w - 230,
+  });
+  const barWidth = stage.isPortrait ? 125 : 195;
+  const barX = right - barWidth;
+  const segment = barWidth / SCENES.length;
+  for (let i = 0; i < SCENES.length; i++) {
+    const current = SCENES[i];
+    const fill = clamp((t - current.start) / (current.end - current.start));
+    ctx.fillStyle = withAlpha(paper, 0.16);
+    ctx.fillRect(barX + segment * i, top - 2, segment - 5, 4);
+    ctx.fillStyle = i === act ? signal : accent;
+    ctx.fillRect(barX + segment * i, top - 2, (segment - 5) * fill, 4);
+  }
+  type(TITLES[act], left, top + (stage.isPortrait ? 106 : 77), stage.isPortrait ? 85 : 81, {
+    align: "left",
+    family: DISPLAY,
+    weight: 600,
+    maxWidth: right - left - 12,
+  });
+  path([[left, top + (stage.isPortrait ? 186 : 139)], [right, top + (stage.isPortrait ? 186 : 139)]],
+    withAlpha(muted, 0.65), 1);
+}
+
+// The image plane moves under the lens. The masthead and subtitle stay on the film gate.
+stage.start(t => {
+  const { W, H, safe } = stage;
+  const { index, localT, progress } = resolveScene(t, SCENES);
+  drawSpotlightBackdrop(ctx, W, H, t, {
+    bgTop: ink,
+    bgBottom: "#070909",
+    primaryGlow: accent,
+    secondaryGlow: signal,
+    glowAlpha: 0.14,
+    coneAlpha: 0.055,
+    gridAlpha: 0,
+  });
+  drawBokehDust(ctx, W, H, t, {
+    seed: SEED,
+    count: 48,
+    color: paper,
+    accent,
+    alpha: 0.22,
+  });
+  const camera = computeBeatCamera(t, CUTS, {
+    seed: SEED,
+    pushZoom: 0.025,
+    punchZoom: 0.016,
+    driftX: 3.5,
+    driftY: 2.5,
+    punchShake: 1.8,
+  });
+  const planeScale = Math.min((safe.w - 105) / 900, stage.isPortrait ? 1 : 1.36);
+  stage.useCamera({ ...camera, rotate: camera.angle }, () => {
+    ctx.translate(W / 2, H * (stage.isPortrait ? 0.425 : 0.485));
+    ctx.scale(planeScale, planeScale);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    paintEvidence(index, t, localT, progress);
+  });
+  editorialHeader(index, t);
+  evidenceRail(index, t, progress);
+  drawCutTransition(stage, t, CUTS, "shutter", {
+    window: 0.10,
+    color: muted,
+    secondary: ink,
+  });
+  drawImpactFlash(stage, t, CUTS, {
+    color: paper,
+    window: 0.12,
+    strength: 0.13,
+  });
+  drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+    size: stage.isPortrait ? 33 : 32,
+    y: H * (stage.isPortrait ? 0.845 : 0.866),
+    accent,
+    color: paper,
+  });
+});
+</script>
+</body>
+</html>

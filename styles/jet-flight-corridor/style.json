@@ -1,0 +1,42 @@
+{
+  "id": "jet-flight-corridor",
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "stationTitleZh": "万物原理与三维视觉奇观",
+  "order": 60,
+  "titleEn": "No-Fly Zone Terrain Profile",
+  "titleZh": "高原禁飞区三维地形剖面",
+  "taglineEn": "An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.",
+  "taglineZh": "斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。",
+  "palette": [
+    "#152529",
+    "#80A999",
+    "#F47C5D",
+    "#D4B981",
+    "#E8F0D9"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Terrain-clearance explainers",
+    "Aviation contingency stories",
+    "Route geometry comparisons"
+  ],
+  "bestForZh": [
+    "地形净空科普",
+    "航空备降条件演示",
+    "航线几何对比"
+  ],
+  "demoTitleEn": "The Mountain Below Cruise Altitude",
+  "demoTitleZh": "巡航高度之下的那座山",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Triangulated relief model",
+    "Continuous profile-to-map rig",
+    "Drift-down intersection",
+    "Oxygen endurance clock"
+  ]
+}

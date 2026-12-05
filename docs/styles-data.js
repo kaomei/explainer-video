@@ -2,14 +2,14 @@ window.EXPLAINER_GALLERY_DATA = {
   "stations": [
     {
       "id": "01-product-launch",
-      "titleEn": "Product Launches",
-      "titleZh": "产品发布与实机演示",
+      "titleEn": "Product & App Showcases",
+      "titleZh": "产品揭幕与独立开发",
       "styles": [
         {
           "id": "macbook-3d-showcase",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 1,
           "titleEn": "Titanium Laptop Reveal",
           "titleZh": "3D 笔记本实机揭幕",
@@ -50,8 +50,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "saas-spatial-tour",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 2,
           "titleEn": "Spatial Glass Walkthrough",
           "titleZh": "空间毛玻璃界面导览",
@@ -92,8 +92,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "iphone-spatial-reel",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 3,
           "titleEn": "Mobile Studio Reel",
           "titleZh": "3D 移动应用摄影棚",
@@ -134,8 +134,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "spatial-command-k",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 4,
           "titleEn": "Command-K Spotlight",
           "titleZh": "快捷命令流光面板",
@@ -176,8 +176,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "github-3d-skyline",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 5,
           "titleEn": "Commit Skyline",
           "titleZh": "开源贡献 3D 天际线",
@@ -218,8 +218,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "bento-keynote",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 6,
           "titleEn": "Keynote Bento Grid",
           "titleZh": "发布会级 Bento 矩阵",
@@ -260,8 +260,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "product-hunt-teaser",
           "station": "01-product-launch",
-          "stationTitleEn": "Product Launches",
-          "stationTitleZh": "产品发布与实机演示",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
           "order": 7,
           "titleEn": "Launch Day Reel",
           "titleZh": "产品首发路演短片",
@@ -298,19 +298,145 @@ window.EXPLAINER_GALLERY_DATA = {
             "Maker Review Wall",
             "Canvas Confetti"
           ]
+        },
+        {
+          "id": "before-after-ux-slider",
+          "order": 94,
+          "station": "01-product-launch",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
+          "titleEn": "Interactive Before/After Wipe Showcase",
+          "titleZh": "产品改版前后滑动对比大片",
+          "taglineEn": "One checkout stays in register as a laser handle strips away competing controls.",
+          "taglineZh": "让同一笔订单始终对齐，用激光滑杆擦除争抢注意力的控件。",
+          "palette": [
+            "#101322",
+            "#B7AAFF",
+            "#ACF3AE",
+            "#444661",
+            "#F5F3FC"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Checkout redesign launches",
+            "UX case studies",
+            "Conversion experiment recaps"
+          ],
+          "bestForZh": [
+            "结账页改版发布",
+            "用户体验案例",
+            "转化实验复盘"
+          ],
+          "demoTitleEn": "The last click",
+          "demoTitleZh": "最后一次点击",
+          "tech": [
+            "Matched interface wipe",
+            "Laser handle",
+            "Checkout illustration",
+            "Conversion comparison"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "id": "pricing-tier-magnet",
+          "order": 95,
+          "station": "01-product-launch",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
+          "titleEn": "SaaS Pricing & Pro-Tier Spotlight",
+          "titleZh": "高转化定价页聚光灯演示",
+          "taglineEn": "Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.",
+          "taglineZh": "三张玻璃套餐卡围绕账期开关展开，最后以专业版订阅数推算月经常性收入。",
+          "palette": [
+            "#0B1421",
+            "#B4EADA",
+            "#FFC279",
+            "#485B7B",
+            "#F3F8EF"
+          ],
+          "bgm": "bento_warm",
+          "bestForEn": [
+            "SaaS pricing launches",
+            "Billing cycle walkthroughs",
+            "Subscription revenue stories"
+          ],
+          "bestForZh": [
+            "SaaS 定价发布",
+            "账期切换演示",
+            "订阅收入拆解"
+          ],
+          "demoTitleEn": "The annual switch",
+          "demoTitleZh": "切换到年付",
+          "tech": [
+            "Projected glass tiers",
+            "Magnetic field lines",
+            "Billing toggle",
+            "Cohort MRR model"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "id": "founder-mrr-milestone",
+          "station": "01-product-launch",
+          "stationTitleEn": "Product & App Showcases",
+          "stationTitleZh": "产品揭幕与独立开发",
+          "order": 96,
+          "titleEn": "Indie Hacker $0 to $50K MRR Milestone",
+          "titleZh": "独立开发者月入五万美金里程碑",
+          "taglineEn": "Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.",
+          "taglineZh": "从第一笔订阅开始，沿着蓝宝石色增长曲线，见证月经常性收入突破五万美金。",
+          "palette": [
+            "#091335",
+            "#8075FF",
+            "#69E9D0",
+            "#BDD7FF",
+            "#F7F9FF"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Founder updates",
+            "Subscription product launches",
+            "Revenue retrospectives"
+          ],
+          "bestForZh": [
+            "创始人月报",
+            "订阅产品发布",
+            "收入增长复盘"
+          ],
+          "demoTitleEn": "Fieldnote • The first $50,000",
+          "demoTitleZh": "Fieldnote 的第一个五万美元月",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Analytical spring notifications",
+            "Live MRR interpolation",
+            "Glowing revenue trace",
+            "Seeded foil particles"
+          ]
         }
       ]
     },
     {
       "id": "02-viral-shorts",
-      "titleEn": "Short-Form & Social",
-      "titleZh": "短片节奏与社媒叙事",
+      "titleEn": "Viral Shorts & Countdowns",
+      "titleZh": "爆款短视频与盘点打榜",
       "styles": [
         {
           "id": "kinetic-stomp-drums",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 8,
           "titleEn": "Percussion Type Stomp",
           "titleZh": "节奏撞色满版字卡",
@@ -351,8 +477,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "social-thread-viral",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 9,
           "titleEn": "Thread & Chat Breakdown",
           "titleZh": "社媒长帖与对话拆解",
@@ -393,8 +519,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "bar-chart-race",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 10,
           "titleEn": "Editorial Leaderboard Race",
           "titleZh": "年代演进动态排行",
@@ -435,8 +561,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "tier-list-arena",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 11,
           "titleEn": "S-Tier Verdict Board",
           "titleZh": "五级象限评级看板",
@@ -477,8 +603,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "versus-head2head",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 12,
           "titleEn": "Split-Screen Benchmark",
           "titleZh": "斜切分屏对比评测",
@@ -519,8 +645,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "hook-myth-buster",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 13,
           "titleEn": "Myth vs. Reality Split",
           "titleZh": "误区与实证对比短片",
@@ -561,8 +687,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "year-wrapped-recap",
           "station": "02-viral-shorts",
-          "stationTitleEn": "Short-Form & Social",
-          "stationTitleZh": "短片节奏与社媒叙事",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
           "order": 14,
           "titleEn": "Annual Wrapped Reel",
           "titleZh": "年度盘点几何画报",
@@ -599,19 +725,313 @@ window.EXPLAINER_GALLERY_DATA = {
             "Memphis Geometry",
             "3D Holo Tarot"
           ]
+        },
+        {
+          "id": "reddit-story-reel",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 71,
+          "titleEn": "Viral Thread & Storytime Card",
+          "titleZh": "神帖故事沉浸朗读卡",
+          "taglineEn": "Follow a midnight forum post into the spools of a lost cassette.",
+          "taglineZh": "穿过霓虹隧道，听一盘旧磁带揭开深夜神帖的谜底。",
+          "palette": [
+            "#110E22",
+            "#FF764D",
+            "#AE96FF",
+            "#FFF0D9",
+            "#514066"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "First-person mysteries",
+            "Reader-submitted stories",
+            "Lost-and-found threads"
+          ],
+          "bestForZh": [
+            "第一人称悬疑",
+            "读者来稿",
+            "失物寻人故事"
+          ],
+          "demoTitleEn": "Side B was for me",
+          "demoTitleZh": "B 面，留给我",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Tilted OP glass",
+            "Depth-projected tunnel",
+            "Procedural tape transport",
+            "Animated text selection"
+          ]
+        },
+        {
+          "id": "top10-countdown-vault",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 72,
+          "titleEn": "Cinema Top-10 Countdown Reveal",
+          "titleZh": "高燃 Top 10 倒计时盘点",
+          "taglineEn": "A metal drum counts down the paper planes that flew the farthest.",
+          "taglineZh": "金属滚筒逐档揭晓纸飞机试飞榜，滑翔轨迹直指冠军。",
+          "palette": [
+            "#101819",
+            "#F9BE61",
+            "#8FD7CE",
+            "#F5F0DB",
+            "#59736E"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Design rankings",
+            "Gear shootouts",
+            "Tournament highlights"
+          ],
+          "bestForZh": [
+            "设计排名",
+            "装备横评",
+            "赛事精华"
+          ],
+          "demoTitleEn": "The paper plane distance trials",
+          "demoTitleZh": "纸飞机最远航程争霸",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Cylindrical rank drum",
+            "Faceted paper gliders",
+            "Five-axis telemetry",
+            "Mechanical iris"
+          ]
+        },
+        {
+          "id": "quiz-countdown-hook",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 73,
+          "titleEn": "5-Second Brain-Teaser Quiz Reel",
+          "titleZh": "5 秒倒计时互动竞猜短片",
+          "taglineEn": "Three folds, one hole, and five seconds to call the result.",
+          "taglineZh": "三次对折，打一个孔。给你五秒猜展开后的图案。",
+          "palette": [
+            "#18122D",
+            "#C6A3FF",
+            "#5BEBAD",
+            "#FFF5DA",
+            "#66508A"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Spatial puzzles",
+            "Classroom warm-ups",
+            "Pause-and-guess reels"
+          ],
+          "bestForZh": [
+            "空间思维谜题",
+            "课堂热身",
+            "停顿竞猜"
+          ],
+          "demoTitleEn": "One punch through three folds",
+          "demoTitleZh": "三次对折后的一孔之谜",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Hinged paper projection",
+            "Five-second dial",
+            "Glass answer bank",
+            "Layer-by-layer proof"
+          ]
+        },
+        {
+          "id": "receipt-expose-scroll",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 74,
+          "titleEn": "Itemized Cost Receipt Unroll",
+          "titleZh": "长账单逐项暴击揭秘",
+          "taglineEn": "An adding machine follows a cabin quote all the way to checkout.",
+          "taglineZh": "从小木屋报价一路追到账单底部，逐笔圈出加收费用。",
+          "palette": [
+            "#211D22",
+            "#FF5C68",
+            "#EABB84",
+            "#FFF0CE",
+            "#75696C"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Checkout breakdowns",
+            "Travel budgets",
+            "Fee investigations"
+          ],
+          "bestForZh": [
+            "结算明细",
+            "旅行预算",
+            "附加费拆解"
+          ],
+          "demoTitleEn": "The $400 cabin receipt",
+          "demoTitleZh": "一张 400 美元的小木屋账单",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Perspective paper feed",
+            "Thermal print grain",
+            "Hand-drawn fee circles",
+            "Stacked markup ruler"
+          ]
+        },
+        {
+          "id": "day30-challenge-tracker",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 75,
+          "titleEn": "30-Day Experiment Scoreboard",
+          "titleZh": "30 天副业挑战实测榜",
+          "taglineEn": "A printmaker's order log stamps every sale and every quiet day.",
+          "taglineZh": "看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。",
+          "palette": [
+            "#172824",
+            "#C5FA75",
+            "#FF9376",
+            "#F6F1D9",
+            "#557266"
+          ],
+          "bgm": "bento_warm",
+          "bestForEn": [
+            "Side-hustle experiments",
+            "Monthly habit recaps",
+            "Maker revenue diaries"
+          ],
+          "bestForZh": [
+            "副业实测",
+            "月度习惯复盘",
+            "创作者营收日记"
+          ],
+          "demoTitleEn": "Thirty days of selling print sets",
+          "demoTitleZh": "卖版画套装的三十天",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Six-column day matrix",
+            "Procedural relief print",
+            "Revenue trace",
+            "Ledger-driven win stamps"
+          ]
+        },
+        {
+          "id": "quote-highlighter-reel",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 89,
+          "titleEn": "Editorial Book Quote Highlighter",
+          "titleZh": "精装金句荧光笔划线短片",
+          "taglineEn": "An open clothbound book becomes a two-color pull quote you can pass on.",
+          "taglineZh": "精装书在桌面摊开，双色笔迹把一句原创短诗留给下一位读者。",
+          "palette": [
+            "#372E2B",
+            "#D79A35",
+            "#438E73",
+            "#FAEBCB",
+            "#382B22"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Original poetry reels",
+            "Reading journal excerpts",
+            "Independent author teasers"
+          ],
+          "bestForZh": [
+            "原创诗句短片",
+            "阅读手账摘录",
+            "独立作者预告"
+          ],
+          "demoTitleEn": "The margin remembers",
+          "demoTitleZh": "页边留下的那句话",
+          "tech": [
+            "Affine page projection",
+            "Seeded rag-paper fibers",
+            "Chisel-nib ink geometry",
+            "Intaglio portrait"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "id": "viral-retention-hook",
+          "station": "02-viral-shorts",
+          "stationTitleEn": "Viral Shorts & Countdowns",
+          "stationTitleZh": "爆款短视频与盘点打榜",
+          "order": 90,
+          "titleEn": "3-Second Pattern-Interrupt Hook",
+          "titleZh": "黄金 3 秒完播钩子解剖",
+          "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
+          "taglineZh": "水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。",
+          "palette": [
+            "#101222",
+            "#BAF75C",
+            "#A59EFD",
+            "#FF8474",
+            "#F5F4FA"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Creator editing lessons",
+            "Short-form hook breakdowns",
+            "Retention analytics walkthroughs"
+          ],
+          "bestForZh": [
+            "创作者剪辑课",
+            "短视频开头拆解",
+            "留存数据讲解"
+          ],
+          "demoTitleEn": "Why did the drop go up?",
+          "demoTitleZh": "水滴为什么往上走？",
+          "tech": [
+            "Scroll velocity field",
+            "Radial shockwaves",
+            "Open-loop dial",
+            "Integrated retention trace"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
         }
       ]
     },
     {
       "id": "03-ai-tech",
-      "titleEn": "AI, Code & DevTools",
-      "titleZh": "AI、代码与开发者工具",
+      "titleEn": "AI Workflows & Tech Reviews",
+      "titleZh": "AI 工作流与科技横评",
       "styles": [
         {
           "id": "agent-swarm-orch",
           "station": "03-ai-tech",
-          "stationTitleEn": "AI, Code & DevTools",
-          "stationTitleZh": "AI、代码与开发者工具",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
           "order": 15,
           "titleEn": "Multi-Agent Topology",
           "titleZh": "多智能体协同拓扑",
@@ -652,8 +1072,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "cinema-code-diff",
           "station": "03-ai-tech",
-          "stationTitleEn": "AI, Code & DevTools",
-          "stationTitleZh": "AI、代码与开发者工具",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
           "order": 16,
           "titleEn": "Code Diff & Flamegraph",
           "titleZh": "代码重构与性能火焰图",
@@ -694,8 +1114,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "llm-transformer-3d",
           "station": "03-ai-tech",
-          "stationTitleEn": "AI, Code & DevTools",
-          "stationTitleZh": "AI、代码与开发者工具",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
           "order": 17,
           "titleEn": "3D Attention Layers",
           "titleZh": "三维注意力张量透视",
@@ -736,8 +1156,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "system-arch-iso",
           "station": "03-ai-tech",
-          "stationTitleEn": "AI, Code & DevTools",
-          "stationTitleZh": "AI、代码与开发者工具",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
           "order": 18,
           "titleEn": "Isometric Cloud Diagram",
           "titleZh": "等距云原生架构图解",
@@ -778,8 +1198,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "cli-terminal-launch",
           "station": "03-ai-tech",
-          "stationTitleEn": "AI, Code & DevTools",
-          "stationTitleZh": "AI、代码与开发者工具",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
           "order": 19,
           "titleEn": "Frosted CLI Walkthrough",
           "titleZh": "毛玻璃终端工具演示",
@@ -820,8 +1240,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "ai-benchmark-arena",
           "station": "03-ai-tech",
-          "stationTitleEn": "AI, Code & DevTools",
-          "stationTitleZh": "AI、代码与开发者工具",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
           "order": 20,
           "titleEn": "Pareto Frontier Chart",
           "titleZh": "模型性能与成本前沿图",
@@ -858,19 +1278,313 @@ window.EXPLAINER_GALLERY_DATA = {
             "Grouped Speed Race",
             "Executive Matrix"
           ]
+        },
+        {
+          "id": "ai-automation-pipeline",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 76,
+          "titleEn": "Autonomous Content & Lead Pipeline",
+          "titleZh": "全自动 AI 工作流引擎",
+          "taglineEn": "Follow a single brief through a five-station publishing machine.",
+          "taglineZh": "追踪一条选题信号穿过五个自动发布工位。",
+          "palette": [
+            "#071B24",
+            "#5DF5C2",
+            "#FFB65C",
+            "#3D8996",
+            "#EEFFF8"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Publishing automation",
+            "Lead generation demos",
+            "Agent workflow walkthroughs"
+          ],
+          "bestForZh": [
+            "内容发布自动化",
+            "线索收集演示",
+            "智能体工作流拆解"
+          ],
+          "demoTitleEn": "Night Shift · One signal to a scheduled post",
+          "demoTitleZh": "夜班控制室 · 从信号到定时发布",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Circuit routing",
+            "Packet telemetry",
+            "Waveform synthesis",
+            "Print registration"
+          ]
+        },
+        {
+          "id": "old-vs-new-workflow",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 77,
+          "titleEn": "8 Hours Manual vs 4 Minutes AI",
+          "titleZh": "传统苦力与 AI 效率暴击对比",
+          "taglineEn": "Run one edit through a tangled timeline and a single command.",
+          "taglineZh": "让同一条剪辑任务跑过手工时间线与单指令产线。",
+          "palette": [
+            "#180F1B",
+            "#FF695F",
+            "#64F2EF",
+            "#914F6A",
+            "#FFF4E5"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Editing workflow comparisons",
+            "Creator time studies",
+            "Command-line demos"
+          ],
+          "bestForZh": [
+            "剪辑流程对比",
+            "创作者工时复盘",
+            "命令行演示"
+          ],
+          "demoTitleEn": "The Same Cut · Two edit clocks",
+          "demoTitleZh": "同一条片 · 两只剪辑时钟",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Split-screen race",
+            "Edit decision timeline",
+            "Shuttle wheel",
+            "Elapsed-time gauge"
+          ]
+        },
+        {
+          "id": "prompt-to-profit-loop",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 78,
+          "titleEn": "One Asset -> Five Channels Flywheel",
+          "titleZh": "一鱼多吃多平台分发飞轮",
+          "taglineEn": "Watch one research idea take five shapes and feed the next edition.",
+          "taglineZh": "一条深度选题变成五种内容，读者反馈回流到下一期。",
+          "palette": [
+            "#19132B",
+            "#E4ACFF",
+            "#FFE291",
+            "#8967F1",
+            "#FFF4FF"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Content repurposing",
+            "Newsletter launches",
+            "Creator distribution strategy"
+          ],
+          "bestForZh": [
+            "长内容复用",
+            "通讯产品发布",
+            "创作者分发策略"
+          ],
+          "demoTitleEn": "Five Editions · The life of one idea",
+          "demoTitleZh": "五种版本 · 一个选题的生命周期",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Isometric core",
+            "Radial routing",
+            "Format morphs",
+            "Reach accumulation"
+          ]
+        },
+        {
+          "id": "side-hustle-scoreboard",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 79,
+          "titleEn": "5 Digital Models Ranked by Real ROI",
+          "titleZh": "五大数字副业回报实测榜",
+          "taglineEn": "Put five creator businesses on the same ninety-day score sheet.",
+          "taglineZh": "用同一张九十天成绩单比较五种数字业务。",
+          "palette": [
+            "#101C20",
+            "#EDFA70",
+            "#57E3BF",
+            "#647B87",
+            "#F5F7EE"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Creator business comparisons",
+            "ROI case studies",
+            "Digital product reviews"
+          ],
+          "bestForZh": [
+            "创作者商业对比",
+            "投入回报案例",
+            "数字产品评测"
+          ],
+          "demoTitleEn": "The $1K Test · Five models on one score sheet",
+          "demoTitleZh": "首个千美元测试 · 五种模式同榜",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Ranked telemetry",
+            "Animated bullet bars",
+            "ROI calculation",
+            "Winner spotlight"
+          ]
+        },
+        {
+          "id": "api-cost-showdown",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 80,
+          "titleEn": "$420 SaaS Stack vs $0 Open-Source",
+          "titleZh": "高价订阅栈与零成本开源平替",
+          "taglineEn": "Break a monthly software bill into four replaceable line items.",
+          "taglineZh": "将月度软件账单拆为四笔可替换的订阅费。",
+          "palette": [
+            "#171923",
+            "#FF9D79",
+            "#A6F3B2",
+            "#9888CE",
+            "#FFF4DB"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Software budget audits",
+            "Self-hosted stack reviews",
+            "Creator tooling comparisons"
+          ],
+          "bestForZh": [
+            "软件预算复盘",
+            "自托管工具横评",
+            "创作者工具对比"
+          ],
+          "demoTitleEn": "Tear Here · The $5,040 receipt",
+          "demoTitleZh": "沿线撕开 · 5,040 美元的年账单",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Thermal receipt geometry",
+            "Shard simulation",
+            "Ledger reconciliation",
+            "Savings counter"
+          ]
+        },
+        {
+          "id": "local-vs-cloud-stack",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 81,
+          "titleEn": "Cloud Lock-In vs Local Sovereign AI",
+          "titleZh": "云端限流与本地私有算力对比",
+          "taglineEn": "Follow a single prompt from a throttled cloud gate into a shielded GPU.",
+          "taglineZh": "追踪一个提示词，看它如何从拥堵的云端闸口转入封闭的本地 GPU 回路。",
+          "palette": [
+            "#07191C",
+            "#65F9C7",
+            "#FF7566",
+            "#D4EEE7",
+            "#628C88"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Offline inference demos",
+            "Cloud cost explainers",
+            "Privacy architecture comparisons"
+          ],
+          "bestForZh": [
+            "离线推理演示",
+            "云端成本拆解",
+            "隐私架构横评"
+          ],
+          "demoTitleEn": "Where does your prompt go?",
+          "demoTitleZh": "你的提示词去了哪里？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Packet routing",
+            "GPU die projection",
+            "Shield aperture",
+            "Token meter"
+          ]
+        },
+        {
+          "id": "tool-stack-blueprint",
+          "station": "03-ai-tech",
+          "stationTitleEn": "AI Workflows & Tech Reviews",
+          "stationTitleZh": "AI 工作流与科技横评",
+          "order": 82,
+          "titleEn": "Solo Creator Tech Stack Layers",
+          "titleZh": "一人团队黄金工具栈蓝图",
+          "taglineEn": "Explode a one-person production line into four glass plates and follow one idea through it.",
+          "taglineZh": "四层等距玻璃板逐层展开，让一个想法穿过一人工作室的整条生产线。",
+          "palette": [
+            "#0B1832",
+            "#7DE7FF",
+            "#C8FF7A",
+            "#EFF7FC",
+            "#AC9FFF"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Creator workflow tours",
+            "Production pipeline explainers",
+            "Solo studio tool reviews"
+          ],
+          "bestForZh": [
+            "创作者工作流展示",
+            "制作流程拆解",
+            "一人工作室工具横评"
+          ],
+          "demoTitleEn": "Anatomy of a one-person studio",
+          "demoTitleZh": "拆开一人工作室",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Axonometric projection",
+            "Exploded glass assembly",
+            "Layer-local vector masks",
+            "Inter-layer light beams"
+          ]
         }
       ]
     },
     {
       "id": "04-documentary",
-      "titleEn": "Journalism & Docs",
-      "titleZh": "深度报道与调查纪实",
+      "titleEn": "Investigations, Scams & True Crime",
+      "titleZh": "起底调查、塌房与真实悬案",
       "styles": [
         {
           "id": "vox-halftone",
           "station": "04-documentary",
-          "stationTitleEn": "Journalism & Docs",
-          "stationTitleZh": "深度报道与调查纪实",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
           "order": 21,
           "titleEn": "Newsprint & Highlighter",
           "titleZh": "暖纸剪报与荧光批注",
@@ -911,8 +1625,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "magnates-corkboard",
           "station": "04-documentary",
-          "stationTitleEn": "Journalism & Docs",
-          "stationTitleZh": "深度报道与调查纪实",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
           "order": 22,
           "titleEn": "Investigative Evidence Board",
           "titleZh": "调查档案软木板",
@@ -953,8 +1667,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "coldfusion-empire",
           "station": "04-documentary",
-          "stationTitleEn": "Journalism & Docs",
-          "stationTitleZh": "深度报道与调查纪实",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
           "order": 23,
           "titleEn": "35mm Rise & Fall Chronicle",
           "titleZh": "35mm 胶片商业编年史",
@@ -995,8 +1709,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "headline-microfiche",
           "station": "04-documentary",
-          "stationTitleEn": "Journalism & Docs",
-          "stationTitleZh": "深度报道与调查纪实",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
           "order": 24,
           "titleEn": "Press Archive & Loupe",
           "titleZh": "历史报刊与光学放大镜",
@@ -1037,8 +1751,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "declassified-redacted",
           "station": "04-documentary",
-          "stationTitleEn": "Journalism & Docs",
-          "stationTitleZh": "深度报道与调查纪实",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
           "order": 25,
           "titleEn": "Declassified UV Dossier",
           "titleZh": "解密卷宗与紫外显影",
@@ -1079,8 +1793,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "split-timeline-heist",
           "station": "04-documentary",
-          "stationTitleEn": "Journalism & Docs",
-          "stationTitleZh": "深度报道与调查纪实",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
           "order": 26,
           "titleEn": "Synchronized Crisis Split",
           "titleZh": "三屏同步倒计时复盘",
@@ -1117,19 +1831,397 @@ window.EXPLAINER_GALLERY_DATA = {
             "3D Glass Monitors",
             "Forensic Timeline"
           ]
+        },
+        {
+          "id": "sunnyv2-rise-fall",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 51,
+          "titleEn": "Creator Rise & Fall Chronicle",
+          "titleZh": "网红塌房与掉粉纪实",
+          "taglineEn": "A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.",
+          "taglineZh": "暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。",
+          "palette": [
+            "#110A10",
+            "#FF405E",
+            "#F3B4AE",
+            "#FFF1DD",
+            "#786873"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Creator retrospectives",
+            "Audience analytics stories",
+            "Source-video comparisons"
+          ],
+          "bestForZh": [
+            "创作者兴衰复盘",
+            "观众数据调查",
+            "原片剪辑比对"
+          ],
+          "demoTitleEn": "The missing minute",
+          "demoTitleZh": "被剪掉的一分钟",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Faceted creator award",
+            "Perspective post projection",
+            "Subscriber drawdown plot",
+            "Edit-splice reconstruction"
+          ]
+        },
+        {
+          "id": "coffeezilla-wallet-trace",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 52,
+          "titleEn": "Forensic Crypto Scam Trace",
+          "titleZh": "链上骗局资金追踪",
+          "taglineEn": "Follow one pool through three mixer branches to a marina invoice.",
+          "taglineZh": "沿资金池的三条混币分支追查一张码头发票。",
+          "palette": [
+            "#031317",
+            "#32F5C8",
+            "#F7AD55",
+            "#E5FFF7",
+            "#417B80"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Wallet-flow investigations",
+            "Financial paper trails",
+            "Asset-purchase reconstructions"
+          ],
+          "bestForZh": [
+            "链上资金调查",
+            "金融凭证追踪",
+            "资产购置复盘"
+          ],
+          "demoTitleEn": "The marina receipt",
+          "demoTitleZh": "码头收据",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Isometric vault",
+            "Split-and-merge packet routing",
+            "Yacht hull section",
+            "Ink seal impression"
+          ]
+        },
+        {
+          "id": "voice-tape-wiretap",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 53,
+          "titleEn": "Leaked Wiretap & Oscilloscope",
+          "titleZh": "泄露录音与声波实锤",
+          "taglineEn": "Twin reels, stereo phosphor and a grease-pencil splice reconstruct six words on a leaked tape.",
+          "taglineZh": "双盘磁带、双声道荧光波形和蜡笔剪接标记，一起还原录音中的六个词。",
+          "palette": [
+            "#15100D",
+            "#F3B85B",
+            "#F2664A",
+            "#FFF0D5",
+            "#92816F"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Archival audio investigations",
+            "Transcript-led documentaries",
+            "Sound restoration stories"
+          ],
+          "bestForZh": [
+            "历史录音调查",
+            "以逐字稿推进的纪录片",
+            "声音修复故事"
+          ],
+          "demoTitleEn": "Six words on tape",
+          "demoTitleZh": "磁带里的六个词",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Tangent tape transport",
+            "Stereo phosphor persistence",
+            "Word-timed transcript masks",
+            "Analog VU needles"
+          ]
+        },
+        {
+          "id": "courtroom-exhibit-desk",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 54,
+          "titleEn": "Spotlight Courtroom Exhibit",
+          "titleZh": "庭审铁证档案台",
+          "taglineEn": "A tungsten lamp follows three exhibits from a signed order to a verdict on the timing of a wire.",
+          "taglineZh": "钨丝台灯依次照亮三份物证，从签署令追查汇款时间，直至裁决。",
+          "palette": [
+            "#201611",
+            "#FFD291",
+            "#AD3A2C",
+            "#F9EACF",
+            "#987A5C"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Courtroom chronology",
+            "Exhibit-led investigations",
+            "Civil case explainers"
+          ],
+          "bestForZh": [
+            "庭审时间线",
+            "物证调查",
+            "民事案件解说"
+          ],
+          "demoTitleEn": "Nine minutes early",
+          "demoTitleZh": "早了九分钟",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Articulated desk lamp",
+            "Tab-cut manila dossiers",
+            "Transfer ledger impression",
+            "Pivoting gavel"
+          ]
+        },
+        {
+          "id": "aviation-blackbox-radar",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 55,
+          "titleEn": "Flight Radar & Black-Box Timeline",
+          "titleZh": "航班雷达与黑匣子复盘",
+          "taglineEn": "A radar return drops away while two channels on the flight recorder keep writing.",
+          "taglineZh": "雷达回波消失后，飞行记录器的两个通道仍在写入数据。",
+          "palette": [
+            "#051611",
+            "#64F5AC",
+            "#FFBB56",
+            "#E4F7E7",
+            "#548777"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Flight data reconstruction",
+            "ATC track visualizations",
+            "Recorder chronology"
+          ],
+          "bestForZh": [
+            "飞行数据重建",
+            "空管航迹可视化",
+            "记录器时序复盘"
+          ],
+          "demoTitleEn": "After the last return",
+          "demoTitleZh": "最后一次回波之后",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Polar sweep afterglow",
+            "Interpolated aircraft track",
+            "Dual telemetry plot",
+            "Time-locked recorder replay"
+          ]
+        },
+        {
+          "id": "fern-3d-crime-room",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 56,
+          "titleEn": "3D Architectural Crime Reconstruction",
+          "titleZh": "Fern 风三维案件空间还原",
+          "taglineEn": "A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.",
+          "taglineZh": "用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。",
+          "palette": [
+            "#101820",
+            "#596C78",
+            "#62E9F6",
+            "#F39878",
+            "#E6EBDF"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Spatial investigations",
+            "Witness timeline reconstructions",
+            "Forensic architecture"
+          ],
+          "bestForZh": [
+            "空间调查",
+            "目击时间线还原",
+            "建筑取证演示"
+          ],
+          "demoTitleEn": "Seven Seconds in Room B",
+          "demoTitleZh": "B 室消失的七秒",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Three.js cutaway architecture",
+            "Articulated witness figure",
+            "Clock registration",
+            "Isometric-to-hallway orbit"
+          ]
+        },
+        {
+          "id": "ponzi-pyramid-collapse",
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "order": 57,
+          "titleEn": "3D Ponzi Liquidity Collapse",
+          "titleZh": "三维庞氏金字塔崩塌",
+          "taglineEn": "Follow a deposit through five glass tiers until the bottom course gives way.",
+          "taglineZh": "跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。",
+          "palette": [
+            "#181419",
+            "#47716B",
+            "#F9BE56",
+            "#EF5362",
+            "#F4EBD5"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Ponzi cash-flow explainers",
+            "Liquidity stress illustrations",
+            "Fraud investigations"
+          ],
+          "bestForZh": [
+            "庞氏资金流拆解",
+            "流动性压力演示",
+            "金融骗局调查"
+          ],
+          "demoTitleEn": "Who Paid the First Investor?",
+          "demoTitleZh": "谁给第一位投资人付了钱？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Five-course glass masonry",
+            "Deposit packet paths",
+            "Procedural fracture lines",
+            "Analytic block trajectories"
+          ]
+        },
+        {
+          "id": "darkweb-chat-breach",
+          "order": 92,
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "titleEn": "Encrypted Breach & Chat Leak",
+          "titleZh": "黑客潜入与加密聊天记录曝光",
+          "taglineEn": "A sealed transcript, three relay hops and a record count reconstructed from a fictional archive.",
+          "taglineZh": "从加密记录、三跳中继到泄露总量，逐步重建一份虚构的取证档案。",
+          "palette": [
+            "#061416",
+            "#89F2BF",
+            "#F59876",
+            "#255C58",
+            "#E8F5E9"
+          ],
+          "bgm": "cyber_grid",
+          "bestForEn": [
+            "Breach documentaries",
+            "Privacy explainers",
+            "Fictional case reconstructions"
+          ],
+          "bestForZh": [
+            "泄露事件纪录片",
+            "隐私技术科普",
+            "虚构案件重建"
+          ],
+          "demoTitleEn": "Dead Letter Archive",
+          "demoTitleZh": "死信档案",
+          "tech": [
+            "Phosphor raster",
+            "Relay topography",
+            "Cipher-to-transcript reveal",
+            "Forensic counter"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "id": "corporate-fraud-ledger",
+          "order": 93,
+          "station": "04-documentary",
+          "stationTitleEn": "Investigations, Scams & True Crime",
+          "stationTitleZh": "起底调查、塌房与真实悬案",
+          "titleEn": "X-Ray Cooked Books Ledger",
+          "titleZh": "财务造假透视扫描档案",
+          "taglineEn": "Lift a glossy annual report into the light and read the obligations buried in its second layer.",
+          "taglineZh": "把光鲜的年报放上透视台，读出第二层账页中的隐性债务。",
+          "palette": [
+            "#151711",
+            "#DFCA93",
+            "#FA835E",
+            "#53665D",
+            "#F4EDDA"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Accounting investigations",
+            "Hidden debt explainers",
+            "Documentary evidence reveals"
+          ],
+          "bestForZh": [
+            "财务调查",
+            "隐性债务科普",
+            "纪录片证据揭示"
+          ],
+          "demoTitleEn": "The second ledger",
+          "demoTitleZh": "第二本账",
+          "tech": [
+            "Guilloché engraving",
+            "Circular X-ray mask",
+            "Registration marks",
+            "Ledger reconciliation"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
         }
       ]
     },
     {
       "id": "05-finance-maps",
-      "titleEn": "Finance & Macro",
-      "titleZh": "商业财经与全球视野",
+      "titleEn": "Business, Money & Global Maps",
+      "titleZh": "商业拆解、财富逻辑与全球地图",
       "styles": [
         {
           "id": "bloomberg-quant",
           "station": "05-finance-maps",
-          "stationTitleEn": "Finance & Macro",
-          "stationTitleZh": "商业财经与全球视野",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
           "order": 27,
           "titleEn": "Institutional Quant Desk",
           "titleZh": "多屏量化行情终端",
@@ -1170,8 +2262,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "3d-globe-network",
           "station": "05-finance-maps",
-          "stationTitleEn": "Finance & Macro",
-          "stationTitleZh": "商业财经与全球视野",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
           "order": 28,
           "titleEn": "Orbital & Subsea Globe",
           "titleZh": "三维地球光缆与航路",
@@ -1212,8 +2304,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "geopolitics-chokepoint",
           "station": "05-finance-maps",
-          "stationTitleEn": "Finance & Macro",
-          "stationTitleZh": "商业财经与全球视野",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
           "order": 29,
           "titleEn": "Maritime Chokepoint Atlas",
           "titleZh": "海峡等深线与航道图谱",
@@ -1254,8 +2346,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "wealth-compounding",
           "station": "05-finance-maps",
-          "stationTitleEn": "Finance & Macro",
-          "stationTitleZh": "商业财经与全球视野",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
           "order": 30,
           "titleEn": "Sankey Cashflow & Flywheel",
           "titleZh": "桑基现金流与复利飞轮",
@@ -1296,8 +2388,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "isometric-city-3d",
           "station": "05-finance-maps",
-          "stationTitleEn": "Finance & Macro",
-          "stationTitleZh": "商业财经与全球视野",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
           "order": 31,
           "titleEn": "Miniature Logistics City",
           "titleZh": "微缩三维城市物流沙盘",
@@ -1338,8 +2430,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "macro-cycle-clock",
           "station": "05-finance-maps",
-          "stationTitleEn": "Finance & Macro",
-          "stationTitleZh": "商业财经与全球视野",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
           "order": 32,
           "titleEn": "Macroeconomic Gear Train",
           "titleZh": "宏观经济齿轮传动图",
@@ -1376,19 +2468,439 @@ window.EXPLAINER_GALLERY_DATA = {
             "Torque Flow Arrows",
             "4-Quad Cycle Clock"
           ]
+        },
+        {
+          "id": "hidden-monopoly-iceberg",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 61,
+          "titleEn": "Surface Retail vs Hidden Profit Iceberg",
+          "titleZh": "商业巨头水下暴利冰山",
+          "taglineEn": "Follow a paper burger wrapper below the waterline into a crystalline franchise estate.",
+          "taglineZh": "从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。",
+          "palette": [
+            "#081E32",
+            "#56E5E2",
+            "#FEAD58",
+            "#E7FAF5",
+            "#226588"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Franchise economics",
+            "Profit-pool investigations",
+            "Commercial property explainers"
+          ],
+          "bestForZh": [
+            "加盟模式拆解",
+            "利润池追踪",
+            "商业地产科普"
+          ],
+          "demoTitleEn": "Who owns the ground beneath the grill?",
+          "demoTitleZh": "谁拥有汉堡店脚下的土地？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Faceted ice cross-section",
+            "Waterline tracking shot",
+            "Isometric parcel survey",
+            "Bathymetric caustics"
+          ]
+        },
+        {
+          "id": "starbucks-bank-float",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 62,
+          "titleEn": "Unregulated App Float Pipeline",
+          "titleZh": "连锁品牌隐形银行资金池",
+          "taglineEn": "Track a reload through brass plumbing, a vault wheel and the waiting time before redemption.",
+          "taglineZh": "跟随一笔充值穿过黄铜管道和金库，拆开消费前的资金时间差。",
+          "palette": [
+            "#18241E",
+            "#F5C36A",
+            "#67CBA3",
+            "#FFF2D8",
+            "#425C49"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Stored-value economics",
+            "Loyalty app breakdowns",
+            "Treasury yield scenarios"
+          ],
+          "bestForZh": [
+            "预付资金分析",
+            "会员应用拆解",
+            "资金收益测算"
+          ],
+          "demoTitleEn": "Where does your coffee money sleep?",
+          "demoTitleZh": "买咖啡的钱先去了哪里？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Brass manifold",
+            "Mechanical vault iris",
+            "App reload animation",
+            "Treasury coupon press"
+          ]
+        },
+        {
+          "id": "rich-vs-broke-cashflow",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 63,
+          "titleEn": "Paycheck Leak vs Asset Flywheel",
+          "titleZh": "穷富现金流分叉对比",
+          "taglineEn": "Watch a pay envelope split between a red drain and a dividend-driven return wheel.",
+          "taglineZh": "同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。",
+          "palette": [
+            "#12191E",
+            "#55E4A5",
+            "#FF645E",
+            "#FAEDC0",
+            "#EFB94C"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Household cashflow",
+            "Creator income models",
+            "Reinvestment explainers"
+          ],
+          "bestForZh": [
+            "家庭现金流",
+            "创作者收入",
+            "再投资机制"
+          ],
+          "demoTitleEn": "Two routes for one paycheck",
+          "demoTitleZh": "同一份工资的两条路径",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Split transmission",
+            "Ratchet flywheel",
+            "Depreciation chute",
+            "Return conduits"
+          ]
+        },
+        {
+          "id": "pricing-decoy-trap",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 64,
+          "titleEn": "Decoy Pricing Psychology",
+          "titleZh": "诱饵定价心理陷阱",
+          "taglineEn": "Slide a third carton onto a cinema counter and watch the audience change its order.",
+          "taglineZh": "把第三只爆米花桶推上柜台，看大杯如何变成顺手的选择。",
+          "palette": [
+            "#271427",
+            "#FFCC67",
+            "#FA696A",
+            "#FFF1D9",
+            "#824568"
+          ],
+          "bgm": "bento_warm",
+          "bestForEn": [
+            "Menu engineering",
+            "Consumer psychology",
+            "Choice experiment storytelling"
+          ],
+          "bestForZh": [
+            "菜单定价",
+            "消费心理",
+            "选择实验可视化"
+          ],
+          "demoTitleEn": "The fifty-cent popcorn trick",
+          "demoTitleZh": "五毛钱的爆米花诱饵",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Striped popcorn cartons",
+            "Theater footlights",
+            "Audience seat matrix",
+            "Mechanical price comparator"
+          ]
+        },
+        {
+          "id": "inflation-basket-shrink",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 65,
+          "titleEn": "Purchasing Power & Shrinkflation",
+          "titleZh": "通胀缩水与百元购买力变迁",
+          "taglineEn": "Feed a hundred through a checkout scanner, weigh a shrinking pack and plot an indexed hedge.",
+          "taglineZh": "让百元钞穿过收银台，称一袋缩水商品，再用曲线比较购买力。",
+          "palette": [
+            "#202A27",
+            "#AED991",
+            "#FF945F",
+            "#F5EDD3",
+            "#679D94"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "CPI comparisons",
+            "Package downsizing",
+            "Real-return explainers"
+          ],
+          "bestForZh": [
+            "物价指数比较",
+            "商品减量",
+            "实际回报科普"
+          ],
+          "demoTitleEn": "The hundred-dollar grocery test",
+          "demoTitleZh": "一百美元还能买多少？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Guilloché bill erosion",
+            "Checkout conveyor",
+            "Package dial scale",
+            "Indexed hedge plot"
+          ]
+        },
+        {
+          "id": "spotlight-map-flyover",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 66,
+          "titleEn": "Dark Topographic Spotlight Map",
+          "titleZh": "聚光灯暗黑地缘故事地图",
+          "taglineEn": "A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.",
+          "taglineZh": "聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。",
+          "palette": [
+            "#101921",
+            "#C5F07B",
+            "#F5BD76",
+            "#E3EBDF",
+            "#668F98"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Inland port economics",
+            "Mountain crossings",
+            "Trade corridor flyovers"
+          ],
+          "bestForZh": [
+            "内陆港口经济",
+            "山地交通要道",
+            "跨境贸易走廊"
+          ],
+          "demoTitleEn": "The Port Behind the Mountains",
+          "demoTitleZh": "群山背后的港口",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Oblique relief projection",
+            "Isoline terrain",
+            "Tracking spotlight",
+            "Freight trajectories"
+          ]
+        },
+        {
+          "id": "supply-chain-odyssey",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 67,
+          "titleEn": "12-Country Supply Chain Tracker",
+          "titleZh": "全球供应链跨洋追踪",
+          "taglineEn": "A flagship passes from drawing board to checkout while its twelve-country production ledger settles.",
+          "taglineZh": "沿十二个国家和地区的供应路线追踪旗舰机，逐站核算成本与毛利。",
+          "palette": [
+            "#091A23",
+            "#74D4DC",
+            "#FF9361",
+            "#EAF2E6",
+            "#568697"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Consumer electronics teardowns",
+            "Manufacturing networks",
+            "Unit economics"
+          ],
+          "bestForZh": [
+            "消费电子拆解",
+            "跨国制造网络",
+            "单品成本分析"
+          ],
+          "demoTitleEn": "Where Does $1,199 Go?",
+          "demoTitleZh": "一部 1199 美元的手机，钱去了哪里？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Vector machine cutaways",
+            "Geographic route packets",
+            "Exploded device stack",
+            "Live margin bridge"
+          ]
+        },
+        {
+          "id": "billionaire-equity-pie",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 68,
+          "titleEn": "Cap-Table Dilution From Seed to IPO",
+          "titleZh": "创业股权稀释与百亿敲钟",
+          "taglineEn": "An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.",
+          "taglineZh": "股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。",
+          "palette": [
+            "#201820",
+            "#FFCB74",
+            "#C77D88",
+            "#FAEBDD",
+            "#A397B8"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Founder equity stories",
+            "Venture funding rounds",
+            "IPO ownership breakdowns"
+          ],
+          "bestForZh": [
+            "创始人持股故事",
+            "融资轮次复盘",
+            "上市股权拆解"
+          ],
+          "demoTitleEn": "The Slice That Grew 9,600×",
+          "demoTitleZh": "越分越小，身价却涨了 9600 倍",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Engraved annular sectors",
+            "Round-to-round interpolation",
+            "Logarithmic wheel scale",
+            "Mechanical closing bell"
+          ]
+        },
+        {
+          "id": "subscription-trap-leak",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 69,
+          "titleEn": "Death by 12 Subscriptions",
+          "titleZh": "隐形订阅漏斗账单拆解",
+          "taglineEn": "Eight brass valves drain one household tank, then the same cash is diverted into ten years of deposits.",
+          "taglineZh": "八个微型阀门悄悄抽走家庭收入，再把同额续费导入十年复利实验。",
+          "palette": [
+            "#10272A",
+            "#6DE0CD",
+            "#FFA377",
+            "#F1F2DA",
+            "#839CAA"
+          ],
+          "bgm": "bento_warm",
+          "bestForEn": [
+            "Household cash-flow stories",
+            "Auto-renewal audits",
+            "Compounding illustrations"
+          ],
+          "bestForZh": [
+            "家庭现金流故事",
+            "自动续费盘点",
+            "复利情境演示"
+          ],
+          "demoTitleEn": "Who Opened the Eighth Valve?",
+          "demoTitleZh": "谁打开了第八个阀门？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Refracted liquid surface",
+            "Eight metered valves",
+            "Billed-seat ledger",
+            "Compound deposit trace"
+          ]
+        },
+        {
+          "id": "empire-territory-timelapse",
+          "station": "05-finance-maps",
+          "stationTitleEn": "Business, Money & Global Maps",
+          "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+          "order": 70,
+          "titleEn": "Market Conquest Map Timelapse",
+          "titleZh": "商业版图十年扩张延时",
+          "taglineEn": "A parcel carrier spreads east by rail as a national volume-share dial advances through fourteen calendar years.",
+          "taglineZh": "从单城配送起步，铁路节点逐年向东点亮，见证十年扩张与全国份额变化。",
+          "palette": [
+            "#181C30",
+            "#F7BD61",
+            "#989EF7",
+            "#F6EFE5",
+            "#657E9E"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Market concentration stories",
+            "Regional rollout timelines",
+            "Distribution network growth"
+          ],
+          "bestForZh": [
+            "市场集中度拆解",
+            "区域扩张时间线",
+            "配送网络成长史"
+          ],
+          "demoTitleEn": "How One Depot Took 74%",
+          "demoTitleZh": "一个货站如何拿下全国 74% 的市场",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Hex territory atlas",
+            "Calendar scrubber",
+            "Hub activation wave",
+            "Volume share animation"
+          ]
         }
       ]
     },
     {
       "id": "06-science-3d",
-      "titleEn": "Science & Hardware",
-      "titleZh": "科学探索与硬件拆解",
+      "titleEn": "How Things Work & 3D Cutaways",
+      "titleZh": "万物原理与三维视觉奇观",
       "styles": [
         {
           "id": "blackhole-glsl",
           "station": "06-science-3d",
-          "stationTitleEn": "Science & Hardware",
-          "stationTitleZh": "科学探索与硬件拆解",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 33,
           "titleEn": "Relativistic Black Hole",
           "titleZh": "黑洞引力透镜着色器",
@@ -1429,8 +2941,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "exploded-3d",
           "station": "06-science-3d",
-          "stationTitleEn": "Science & Hardware",
-          "stationTitleZh": "科学探索与硬件拆解",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 34,
           "titleEn": "3D Silicon Teardown",
           "titleZh": "三维算力芯片爆炸图",
@@ -1471,8 +2983,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "lidar-point-cloud",
           "station": "06-science-3d",
-          "stationTitleEn": "Science & Hardware",
-          "stationTitleZh": "科学探索与硬件拆解",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 35,
           "titleEn": "LiDAR Canyon Survey",
           "titleZh": "激光点云地形与桥梁扫描",
@@ -1513,8 +3025,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "kurzgesagt-cosmos",
           "station": "06-science-3d",
-          "stationTitleEn": "Science & Hardware",
-          "stationTitleZh": "科学探索与硬件拆解",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 36,
           "titleEn": "Flat-Vector Cosmos",
           "titleZh": "扁平几何宇宙科普",
@@ -1555,8 +3067,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "bio-cellular-micro",
           "station": "06-science-3d",
-          "stationTitleEn": "Science & Hardware",
-          "stationTitleZh": "科学探索与硬件拆解",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 37,
           "titleEn": "Confocal Cell Microscopy",
           "titleZh": "荧光显微镜细胞世界",
@@ -1597,8 +3109,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "engineering-blueprint",
           "station": "06-science-3d",
-          "stationTitleEn": "Science & Hardware",
-          "stationTitleZh": "科学探索与硬件拆解",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
           "order": 38,
           "titleEn": "Cyanotype CAD Cross-Section",
           "titleZh": "普鲁士蓝机械工程剖面",
@@ -1635,19 +3147,187 @@ window.EXPLAINER_GALLERY_DATA = {
             "16T:48T Epicyclic Mesh",
             "Aerodynamic Vectors"
           ]
+        },
+        {
+          "id": "wealth-scale-skyscraper",
+          "station": "06-science-3d",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
+          "order": 58,
+          "titleEn": "3D Million vs Billion Skyscraper Scale",
+          "titleZh": "百万到万亿三维财富高塔对比",
+          "taglineEn": "A survey crane follows four bullion monuments from a single cube into the clouds.",
+          "taglineZh": "测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。",
+          "palette": [
+            "#172835",
+            "#529C9F",
+            "#E8B653",
+            "#DCE7E2",
+            "#FAEDC4"
+          ],
+          "bgm": "bento_warm",
+          "bestForEn": [
+            "Million-to-billion comparisons",
+            "Orders of magnitude",
+            "Time-equivalent visualizations"
+          ],
+          "bestForZh": [
+            "百万与十亿量级对比",
+            "数量级科普",
+            "等值时间可视化"
+          ],
+          "demoTitleEn": "A Billion Dollars, One Second at a Time",
+          "demoTitleZh": "每秒一美元，多久攒到十亿？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Volume-preserving bullion models",
+            "Three.js survey crane",
+            "Projected roof leaders",
+            "Procedural cloud banks"
+          ]
+        },
+        {
+          "id": "submarine-depth-descent",
+          "station": "06-science-3d",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
+          "order": 59,
+          "titleEn": "Deep Ocean Trench Descent",
+          "titleZh": "马里亚纳万米深海下潜",
+          "taglineEn": "Descend through fading sunlight to the trench floor with a depth tape and a live hull-pressure dial.",
+          "taglineZh": "跟随深潜器穿越暮光层，用深度带与压差表读出万米深渊。",
+          "palette": [
+            "#061627",
+            "#43CEC1",
+            "#F9B949",
+            "#78FFE1",
+            "#D6E7DD"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Ocean depth comparisons",
+            "Deep-sea expedition stories",
+            "Hydrostatic pressure explainers"
+          ],
+          "bestForZh": [
+            "海洋深度对比",
+            "深潜考察叙事",
+            "静水压力科普"
+          ],
+          "demoTitleEn": "Where the Sunlight Runs Out",
+          "demoTitleZh": "阳光消失之后，还有多深？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Parallax trench section",
+            "Depth-driven light falloff",
+            "Hydrostatic pressure dial",
+            "Bioluminescent particle field"
+          ]
+        },
+        {
+          "id": "jet-flight-corridor",
+          "station": "06-science-3d",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
+          "order": 60,
+          "titleEn": "No-Fly Zone Terrain Profile",
+          "titleZh": "高原禁飞区三维地形剖面",
+          "taglineEn": "An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.",
+          "taglineZh": "斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。",
+          "palette": [
+            "#152529",
+            "#80A999",
+            "#F47C5D",
+            "#D4B981",
+            "#E8F0D9"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Terrain-clearance explainers",
+            "Aviation contingency stories",
+            "Route geometry comparisons"
+          ],
+          "bestForZh": [
+            "地形净空科普",
+            "航空备降条件演示",
+            "航线几何对比"
+          ],
+          "demoTitleEn": "The Mountain Below Cruise Altitude",
+          "demoTitleZh": "巡航高度之下的那座山",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Triangulated relief model",
+            "Continuous profile-to-map rig",
+            "Drift-down intersection",
+            "Oxygen endurance clock"
+          ]
+        },
+        {
+          "id": "dopamine-brain-spike",
+          "order": 91,
+          "station": "06-science-3d",
+          "stationTitleEn": "How Things Work & 3D Cutaways",
+          "stationTitleZh": "万物原理与三维视觉奇观",
+          "titleEn": "Cheap Dopamine Spike & Baseline Crash",
+          "titleZh": "多巴胺暴涨与基线崩塌机制",
+          "taglineEn": "Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.",
+          "taglineZh": "跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。",
+          "palette": [
+            "#0B101A",
+            "#FFA36D",
+            "#81E6CA",
+            "#33485C",
+            "#F6EBDD"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Reward-system explainers",
+            "Habit psychology essays",
+            "Qualitative signal comparisons"
+          ],
+          "bestForZh": [
+            "奖赏机制科普",
+            "习惯心理学随笔",
+            "定性信号对比"
+          ],
+          "demoTitleEn": "After the spike",
+          "demoTitleZh": "尖峰之后",
+          "tech": [
+            "Volumetric synapse illustration",
+            "Seeded dendritic arbor",
+            "Biphasic response plot",
+            "Packet animation"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
         }
       ]
     },
     {
       "id": "07-courses-books",
-      "titleEn": "Essays & Learning",
-      "titleZh": "视觉随笔与课程拆书",
+      "titleEn": "Mindset, Psychology & Books",
+      "titleZh": "认知心理、自律觉醒与拆书",
       "styles": [
         {
           "id": "mit-chalkboard-pro",
           "station": "07-courses-books",
-          "stationTitleEn": "Essays & Learning",
-          "stationTitleZh": "视觉随笔与课程拆书",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
           "order": 39,
           "titleEn": "University Chalkboard",
           "titleZh": "大学课堂满版彩色粉笔课",
@@ -1688,8 +3368,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "rsa-whiteboard-story",
           "station": "07-courses-books",
-          "stationTitleEn": "Essays & Learning",
-          "stationTitleZh": "视觉随笔与课程拆书",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
           "order": 40,
           "titleEn": "Four-Panel Sketchnote",
           "titleZh": "四格手绘视觉笔记",
@@ -1730,8 +3410,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "mindmap-infinite-canvas",
           "station": "07-courses-books",
-          "stationTitleEn": "Essays & Learning",
-          "stationTitleZh": "视觉随笔与课程拆书",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
           "order": 41,
           "titleEn": "Infinite-Canvas Graph",
           "titleZh": "无限画布知识图谱漫游",
@@ -1772,8 +3452,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "book-3d-summary",
           "station": "07-courses-books",
-          "stationTitleEn": "Essays & Learning",
-          "stationTitleZh": "视觉随笔与课程拆书",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
           "order": 42,
           "titleEn": "3D Hardcover Book Notes",
           "titleZh": "三维精装书翻页拆读",
@@ -1814,8 +3494,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "koe-obsidian-essay",
           "station": "07-courses-books",
-          "stationTitleEn": "Essays & Learning",
-          "stationTitleZh": "视觉随笔与课程拆书",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
           "order": 43,
           "titleEn": "Celestial Visual Essay",
           "titleZh": "暗夜星盘与分形哲学随笔",
@@ -1856,8 +3536,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "domino-chain-3d",
           "station": "07-courses-books",
-          "stationTitleEn": "Essays & Learning",
-          "stationTitleZh": "视觉随笔与课程拆书",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
           "order": 44,
           "titleEn": "Exponential Domino Chain",
           "titleZh": "三维多米诺复利连锁",
@@ -1894,19 +3574,271 @@ window.EXPLAINER_GALLERY_DATA = {
             "Exponential 9-Slab Arc",
             "Impact Camera Shake"
           ]
+        },
+        {
+          "id": "life-in-4000-weeks",
+          "station": "07-courses-books",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
+          "order": 83,
+          "titleEn": "Your Life in 4,000 Weeks Grid",
+          "titleZh": "人生只有 4000 周视觉冲击格",
+          "taglineEn": "An 80-by-50 calendar turns a lifetime budget into one week you can choose.",
+          "taglineZh": "80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。",
+          "palette": [
+            "#10141F",
+            "#57AEFF",
+            "#8392AA",
+            "#FF455F",
+            "#FFCC59"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Time-budget essays",
+            "Book chapter openers",
+            "Digital attention stories"
+          ],
+          "bestForZh": [
+            "时间分配随笔",
+            "拆书章节开场",
+            "屏幕注意力反思"
+          ],
+          "demoTitleEn": "What will you do with this week?",
+          "demoTitleZh": "这一周，你想如何度过？",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "4,000-cell raster",
+            "Cohort sweep",
+            "Optical cell magnification",
+            "Ordinal focus tracking"
+          ]
+        },
+        {
+          "id": "monk-mode-6months",
+          "station": "07-courses-books",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
+          "order": 84,
+          "titleEn": "6-Month Monk Mode Protocol",
+          "titleZh": "闭关 6 个月深度重塑轨迹",
+          "taglineEn": "Twelve interruptions fold into three daily actions and leave a six-month trace.",
+          "taglineZh": "十二道干扰环收束为三项每日行动，再由重复的动作绘出六个月的轨迹。",
+          "palette": [
+            "#101010",
+            "#F5F0E3",
+            "#AFA99B",
+            "#5C5A55",
+            "#242422"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Deep work essays",
+            "Six-month habit challenges",
+            "Geometric book trailers"
+          ],
+          "bestForZh": [
+            "深度工作随笔",
+            "半年习惯挑战",
+            "几何隐喻拆书"
+          ],
+          "demoTitleEn": "Three promises, six months",
+          "demoTitleZh": "三个约定，六个月",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Polar noise contours",
+            "Ring-to-line morph",
+            "Mechanical lever rig",
+            "Exponential ink trace"
+          ]
+        },
+        {
+          "id": "hormozi-value-equation",
+          "station": "07-courses-books",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
+          "order": 85,
+          "titleEn": "The Grand Slam Value Equation",
+          "titleZh": "高价值产品四维公式推演",
+          "taglineEn": "Move four offer controls and watch the fraction resolve into a hundredfold value index.",
+          "taglineZh": "拨动四个报价因子，看动态分式如何将示例感知价值指数推至一百倍。",
+          "palette": [
+            "#201020",
+            "#FCBC51",
+            "#ED6398",
+            "#FFF4DD",
+            "#8DDBCF"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Offer design workshops",
+            "Product positioning lessons",
+            "Sales book explainers"
+          ],
+          "bestForZh": [
+            "产品报价工作坊",
+            "产品定位课程",
+            "销售类拆书"
+          ],
+          "demoTitleEn": "Build a 100× offer on the board",
+          "demoTitleZh": "在推演板上调出 100 倍感知价值",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Live fraction calculation",
+            "Four linked faders",
+            "Engraved dial scale",
+            "Amplitude history"
+          ]
+        },
+        {
+          "id": "ikigai-four-circles",
+          "station": "07-courses-books",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
+          "order": 86,
+          "titleEn": "Ikigai 4-Lens Harmonic Convergence",
+          "titleZh": "人生意义四圆交汇模型",
+          "taglineEn": "Four optical lenses bring one neighborhood bike workshop into focus.",
+          "taglineZh": "四枚光学透镜渐次合焦，映出一家社区自行车工坊。",
+          "palette": [
+            "#101B2A",
+            "#8FDCC7",
+            "#F39489",
+            "#F4C466",
+            "#EDF5E9"
+          ],
+          "bgm": "bento_warm",
+          "bestForEn": [
+            "Career reflection prompts",
+            "Purpose workshops",
+            "Book-club explainers"
+          ],
+          "bestForZh": [
+            "职业探索练习",
+            "人生意义工作坊",
+            "读书会讲解"
+          ],
+          "demoTitleEn": "A life in focus",
+          "demoTitleZh": "让想做的事合焦",
+          "tech": [
+            "Additive lens optics",
+            "Intersection clipping",
+            "Engraved vector symbols",
+            "Beat camera"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "id": "pareto-80-20-lever",
+          "station": "07-courses-books",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
+          "order": 87,
+          "titleEn": "The 80/20 Asymmetric Fulcrum",
+          "titleZh": "二八定律非对称杠杆模型",
+          "taglineEn": "Ten input slugs enter a brass lever and two carry most of the return.",
+          "taglineZh": "十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。",
+          "palette": [
+            "#181B1A",
+            "#E0A94D",
+            "#83BAAD",
+            "#F27D4B",
+            "#FAF0D9"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Sales concentration analysis",
+            "Solopreneur time audits",
+            "Business book summaries"
+          ],
+          "bestForZh": [
+            "销售集中度分析",
+            "个人经营时间审计",
+            "商业书籍精读"
+          ],
+          "demoTitleEn": "Two clients move the beam",
+          "demoTitleZh": "两个客户撬动整根横梁",
+          "tech": [
+            "Rigid-body beam rig",
+            "Engraved brass hardware",
+            "Packet conduits",
+            "Revenue tally"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        {
+          "id": "habit-plateau-valley",
+          "station": "07-courses-books",
+          "stationTitleEn": "Mindset, Psychology & Books",
+          "stationTitleZh": "认知心理、自律觉醒与拆书",
+          "order": 88,
+          "titleEn": "Valley of Disappointment Curve",
+          "titleZh": "习惯复利的潜伏期与引爆点",
+          "taglineEn": "Watch a slow practice curve carve a valley beneath a straight-line forecast.",
+          "taglineZh": "沿练习曲线穿过预期线下方的低谷，直到积累显现。",
+          "palette": [
+            "#14262C",
+            "#9FD0AD",
+            "#EFA86C",
+            "#E4D799",
+            "#EDF2DD"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Atomic Habits discussions",
+            "Practice diaries",
+            "Coaching shorts"
+          ],
+          "bestForZh": [
+            "《掌控习惯》共读",
+            "练习日志",
+            "教练短视频"
+          ],
+          "demoTitleEn": "The quiet part of practice",
+          "demoTitleZh": "练习中安静的那一段",
+          "tech": [
+            "Sampled exponential curve",
+            "Clipped contour hatching",
+            "Crossing solver",
+            "Moving graph cursor"
+          ],
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ]
         }
       ]
     },
     {
       "id": "08-creative-brand",
-      "titleEn": "Brand & Craft",
-      "titleZh": "品牌宣言与实验影像",
+      "titleEn": "Cinematic Essays & Visual Craft",
+      "titleZh": "电影感视觉随笔与先锋美学",
       "styles": [
         {
           "id": "quantum-fluid-shader",
           "station": "08-creative-brand",
-          "stationTitleEn": "Brand & Craft",
-          "stationTitleZh": "品牌宣言与实验影像",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
           "order": 45,
           "titleEn": "Iridescent Wavefield",
           "titleZh": "流光干涉场品牌视觉",
@@ -1947,8 +3879,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "papercraft-diorama",
           "station": "08-creative-brand",
-          "stationTitleEn": "Brand & Craft",
-          "stationTitleZh": "品牌宣言与实验影像",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
           "order": 46,
           "titleEn": "Cut-Paper Stop Motion",
           "titleZh": "多层剪纸定格微缩剧场",
@@ -1989,8 +3921,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "pixel-arcade-8bit",
           "station": "08-creative-brand",
-          "stationTitleEn": "Brand & Craft",
-          "stationTitleZh": "品牌宣言与实验影像",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
           "order": 47,
           "titleEn": "16-Bit Pixel Quest",
           "titleZh": "像素风闯关科普短片",
@@ -2031,8 +3963,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "swiss-kinetic",
           "station": "08-creative-brand",
-          "stationTitleEn": "Brand & Craft",
-          "stationTitleZh": "品牌宣言与实验影像",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
           "order": 48,
           "titleEn": "Swiss Grid Typography",
           "titleZh": "瑞士国际主义网格排印",
@@ -2073,8 +4005,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "cyberpunk-glitch",
           "station": "08-creative-brand",
-          "stationTitleEn": "Brand & Craft",
-          "stationTitleZh": "品牌宣言与实验影像",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
           "order": 49,
           "titleEn": "Industrial Glitch HUD",
           "titleZh": "高反差工业故障界面",
@@ -2115,8 +4047,8 @@ window.EXPLAINER_GALLERY_DATA = {
         {
           "id": "sports-telestrator",
           "station": "08-creative-brand",
-          "stationTitleEn": "Brand & Craft",
-          "stationTitleZh": "品牌宣言与实验影像",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
           "order": 50,
           "titleEn": "Tactical Freeze-Frame",
           "titleZh": "绿茵赛场定格战术板",
@@ -2153,6 +4085,174 @@ window.EXPLAINER_GALLERY_DATA = {
             "Spotlight Cone FX",
             "Live xG Telemetry"
           ]
+        },
+        {
+          "id": "liquid-glass-manifesto",
+          "station": "08-creative-brand",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
+          "order": 97,
+          "titleEn": "Editorial Serif × Liquid Glass Manifesto",
+          "titleZh": "液态毛玻璃与衬线宣言大片",
+          "taglineEn": "A glassblower’s five studies in light, from a molten gather to an almost invisible rim.",
+          "taglineZh": "跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。",
+          "palette": [
+            "#141521",
+            "#A9DCD9",
+            "#E9B8A6",
+            "#8689CA",
+            "#FCF4E9"
+          ],
+          "bgm": "editorial_pulse",
+          "bestForEn": [
+            "Design manifestos",
+            "Luxury object reveals",
+            "Material studies"
+          ],
+          "bestForZh": [
+            "设计理念宣言",
+            "精品器物揭幕",
+            "材料工艺随笔"
+          ],
+          "demoTitleEn": "Aperture • Notes on blowing glass",
+          "demoTitleZh": "Aperture 吹制玻璃手记",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "GLSL aurora silk",
+            "Projected glass profiles",
+            "Specular capsules",
+            "Italic editorial type"
+          ]
+        },
+        {
+          "id": "vhs-analog-nostalgia",
+          "station": "08-creative-brand",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
+          "order": 98,
+          "titleEn": "90s Camcorder VHS Documentary",
+          "titleZh": "90年代磁带DV复古纪实",
+          "taglineEn": "A home tape follows one family desk from floppy disks to its last CRT glow.",
+          "taglineZh": "从软盘到渐熄的显像管，一卷家庭录像带记录同一张书桌上的九十年代。",
+          "palette": [
+            "#211E2B",
+            "#DE916C",
+            "#F1DFB5",
+            "#79A89C",
+            "#AE5D6B"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Personal tech histories",
+            "Archival documentaries",
+            "Retro computing channels"
+          ],
+          "bestForZh": [
+            "个人科技回忆录",
+            "档案纪实短片",
+            "复古电脑频道"
+          ],
+          "demoTitleEn": "Desk tape • Side A",
+          "demoTitleZh": "书桌录像带 A 面",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "Barrel-curved CRT raster",
+            "Seeded tracking errors",
+            "Mechanical vector props",
+            "Free-running tape timecode"
+          ]
+        },
+        {
+          "id": "mixed-media-zine",
+          "station": "08-creative-brand",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
+          "order": 99,
+          "titleEn": "Punk Halftone Zine & Cutout Collage",
+          "titleZh": "拼贴杂志与网点街头视觉",
+          "taglineEn": "A greyhound runs from a rough pencil proof to a two-ink poster pasted up before dawn.",
+          "taglineZh": "铅笔画的灵缇犬跑过两道套色，黎明前跃上街头的演出海报。",
+          "palette": [
+            "#E4CC9F",
+            "#28211F",
+            "#F14E39",
+            "#3779AE",
+            "#FFF1CD"
+          ],
+          "bgm": "kinetic_drums",
+          "bestForEn": [
+            "Gig announcements",
+            "Printmaking process films",
+            "Independent magazine trailers"
+          ],
+          "bestForZh": [
+            "地下演出预告",
+            "版画制作短片",
+            "独立杂志宣传"
+          ],
+          "demoTitleEn": "Night Run • Two inks, one dog",
+          "demoTitleZh": "夜奔：两色一条狗",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "128 BPM stepped animation",
+            "Torn paper contours",
+            "Misregistered halftone plates",
+            "Jointed greyhound silhouette"
+          ]
+        },
+        {
+          "id": "neon-noir-timeline",
+          "station": "08-creative-brand",
+          "stationTitleEn": "Cinematic Essays & Visual Craft",
+          "stationTitleZh": "电影感视觉随笔与先锋美学",
+          "order": 100,
+          "titleEn": "Cyber-Noir Rain & Spotlight Chronicle",
+          "titleZh": "暗夜霓虹光影编年史",
+          "taglineEn": "Five wet pieces of railway evidence reconstruct the final service to Platform Nine.",
+          "taglineZh": "沿着雨夜里的五份铁路证物，拼出九号站台最后一班车的时间线。",
+          "palette": [
+            "#090F22",
+            "#67DFD5",
+            "#E77898",
+            "#D1A76D",
+            "#E7E7D7"
+          ],
+          "bgm": "docu_drone",
+          "bestForEn": [
+            "Fictional case files",
+            "Urban mystery timelines",
+            "Cinematic history essays"
+          ],
+          "bestForZh": [
+            "虚构案件档案",
+            "都市谜案时间线",
+            "电影感历史随笔"
+          ],
+          "demoTitleEn": "Platform Nine • The last service",
+          "demoTitleZh": "九号站台：末班车",
+          "duration": 20,
+          "supports": [
+            "16:9",
+            "9:16"
+          ],
+          "tech": [
+            "GLSL wet-road reflections",
+            "Volumetric rain mist",
+            "Perspective dossier projection",
+            "Vector evidence illustrations"
+          ]
         }
       ]
     }
@@ -2161,8 +4261,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "macbook-3d-showcase",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 1,
       "titleEn": "Titanium Laptop Reveal",
       "titleZh": "3D 笔记本实机揭幕",
@@ -2205,8 +4305,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "saas-spatial-tour",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 2,
       "titleEn": "Spatial Glass Walkthrough",
       "titleZh": "空间毛玻璃界面导览",
@@ -2249,8 +4349,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "iphone-spatial-reel",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 3,
       "titleEn": "Mobile Studio Reel",
       "titleZh": "3D 移动应用摄影棚",
@@ -2293,8 +4393,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "spatial-command-k",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 4,
       "titleEn": "Command-K Spotlight",
       "titleZh": "快捷命令流光面板",
@@ -2337,8 +4437,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "github-3d-skyline",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 5,
       "titleEn": "Commit Skyline",
       "titleZh": "开源贡献 3D 天际线",
@@ -2381,8 +4481,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "bento-keynote",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 6,
       "titleEn": "Keynote Bento Grid",
       "titleZh": "发布会级 Bento 矩阵",
@@ -2425,8 +4525,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "product-hunt-teaser",
       "station": "01-product-launch",
-      "stationTitleEn": "Product Launches",
-      "stationTitleZh": "产品发布与实机演示",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
       "order": 7,
       "titleEn": "Launch Day Reel",
       "titleZh": "产品首发路演短片",
@@ -2469,8 +4569,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "kinetic-stomp-drums",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 8,
       "titleEn": "Percussion Type Stomp",
       "titleZh": "节奏撞色满版字卡",
@@ -2513,8 +4613,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "social-thread-viral",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 9,
       "titleEn": "Thread & Chat Breakdown",
       "titleZh": "社媒长帖与对话拆解",
@@ -2557,8 +4657,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "bar-chart-race",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 10,
       "titleEn": "Editorial Leaderboard Race",
       "titleZh": "年代演进动态排行",
@@ -2601,8 +4701,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "tier-list-arena",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 11,
       "titleEn": "S-Tier Verdict Board",
       "titleZh": "五级象限评级看板",
@@ -2645,8 +4745,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "versus-head2head",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 12,
       "titleEn": "Split-Screen Benchmark",
       "titleZh": "斜切分屏对比评测",
@@ -2689,8 +4789,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "hook-myth-buster",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 13,
       "titleEn": "Myth vs. Reality Split",
       "titleZh": "误区与实证对比短片",
@@ -2733,8 +4833,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "year-wrapped-recap",
       "station": "02-viral-shorts",
-      "stationTitleEn": "Short-Form & Social",
-      "stationTitleZh": "短片节奏与社媒叙事",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
       "order": 14,
       "titleEn": "Annual Wrapped Reel",
       "titleZh": "年度盘点几何画报",
@@ -2777,8 +4877,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "agent-swarm-orch",
       "station": "03-ai-tech",
-      "stationTitleEn": "AI, Code & DevTools",
-      "stationTitleZh": "AI、代码与开发者工具",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
       "order": 15,
       "titleEn": "Multi-Agent Topology",
       "titleZh": "多智能体协同拓扑",
@@ -2821,8 +4921,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "cinema-code-diff",
       "station": "03-ai-tech",
-      "stationTitleEn": "AI, Code & DevTools",
-      "stationTitleZh": "AI、代码与开发者工具",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
       "order": 16,
       "titleEn": "Code Diff & Flamegraph",
       "titleZh": "代码重构与性能火焰图",
@@ -2865,8 +4965,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "llm-transformer-3d",
       "station": "03-ai-tech",
-      "stationTitleEn": "AI, Code & DevTools",
-      "stationTitleZh": "AI、代码与开发者工具",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
       "order": 17,
       "titleEn": "3D Attention Layers",
       "titleZh": "三维注意力张量透视",
@@ -2909,8 +5009,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "system-arch-iso",
       "station": "03-ai-tech",
-      "stationTitleEn": "AI, Code & DevTools",
-      "stationTitleZh": "AI、代码与开发者工具",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
       "order": 18,
       "titleEn": "Isometric Cloud Diagram",
       "titleZh": "等距云原生架构图解",
@@ -2953,8 +5053,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "cli-terminal-launch",
       "station": "03-ai-tech",
-      "stationTitleEn": "AI, Code & DevTools",
-      "stationTitleZh": "AI、代码与开发者工具",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
       "order": 19,
       "titleEn": "Frosted CLI Walkthrough",
       "titleZh": "毛玻璃终端工具演示",
@@ -2997,8 +5097,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "ai-benchmark-arena",
       "station": "03-ai-tech",
-      "stationTitleEn": "AI, Code & DevTools",
-      "stationTitleZh": "AI、代码与开发者工具",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
       "order": 20,
       "titleEn": "Pareto Frontier Chart",
       "titleZh": "模型性能与成本前沿图",
@@ -3041,8 +5141,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "vox-halftone",
       "station": "04-documentary",
-      "stationTitleEn": "Journalism & Docs",
-      "stationTitleZh": "深度报道与调查纪实",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
       "order": 21,
       "titleEn": "Newsprint & Highlighter",
       "titleZh": "暖纸剪报与荧光批注",
@@ -3085,8 +5185,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "magnates-corkboard",
       "station": "04-documentary",
-      "stationTitleEn": "Journalism & Docs",
-      "stationTitleZh": "深度报道与调查纪实",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
       "order": 22,
       "titleEn": "Investigative Evidence Board",
       "titleZh": "调查档案软木板",
@@ -3129,8 +5229,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "coldfusion-empire",
       "station": "04-documentary",
-      "stationTitleEn": "Journalism & Docs",
-      "stationTitleZh": "深度报道与调查纪实",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
       "order": 23,
       "titleEn": "35mm Rise & Fall Chronicle",
       "titleZh": "35mm 胶片商业编年史",
@@ -3173,8 +5273,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "headline-microfiche",
       "station": "04-documentary",
-      "stationTitleEn": "Journalism & Docs",
-      "stationTitleZh": "深度报道与调查纪实",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
       "order": 24,
       "titleEn": "Press Archive & Loupe",
       "titleZh": "历史报刊与光学放大镜",
@@ -3217,8 +5317,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "declassified-redacted",
       "station": "04-documentary",
-      "stationTitleEn": "Journalism & Docs",
-      "stationTitleZh": "深度报道与调查纪实",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
       "order": 25,
       "titleEn": "Declassified UV Dossier",
       "titleZh": "解密卷宗与紫外显影",
@@ -3261,8 +5361,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "split-timeline-heist",
       "station": "04-documentary",
-      "stationTitleEn": "Journalism & Docs",
-      "stationTitleZh": "深度报道与调查纪实",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
       "order": 26,
       "titleEn": "Synchronized Crisis Split",
       "titleZh": "三屏同步倒计时复盘",
@@ -3305,8 +5405,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "bloomberg-quant",
       "station": "05-finance-maps",
-      "stationTitleEn": "Finance & Macro",
-      "stationTitleZh": "商业财经与全球视野",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
       "order": 27,
       "titleEn": "Institutional Quant Desk",
       "titleZh": "多屏量化行情终端",
@@ -3349,8 +5449,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "3d-globe-network",
       "station": "05-finance-maps",
-      "stationTitleEn": "Finance & Macro",
-      "stationTitleZh": "商业财经与全球视野",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
       "order": 28,
       "titleEn": "Orbital & Subsea Globe",
       "titleZh": "三维地球光缆与航路",
@@ -3393,8 +5493,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "geopolitics-chokepoint",
       "station": "05-finance-maps",
-      "stationTitleEn": "Finance & Macro",
-      "stationTitleZh": "商业财经与全球视野",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
       "order": 29,
       "titleEn": "Maritime Chokepoint Atlas",
       "titleZh": "海峡等深线与航道图谱",
@@ -3437,8 +5537,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "wealth-compounding",
       "station": "05-finance-maps",
-      "stationTitleEn": "Finance & Macro",
-      "stationTitleZh": "商业财经与全球视野",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
       "order": 30,
       "titleEn": "Sankey Cashflow & Flywheel",
       "titleZh": "桑基现金流与复利飞轮",
@@ -3481,8 +5581,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "isometric-city-3d",
       "station": "05-finance-maps",
-      "stationTitleEn": "Finance & Macro",
-      "stationTitleZh": "商业财经与全球视野",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
       "order": 31,
       "titleEn": "Miniature Logistics City",
       "titleZh": "微缩三维城市物流沙盘",
@@ -3525,8 +5625,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "macro-cycle-clock",
       "station": "05-finance-maps",
-      "stationTitleEn": "Finance & Macro",
-      "stationTitleZh": "商业财经与全球视野",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
       "order": 32,
       "titleEn": "Macroeconomic Gear Train",
       "titleZh": "宏观经济齿轮传动图",
@@ -3569,8 +5669,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "blackhole-glsl",
       "station": "06-science-3d",
-      "stationTitleEn": "Science & Hardware",
-      "stationTitleZh": "科学探索与硬件拆解",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 33,
       "titleEn": "Relativistic Black Hole",
       "titleZh": "黑洞引力透镜着色器",
@@ -3613,8 +5713,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "exploded-3d",
       "station": "06-science-3d",
-      "stationTitleEn": "Science & Hardware",
-      "stationTitleZh": "科学探索与硬件拆解",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 34,
       "titleEn": "3D Silicon Teardown",
       "titleZh": "三维算力芯片爆炸图",
@@ -3657,8 +5757,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "lidar-point-cloud",
       "station": "06-science-3d",
-      "stationTitleEn": "Science & Hardware",
-      "stationTitleZh": "科学探索与硬件拆解",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 35,
       "titleEn": "LiDAR Canyon Survey",
       "titleZh": "激光点云地形与桥梁扫描",
@@ -3701,8 +5801,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "kurzgesagt-cosmos",
       "station": "06-science-3d",
-      "stationTitleEn": "Science & Hardware",
-      "stationTitleZh": "科学探索与硬件拆解",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 36,
       "titleEn": "Flat-Vector Cosmos",
       "titleZh": "扁平几何宇宙科普",
@@ -3745,8 +5845,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "bio-cellular-micro",
       "station": "06-science-3d",
-      "stationTitleEn": "Science & Hardware",
-      "stationTitleZh": "科学探索与硬件拆解",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 37,
       "titleEn": "Confocal Cell Microscopy",
       "titleZh": "荧光显微镜细胞世界",
@@ -3789,8 +5889,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "engineering-blueprint",
       "station": "06-science-3d",
-      "stationTitleEn": "Science & Hardware",
-      "stationTitleZh": "科学探索与硬件拆解",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
       "order": 38,
       "titleEn": "Cyanotype CAD Cross-Section",
       "titleZh": "普鲁士蓝机械工程剖面",
@@ -3833,8 +5933,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "mit-chalkboard-pro",
       "station": "07-courses-books",
-      "stationTitleEn": "Essays & Learning",
-      "stationTitleZh": "视觉随笔与课程拆书",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
       "order": 39,
       "titleEn": "University Chalkboard",
       "titleZh": "大学课堂满版彩色粉笔课",
@@ -3877,8 +5977,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "rsa-whiteboard-story",
       "station": "07-courses-books",
-      "stationTitleEn": "Essays & Learning",
-      "stationTitleZh": "视觉随笔与课程拆书",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
       "order": 40,
       "titleEn": "Four-Panel Sketchnote",
       "titleZh": "四格手绘视觉笔记",
@@ -3921,8 +6021,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "mindmap-infinite-canvas",
       "station": "07-courses-books",
-      "stationTitleEn": "Essays & Learning",
-      "stationTitleZh": "视觉随笔与课程拆书",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
       "order": 41,
       "titleEn": "Infinite-Canvas Graph",
       "titleZh": "无限画布知识图谱漫游",
@@ -3965,8 +6065,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "book-3d-summary",
       "station": "07-courses-books",
-      "stationTitleEn": "Essays & Learning",
-      "stationTitleZh": "视觉随笔与课程拆书",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
       "order": 42,
       "titleEn": "3D Hardcover Book Notes",
       "titleZh": "三维精装书翻页拆读",
@@ -4009,8 +6109,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "koe-obsidian-essay",
       "station": "07-courses-books",
-      "stationTitleEn": "Essays & Learning",
-      "stationTitleZh": "视觉随笔与课程拆书",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
       "order": 43,
       "titleEn": "Celestial Visual Essay",
       "titleZh": "暗夜星盘与分形哲学随笔",
@@ -4053,8 +6153,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "domino-chain-3d",
       "station": "07-courses-books",
-      "stationTitleEn": "Essays & Learning",
-      "stationTitleZh": "视觉随笔与课程拆书",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
       "order": 44,
       "titleEn": "Exponential Domino Chain",
       "titleZh": "三维多米诺复利连锁",
@@ -4097,8 +6197,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "quantum-fluid-shader",
       "station": "08-creative-brand",
-      "stationTitleEn": "Brand & Craft",
-      "stationTitleZh": "品牌宣言与实验影像",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
       "order": 45,
       "titleEn": "Iridescent Wavefield",
       "titleZh": "流光干涉场品牌视觉",
@@ -4141,8 +6241,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "papercraft-diorama",
       "station": "08-creative-brand",
-      "stationTitleEn": "Brand & Craft",
-      "stationTitleZh": "品牌宣言与实验影像",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
       "order": 46,
       "titleEn": "Cut-Paper Stop Motion",
       "titleZh": "多层剪纸定格微缩剧场",
@@ -4185,8 +6285,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "pixel-arcade-8bit",
       "station": "08-creative-brand",
-      "stationTitleEn": "Brand & Craft",
-      "stationTitleZh": "品牌宣言与实验影像",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
       "order": 47,
       "titleEn": "16-Bit Pixel Quest",
       "titleZh": "像素风闯关科普短片",
@@ -4229,8 +6329,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "swiss-kinetic",
       "station": "08-creative-brand",
-      "stationTitleEn": "Brand & Craft",
-      "stationTitleZh": "品牌宣言与实验影像",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
       "order": 48,
       "titleEn": "Swiss Grid Typography",
       "titleZh": "瑞士国际主义网格排印",
@@ -4273,8 +6373,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "cyberpunk-glitch",
       "station": "08-creative-brand",
-      "stationTitleEn": "Brand & Craft",
-      "stationTitleZh": "品牌宣言与实验影像",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
       "order": 49,
       "titleEn": "Industrial Glitch HUD",
       "titleZh": "高反差工业故障界面",
@@ -4317,8 +6417,8 @@ window.EXPLAINER_GALLERY_DATA = {
     {
       "id": "sports-telestrator",
       "station": "08-creative-brand",
-      "stationTitleEn": "Brand & Craft",
-      "stationTitleZh": "品牌宣言与实验影像",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
       "order": 50,
       "titleEn": "Tactical Freeze-Frame",
       "titleZh": "绿茵赛场定格战术板",
@@ -4356,6 +6456,2206 @@ window.EXPLAINER_GALLERY_DATA = {
         "Live xG Telemetry"
       ],
       "styleMd": "# 47 · Freeze-Frame Tactical Pitch Breakdown (`sports-telestrator`)\n\n## Visual DNA & Broadcast Craft\n`sports-telestrator` brings Champions League studio analysis and frame-accurate tactical storytelling to\nsports breakdowns, competitive strategy essays, and game-theory explainers.\nSet across a full-bleed mowed emerald turf pitch (`#0E4D2D` / `#15683E`) lined with crisp white stadium\nchalk (`#FFFFFF`), live 5v5 player pucks sprint into formation, freeze mid-stride on command, and light up\nunder glowing neon-yellow (`#FACC15`) and crimson (`#EF4444`) telestrator annotations before resuming play\nto execute the exact drawn sequence.\n\n## Assigned Palette & Pitch Materials\n- **Deep Cut Turf (`#0E4D2D`)**:\n  Alternating dark mowed grass bands and broadcast scoreboard backing contrast.\n- **Lush Meadow Stripe (`#15683E`)**:\n  Alternating sunlit grass bands creating unmistakable stadium pitch geometry.\n- **Telestrator Neon Yellow (`#FACC15`)**:\n  Playmaker `#10` spotlight cone, tactical foot-rings, open passing triangle fill, and blazing match ball.\n- **Pressing Crimson (`#EF4444`)**:\n  Opposing 5-player defensive unit, dashed defender-bait arrows, and thermal threat hotspots.\n- **Stadium Chalk White (`#FFFFFF`)**:\n  Crisp halfway line, center arc, 18-yard penalty box, 6-yard goal area, net mesh, and broadcast typography.\n\n## Telestrator Mechanics & Audio Design\n- **Caption Preset**: `\"kinetic_pop\"` broadcast-paced active word highlight in `#FACC15`.\n- **Cut Transition**: `\"flash\"` stadium floodlight camera flash at `[5.0, 10.0, 15.0]`.\n- **Audio Bed & Foley**: `\"kinetic_drums\"` BGM accented by `\"whoosh\"`, `\"shutter\"`, `\"click\"`,\n  `\"highlighter\"`, `\"ping\"`, `\"impact\"`, and `\"chime\"`.\n- **Normalized Pitch Projection**: Player trajectories, telestrator vectors, and ball physics map cleanly\n  onto responsive `[u, v]` pitch coordinates across both widescreen and vertical Reels frames.\n\n## 4-Act Short Film Choreography (20 Seconds)\n1. **Act 0 · 5v5 Attacking Transition Sprint (`0.0s–5.0s`)**\n   - Five blue attackers (`#6, #8, #10, #7, #9`) and five red defenders sprint across the striped pitch into\n     the final third with live velocity trails as winger `#7` drags defender `#5` wide.\n2. **Act 1 · `⏸ FREEZE FRAME` Telestrator Breakdown (`5.0s–10.0s`)**\n   - Broadcast flash freezes all ten players mid-stride under a subtle tactical contrast veil.\n   - Neon-yellow telestrator draws a volumetric spotlight cone onto `#10`, a dashed red bait arrow on `#5`,\n     and a glowing `#FACC15` open triangle zone (`OPEN POCKET · 14.2m²`).\n3. **Act 2 · `▶ RESUME PLAY` Through-Ball & `GOAL!` (`10.0s–15.0s`)**\n   - Action unfreezes; `#10` zips a golden comet ball directly through the telestrator triangle to `#9`,\n     who rifles it into the rippling net as live telemetry surges `xG: 0.89 -> GOAL!`.\n4. **Act 3 · Tactical Heat-Zone Stats Board (`15.0s–20.0s`)**\n   - Zone-14 thermal heat-map illuminates the turf beneath three broadcast KPI modules (`0.89 xG`,\n     `3 Defenders Bypassed`, `14.2 m² Pocket`) and the closing tactical thesis.\n\n## Dual-Aspect Layout Rules (`16:9` & `9:16`)\n- **Landscape (`1920×1080`)**:\n  Expansive horizontal half-pitch (`1680×650`) with broadcast scoreboard bug above and unobstructed turf sightlines.\n- **Portrait (`1080×1920`)**:\n  Generous vertical tactical pitch (`888×960`) centered above `y = H - 355` with stacked stat modules in Act 3.\n- Mark jersey numbers inside moving player pucks with `decorative: true` so tight defender marking never\n  triggers false text-collision flags, while keeping callout chips cleanly separated.\n\n## Anti-Patterns (Strict Prohibitions)\n- **NEVER** render on a black `#070a12` tech background—the striped emerald turf `#0E4D2D` / `#15683E` IS the world.\n- **NEVER** call `stage.drawCaptions` or `stage.drawChapterRail`.\n- **NEVER** use `Math.random()` or `Date.now()`.\n",
+      "hasCard": true
+    },
+    {
+      "id": "sunnyv2-rise-fall",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 51,
+      "titleEn": "Creator Rise & Fall Chronicle",
+      "titleZh": "网红塌房与掉粉纪实",
+      "taglineEn": "A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.",
+      "taglineZh": "暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。",
+      "palette": [
+        "#110A10",
+        "#FF405E",
+        "#F3B4AE",
+        "#FFF1DD",
+        "#786873"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Creator retrospectives",
+        "Audience analytics stories",
+        "Source-video comparisons"
+      ],
+      "bestForZh": [
+        "创作者兴衰复盘",
+        "观众数据调查",
+        "原片剪辑比对"
+      ],
+      "demoTitleEn": "The missing minute",
+      "demoTitleZh": "被剪掉的一分钟",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Faceted creator award",
+        "Perspective post projection",
+        "Subscriber drawdown plot",
+        "Edit-splice reconstruction"
+      ],
+      "styleMd": "# 51 · Creator Rise & Fall Chronicle\n\n网红塌房与掉粉纪实\n\nA faceted creator award opens the film and returns in two pieces at the end. Between those shots, the audience sees the missing minute, the viewer who found it, and the change in the channel’s numbers.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.35 s | The peak | The award turns as the subscriber counter settles at 14.2M. |\n| 3.35–6.7 s | One minute missing | A missing frame opens a gap at the edit point. |\n| 6.7–10 s | The replies | Three replies tilt into view and the front post asks for the full clip. |\n| 10–13.35 s | The drop | A luminous trace falls away from the subscriber peak. A separate annotation reports the view loss. |\n| 13.35–16.7 s | Before the cut | The restored minute fills the gap and the playhead crosses it. |\n| 16.7–20 s | What cost the channel | The award splits beneath the editorial finding. |\n\n## Art direction and reuse\n\nUse obsidian for filmed material, crimson for edits and losses, and pale metal for the award. The reply stack uses a yawed face so the text moves with the card. In portrait, the edit index grows into a second strip beneath the image.\n\nUpdate `subscriberTrend` independently of the views annotation. Edit both `splice` states together so the restored frame answers the gap introduced earlier.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `editorial_pulse` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "coffeezilla-wallet-trace",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 52,
+      "titleEn": "Forensic Crypto Scam Trace",
+      "titleZh": "链上骗局资金追踪",
+      "taglineEn": "Follow one pool through three mixer branches to a marina invoice.",
+      "taglineZh": "沿资金池的三条混币分支追查一张码头发票。",
+      "palette": [
+        "#031317",
+        "#32F5C8",
+        "#F7AD55",
+        "#E5FFF7",
+        "#417B80"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Wallet-flow investigations",
+        "Financial paper trails",
+        "Asset-purchase reconstructions"
+      ],
+      "bestForZh": [
+        "链上资金调查",
+        "金融凭证追踪",
+        "资产购置复盘"
+      ],
+      "demoTitleEn": "The marina receipt",
+      "demoTitleZh": "码头收据",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Isometric vault",
+        "Split-and-merge packet routing",
+        "Yacht hull section",
+        "Ink seal impression"
+      ],
+      "styleMd": "# 52 · Forensic Crypto Scam Trace\n\n链上骗局资金追踪\n\nA single $2.4M deposit pool supplies the scale for every shot. Watch the line fork, close again at an offshore exchange, and end in the silhouette of the vessel named on the invoice.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.4 s | The pool | Deposit blocks settle into an isometric pool. |\n| 3.4–6.75 s | Three hops | Packets travel along three mixer branches and converge. |\n| 6.75–10.05 s | The cash-out | A scan crosses the offshore exchange as the settlement appears. |\n| 10.05–13.4 s | A private berth | A yacht rises above the quay beside its berth identifier. |\n| 13.4–16.7 s | The chat export | A chat export names the vessel and requests payment. |\n| 16.7–20 s | Follow the receipt | A double-rule stamp lands as the route reaches its final node. |\n\n## Art direction and reuse\n\nMint identifies ledger movement. Amber marks settlement, vessel identification and the closing impression. The route under the main picture becomes a labelled evidence index in portrait.\n\nEdit `branches` for a different transfer pattern. Keep the pool value, settlement value, receipt, vessel name and quotation consistent with the records in the new story.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `cyber_grid` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "voice-tape-wiretap",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 53,
+      "titleEn": "Leaked Wiretap & Oscilloscope",
+      "titleZh": "泄露录音与声波实锤",
+      "taglineEn": "Twin reels, stereo phosphor and a grease-pencil splice reconstruct six words on a leaked tape.",
+      "taglineZh": "双盘磁带、双声道荧光波形和蜡笔剪接标记，一起还原录音中的六个词。",
+      "palette": [
+        "#15100D",
+        "#F3B85B",
+        "#F2664A",
+        "#FFF0D5",
+        "#92816F"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Archival audio investigations",
+        "Transcript-led documentaries",
+        "Sound restoration stories"
+      ],
+      "bestForZh": [
+        "历史录音调查",
+        "以逐字稿推进的纪录片",
+        "声音修复故事"
+      ],
+      "demoTitleEn": "Six words on tape",
+      "demoTitleZh": "磁带里的六个词",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Tangent tape transport",
+        "Stereo phosphor persistence",
+        "Word-timed transcript masks",
+        "Analog VU needles"
+      ],
+      "styleMd": "# 53 · Leaked Wiretap & Oscilloscope\n\n泄露录音与声波实锤\n\nA listening-room reconstruction begins at the tape path and moves through the two channels into the words “The transfer went through before approval.” The highlighted word establishes the chronology.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.35 s | The second reel | Both spools turn while the tape passes fixed guides and a magnetic head. |\n| 3.35–6.65 s | Left and right | Two phosphor traces carry slightly different signals and noise. |\n| 6.65–10 s | Under the hiss | A cleaner pass exposes speech attacks beneath the hiss. |\n| 10–13.35 s | Six words | The six redactions lift at the word onsets. |\n| 13.35–16.7 s | The replay | The phrase repeats, with “before” held under the pencil mark. |\n| 16.7–20 s | On the record | The evidence reel and meter settle beside the finding. |\n\n## Art direction and reuse\n\nUse the same amber on the reel edges, scope and word highlight. A second, red-orange phosphor separates the right channel. The portrait rail shows a larger trailing waveform beneath the machine.\n\nEdit `WORDS`, `attacks`, and `lengths` together. The scope and meter are synthesized visualizations of the illustrative speech envelope. For a sourced recording, replace `sample` and the onset table with its measured data.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `docu_drone` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "courtroom-exhibit-desk",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 54,
+      "titleEn": "Spotlight Courtroom Exhibit",
+      "titleZh": "庭审铁证档案台",
+      "taglineEn": "A tungsten lamp follows three exhibits from a signed order to a verdict on the timing of a wire.",
+      "taglineZh": "钨丝台灯依次照亮三份物证，从签署令追查汇款时间，直至裁决。",
+      "palette": [
+        "#201611",
+        "#FFD291",
+        "#AD3A2C",
+        "#F9EACF",
+        "#987A5C"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Courtroom chronology",
+        "Exhibit-led investigations",
+        "Civil case explainers"
+      ],
+      "bestForZh": [
+        "庭审时间线",
+        "物证调查",
+        "民事案件解说"
+      ],
+      "demoTitleEn": "Nine minutes early",
+      "demoTitleZh": "早了九分钟",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Articulated desk lamp",
+        "Tab-cut manila dossiers",
+        "Transfer ledger impression",
+        "Pivoting gavel"
+      ],
+      "styleMd": "# 54 · Spotlight Courtroom Exhibit\n\n庭审铁证档案台\n\nA desk lamp moves across a fictional civil case. The signed order, the posted wire and the clerk’s sworn account establish whether the payment preceded authorization.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.3 s | Three exhibits | Three tabbed folders fan open under the travelling lamp. |\n| 3.3–6.65 s | The signed order | A signature resolves on the 09:10 release order. |\n| 6.65–10 s | The transfer | The bank ledger receives a POSTED stamp beside its 09:01 entry. |\n| 10–13.35 s | Under oath | A clipped sworn account puts the clerk at the signing. |\n| 13.35–16.7 s | Nine minutes | A nine-minute ruler joins the two records. |\n| 16.7–20 s | The finding | The gavel lands on the finding that the wire was premature. |\n\n## Art direction and reuse\n\nManila edges, offset shadows and paper fibres should stay visible inside the warm pool of light. Oxide red belongs to docket marks and official impressions. The portrait ruler carries the exhibit name below the desk.\n\nChange the order, ledger, witness quotation and interval together. The gavel contact is keyed to 0.62 seconds after the last cut and its impact cue shares that timestamp.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `docu_drone` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "aviation-blackbox-radar",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 55,
+      "titleEn": "Flight Radar & Black-Box Timeline",
+      "titleZh": "航班雷达与黑匣子复盘",
+      "taglineEn": "A radar return drops away while two channels on the flight recorder keep writing.",
+      "taglineZh": "雷达回波消失后，飞行记录器的两个通道仍在写入数据。",
+      "palette": [
+        "#051611",
+        "#64F5AC",
+        "#FFBB56",
+        "#E4F7E7",
+        "#548777"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Flight data reconstruction",
+        "ATC track visualizations",
+        "Recorder chronology"
+      ],
+      "bestForZh": [
+        "飞行数据重建",
+        "空管航迹可视化",
+        "记录器时序复盘"
+      ],
+      "demoTitleEn": "After the last return",
+      "demoTitleZh": "最后一次回波之后",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Polar sweep afterglow",
+        "Interpolated aircraft track",
+        "Dual telemetry plot",
+        "Time-locked recorder replay"
+      ],
+      "styleMd": "# 55 · Flight Radar & Black-Box Timeline\n\n航班雷达与黑匣子复盘\n\nA fictional flight reconstruction ties the scope, ground track, altitude and indicated airspeed to the same recorder clock. The surveillance return freezes at T−36 seconds while the recorder continues.\n\n## Twenty-second cut\n\n| Time | Shot | Action |\n| --- | --- | --- |\n| 0–3.35 s | Contact | A polar sweep finds N721 on the inbound leg. |\n| 3.35–6.65 s | The turn | A tighter scope follows the aircraft as the heading changes. |\n| 6.65–10 s | Flight profile | Altitude and indicated airspeed plot against one recorder cursor. |\n| 10–13.35 s | Return lost | The last surveillance fix freezes and the transponder warning appears. |\n| 13.35–16.7 s | Recorder still rolling | The recorder continues through the end of the excerpt. |\n| 16.7–20 s | The final 120 seconds | A compressed replay synchronizes the last 120 seconds on the scope and both plots. |\n\n## Art direction and reuse\n\nEmerald represents live surveillance and altitude. Amber denotes the lost fix, recorder enclosure and speed channel. The time ruler changes to a broken line after the last radar return. Portrait adds a source-status readout beneath it.\n\nReplace the `TRACK` samples in ascending recorder seconds. Each row supplies time, two ground coordinates, altitude in feet and indicated airspeed in knots. Keep `LOSS`, `boundaries`, plot ranges and captions aligned with the record.\n\nThe demo uses a fictional reconstruction. The four caption cues also supply the narration text. The `cyber_grid` bed and timed Foley are exposed through stage metadata. All artwork is drawn locally from elapsed film time.\n\n[Open the demo](demo/index.html) · [Style metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "fern-3d-crime-room",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 56,
+      "titleEn": "3D Architectural Crime Reconstruction",
+      "titleZh": "Fern 风三维案件空间还原",
+      "taglineEn": "A cutaway vault, two clocks and a seven-second discrepancy reconstructed in cyan light.",
+      "taglineZh": "用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。",
+      "palette": [
+        "#101820",
+        "#596C78",
+        "#62E9F6",
+        "#F39878",
+        "#E6EBDF"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Spatial investigations",
+        "Witness timeline reconstructions",
+        "Forensic architecture"
+      ],
+      "bestForZh": [
+        "空间调查",
+        "目击时间线还原",
+        "建筑取证演示"
+      ],
+      "demoTitleEn": "Seven Seconds in Room B",
+      "demoTitleZh": "B 室消失的七秒",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Three.js cutaway architecture",
+        "Articulated witness figure",
+        "Clock registration",
+        "Isometric-to-hallway orbit"
+      ],
+      "styleMd": "# 56 · 3D Architectural Crime Reconstruction\n\nFern 风三维案件空间还原\n\n## Visual direction\n\nThe case is fictional. A lobby camera clock leads the beam log by seven seconds. Tag the same crossing on both instruments, then show the offset disappearing. The vault geometry stays recognizable across the five lens positions.\n\n## Twenty-second shot score\n\n- 00–04 · Open above the missing roof. Track the figure from the threshold toward the desks.\n- 04–08 · Slide alongside the partition. The cyan shoeprints accumulate behind the walker.\n- 08–12 · Meet the crossing at beam height. Latch both clock readings to the same physical event.\n- 12–16 · Look down on the doorway. Subtract seven seconds from the camera record.\n- 16–20 · Pull back and hold the paired records in register.\n\n## Adapting the template\n\nEdit the floor plan and `route` together. The gate sits at the central waypoint. Keep beam red, person cyan, and architecture neutral. Use the lower instrument strip for clock state and keep the dotted trace in the world plane.\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `docu_drone`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "hasCard": true
+    },
+    {
+      "id": "ponzi-pyramid-collapse",
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "order": 57,
+      "titleEn": "3D Ponzi Liquidity Collapse",
+      "titleZh": "三维庞氏金字塔崩塌",
+      "taglineEn": "Follow a deposit through five glass tiers until the bottom course gives way.",
+      "taglineZh": "跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。",
+      "palette": [
+        "#181419",
+        "#47716B",
+        "#F9BE56",
+        "#EF5362",
+        "#F4EBD5"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Ponzi cash-flow explainers",
+        "Liquidity stress illustrations",
+        "Fraud investigations"
+      ],
+      "bestForZh": [
+        "庞氏资金流拆解",
+        "流动性压力演示",
+        "金融骗局调查"
+      ],
+      "demoTitleEn": "Who Paid the First Investor?",
+      "demoTitleZh": "谁给第一位投资人付了钱？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Five-course glass masonry",
+        "Deposit packet paths",
+        "Procedural fracture lines",
+        "Analytic block trajectories"
+      ],
+      "styleMd": "# 57 · 3D Ponzi Liquidity Collapse\n\n三维庞氏金字塔崩塌\n\n## Visual direction\n\nTreat the model as a section through a cash ledger. A warm crown marks the early recipient. The lower courses are transparent green glass with a gold edge. The ledger uses illustrative units per beat.\n\n## Twenty-second shot score\n\n- 00–04 · Face the complete stack and swing toward the inlet.\n- 04–08 · Track a deposit diagonally from the base to the top.\n- 08–12 · Push in on the glowing payout while inflow falls.\n- 12–16 · Red fissures cross the lower faces as the final packet runs out.\n- 16–20 · Pull wide as the foundation spills outward and the crown lands among the blocks.\n\n## Adapting the template\n\nEdit `courses` and the liquidity curve together. Each block has a rest pose and a seeded direction. Delay, ballistic travel, rotation and settling distance are computed from elapsed time, so reverse seeks replay the same collapse.\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `editorial_pulse`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "hasCard": true
+    },
+    {
+      "id": "wealth-scale-skyscraper",
+      "station": "06-science-3d",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
+      "order": 58,
+      "titleEn": "3D Million vs Billion Skyscraper Scale",
+      "titleZh": "百万到万亿三维财富高塔对比",
+      "taglineEn": "A survey crane follows four bullion monuments from a single cube into the clouds.",
+      "taglineZh": "测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。",
+      "palette": [
+        "#172835",
+        "#529C9F",
+        "#E8B653",
+        "#DCE7E2",
+        "#FAEDC4"
+      ],
+      "bgm": "bento_warm",
+      "bestForEn": [
+        "Million-to-billion comparisons",
+        "Orders of magnitude",
+        "Time-equivalent visualizations"
+      ],
+      "bestForZh": [
+        "百万与十亿量级对比",
+        "数量级科普",
+        "等值时间可视化"
+      ],
+      "demoTitleEn": "A Billion Dollars, One Second at a Time",
+      "demoTitleZh": "每秒一美元，多久攒到十亿？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Volume-preserving bullion models",
+        "Three.js survey crane",
+        "Projected roof leaders",
+        "Procedural cloud banks"
+      ],
+      "styleMd": "# 58 · 3D Million vs Billion Skyscraper Scale\n\n百万到万亿三维财富高塔对比\n\n## Visual direction\n\nUse one model cube for $100,000 and the same volume scale throughout. The four amounts occupy 1, 10, 1,000 and 10,000 cubic model units. Widths and depths vary, so the height marker measures the model, not the value ratio. The printed earning time assumes one dollar per second, continuously.\n\n## Twenty-second shot score\n\n- 00–04 · Orbit the single cube at loading-bay height.\n- 04–08 · Pass the van-sized stack and its nearby delivery van.\n- 08–12 · Crane to the roof of the $100 million block.\n- 12–16 · Rise alongside the billion-dollar tower through cloud bands.\n- 16–20 · Pull clear of the roof. The elapsed earning time resolves in years.\n\n## Adapting the template\n\nSet each model’s footprint and amount in `lots`. Its height follows from their quotient. The roof reticle is projected through the active camera, with the leader terminating at a fixed safe-area readout. The skyline is an illustration of value, and its blocks are symbolic.\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `bento_warm`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "hasCard": true
+    },
+    {
+      "id": "submarine-depth-descent",
+      "station": "06-science-3d",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
+      "order": 59,
+      "titleEn": "Deep Ocean Trench Descent",
+      "titleZh": "马里亚纳万米深海下潜",
+      "taglineEn": "Descend through fading sunlight to the trench floor with a depth tape and a live hull-pressure dial.",
+      "taglineZh": "跟随深潜器穿越暮光层，用深度带与压差表读出万米深渊。",
+      "palette": [
+        "#061627",
+        "#43CEC1",
+        "#F9B949",
+        "#78FFE1",
+        "#D6E7DD"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Ocean depth comparisons",
+        "Deep-sea expedition stories",
+        "Hydrostatic pressure explainers"
+      ],
+      "bestForZh": [
+        "海洋深度对比",
+        "深潜考察叙事",
+        "静水压力科普"
+      ],
+      "demoTitleEn": "Where the Sunlight Runs Out",
+      "demoTitleZh": "阳光消失之后，还有多深？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Parallax trench section",
+        "Depth-driven light falloff",
+        "Hydrostatic pressure dial",
+        "Bioluminescent particle field"
+      ],
+      "styleMd": "# 59 · Deep Ocean Trench Descent\n\n马里亚纳万米深海下潜\n\n## Visual direction\n\nDepth drives the whole sequence, including light loss, landmark position, the ruler and the gauge. Gold enamel and black mechanical fittings keep the sub legible after the water turns dark. For the gauge, use constant seawater density of 1,025 kg/m³ and a one-atmosphere cabin. The displayed pressure is differential and approximate.\n\n## Twenty-second shot score\n\n- 00–04 · Leave the sunlit surface under moving caustics.\n- 04–08 · Cross 200 m as the shafts weaken and the first luminous animals appear.\n- 08–12 · Pass 3,800 m. A separate silhouette compares the depth of the North Atlantic wreck.\n- 12–16 · Descend between tightening trench walls and drifting plankton.\n- 16–20 · Slow against the bottom at the 2019 dive’s reported 10,928 m.\n\n## Adapting the template\n\nEdit the time/depth anchors in `descent`. The North Atlantic wreck is a depth comparison. Challenger Deep uses the expedition’s initial reported dive depth, rounded to the metre. [NOAA on the twilight zone](https://oceanexplorer.noaa.gov/ocean-fact/deep-ocean/) · [NOAA on Titanic](https://www.noaa.gov/office-of-general-counsel/gc-international-section/rms-titanic-history-and-significance) · [Five Deeps expedition report](https://fivedeeps.com/wp-content/uploads/2019/05/FDE-Challenger-Release-FINAL-5132019.pdf)\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `docu_drone`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "hasCard": true
+    },
+    {
+      "id": "jet-flight-corridor",
+      "station": "06-science-3d",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
+      "order": 60,
+      "titleEn": "No-Fly Zone Terrain Profile",
+      "titleZh": "高原禁飞区三维地形剖面",
+      "taglineEn": "An oblique relief map turns into a flight profile and traces a lower corridor around the ridge.",
+      "taglineZh": "斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。",
+      "palette": [
+        "#152529",
+        "#80A999",
+        "#F47C5D",
+        "#D4B981",
+        "#E8F0D9"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Terrain-clearance explainers",
+        "Aviation contingency stories",
+        "Route geometry comparisons"
+      ],
+      "bestForZh": [
+        "地形净空科普",
+        "航空备降条件演示",
+        "航线几何对比"
+      ],
+      "demoTitleEn": "The Mountain Below Cruise Altitude",
+      "demoTitleZh": "巡航高度之下的那座山",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Triangulated relief model",
+        "Continuous profile-to-map rig",
+        "Drift-down intersection",
+        "Oxygen endurance clock"
+      ],
+      "styleMd": "# 60 · No-Fly Zone Terrain Profile\n\n高原禁飞区三维地形剖面\n\n## Visual direction\n\nUse a stylized east–west transect of high terrain with a lower southern corridor. The cruise level, engine-out ceiling and oxygen endurance belong to the illustrated scenario. Engine loss and depressurization are separate contingencies. Plateau routes and aircraft performance vary.\n\n## Twenty-second shot score\n\n- 00–04 · Orbit the relief model beneath the high cruise track.\n- 04–08 · Level the camera into profile as the engine-out track descends.\n- 08–12 · Reveal where its 18,000 ft ceiling crosses the ridge.\n- 12–16 · Reset to a separate cabin-pressure scenario and wind down a ten-minute passenger oxygen supply.\n- 16–20 · Tilt toward plan view and follow the southern detour over lower terrain.\n\n## Adapting the template\n\nDesign a new transect by editing `elevation` and both route functions. The clearance marker samples the same terrain mesh used by the camera. The diagram is a conceptual comparison, with no navigation coordinates or aircraft-specific performance assumptions. [FAA rules on one-engine-inoperative en-route performance and supplemental oxygen](https://www.govinfo.gov/content/pkg/CFR-2025-title14-vol3/xhtml/CFR-2025-title14-vol3-part121.html)\n\nThe caption and Foley timing lives alongside the five shot titles in [the demo](demo/index.html). Music uses `editorial_pulse`. Both native layouts reserve the lower caption band and anchor instrument text to the stage’s safe area.\n",
+      "hasCard": true
+    },
+    {
+      "id": "hidden-monopoly-iceberg",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 61,
+      "titleEn": "Surface Retail vs Hidden Profit Iceberg",
+      "titleZh": "商业巨头水下暴利冰山",
+      "taglineEn": "Follow a paper burger wrapper below the waterline into a crystalline franchise estate.",
+      "taglineZh": "从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。",
+      "palette": [
+        "#081E32",
+        "#56E5E2",
+        "#FEAD58",
+        "#E7FAF5",
+        "#226588"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Franchise economics",
+        "Profit-pool investigations",
+        "Commercial property explainers"
+      ],
+      "bestForZh": [
+        "加盟模式拆解",
+        "利润池追踪",
+        "商业地产科普"
+      ],
+      "demoTitleEn": "Who owns the ground beneath the grill?",
+      "demoTitleZh": "谁拥有汉堡店脚下的土地？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Faceted ice cross-section",
+        "Waterline tracking shot",
+        "Isometric parcel survey",
+        "Bathymetric caustics"
+      ],
+      "styleMd": "# 61 · Surface Retail vs Hidden Profit Iceberg\n\nFollow a paper burger wrapper below the waterline into a crystalline franchise estate.\n\n## Art direction\n\nThe arc of the film follows depth. A small amber burger is the only warm object on the crest. Below it, cyan seams conduct the eye through a web of icy parcels. Keep the scale of the burger constant relative to the crest when widening for the last shot. Palette runs from #081E32 through #56E5E2, #FEAD58, #E7FAF5, #226588. Display figures use Georgia, serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.35 | At the counter | A burger wrapper catches the last light on a narrow ridge above the waves. |\n| 3.35–6.7 | Below the till | The camera drops through foam past a sounding line as the underside enters the frame. |\n| 6.7–10.02 | Beneath the store | Facets light up in succession around the buried parcel network. |\n| 10.02–13.36 | The lease | An exploded property model separates the storefront from the deed underneath. |\n| 13.36–16.68 | The contract | Two separate streams leave the same restaurant and meet at the collection point. |\n| 16.68–20 | Above and below | The camera widens until the tiny tip and the illuminated submerged estate share a frame. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The docu_drone bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nThe lease and contract shots show McDonald’s actual FY2024 franchised-restaurant revenues of $10.017 billion from rents and $5.606 billion from royalties, rounded to two decimal places on screen. These two shots use the source year and revenue category in their caption strip.\n\nThe 12/88 split assigns shares of a fictional profit pool. “Burger margin” names its restaurant contribution. Use consistent profit denominators when replacing the two shares. The lease and royalty streams reflect conventional franchise arrangements described on printed page 54 of the [McDonald’s 2024 annual report](https://corporate.mcdonalds.com/content/dam/sites/corp/nfl/pdf/McD%20-%202024%20Annual%20Report%20to%20Shareholders.pdf).\n",
+      "hasCard": true
+    },
+    {
+      "id": "starbucks-bank-float",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 62,
+      "titleEn": "Unregulated App Float Pipeline",
+      "titleZh": "连锁品牌隐形银行资金池",
+      "taglineEn": "Track a reload through brass plumbing, a vault wheel and the waiting time before redemption.",
+      "taglineZh": "跟随一笔充值穿过黄铜管道和金库，拆开消费前的资金时间差。",
+      "palette": [
+        "#18241E",
+        "#F5C36A",
+        "#67CBA3",
+        "#FFF2D8",
+        "#425C49"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Stored-value economics",
+        "Loyalty app breakdowns",
+        "Treasury yield scenarios"
+      ],
+      "bestForZh": [
+        "预付资金分析",
+        "会员应用拆解",
+        "资金收益测算"
+      ],
+      "demoTitleEn": "Where does your coffee money sleep?",
+      "demoTitleZh": "买咖啡的钱先去了哪里？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Brass manifold",
+        "Mechanical vault iris",
+        "App reload animation",
+        "Treasury coupon press"
+      ],
+      "styleMd": "# 62 · Unregulated App Float Pipeline\n\nTrack a reload through brass plumbing, a vault wheel and the waiting time before redemption.\n\n## Art direction\n\nThe coffee cup, recharge token, pressure needle and vault wheel share a circular silhouette. Brass fittings carry prepaid cash through dark green pipework. Cream paper coupons arrive only once the assumed Treasury rate appears. Palette runs from #18241E through #F5C36A, #67CBA3, #FFF2D8, #425C49. Display figures use Georgia, serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.3 | Coffee wallet | A coffee cup embossed on a phone becomes a glowing reload token. |\n| 3.3–6.65 | At the manifold | Three brass feeds pool many small payments into a single outlet. |\n| 6.65–10 | Behind the dial | A vault wheel swings into close-up as its chamber fills. |\n| 10–13.4 | Before redemption | A sight glass shows stored value leaving the tank when a cup is redeemed. |\n| 13.4–16.7 | Treasury desk | A stack of bills passes under a brass coupon press. |\n| 16.7–20 | One year later | A yield counter collects the coupons beside the principal chamber. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The editorial_pulse bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nThe balance, investment rate and holding period are scenario inputs. The model uses 84 million unspent $25 reloads, then applies 5.25% simple annual interest to a constant $2.1 billion. Redemptions reduce investable cash. Starbucks reports stored-value liabilities alongside current deferred revenue. The modeled Treasury interest is an illustration. [Starbucks fiscal 2025 results](https://investor.starbucks.com/news/financial-releases/news-details/2025/Starbucks-Reports-Q4-and-Full-Fiscal-Year-2025-Results/default.aspx)\n",
+      "hasCard": true
+    },
+    {
+      "id": "rich-vs-broke-cashflow",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 63,
+      "titleEn": "Paycheck Leak vs Asset Flywheel",
+      "titleZh": "穷富现金流分叉对比",
+      "taglineEn": "Watch a pay envelope split between a red drain and a dividend-driven return wheel.",
+      "taglineZh": "同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。",
+      "palette": [
+        "#12191E",
+        "#55E4A5",
+        "#FF645E",
+        "#FAEDC0",
+        "#EFB94C"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Household cashflow",
+        "Creator income models",
+        "Reinvestment explainers"
+      ],
+      "bestForZh": [
+        "家庭现金流",
+        "创作者收入",
+        "再投资机制"
+      ],
+      "demoTitleEn": "Two routes for one paycheck",
+      "demoTitleZh": "同一份工资的两条路径",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Split transmission",
+        "Ratchet flywheel",
+        "Depreciation chute",
+        "Return conduits"
+      ],
+      "styleMd": "# 63 · Paycheck Leak vs Asset Flywheel\n\nWatch a pay envelope split between a red drain and a dividend-driven return wheel.\n\n## Art direction\n\nFollow the envelope through the switch. Red rails are open-ended and lose material. Green rails close around three visibly different asset hubs. The flywheel and the falling car should both read in silhouette. Palette runs from #12191E through #55E4A5, #FF645E, #FAEDC0, #EFB94C. Display figures use Arial, sans-serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.4 | Payday | A pay envelope feeds a mechanical railway switch. |\n| 3.4–6.7 | Left branch | An axle loses teeth while a vehicle slides down the red chute. |\n| 6.7–10.05 | Resale desk | A car descends three resale steps and its value bars recede. |\n| 10.05–13.35 | Right branch | Three brass and enamel hubs connect around an emerald wheel. |\n| 13.35–16.68 | Distribution | A dividend pulse makes a full circuit past the pay gate. |\n| 16.68–20 | Next payday | A wide cutaway runs both machines together, with one outlet and one return line. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The kinetic_drums bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nThe red path follows a loan payment and a car’s falling resale value. The green path follows possible distributions from shares and media rights. Equity returns depend on the holding. The comparison assumes equal discretionary pay after essential spending.\n",
+      "hasCard": true
+    },
+    {
+      "id": "pricing-decoy-trap",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 64,
+      "titleEn": "Decoy Pricing Psychology",
+      "titleZh": "诱饵定价心理陷阱",
+      "taglineEn": "Slide a third carton onto a cinema counter and watch the audience change its order.",
+      "taglineZh": "把第三只爆米花桶推上柜台，看大杯如何变成顺手的选择。",
+      "palette": [
+        "#271427",
+        "#FFCC67",
+        "#FA696A",
+        "#FFF1D9",
+        "#824568"
+      ],
+      "bgm": "bento_warm",
+      "bestForEn": [
+        "Menu engineering",
+        "Consumer psychology",
+        "Choice experiment storytelling"
+      ],
+      "bestForZh": [
+        "菜单定价",
+        "消费心理",
+        "选择实验可视化"
+      ],
+      "demoTitleEn": "The fifty-cent popcorn trick",
+      "demoTitleZh": "五毛钱的爆米花诱饵",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Striped popcorn cartons",
+        "Theater footlights",
+        "Audience seat matrix",
+        "Mechanical price comparator"
+      ],
+      "styleMd": "# 64 · Decoy Pricing Psychology\n\nSlide a third carton onto a cinema counter and watch the audience change its order.\n\n## Art direction\n\nUse a neighborhood cinema concession counter. Stripes establish carton size, brass calipers isolate the upgrade, and a ten-by-ten seating chart makes each audience member countable. Keep the same seating order in both audience shots. Palette runs from #271427 through #FFCC67, #FA696A, #FFF1D9, #824568. Display figures use Georgia, serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.34 | Opening menu | Two striped tubs land on a brass concession counter. |\n| 3.34–6.67 | First screening | Amber seat backs count the original large orders. |\n| 6.67–10 | Menu insertion | The medium carton slides into the conspicuous gap. |\n| 10–13.36 | At the counter | Calipers frame the extra popcorn above the medium rim. |\n| 13.36–16.68 | Second screening | The theater fills from twenty-two illuminated seats to seventy-six. |\n| 16.68–20 | At checkout | A followspot picks out the large tub while the two comparison tubs recede. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The bento_warm bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nThe 22% and 76% shares describe a simulated 100-order comparison. Their difference is 54 percentage points. The middle carton makes the incremental upgrade price salient. Replace both samples with measured counts before describing an actual experiment.\n",
+      "hasCard": true
+    },
+    {
+      "id": "inflation-basket-shrink",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 65,
+      "titleEn": "Purchasing Power & Shrinkflation",
+      "titleZh": "通胀缩水与百元购买力变迁",
+      "taglineEn": "Feed a hundred through a checkout scanner, weigh a shrinking pack and plot an indexed hedge.",
+      "taglineZh": "让百元钞穿过收银台，称一袋缩水商品，再用曲线比较购买力。",
+      "palette": [
+        "#202A27",
+        "#AED991",
+        "#FF945F",
+        "#F5EDD3",
+        "#679D94"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "CPI comparisons",
+        "Package downsizing",
+        "Real-return explainers"
+      ],
+      "bestForZh": [
+        "物价指数比较",
+        "商品减量",
+        "实际回报科普"
+      ],
+      "demoTitleEn": "The hundred-dollar grocery test",
+      "demoTitleZh": "一百美元还能买多少？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Guilloché bill erosion",
+        "Checkout conveyor",
+        "Package dial scale",
+        "Indexed hedge plot"
+      ],
+      "styleMd": "# 65 · Purchasing Power & Shrinkflation\n\nFeed a hundred through a checkout scanner, weigh a shrinking pack and plot an indexed hedge.\n\n## Art direction\n\nKeep grocery props tactile. The film moves from wire basket to engraved bill, then changes scale to inspect a package by weight. On the closing graph, the flat line represents a hypothetical CPI-tracking asset in real terms. Palette runs from #202A27 through #AED991, #FF945F, #F5EDD3, #679D94. Display figures use Georgia, serif. Instrument legends use local monospace.\n\n## Shot map\n\n| Seconds | Frame | Motion |\n| --- | --- | --- |\n| 0–3.32 | January 1995 | A fully stocked wire basket rolls under the first scanner. |\n| 3.32–6.65 | January 2026 | The same bill passes a second scanner and the basket loses contents. |\n| 6.65–9.98 | In 1995 dollars | An engraved bill erodes to the fraction of its original purchasing power. |\n| 9.98–13.32 | Same shelf price | A bag contracts over a calibrated metal scale as the needle moves. |\n| 13.32–16.68 | Per unit | A cutaway compares equal shelf tags against individual units of weight. |\n| 16.68–20 | A hedge scenario | A level inflation-linked asset path holds its height above a falling cash path. |\n\n## Adapting the film\n\nEdit the shot figures, subjects and evidence strips in `SHOTS`. Keep the four spoken phrases in `CAPTIONS` aligned with the reveal they describe. The editorial_pulse bed underlies the cue sheet in `EVENTS`. Camera movement applies to the illustration while the type stays in screen space. Landscape places the figure beside the illustration. Portrait stacks the figure over the illustration and reserves a separate bottom band for captions.\n\n## Figures and assumptions\n\nUse January-to-January U.S. city average, all-items CPI-U, unadjusted. The fixed $100 has $46.21 of January 1995 purchasing power in January 2026. The grocery props illustrate overall buying power. The 500 g to 450 g package is a separate example at a fixed $5. The hedge traces the hypothetical real value of an asset that exactly tracks CPI. Its connecting curve is schematic. [BLS 1995 monthly index](https://www.bls.gov/regions/southwest/data/consumerpriceindexhistorical_us1982-84_table.pdf) · [BLS January 2026 index](https://www.bls.gov/cpi/tables/relative-importance/weight-update-comparison-2026.htm)\n",
+      "hasCard": true
+    },
+    {
+      "id": "spotlight-map-flyover",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 66,
+      "titleEn": "Dark Topographic Spotlight Map",
+      "titleZh": "聚光灯暗黑地缘故事地图",
+      "taglineEn": "A moving pool of survey light follows freight from the Rhine delta over the Alps to the Ligurian Sea.",
+      "taglineZh": "聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。",
+      "palette": [
+        "#101921",
+        "#C5F07B",
+        "#F5BD76",
+        "#E3EBDF",
+        "#668F98"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Inland port economics",
+        "Mountain crossings",
+        "Trade corridor flyovers"
+      ],
+      "bestForZh": [
+        "内陆港口经济",
+        "山地交通要道",
+        "跨境贸易走廊"
+      ],
+      "demoTitleEn": "The Port Behind the Mountains",
+      "demoTitleZh": "群山背后的港口",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Oblique relief projection",
+        "Isoline terrain",
+        "Tracking spotlight",
+        "Freight trajectories"
+      ],
+      "styleMd": "# 66 · Dark Topographic Spotlight Map / 聚光灯暗黑地缘故事地图\n\nA shaded relief strip follows cargo from Rotterdam to Basel, across the Alps, and down to Genoa. The camera always returns to the same borders. This lets the viewer recognize the route as the altitude and scale change.\n\n## Shot sheet\n\n| Time | Framing | Visible evidence |\n| --- | --- | --- |\n| 0–3.5 s | Oblique continental overview | Two light trails link a river delta and a Mediterranean port. |\n| 3.5–6.8 s | Delta close-up | The northern leg draws inland from Rotterdam. |\n| 6.8–10.2 s | Basel transfer | The light catches the point where green river traffic meets amber rail traffic. |\n| 10.2–13.5 s | Alpine relief | Lifted isolines cross the rail trajectory at the pass. |\n| 13.5–16.8 s | Genoa approach | The amber track terminates on the Ligurian coast. |\n| 16.8–20 s | Pull back to both seas | The GDP pill prices the illustrative catchment. |\n\n## Map and assumptions\n\nThe simplified borders, city coordinates, and compass orientation stay fixed in geographic space. The example uses modeled route lengths of 820 and 530 km and an illustrative catchment GDP of $84B. Asterisks identify modeled values. Replace those values with sourced figures for a factual episode.\n\n## Art direction and adaptation\n\nObsidian water, mineral-green contours, and a warm second transport mode keep the transfer visible at small sizes. The crosshairs follow the plate while the title and distance pill stay on the stage. Portrait gives the atlas extra vertical depth and centers the pill. Landscape uses a wide engraved strip and a left-aligned legend.\n\nEdit `COUNTRIES`, `RIVER`, `RAIL`, and `SHOT_DATA` together when moving the corridor. Store fixes in longitude and latitude. The projector converts the same points into both layouts. `docu_drone` supports the survey, with a shutter at the ports and a low impact at the mountain crossing.\n",
+      "hasCard": true
+    },
+    {
+      "id": "supply-chain-odyssey",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 67,
+      "titleEn": "12-Country Supply Chain Tracker",
+      "titleZh": "全球供应链跨洋追踪",
+      "taglineEn": "A flagship passes from drawing board to checkout while its twelve-country production ledger settles.",
+      "taglineZh": "沿十二个国家和地区的供应路线追踪旗舰机，逐站核算成本与毛利。",
+      "palette": [
+        "#091A23",
+        "#74D4DC",
+        "#FF9361",
+        "#EAF2E6",
+        "#568697"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Consumer electronics teardowns",
+        "Manufacturing networks",
+        "Unit economics"
+      ],
+      "bestForZh": [
+        "消费电子拆解",
+        "跨国制造网络",
+        "单品成本分析"
+      ],
+      "demoTitleEn": "Where Does $1,199 Go?",
+      "demoTitleZh": "一部 1199 美元的手机，钱去了哪里？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Vector machine cutaways",
+        "Geographic route packets",
+        "Exploded device stack",
+        "Live margin bridge"
+      ],
+      "styleMd": "# 67 · 12-Country Supply Chain Tracker / 全球供应链跨洋追踪\n\nA fictional $1,199 handset travels through five production and sales stages. Lead sites carry the main route. Secondary nodes identify other countries participating in the same stage.\n\n| Seconds | Lead site | Object on the optical bench |\n| --- | --- | --- |\n| 0–4 | San Jose | Exposed chip floorplan and a moving layout probe |\n| 4–8 | Veldhoven | Five EUV reflections converging on the exposure stage |\n| 8–12 | Hsinchu | A silicon wafer with a single die lifting free |\n| 12–16 | Bac Ninh | Four handset layers settling into one enclosure |\n| 16–20 | Paris | Assembled screen and a retail scanner |\n\n## Reading the dollar bar\n\nThe model holds retail revenue at $1,199. At each stage the expected total cost of goods sold updates. The bar partitions revenue into booked costs, remaining forecast costs, and forecast gross profit. At retail the remaining forecast reaches zero. $749 in modeled COGS leaves $450 gross profit, or 37.5% of revenue. The design shot opens on a projected unit cost. All figures are invented for this example.\n\n## Adaptation\n\nEdit `HOPS` to change the leads, their satellites, cost forecasts, and booked costs. Each stage uses a different tint for its arrival and machine. Keep booked costs within the forecast and calculate margin against the selling price. Change the price in the header and narration when editing `PRICE`.\n\nLandscape puts the map and instrument side by side. Portrait stacks the route above a larger machine and reserves the bottom of the content area for costs. The `editorial_pulse` bed gives the drawing board, optics, die release, assembly closure, and scan distinct accents.\n",
+      "hasCard": true
+    },
+    {
+      "id": "billionaire-equity-pie",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 68,
+      "titleEn": "Cap-Table Dilution From Seed to IPO",
+      "titleZh": "创业股权稀释与百亿敲钟",
+      "taglineEn": "An engraved equity wheel loses founder segments as a seed stake grows into a billion-dollar holding.",
+      "taglineZh": "股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。",
+      "palette": [
+        "#201820",
+        "#FFCB74",
+        "#C77D88",
+        "#FAEBDD",
+        "#A397B8"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Founder equity stories",
+        "Venture funding rounds",
+        "IPO ownership breakdowns"
+      ],
+      "bestForZh": [
+        "创始人持股故事",
+        "融资轮次复盘",
+        "上市股权拆解"
+      ],
+      "demoTitleEn": "The Slice That Grew 9,600×",
+      "demoTitleZh": "越分越小，身价却涨了 9600 倍",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Engraved annular sectors",
+        "Round-to-round interpolation",
+        "Logarithmic wheel scale",
+        "Mechanical closing bell"
+      ],
+      "styleMd": "# 68 · Cap-Table Dilution From Seed to IPO / 创业股权稀释与百亿敲钟\n\nThe wheel represents one hypothetical company's issued shares. Gold belongs to the founder. The other metal segments identify later shareholder cohorts. Thin rings inside the dial preserve the original ownership fractions after each financing.\n\n| Seconds | Round | Company value | Founder share | Paper value |\n| --- | --- | ---: | ---: | ---: |\n| 0–4 | Seed | $200,000 | 100% | $200,000 |\n| 4–8 | Series A | $8 million | 62.5% | $5 million |\n| 8–12 | Series B | $120 million | 40% | $48 million |\n| 12–16 | IPO | $12 billion | 16% | $1.92 billion |\n| 16–20 | Bell close-up | $12 billion | 16% | 9,600× the seed stake |\n\n## Construction\n\nThe wheel grows on a logarithmic radius scale so the seed certificate remains visible. Sector angle encodes ownership linearly. Each row of `ROUNDS` sums to one. The ledger multiplies share by the current valuation and compares the resulting holding with the seed stake. The model assumes a single share class and excludes taxes, fees, and sales by the founder.\n\nA raked seed die tips toward the camera, later ownership cohorts enter clockwise, and the final gold wedge separates as the clapper swings. The ledger sits left of the wheel in landscape and below it in portrait. Keep the final comparison tied to the ledger's starting stake when adapting the round schedule. The soundtrack uses `editorial_pulse`, a low thud for the listing, and a chime for the bell.\n",
+      "hasCard": true
+    },
+    {
+      "id": "subscription-trap-leak",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 69,
+      "titleEn": "Death by 12 Subscriptions",
+      "titleZh": "隐形订阅漏斗账单拆解",
+      "taglineEn": "Eight brass valves drain one household tank, then the same cash is diverted into ten years of deposits.",
+      "taglineZh": "八个微型阀门悄悄抽走家庭收入，再把同额续费导入十年复利实验。",
+      "palette": [
+        "#10272A",
+        "#6DE0CD",
+        "#FFA377",
+        "#F1F2DA",
+        "#839CAA"
+      ],
+      "bgm": "bento_warm",
+      "bestForEn": [
+        "Household cash-flow stories",
+        "Auto-renewal audits",
+        "Compounding illustrations"
+      ],
+      "bestForZh": [
+        "家庭现金流故事",
+        "自动续费盘点",
+        "复利情境演示"
+      ],
+      "demoTitleEn": "Who Opened the Eighth Valve?",
+      "demoTitleZh": "谁打开了第八个阀门？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Refracted liquid surface",
+        "Eight metered valves",
+        "Billed-seat ledger",
+        "Compound deposit trace"
+      ],
+      "styleMd": "# 69 · Death by 12 Subscriptions / 隐形订阅漏斗账单拆解\n\nA glass cylinder holds a household's $6,000 annual discretionary budget. The surface falls as category valves open. Each brass wheel represents a category, and one category can hold multiple plans or paid seats.\n\n| Valve | Monthly rate per seat | Plans | Seats |\n| --- | ---: | ---: | ---: |\n| Music | $9.99 | 1 | 1 |\n| Storage | $14.99 | 1 | 1 |\n| Video | $19.99 | 1 | 1 |\n| Fitness | $21.99 | 2 | 2 |\n| Learning | $23.95 | 2 | 4 |\n| Software | $24.99 | 2 | 3 |\n| Games | $27.99 | 2 | 4 |\n| News | $29.99 | 1 | 1 |\n\n## Choreography\n\nAt 0 s, one droplet introduces the first renewal. At 3.4 s, the camera moves toward the manifold as eight valves open in sequence. At 6.8 s the seat ledger explains the contract count. At 10.2 s the reservoir settles at the remaining annual budget. At 13.6 s the film switches to deposits. At 16.8 s the stacked columns finish out the decade.\n\n## Cash model\n\nThe household pays $401.67 each month or $4,820.04 per year. The annual callout rounds to whole dollars. The hypothetical comparison deposits the full $4,820.04 at each year-end, starting from zero, with a constant 10% annual return. Each completed year multiplies the prior balance by 1.10 and adds the deposit. The final balance rounds to $76,819, including $48,200 of contributions. The model excludes fees and taxes.\n\n## Recutting\n\nEdit `VALVES` in integer cents and keep the plan and seat counts in the register copy in sync. `allowance` sets the height of the original income reservoir. The graph scales to the computed tenth-year balance. Landscape uses side-by-side figures and plumbing, while portrait stacks the pipeline above the bill. Use the first drip as a Foley marker and the final chime as the tenth deposit.\n",
+      "hasCard": true
+    },
+    {
+      "id": "empire-territory-timelapse",
+      "station": "05-finance-maps",
+      "stationTitleEn": "Business, Money & Global Maps",
+      "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+      "order": 70,
+      "titleEn": "Market Conquest Map Timelapse",
+      "titleZh": "商业版图十年扩张延时",
+      "taglineEn": "A parcel carrier spreads east by rail as a national volume-share dial advances through fourteen calendar years.",
+      "taglineZh": "从单城配送起步，铁路节点逐年向东点亮，见证十年扩张与全国份额变化。",
+      "palette": [
+        "#181C30",
+        "#F7BD61",
+        "#989EF7",
+        "#F6EFE5",
+        "#657E9E"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Market concentration stories",
+        "Regional rollout timelines",
+        "Distribution network growth"
+      ],
+      "bestForZh": [
+        "市场集中度拆解",
+        "区域扩张时间线",
+        "配送网络成长史"
+      ],
+      "demoTitleEn": "How One Depot Took 74%",
+      "demoTitleZh": "一个货站如何拿下全国 74% 的市场",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Hex territory atlas",
+        "Calendar scrubber",
+        "Hub activation wave",
+        "Volume share animation"
+      ],
+      "styleMd": "# 70 · Market Conquest Map Timelapse / 商业版图十年扩张延时\n\nParcel West is a fictional carrier. A stylized contiguous-US map shows its operating territory, with lighted freight arcs linking metro depots. The founding year is 2012. The expansion decade runs from the Denver relay in 2016 to the national network in 2026.\n\n| Cut | Depot | Cartographic action |\n| --- | --- | --- |\n| 0 s | Portland, 2012 | The camera starts above one operating city. |\n| 3.45 s | Denver, 2016 | A cross-mountain corridor joins the first two depots. |\n| 6.8 s | Dallas, 2019 | A southern branch lights its first districts. |\n| 10.2 s | Chicago, 2022 | The midwestern interchange adds a second trunk. |\n| 13.6 s | Atlanta, 2024 | Two paths converge on the southeast. |\n| 16.9 s | Newark, 2026 | The view widens to all six depots and 74% of parcel volume. |\n\n## Encoding share\n\nEach hex has a demand weight, a service start date, and a gradual adoption curve. Gold relief shows the extent of local adoption. The share readout weights adoption by parcel volume and calibrates the network to the scenario's 74% endpoint. Purple packets identify the rails between depots. The stepped year and continuous scrubber use the same calendar. The film models a dominant carrier in an invented market.\n\n## Adaptation\n\nEdit `HUBS`, `RAILS`, and the corresponding camera centers in `FOCUS`. Coordinates use the atlas's local geographic drawing plane. The first relay opens four years after founding. The final shot holds on 2026 while the camera settles and packets continue to move. Portrait crops into local regions for early chapters and fits the entire coast at the close. Landscape trades some map height for a panoramic flight. The `kinetic_drums` bed and relay impacts mark each new line.\n",
+      "hasCard": true
+    },
+    {
+      "id": "reddit-story-reel",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 71,
+      "titleEn": "Viral Thread & Storytime Card",
+      "titleZh": "神帖故事沉浸朗读卡",
+      "taglineEn": "Follow a midnight forum post into the spools of a lost cassette.",
+      "taglineZh": "穿过霓虹隧道，听一盘旧磁带揭开深夜神帖的谜底。",
+      "palette": [
+        "#110E22",
+        "#FF764D",
+        "#AE96FF",
+        "#FFF0D9",
+        "#514066"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "First-person mysteries",
+        "Reader-submitted stories",
+        "Lost-and-found threads"
+      ],
+      "bestForZh": [
+        "第一人称悬疑",
+        "读者来稿",
+        "失物寻人故事"
+      ],
+      "demoTitleEn": "Side B was for me",
+      "demoTitleZh": "B 面，留给我",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Tilted OP glass",
+        "Depth-projected tunnel",
+        "Procedural tape transport",
+        "Animated text selection"
+      ],
+      "styleMd": "# 71 · Viral Thread & Storytime Card\n\n神帖故事沉浸朗读卡\n\nThe amber up-arrow is the thread’s visual anchor. Lavender belongs to replies and tape transport. When the voice becomes familiar, the waveform switches to amber.\n\n## Demo choreography\n\n- **0–4 s** · Original post\n- **4–8 s** · Side A\n- **8–12 s** · Turn it over\n- **12–16 s** · Side B\n- **16–20 s** · Reply to Dad\n\n## Composition\n\nThe left-hand post faces a full-size cassette in widescreen. In portrait the tape turns above the post. Keep the message short enough to read in the space between the handle and the vote rail.\n\n## Adapting the demo\n\nEdit `POST` for the five thread states. The tape has printed A and B faces. Align the flip and waveform change with the two sides of the replacement story. The story and vote count are fictional.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the docu_drone bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "top10-countdown-vault",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 72,
+      "titleEn": "Cinema Top-10 Countdown Reveal",
+      "titleZh": "高燃 Top 10 倒计时盘点",
+      "taglineEn": "A metal drum counts down the paper planes that flew the farthest.",
+      "taglineZh": "金属滚筒逐档揭晓纸飞机试飞榜，滑翔轨迹直指冠军。",
+      "palette": [
+        "#101819",
+        "#F9BE61",
+        "#8FD7CE",
+        "#F5F0DB",
+        "#59736E"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Design rankings",
+        "Gear shootouts",
+        "Tournament highlights"
+      ],
+      "bestForZh": [
+        "设计排名",
+        "装备横评",
+        "赛事精华"
+      ],
+      "demoTitleEn": "The paper plane distance trials",
+      "demoTitleZh": "纸飞机最远航程争霸",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Cylindrical rank drum",
+        "Faceted paper gliders",
+        "Five-axis telemetry",
+        "Mechanical iris"
+      ],
+      "styleMd": "# 72 · Cinema Top-10 Countdown Reveal\n\n高燃 Top 10 倒计时盘点\n\nWarm brass marks the current ranking. Sea-green instrument traces follow the flight. The metal window and paper creases should still be distinct in a paused frame.\n\n## Demo choreography\n\n- **0–4 s** · Open the vault\n- **4–8 s** · The dart\n- **8–12 s** · The challenger\n- **12–16 s** · Flight telemetry\n- **16–20 s** · Crown winner\n\n## Composition\n\nWidescreen pairs the instrument with an aircraft bay. Portrait puts the instrument above the aircraft. The five radar axes run clockwise from the top in the order given in the telemetry shot.\n\n## Adapting the demo\n\nEdit `PLANES` for the three featured finalists from the ten-entry trial. Keep their distances in rank order. The flight trials and telemetry values are illustrative.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the kinetic_drums bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "quiz-countdown-hook",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 73,
+      "titleEn": "5-Second Brain-Teaser Quiz Reel",
+      "titleZh": "5 秒倒计时互动竞猜短片",
+      "taglineEn": "Three folds, one hole, and five seconds to call the result.",
+      "taglineZh": "三次对折，打一个孔。给你五秒猜展开后的图案。",
+      "palette": [
+        "#18122D",
+        "#C6A3FF",
+        "#5BEBAD",
+        "#FFF5DA",
+        "#66508A"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Spatial puzzles",
+        "Classroom warm-ups",
+        "Pause-and-guess reels"
+      ],
+      "bestForZh": [
+        "空间思维谜题",
+        "课堂热身",
+        "停顿竞猜"
+      ],
+      "demoTitleEn": "One punch through three folds",
+      "demoTitleZh": "三次对折后的一孔之谜",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Hinged paper projection",
+        "Five-second dial",
+        "Glass answer bank",
+        "Layer-by-layer proof"
+      ],
+      "styleMd": "# 73 · 5-Second Brain-Teaser Quiz Reel\n\n5 秒倒计时互动竞猜短片\n\nA cream paper model stays legible against the violet timing dial. Emerald arrives when the answer seal opens. Fold and unfold use mirrored motions so the viewer can reconstruct the result.\n\n## Demo choreography\n\n- **0–4 s** · Fold test\n- **4–8 s** · Choose an answer\n- **8–12 s** · Against the clock\n- **12–16 s** · Break the seal\n- **16–20 s** · Unfold the proof\n\n## Composition\n\nThe timer and answers share the width on landscape. In portrait they stack, with a separate band for the question. The countdown takes exactly five elapsed seconds across the second and third shots.\n\n## Adapting the demo\n\nEdit the fold count, proof and choices together. The hole is punched away from all creases. The 91% figure is a mock poll for the demo and should be replaced with measured results for publication.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the cyber_grid bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "receipt-expose-scroll",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 74,
+      "titleEn": "Itemized Cost Receipt Unroll",
+      "titleZh": "长账单逐项暴击揭秘",
+      "taglineEn": "An adding machine follows a cabin quote all the way to checkout.",
+      "taglineZh": "从小木屋报价一路追到账单底部，逐笔圈出加收费用。",
+      "palette": [
+        "#211D22",
+        "#FF5C68",
+        "#EABB84",
+        "#FFF0CE",
+        "#75696C"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Checkout breakdowns",
+        "Travel budgets",
+        "Fee investigations"
+      ],
+      "bestForZh": [
+        "结算明细",
+        "旅行预算",
+        "附加费拆解"
+      ],
+      "demoTitleEn": "The $400 cabin receipt",
+      "demoTitleZh": "一张 400 美元的小木屋账单",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Perspective paper feed",
+        "Thermal print grain",
+        "Hand-drawn fee circles",
+        "Stacked markup ruler"
+      ],
+      "styleMd": "# 74 · Itemized Cost Receipt Unroll\n\n长账单逐项暴击揭秘\n\nKeep the warm roll bright against the adding-machine body. A single red marker supplies the running commentary. Its oval is retraced imperfectly like a physical felt tip.\n\n## Demo choreography\n\n- **0–4 s** · The quote\n- **4–8 s** · Booking fee\n- **8–12 s** · Linen fee\n- **12–16 s** · Cleaning fee\n- **16–20 s** · The markup\n\n## Composition\n\nOn landscape the receipt feeds beside the current amount. On portrait the receipt hangs above it. The active item travels into the middle of the aperture before the marker completes its circle.\n\n## Adapting the demo\n\nChange the base price and `FEES` to adapt the receipt. Each marked charge contributes to the running total and percentage markup. The cabin quote is an illustrative example.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the editorial_pulse bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "day30-challenge-tracker",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 75,
+      "titleEn": "30-Day Experiment Scoreboard",
+      "titleZh": "30 天副业挑战实测榜",
+      "taglineEn": "A printmaker's order log stamps every sale and every quiet day.",
+      "taglineZh": "看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。",
+      "palette": [
+        "#172824",
+        "#C5FA75",
+        "#FF9376",
+        "#F6F1D9",
+        "#557266"
+      ],
+      "bgm": "bento_warm",
+      "bestForEn": [
+        "Side-hustle experiments",
+        "Monthly habit recaps",
+        "Maker revenue diaries"
+      ],
+      "bestForZh": [
+        "副业实测",
+        "月度习惯复盘",
+        "创作者营收日记"
+      ],
+      "demoTitleEn": "Thirty days of selling print sets",
+      "demoTitleZh": "卖版画套装的三十天",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Six-column day matrix",
+        "Procedural relief print",
+        "Revenue trace",
+        "Ledger-driven win stamps"
+      ],
+      "styleMd": "# 75 · 30-Day Experiment Scoreboard\n\n30 天副业挑战实测榜\n\nCream stock and a relief-print landscape identify the maker. Lime is a sale and coral is a blank day. Checks and crosses keep the distinction legible without color.\n\n## Demo choreography\n\n- **0–4 s** · Open the shop\n- **4–8 s** · First orders\n- **8–12 s** · Quiet days\n- **12–16 s** · Return customers\n- **16–20 s** · Day thirty\n\n## Composition\n\nLandscape uses neighboring calendar and ledger views. Portrait stacks the six-column calendar above the revenue trace. The day number, matrix and line all follow the same clock.\n\n## Adapting the demo\n\nEdit the 30 `ORDERS` entries and `PRICE` to change the example. The headline measures gross revenue before costs. Update narration and the takeaway to match the new figures. The sales log is illustrative.\n\nThe four `CAPTIONS` cues provide the narration text. The `EVENTS` list places the Foley against the bento_warm bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "ai-automation-pipeline",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 76,
+      "titleEn": "Autonomous Content & Lead Pipeline",
+      "titleZh": "全自动 AI 工作流引擎",
+      "taglineEn": "Follow a single brief through a five-station publishing machine.",
+      "taglineZh": "追踪一条选题信号穿过五个自动发布工位。",
+      "palette": [
+        "#071B24",
+        "#5DF5C2",
+        "#FFB65C",
+        "#3D8996",
+        "#EEFFF8"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Publishing automation",
+        "Lead generation demos",
+        "Agent workflow walkthroughs"
+      ],
+      "bestForZh": [
+        "内容发布自动化",
+        "线索收集演示",
+        "智能体工作流拆解"
+      ],
+      "demoTitleEn": "Night Shift · One signal to a scheduled post",
+      "demoTitleZh": "夜班控制室 · 从信号到定时发布",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Circuit routing",
+        "Packet telemetry",
+        "Waveform synthesis",
+        "Print registration"
+      ],
+      "styleMd": "# 76 · Autonomous Content & Lead Pipeline\n\n全自动 AI 工作流引擎 · AI 工作流与科技横评\n\nThe film follows a single brief around a night-shift publishing desk. Mint traces show the signal path. Amber identifies the package that currently owns the brief. The five pads, clipped package corners and amber probe recur under each instrument, so a close-up always has a place on the board.\n\n| Time | Instrument | Handoff |\n| --- | --- | --- |\n| 0.00–3.33 | A rotating radar sweep picks out one bright return. | The trend scraper emits a topic. |\n| 3.33–6.67 | A write head traverses six uneven lines. | Claude Script commits the draft. |\n| 6.67–10.00 | A playhead crosses a seeded voice envelope. | Neural Voice returns the track. |\n| 10.00–13.33 | An exposed frame resolves atop the render stack. | Code Video assembles the cut. |\n| 13.33–16.67 | A clock locks and pulses the downstream socket. | Scheduled Post attaches the signup link. |\n| 16.67–20.00 | The view opens onto the five-row execution log. | The 24/7 dashboard shows each completed stage and its latency. |\n\n## Recutting the workflow\n\nEdit `STATIONS` to change step names, outputs and measured latencies. The timer climbs during each shot and holds its terminal value before the handoff. The execution log reads the same records. The demonstration uses illustrative stage timings. The millisecond readouts refer to individual stages, while screen time is a slowed-down explanation of each stage.\n\nOn a wide frame the instrument sits left of the readout and miniature bus. The vertical frame places the bus beneath the timer. Keep the bus in the telemetry aperture so all five pads remain visible. `CAPTIONS` supplies the four spoken lines, while `EVENTS` places Foley on the write, render and commit beats over `cyber_grid`.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "old-vs-new-workflow",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 77,
+      "titleEn": "8 Hours Manual vs 4 Minutes AI",
+      "titleZh": "传统苦力与 AI 效率暴击对比",
+      "taglineEn": "Run one edit through a tangled timeline and a single command.",
+      "taglineZh": "让同一条剪辑任务跑过手工时间线与单指令产线。",
+      "palette": [
+        "#180F1B",
+        "#FF695F",
+        "#64F2EF",
+        "#914F6A",
+        "#FFF4E5"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Editing workflow comparisons",
+        "Creator time studies",
+        "Command-line demos"
+      ],
+      "bestForZh": [
+        "剪辑流程对比",
+        "创作者工时复盘",
+        "命令行演示"
+      ],
+      "demoTitleEn": "The Same Cut · Two edit clocks",
+      "demoTitleZh": "同一条片 · 两只剪辑时钟",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Split-screen race",
+        "Edit decision timeline",
+        "Shuttle wheel",
+        "Elapsed-time gauge"
+      ],
+      "styleMd": "# 77 · 8 Hours Manual vs 4 Minutes AI\n\n传统苦力与 AI 效率暴击对比 · AI 工作流与科技横评\n\nRed tape wraps around six edit spools while a cyan packet runs between a terminal and a completed export. Both transports carry the same brief. In landscape they share a finish line side by side. In portrait they run on two separate decks, with the manual deck on top.\n\n| Time | Manual deck | Command deck |\n| --- | --- | --- |\n| 0.00–3.33 | Six rollers under tension; 8.5 hours and $450. | A straight run; four minutes and $0.00. |\n| 3.33–6.67 | The macro view indexes each cut, from ingest to export. | One preset stays loaded. |\n| 6.67–10.00 | The elapsed dial fills to 510 minutes. | The needle moves four minutes on the same scale. |\n| 10.00–13.33 | Cut blocks and audio lanes slide under a playhead. | A single command occupies the other track. |\n| 13.33–16.67 | The manual marker is still on ingest. | The automated export crosses the checkerboard. |\n| 16.67–20.00 | Thirty-four quarter-hour cells fill. | Four minutes occupy a fraction of the first cell. |\n\n## Replacing the case study\n\n`STEPS` holds the six named handoffs and their time budget. They sum to 510 minutes. `AI_MIN` is four, leaving 506 minutes, or eight hours and twenty-six minutes. The manual fee and zero incremental command fee describe this sample project. When replacing the example, update the opening prices, narration and final metric alongside the input data.\n\nWarm white type sits outside the moving apertures. Keep the different clock origins, finish line and quarter-hour cell widths synchronized so the two lanes compare the same elapsed interval. The cut shutter and `kinetic_drums` cue the operator's pace.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "prompt-to-profit-loop",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 78,
+      "titleEn": "One Asset -> Five Channels Flywheel",
+      "titleZh": "一鱼多吃多平台分发飞轮",
+      "taglineEn": "Watch one research idea take five shapes and feed the next edition.",
+      "taglineZh": "一条深度选题变成五种内容，读者反馈回流到下一期。",
+      "palette": [
+        "#19132B",
+        "#E4ACFF",
+        "#FFE291",
+        "#8967F1",
+        "#FFF4FF"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Content repurposing",
+        "Newsletter launches",
+        "Creator distribution strategy"
+      ],
+      "bestForZh": [
+        "长内容复用",
+        "通讯产品发布",
+        "创作者分发策略"
+      ],
+      "demoTitleEn": "Five Editions · The life of one idea",
+      "demoTitleZh": "五种版本 · 一个选题的生命周期",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Isometric core",
+        "Radial routing",
+        "Format morphs",
+        "Reach accumulation"
+      ],
+      "styleMd": "# 78 · One Asset -> Five Channels Flywheel\n\n一鱼多吃多平台分发飞轮 · AI 工作流与科技横评\n\nThe source idea is a stack of five engraved plates. Its gold top face becomes the color of the moving packet. Each destination retains its own silhouette when the view pulls back, so the long video and short remain distinguishable even at the scale of an orbiting thumbnail.\n\n| Time | Shot | Editorial purpose |\n| --- | --- | --- |\n| 0.00–3.33 | Ripple rings spread from the isometric pillar. | Establish the research question. |\n| 3.33–6.67 | A wide monitor connects to a tall phone frame. | Split the source into YouTube and Shorts cuts. |\n| 6.67–10.00 | Four connected reply marks write down the screen. | Turn the argument into an X thread. |\n| 10.00–13.33 | An envelope delivers a packet to the product vault. | Publish the letter and workbook. |\n| 13.33–16.67 | Five channel glyphs surround the pillar. | Total the first edition's impressions. |\n| 16.67–20.00 | The conduits reverse and packets return to the pillar. | Reader questions feed the next edition. |\n\n## Editing the reach model\n\nThe example assigns 3,600 impressions to YouTube, 5,200 to Shorts, 1,800 to X, 950 to the newsletter and 450 to the product. The first release totals 12,000 impressions. The second release models an 18% lift to 14,160, taking the cumulative counter to 26,160. Impressions can include the same person across multiple channels.\n\nReplace the values in `EDITIONS` and the fractional `feedback` lift for a different scenario. The orbit, return route and counter follow those inputs. Match any new channel to its silhouette in `icon`. In portrait the editorial key moves below the optical field. The iris marks edition changes and `editorial_pulse` carries the rhythm.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "side-hustle-scoreboard",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 79,
+      "titleEn": "5 Digital Models Ranked by Real ROI",
+      "titleZh": "五大数字副业回报实测榜",
+      "taglineEn": "Put five creator businesses on the same ninety-day score sheet.",
+      "taglineZh": "用同一张九十天成绩单比较五种数字业务。",
+      "palette": [
+        "#101C20",
+        "#EDFA70",
+        "#57E3BF",
+        "#647B87",
+        "#F5F7EE"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Creator business comparisons",
+        "ROI case studies",
+        "Digital product reviews"
+      ],
+      "bestForZh": [
+        "创作者商业对比",
+        "投入回报案例",
+        "数字产品评测"
+      ],
+      "demoTitleEn": "The $1K Test · Five models on one score sheet",
+      "demoTitleZh": "首个千美元测试 · 五种模式同榜",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Ranked telemetry",
+        "Animated bullet bars",
+        "ROI calculation",
+        "Winner spotlight"
+      ],
+      "styleMd": "# 79 · 5 Digital Models Ranked by Real ROI\n\n五大数字副业回报实测榜 · AI 工作流与科技横评\n\nFive creator businesses share one 90-day worksheet and a $1,000 first-revenue target. The opening matrix keeps its input order while each metric is examined. Only the closing board changes the order, when the return calculation supplies a reason for the ranking.\n\n| Time | Measure | Visual treatment |\n| --- | --- | --- |\n| 0.00–3.33 | All four measures | Five rows of miniature bullet bars with a column key. |\n| 3.33–6.67 | Startup cash | Coin stacks grow beside the dollar values. |\n| 6.67–10.00 | Days to the first $1K | A 90-day dot calendar exposes the milestone days. |\n| 10.00–13.33 | Gross margin | Concentric rings and complementary bar segments split margin from direct cost. |\n| 13.33–16.67 | Scalability | Branches replicate and five-level delivery indicators fill. |\n| 16.67–20.00 | Net return | Rows resolve in descending order with a signed bar and winner spotlight. |\n\n## Example ledger\n\n| Model | Startup | Days | Margin | Scale / 5 | 90-day revenue | Creator hours |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| Freelance edits | $180 | 12 | 89% | 2 | $5,400 | 140 |\n| Paid newsletter | $120 | 60 | 84% | 4 | $1,800 | 70 |\n| Video course | $320 | 45 | 87% | 5 | $4,100 | 115 |\n| Affiliate site | $95 | 75 | 92% | 3 | $1,500 | 80 |\n| Digital templates | $80 | 25 | 95% | 5 | $3,200 | 55 |\n\nThe demo uses illustrative inputs. Labor costs $25 per creator hour. Investment equals startup cash plus labor. Net return equals gross profit divided by investment, minus one. For templates, $3,200 at 95% margin yields $3,040 in gross profit against $1,455 invested. That produces a rounded +109% return. Scalability is an editorial rating from hands-on delivery at level one to repeatable delivery at level five. It adds context alongside the calculated return.\n\nReplace the sample records in `MODELS` with a single cohort's measurements, set `HOUR_RATE`, then align the final spoken line with the resulting ranking. The winner headline follows the sorted ledger. Wide shots alternate the close-up and worksheet across the frame. Tall shots place the instrument directly above the five rows. The `editorial_pulse` bed and shutter cues follow the column changes.\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "api-cost-showdown",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 80,
+      "titleEn": "$420 SaaS Stack vs $0 Open-Source",
+      "titleZh": "高价订阅栈与零成本开源平替",
+      "taglineEn": "Break a monthly software bill into four replaceable line items.",
+      "taglineZh": "将月度软件账单拆为四笔可替换的订阅费。",
+      "palette": [
+        "#171923",
+        "#FF9D79",
+        "#A6F3B2",
+        "#9888CE",
+        "#FFF4DB"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Software budget audits",
+        "Self-hosted stack reviews",
+        "Creator tooling comparisons"
+      ],
+      "bestForZh": [
+        "软件预算复盘",
+        "自托管工具横评",
+        "创作者工具对比"
+      ],
+      "demoTitleEn": "Tear Here · The $5,040 receipt",
+      "demoTitleZh": "沿线撕开 · 5,040 美元的年账单",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Thermal receipt geometry",
+        "Shard simulation",
+        "Ledger reconciliation",
+        "Savings counter"
+      ],
+      "styleMd": "# 80 · $420 SaaS Stack vs $0 Open-Source\n\n高价订阅栈与零成本开源平替 · AI 工作流与科技横评\n\nA serrated receipt fans out into four bills. On each swap the barcode splits along triangular seams, with its printed stripes still attached to the falling paper. The replacement appears in the space where the receipt used to be. Peach follows the old fee, mint follows the annualized savings.\n\n| Time | Ledger entry | Monthly fee removed | Cumulative annual license savings |\n| --- | --- | ---: | ---: |\n| 0.00–3.33 | Open the sample stack | — | $420 per month billed, $5,040 per year |\n| 3.33–6.67 | Diagram editor → Excalidraw | $60 | $720 |\n| 6.67–10.00 | Automation runner → Huginn | $120 | $2,160 |\n| 10.00–13.33 | Hosted data store → lowdb | $140 | $3,840 |\n| 13.33–16.67 | Dashboard builder → Chart.js | $100 | $5,040 |\n| 16.67–20.00 | Reconcile the four entries | $420 total | $5,040 |\n\n## Replacing the stack\n\n`ITEMS` pairs each illustrative subscription with a specific job. Excalidraw sketches the storyboard, Huginn schedules agents, lowdb stores a small local JSON ledger and Chart.js draws the dashboard charts. The example assumes the team can operate these components itself. The counter totals avoided license fees over twelve billing cycles. Hosting, integration and ongoing labor have separate costs.\n\nChange the example fees together in `ITEMS`; the tear animation, running balance and annual total consume the same ledger. Align the opening headline and narration with any new total. The replacement glyphs are canvas geometry, with the job and project name typeset on the ledger track. The paper cut and `cyber_grid` cue each transfer.\n\nThe four project licenses are available from their maintainers. [Excalidraw](https://github.com/excalidraw/excalidraw/blob/master/LICENSE) · [Huginn](https://github.com/huginn/huginn/blob/master/LICENSE) · [lowdb](https://github.com/typicode/lowdb/blob/main/LICENSE) · [Chart.js](https://github.com/chartjs/Chart.js/blob/master/LICENSE.md)\n\n[Demo entry point](demo/index.html) · [Catalog metadata](style.json)\n",
+      "hasCard": true
+    },
+    {
+      "id": "local-vs-cloud-stack",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 81,
+      "titleEn": "Cloud Lock-In vs Local Sovereign AI",
+      "titleZh": "云端限流与本地私有算力对比",
+      "taglineEn": "Follow a single prompt from a throttled cloud gate into a shielded GPU.",
+      "taglineZh": "追踪一个提示词，看它如何从拥堵的云端闸口转入封闭的本地 GPU 回路。",
+      "palette": [
+        "#07191C",
+        "#65F9C7",
+        "#FF7566",
+        "#D4EEE7",
+        "#628C88"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Offline inference demos",
+        "Cloud cost explainers",
+        "Privacy architecture comparisons"
+      ],
+      "bestForZh": [
+        "离线推理演示",
+        "云端成本拆解",
+        "隐私架构横评"
+      ],
+      "demoTitleEn": "Where does your prompt go?",
+      "demoTitleZh": "你的提示词去了哪里？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Packet routing",
+        "GPU die projection",
+        "Shield aperture",
+        "Token meter"
+      ],
+      "styleMd": "# 81 · Cloud Lock-In vs Local Sovereign AI\n\nA packet trace in mint and oxidized red. The rack and GPU share one physical bus so the viewer can follow the same request across each cut.\n\n## Twenty-second cut\n\nStart with both destinations in view. Push left into the saturated queue, tilt the focus up to the escaped copy, then pull a serrated receipt out of the meter. The last cut crosses the bus to the GPU as its shield closes.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | One prompt. | HOSTED  ←  REQUEST  →  LOCAL |\n| 4–8 s | Queue full. | CLOUD GATE   /   RETRY AFTER 8s |\n| 8–12 s | A copy escapes. | EGRESS TRACE   /   1 COPY |\n| 12–16 s | Meter running. | TOKEN LEDGER   /   METERED |\n| 16–20 s | Stay on device. | 0ms Queue · 100% Private · $0/tok |\n\n## Adapting the film\n\n`requestBus` draws the queue, `drawEgress` follows the duplicate, and `tokenReceipt` exposes usage. Edit `gpuDie` to change the local hardware silhouette. Keep cloud components on the left and local execution on the right in both formats.\n\nThe closing numbers describe the depicted isolated, idle GPU. Queue delay excludes inference time. The token price is an API charge. Hardware and electricity are separate costs.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `cyber_grid` as the music bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "tool-stack-blueprint",
+      "station": "03-ai-tech",
+      "stationTitleEn": "AI Workflows & Tech Reviews",
+      "stationTitleZh": "AI 工作流与科技横评",
+      "order": 82,
+      "titleEn": "Solo Creator Tech Stack Layers",
+      "titleZh": "一人团队黄金工具栈蓝图",
+      "taglineEn": "Explode a one-person production line into four glass plates and follow one idea through it.",
+      "taglineZh": "四层等距玻璃板逐层展开，让一个想法穿过一人工作室的整条生产线。",
+      "palette": [
+        "#0B1832",
+        "#7DE7FF",
+        "#C8FF7A",
+        "#EFF7FC",
+        "#AC9FFF"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Creator workflow tours",
+        "Production pipeline explainers",
+        "Solo studio tool reviews"
+      ],
+      "bestForZh": [
+        "创作者工作流展示",
+        "制作流程拆解",
+        "一人工作室工具横评"
+      ],
+      "demoTitleEn": "Anatomy of a one-person studio",
+      "demoTitleZh": "拆开一人工作室",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Axonometric projection",
+        "Exploded glass assembly",
+        "Layer-local vector masks",
+        "Inter-layer light beams"
+      ],
+      "styleMd": "# 82 · Solo Creator Tech Stack Layers\n\nAn exploded assembly drawing for a studio that fits on one desk. The same three source slips become writing, frames, and two delivered formats.\n\n## Twenty-second cut\n\nOpen the packed assembly, then isolate Research, Writing, Pure-Code Motion, and Distribution in four successive lens positions. The active plate slides forward while packets bridge the exposed terminals.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | One studio. | ASSEMBLY   /   FOUR-LAYER STACK |\n| 4–8 s | Research | INPUT   /   SOURCE NOTES |\n| 8–12 s | Writing | HANDOFF   /   SCRIPT |\n| 12–16 s | Pure-Code Motion | BUILD   /   FRAME SEQUENCE |\n| 16–20 s | Distribution | OUTPUT   /   WIDE + VERTICAL |\n\n## Adapting the film\n\n`LAYERS` defines the physical order from top to bottom. Each entry has a corresponding engraving function in `engraving`. `platePose` positions the slab and supplies its endpoints to `interconnect`, so a beam stays attached throughout the move.\n\nFor another workflow, match the four engravings to the actual artifacts passed between tools. Keep the same diamond projection for every face.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `cyber_grid` as the music bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "life-in-4000-weeks",
+      "station": "07-courses-books",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
+      "order": 83,
+      "titleEn": "Your Life in 4,000 Weeks Grid",
+      "titleZh": "人生只有 4000 周视觉冲击格",
+      "taglineEn": "An 80-by-50 calendar turns a lifetime budget into one week you can choose.",
+      "taglineZh": "80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。",
+      "palette": [
+        "#10141F",
+        "#57AEFF",
+        "#8392AA",
+        "#FF455F",
+        "#FFCC59"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Time-budget essays",
+        "Book chapter openers",
+        "Digital attention stories"
+      ],
+      "bestForZh": [
+        "时间分配随笔",
+        "拆书章节开场",
+        "屏幕注意力反思"
+      ],
+      "demoTitleEn": "What will you do with this week?",
+      "demoTitleZh": "这一周，你想如何度过？",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "4,000-cell raster",
+        "Cohort sweep",
+        "Optical cell magnification",
+        "Ordinal focus tracking"
+      ],
+      "styleMd": "# 83 · Your Life in 4,000 Weeks Grid\n\nA calendar essay photographed first at arm’s length and finally close enough to see seven days inside one square.\n\n## Twenty-second cut\n\nThe complete calendar resolves first. Blue marks youth, slate accumulates for work and sleep, crimson fills screen time, and gold reveals the unassigned balance. The closing lens locks on the 3,719th square.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | 4,000 weeks. | 80 COLUMNS   ×   50 ROWS |\n| 4–8 s | Youth. | YEARS SPENT GROWING UP |\n| 8–12 s | Work & sleep. | WEEKS EQUIVALENT   /   WORK + REST |\n| 12–16 s | Screen time. | WEEKS EQUIVALENT   /   SCREENS |\n| 16–20 s | Choose a week. | ONE GOLD SQUARE   /   SEVEN DAYS |\n\n## Adapting the film\n\n`COLS` and `ROWS` specify 80 columns and 50 rows. `BANDS` uses zero-based starting ordinals and whole rows. The demo partitions 4,000 weeks into 960, 2,240, 480 and 320. `FOCUS` selects a week inside the gold band.\n\nThe allocation is an illustrative lifetime budget. Work, sleep and screen use are time equivalents placed in contiguous bands for counting. Use mutually exclusive allocations when adapting the numbers and adjust the readouts with them.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `editorial_pulse` as the music bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "monk-mode-6months",
+      "station": "07-courses-books",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
+      "order": 84,
+      "titleEn": "6-Month Monk Mode Protocol",
+      "titleZh": "闭关 6 个月深度重塑轨迹",
+      "taglineEn": "Twelve interruptions fold into three daily actions and leave a six-month trace.",
+      "taglineZh": "十二道干扰环收束为三项每日行动，再由重复的动作绘出六个月的轨迹。",
+      "palette": [
+        "#101010",
+        "#F5F0E3",
+        "#AFA99B",
+        "#5C5A55",
+        "#242422"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Deep work essays",
+        "Six-month habit challenges",
+        "Geometric book trailers"
+      ],
+      "bestForZh": [
+        "深度工作随笔",
+        "半年习惯挑战",
+        "几何隐喻拆书"
+      ],
+      "demoTitleEn": "Three promises, six months",
+      "demoTitleZh": "三个约定，六个月",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Polar noise contours",
+        "Ring-to-line morph",
+        "Mechanical lever rig",
+        "Exponential ink trace"
+      ],
+      "styleMd": "# 84 · 6-Month Monk Mode Protocol\n\nAn ivory ink instrument on obsidian. A jittering contour becomes steady through repetition. The same three lanes connect the ring field, switches, and day marks.\n\n## Twenty-second cut\n\nIntroduce twelve restless contours. Flatten four contours onto each of three lever rails, latch the daily actions, accumulate a six-month record, then follow the resulting rising curve.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | Twelve pulls. | 12 OPEN LOOPS |\n| 4–8 s | Close the loops. | 12 RINGS   →   3 AXES |\n| 8–12 s | Three promises. | READ   /   MAKE   /   MOVE |\n| 12–16 s | Repeat daily. | DAILY RECORD   /   180 MARKS |\n| 16–20 s | Six months. | MONTH 1                             MONTH 6 |\n\n## Adapting the film\n\n`orbitPoint` shapes the distraction field, `drawLevers` defines the three mechanisms, and `drawDiary` lays down thirty marks per illustrative month. `trajectory` supplies the shape of the final line.\n\nThe rising curve is a geometric metaphor for a practice gaining momentum. The three actions can be replaced together with their glyphs, captions, and readout.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `docu_drone` as the music bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "hormozi-value-equation",
+      "station": "07-courses-books",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
+      "order": 85,
+      "titleEn": "The Grand Slam Value Equation",
+      "titleZh": "高价值产品四维公式推演",
+      "taglineEn": "Move four offer controls and watch the fraction resolve into a hundredfold value index.",
+      "taglineZh": "拨动四个报价因子，看动态分式如何将示例感知价值指数推至一百倍。",
+      "palette": [
+        "#201020",
+        "#FCBC51",
+        "#ED6398",
+        "#FFF4DD",
+        "#8DDBCF"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Offer design workshops",
+        "Product positioning lessons",
+        "Sales book explainers"
+      ],
+      "bestForZh": [
+        "产品报价工作坊",
+        "产品定位课程",
+        "销售类拆书"
+      ],
+      "demoTitleEn": "Build a 100× offer on the board",
+      "demoTitleZh": "在推演板上调出 100 倍感知价值",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Live fraction calculation",
+        "Four linked faders",
+        "Engraved dial scale",
+        "Amplitude history"
+      ],
+      "styleMd": "# 85 · The Grand Slam Value Equation\n\nA four-channel offer console. The numerator glows amber, the denominator glows rose, and the meter follows the actual quotient.\n\n## Twenty-second cut\n\nEstablish the baseline fraction. Raise Dream Outcome, then Perceived Likelihood. Shorten Time Delay and lower Effort & Sacrifice. Finish on the instrument’s computed 100× reading.\n\n| Time | Shot | On-screen readout |\n| --- | --- | --- |\n| 0–4 s | The fraction. | BASELINE   /   ALL FACTORS AT 1 |\n| 4–8 s | Dream outcome ↑ | NUMERATOR   /   OUTCOME |\n| 8–12 s | Likelihood ↑ | NUMERATOR   /   PERCEIVED LIKELIHOOD |\n| 12–16 s | Delay & effort ↓ | DENOMINATOR   /   DELAY × SACRIFICE |\n| 16–20 s | Perceived value | FINAL MIX   /   5 × 2 ÷ (0.5 × 0.2) |\n\n## Adapting the film\n\nEdit `CONTROLS` for the initial and target multipliers and their move times. The sliders, expression, history trace, and dial all sample the same `factorsAt` and `valueAt` functions. Match the final printed expression and narration to any new targets.\n\nAll inputs are normalized to a baseline of one. The 100× endpoint is the result of this illustrative model, with positive denominators, and does not state a measured change in sales.\n\nLandscape places the title beside the drawing. Portrait moves the title above it. Keep essential type on the stage text layer and preserve the lower caption lane when changing the figure. The four caption cues also supply the narration text. The Foley timeline is in `EVENTS`, with `kinetic_drums` as the music bed.\n",
+      "hasCard": true
+    },
+    {
+      "id": "ikigai-four-circles",
+      "station": "07-courses-books",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
+      "order": 86,
+      "titleEn": "Ikigai 4-Lens Harmonic Convergence",
+      "titleZh": "人生意义四圆交汇模型",
+      "taglineEn": "Four optical lenses bring one neighborhood bike workshop into focus.",
+      "taglineZh": "四枚光学透镜渐次合焦，映出一家社区自行车工坊。",
+      "palette": [
+        "#101B2A",
+        "#8FDCC7",
+        "#F39489",
+        "#F4C466",
+        "#EDF5E9"
+      ],
+      "bgm": "bento_warm",
+      "bestForEn": [
+        "Career reflection prompts",
+        "Purpose workshops",
+        "Book-club explainers"
+      ],
+      "bestForZh": [
+        "职业探索练习",
+        "人生意义工作坊",
+        "读书会讲解"
+      ],
+      "demoTitleEn": "A life in focus",
+      "demoTitleZh": "让想做的事合焦",
+      "tech": [
+        "Additive lens optics",
+        "Intersection clipping",
+        "Engraved vector symbols",
+        "Beat camera"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# 86 · Ikigai 4-Lens Harmonic Convergence\n\n人生意义四圆交汇模型\n\nFour questions sit on the same optical bench. Each lens carries an engraving, so the viewer can follow it by shape as well as by color. The bicycle in the final pool of light answers all four questions with one concrete experiment.\n\n## The 20-second cut\n\n| Time | On screen |\n| --- | --- |\n| 0–4 s | The heart lens comes into focus as the other three hover around the barrel. |\n| 4–8 s | The spoke wheel brightens. Its engraving echoes the bike mechanic’s trained ear. |\n| 8–12 s | The globe lens picks up the light as the example shifts to the neighborhood. |\n| 12–16 s | The coin enters focus. The engraving slides outward as the lens centers move together. |\n| 16–20 s | A bicycle appears inside the true intersection of all four circular masks. The four contacts on the focus rail light up. |\n\n## Adapting the story\n\nTo tell another career story, replace the four first-person observations in `SCENES`, the payoff in `bicycle()`, and the four narration cues. Keep the silhouettes in `LENSES` distinct. `lensPose()` controls the spacing and `commonAperture()` clips the gold fill to the actual overlap.\n\n## Framing and sound\n\nThe landscape composition reads from interview prompt to optical instrument. Portrait puts the prompt above the barrel. A warm music bed leaves room for the shutter at the second lens and the chime when the shared aperture settles. The music preset is `bento_warm`.\n",
+      "hasCard": true
+    },
+    {
+      "id": "pareto-80-20-lever",
+      "station": "07-courses-books",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
+      "order": 87,
+      "titleEn": "The 80/20 Asymmetric Fulcrum",
+      "titleZh": "二八定律非对称杠杆模型",
+      "taglineEn": "Ten input slugs enter a brass lever and two carry most of the return.",
+      "taglineZh": "十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。",
+      "palette": [
+        "#181B1A",
+        "#E0A94D",
+        "#83BAAD",
+        "#F27D4B",
+        "#FAF0D9"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Sales concentration analysis",
+        "Solopreneur time audits",
+        "Business book summaries"
+      ],
+      "bestForZh": [
+        "销售集中度分析",
+        "个人经营时间审计",
+        "商业书籍精读"
+      ],
+      "demoTitleEn": "Two clients move the beam",
+      "demoTitleZh": "两个客户撬动整根横梁",
+      "tech": [
+        "Rigid-body beam rig",
+        "Engraved brass hardware",
+        "Packet conduits",
+        "Revenue tally"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# 87 · The 80/20 Asymmetric Fulcrum\n\n二八定律非对称杠杆模型\n\nA brass test bench turns the Pareto heuristic into a ten-client example. Ten collets identify the clients. Two brass ingots on a long arm counter eight on a short arm. The lower ruler counts ten equal shares of revenue.\n\n## The 20-second cut\n\n| Time | On screen |\n| --- | --- |\n| 0–4 s | Ten clients enter the feed. Eight weights settle on the short-arm tray. |\n| 4–8 s | Eight minor streams jitter below the manifold. Their clients account for $2,000 in total. |\n| 8–12 s | Two amber channels connect directly to the effort pin. These clients account for $8,000. |\n| 12–16 s | The short arm rises as the two brass ingots descend. The weighted beam settles after a damped rebound. |\n| 16–20 s | A booking bracket closes over the priority pair. Eight of the ten revenue segments stay lit. |\n\n## Adapting the story\n\nThe example totals $10,000. For another split, revise the counts, dollar totals, segment fill and the ending narration together. `LONG_ARM` and `SHORT_ARM` set the lever geometry. `pinPosition()` drives the cable ends and hanging trays from the same angle.\n\n## Framing and sound\n\nRead the split at the manifold, then follow the moving beam. In portrait the machine sits below the copy. The impact lands at the rebound, with a chime on the booking decision. The music preset is `kinetic_drums`.\n",
+      "hasCard": true
+    },
+    {
+      "id": "habit-plateau-valley",
+      "station": "07-courses-books",
+      "stationTitleEn": "Mindset, Psychology & Books",
+      "stationTitleZh": "认知心理、自律觉醒与拆书",
+      "order": 88,
+      "titleEn": "Valley of Disappointment Curve",
+      "titleZh": "习惯复利的潜伏期与引爆点",
+      "taglineEn": "Watch a slow practice curve carve a valley beneath a straight-line forecast.",
+      "taglineZh": "沿练习曲线穿过预期线下方的低谷，直到积累显现。",
+      "palette": [
+        "#14262C",
+        "#9FD0AD",
+        "#EFA86C",
+        "#E4D799",
+        "#EDF2DD"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Atomic Habits discussions",
+        "Practice diaries",
+        "Coaching shorts"
+      ],
+      "bestForZh": [
+        "《掌控习惯》共读",
+        "练习日志",
+        "教练短视频"
+      ],
+      "demoTitleEn": "The quiet part of practice",
+      "demoTitleZh": "练习中安静的那一段",
+      "tech": [
+        "Sampled exponential curve",
+        "Clipped contour hatching",
+        "Crossing solver",
+        "Moving graph cursor"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# 88 · Valley of Disappointment Curve\n\n习惯复利的潜伏期与引爆点\n\nA practice journal becomes a relief map. The forecast is a dashed brass line. The measured path has a green pen tip and etched strata below it. Hatching fills the actual space between the curves.\n\n## The 20-second cut\n\n| Time | On screen |\n| --- | --- |\n| 0–4 s | The forecast draws from the origin at a constant slope. |\n| 4–8 s | A second pen moves across the same plot, leaving a shallow compound curve. |\n| 8–12 s | Copper hatching fills the valley. A caliper marks the widest vertical gap. |\n| 12–16 s | A survey stake appears at the computed crossing. The moving pen reaches it at 14.4 seconds. |\n| 16–20 s | The final curve rises above the forecast. The notch rail records the sessions that got it there. |\n\n## Adapting the story\n\nEdit `forecast()` and `result()` to change the example. `crossing()` finds the nonzero intersection. `WIDEST` is derived from the slopes and should be recalculated for a different curve family. Both axes have illustrative units. The film adapts the delayed-results idea discussed in *Atomic Habits*.\n\n## Framing and sound\n\nThe graph uses the same origin and scale for both curves in each shot. A gentle push brings the valley forward while the session rail stays fixed. The impact cue follows the pen across the threshold. The music preset is `docu_drone`.\n",
+      "hasCard": true
+    },
+    {
+      "id": "quote-highlighter-reel",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 89,
+      "titleEn": "Editorial Book Quote Highlighter",
+      "titleZh": "精装金句荧光笔划线短片",
+      "taglineEn": "An open clothbound book becomes a two-color pull quote you can pass on.",
+      "taglineZh": "精装书在桌面摊开，双色笔迹把一句原创短诗留给下一位读者。",
+      "palette": [
+        "#372E2B",
+        "#D79A35",
+        "#438E73",
+        "#FAEBCB",
+        "#382B22"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Original poetry reels",
+        "Reading journal excerpts",
+        "Independent author teasers"
+      ],
+      "bestForZh": [
+        "原创诗句短片",
+        "阅读手账摘录",
+        "独立作者预告"
+      ],
+      "demoTitleEn": "The margin remembers",
+      "demoTitleZh": "页边留下的那句话",
+      "tech": [
+        "Affine page projection",
+        "Seeded rag-paper fibers",
+        "Chisel-nib ink geometry",
+        "Intaglio portrait"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# 89 · Editorial Book Quote Highlighter\n\n精装金句荧光笔划线短片\n\nA clothbound journal opens onto an original line written for this demo. Amber ink marks the first phrase and emerald carries the rest of the thought. Mara Vale is the fictional journal author depicted in the engraved medallion.\n\n## The 20-second cut\n\n| Time | On screen |\n| --- | --- |\n| 0–4 s | Stamped foil catches the light before the cover turns edge-on. |\n| 4–8 s | The nib follows the amber stroke across “Leave a little light.” |\n| 8–12 s | Two green strokes trace the rest of the sentence down the page. |\n| 12–16 s | An engraved profile, name and fictional-author credit occupy the open leaf. |\n| 16–20 s | The complete marked quotation returns with a small handoff symbol and “Pass it on.” |\n\n## Adapting the story\n\nReplace `QUOTE` with three semantically complete lines and align the corresponding `CAPTIONS`. The ink uses measured local type widths. Adjust `offsets` to change the writing rhythm. Update `AUTHOR`, the portrait and its credit if introducing an actual author.\n\n## Framing and sound\n\nThe landscape book is broad and shallow. Portrait uses a taller leaf and generous leading. The nib, text and paper share one projection so the nib stays on its mark. The journal uses local system serif faces and generated paper fibers. The music preset is `editorial_pulse`.\n",
+      "hasCard": true
+    },
+    {
+      "id": "viral-retention-hook",
+      "station": "02-viral-shorts",
+      "stationTitleEn": "Viral Shorts & Countdowns",
+      "stationTitleZh": "爆款短视频与盘点打榜",
+      "order": 90,
+      "titleEn": "3-Second Pattern-Interrupt Hook",
+      "titleZh": "黄金 3 秒完播钩子解剖",
+      "taglineEn": "A drop jumps back into the pipette, posing a question that holds the cut together.",
+      "taglineZh": "水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。",
+      "palette": [
+        "#101222",
+        "#BAF75C",
+        "#A59EFD",
+        "#FF8474",
+        "#F5F4FA"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Creator editing lessons",
+        "Short-form hook breakdowns",
+        "Retention analytics walkthroughs"
+      ],
+      "bestForZh": [
+        "创作者剪辑课",
+        "短视频开头拆解",
+        "留存数据讲解"
+      ],
+      "demoTitleEn": "Why did the drop go up?",
+      "demoTitleZh": "水滴为什么往上走？",
+      "tech": [
+        "Scroll velocity field",
+        "Radial shockwaves",
+        "Open-loop dial",
+        "Integrated retention trace"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# 90 · 3-Second Pattern-Interrupt Hook\n\n黄金 3 秒完播钩子解剖\n\nA pipette is the subject of the entire edit. It gives the reverse-motion hook a visible setup, a precise surprise and a forward-play payoff. The analytics section uses a constructed retention trace.\n\n## The 20-second cut\n\n| Time | On screen |\n| --- | --- |\n| 0–3.33 s | Film exposures race through the gate. Before the third second, the feed brakes and the drop reverses. |\n| 3.33–6.67 s | A punched-in replay makes the upward trajectory unmistakable. |\n| 6.67–10 s | A gap opens in the curiosity dial while the drop hangs at its center. |\n| 10–13.33 s | The forward take releases the drop into the tank and answers the question. |\n| 13.33–16.67 s | The pictured audience-retention curve draws across the full clip. Its shaded area gives the average percentage viewed. |\n| 16.67–20 s | The plot compresses above a twenty-second ruler, filled to 16.8 seconds. |\n\n## Adapting the story\n\n`RETENTION` contains normalized time and audience-share pairs. Trapezoidal integration gives exactly 84% for this example. Multiplying by 20 seconds gives 16.8 seconds of average view duration. If changing the trace, update the on-screen figures, both metadata titles if applicable, and the last caption.\n\n## Framing and sound\n\nThe first shockwave fires at 2.88 seconds, before the first scene cut. The open dial and tape-direction chevrons keep the held question and the playback reveal distinct. Portrait moves the editing notes above the gate. The music preset is `cyber_grid`.\n",
+      "hasCard": true
+    },
+    {
+      "id": "dopamine-brain-spike",
+      "order": 91,
+      "station": "06-science-3d",
+      "stationTitleEn": "How Things Work & 3D Cutaways",
+      "stationTitleZh": "万物原理与三维视觉奇观",
+      "titleEn": "Cheap Dopamine Spike & Baseline Crash",
+      "titleZh": "多巴胺暴涨与基线崩塌机制",
+      "taglineEn": "Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.",
+      "taglineZh": "跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。",
+      "palette": [
+        "#0B101A",
+        "#FFA36D",
+        "#81E6CA",
+        "#33485C",
+        "#F6EBDD"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Reward-system explainers",
+        "Habit psychology essays",
+        "Qualitative signal comparisons"
+      ],
+      "bestForZh": [
+        "奖赏机制科普",
+        "习惯心理学随笔",
+        "定性信号对比"
+      ],
+      "demoTitleEn": "After the spike",
+      "demoTitleZh": "尖峰之后",
+      "tech": [
+        "Volumetric synapse illustration",
+        "Seeded dendritic arbor",
+        "Biphasic response plot",
+        "Packet animation"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# Cheap Dopamine Spike & Baseline Crash\n\n多巴胺暴涨与基线崩塌机制 · After the spike / 尖峰之后\n\nThe peach vesicles travel between branching membranes. The same peach follows the fast response through its rebound. Mint enters with the slower effort trace. Both plots share a dashed baseline and the same relative time axis.\n\n## Shot list\n\n| Time | Picture | On-screen context |\n| --- | --- | --- |\n| 0.00–3.34 s | The next scroll. | A signal crosses the synapse. |\n| 3.34–6.67 s | A sharp reward. | Scroll response · relative level |\n| 6.67–10.00 s | Below baseline. | The dashed line marks resting level. |\n| 10.00–13.34 s | A slower climb. | Cold effort · illustrative response |\n| 13.34–16.67 s | Two time scales. | Peach marks scrolling. Mint marks effort. |\n| 16.67–20.00 s | After the peak. | Qualitative model · no measured units |\n\n## Adapting the film\n\nChange `scrollSignal` and `effortSignal` to adapt the curves. Keep the fixed baseline and common scales for the comparison shot. The curves are illustrative and carry no measured concentrations or clinical thresholds.\n\nLandscape reverses the text and chart for the rebound and recovery shots. Portrait puts the chart above the headline on those two cuts. The six shots share `CUTS`. The four `CAPTIONS` cues supply the narration and sit in a dedicated lower band in both formats.\n\n**Music** · `editorial_pulse`  \n**Palette** · `#0B101A` `#FFA36D` `#81E6CA` `#33485C` `#F6EBDD`\n",
+      "hasCard": true
+    },
+    {
+      "id": "darkweb-chat-breach",
+      "order": 92,
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "titleEn": "Encrypted Breach & Chat Leak",
+      "titleZh": "黑客潜入与加密聊天记录曝光",
+      "taglineEn": "A sealed transcript, three relay hops and a record count reconstructed from a fictional archive.",
+      "taglineZh": "从加密记录、三跳中继到泄露总量，逐步重建一份虚构的取证档案。",
+      "palette": [
+        "#061416",
+        "#89F2BF",
+        "#F59876",
+        "#255C58",
+        "#E8F5E9"
+      ],
+      "bgm": "cyber_grid",
+      "bestForEn": [
+        "Breach documentaries",
+        "Privacy explainers",
+        "Fictional case reconstructions"
+      ],
+      "bestForZh": [
+        "泄露事件纪录片",
+        "隐私技术科普",
+        "虚构案件重建"
+      ],
+      "demoTitleEn": "Dead Letter Archive",
+      "demoTitleZh": "死信档案",
+      "tech": [
+        "Phosphor raster",
+        "Relay topography",
+        "Cipher-to-transcript reveal",
+        "Forensic counter"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# Encrypted Breach & Chat Leak\n\n黑客潜入与加密聊天记录曝光 · Dead Letter Archive / 死信档案\n\nAn envelope opens into a phosphor-green Tor relay map. A fictional IRC excerpt and Telegram reply share one archive alias. The film ends on a six-volume manifest with a running tally.\n\n## Shot list\n\n| Time | Picture | On-screen context |\n| --- | --- | --- |\n| 0.00–3.34 s | A sealed archive. | Exhibit A · encrypted chat export |\n| 3.34–6.67 s | Three relays. | Tor circuit · reconstructed diagram |\n| 6.67–10.00 s | The first message. | IRC log · recovered excerpt |\n| 10.00–13.34 s | A second copy. | Telegram export · matching excerpt |\n| 13.34–16.67 s | Count the records. | Manifest tally · six archive volumes |\n| 16.67–20.00 s | 240M exposed. | Records exposed · fictional incident |\n\n## Adapting the film\n\nEdit the two transcript entries together when changing the archive alias. Set each `VOLUMES` entry in millions and update the closing headline, captions and guide copy to match the sum. Use redacted or invented exhibits.\n\nThe relay map, Telegram excerpt and closing count reverse the layout. In portrait these exhibits appear above the headline. The six shots share `CUTS`. The four `CAPTIONS` cues supply the narration and sit in a dedicated lower band in both formats.\n\n**Music** · `cyber_grid`  \n**Palette** · `#061416` `#89F2BF` `#F59876` `#255C58` `#E8F5E9`\n",
+      "hasCard": true
+    },
+    {
+      "id": "corporate-fraud-ledger",
+      "order": 93,
+      "station": "04-documentary",
+      "stationTitleEn": "Investigations, Scams & True Crime",
+      "stationTitleZh": "起底调查、塌房与真实悬案",
+      "titleEn": "X-Ray Cooked Books Ledger",
+      "titleZh": "财务造假透视扫描档案",
+      "taglineEn": "Lift a glossy annual report into the light and read the obligations buried in its second layer.",
+      "taglineZh": "把光鲜的年报放上透视台，读出第二层账页中的隐性债务。",
+      "palette": [
+        "#151711",
+        "#DFCA93",
+        "#FA835E",
+        "#53665D",
+        "#F4EDDA"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Accounting investigations",
+        "Hidden debt explainers",
+        "Documentary evidence reveals"
+      ],
+      "bestForZh": [
+        "财务调查",
+        "隐性债务科普",
+        "纪录片证据揭示"
+      ],
+      "demoTitleEn": "The second ledger",
+      "demoTitleZh": "第二本账",
+      "tech": [
+        "Guilloché engraving",
+        "Circular X-ray mask",
+        "Registration marks",
+        "Ledger reconciliation"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# X-Ray Cooked Books Ledger\n\n财务造假透视扫描档案 · The second ledger / 第二本账\n\nBrass guilloché and cream stock establish the public report. A transmissive inspection lens exposes the same sheet in green negative. Red brackets tie three guarantees to the final debt figure.\n\n## Shot list\n\n| Time | Picture | On-screen context |\n| --- | --- | --- |\n| 0.00–3.34 s | The annual report. | Meridian Works · public filing |\n| 3.34–6.67 s | A handsome profit. | Reported net income · fiscal year |\n| 6.67–10.00 s | Hold it to the light. | Exhibit B · transmission scan |\n| 10.00–13.34 s | Outside the books. | Guarantees · related entities |\n| 13.34–16.67 s | Follow the guarantees. | Three obligations · consolidated view |\n| 16.67–20.00 s | An $8.4B hole. | Unreported obligations · audit finding |\n\n## Adapting the film\n\nReplace the issuer and reporting period in the cover and captions. The three entries in `GUARANTEES` are billions of outstanding obligations. Their sum drives the debt figure. Profit is a separate income measure.\n\nThe profit statement, guarantees and final finding exchange sides with the headline on wide frames. In portrait these exhibits occupy the upper half. The six shots share `CUTS`. The four `CAPTIONS` cues supply the narration and sit in a dedicated lower band in both formats.\n\n**Music** · `docu_drone`  \n**Palette** · `#151711` `#DFCA93` `#FA835E` `#53665D` `#F4EDDA`\n",
+      "hasCard": true
+    },
+    {
+      "id": "before-after-ux-slider",
+      "order": 94,
+      "station": "01-product-launch",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
+      "titleEn": "Interactive Before/After Wipe Showcase",
+      "titleZh": "产品改版前后滑动对比大片",
+      "taglineEn": "One checkout stays in register as a laser handle strips away competing controls.",
+      "taglineZh": "让同一笔订单始终对齐，用激光滑杆擦除争抢注意力的控件。",
+      "palette": [
+        "#101322",
+        "#B7AAFF",
+        "#ACF3AE",
+        "#444661",
+        "#F5F3FC"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Checkout redesign launches",
+        "UX case studies",
+        "Conversion experiment recaps"
+      ],
+      "bestForZh": [
+        "结账页改版发布",
+        "用户体验案例",
+        "转化实验复盘"
+      ],
+      "demoTitleEn": "The last click",
+      "demoTitleZh": "最后一次点击",
+      "tech": [
+        "Matched interface wipe",
+        "Laser handle",
+        "Checkout illustration",
+        "Conversion comparison"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# Interactive Before/After Wipe Showcase\n\n产品改版前后滑动对比大片 · The last click / 最后一次点击\n\nAn illustrated field notebook anchors both checkout designs in exactly the same location. A laser handle uncovers the revised layout. The return sweep revisits the busy form before revealing the two conversion rates.\n\n## Shot list\n\n| Time | Picture | On-screen context |\n| --- | --- | --- |\n| 0.00–3.34 s | One order. Two flows. | Field Notes · checkout redesign |\n| 3.34–6.67 s | Too many choices. | Legacy checkout · competing actions |\n| 6.67–10.00 s | Slide to compare. | Same item · same checkout step |\n| 10.00–13.34 s | One clear action. | Revised checkout · payment focus |\n| 13.34–16.67 s | Recheck the seam. | Drag path · reverse comparison |\n| 16.67–20.00 s | +214% conversion. | Illustrative A/B test · relative lift |\n\n## Adapting the film\n\nChange the shared notebook illustration to replace the product in both layouts. Edit `RATES` for the experiment and match its closing copy. Conversion lift is relative to the original rate.\n\nThe checkout stays in register through both sweeps. In live playback, drag across the checkout or focus the canvas and use the arrow keys. Play resumes the film from that position. The six shots share `CUTS`. The four `CAPTIONS` cues supply the narration and sit in a dedicated lower band in both formats.\n\n**Music** · `editorial_pulse`  \n**Palette** · `#101322` `#B7AAFF` `#ACF3AE` `#444661` `#F5F3FC`\n",
+      "hasCard": true
+    },
+    {
+      "id": "pricing-tier-magnet",
+      "order": 95,
+      "station": "01-product-launch",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
+      "titleEn": "SaaS Pricing & Pro-Tier Spotlight",
+      "titleZh": "高转化定价页聚光灯演示",
+      "taglineEn": "Three glass plans orbit a billing switch before the Pro cohort resolves into monthly revenue.",
+      "taglineZh": "三张玻璃套餐卡围绕账期开关展开，最后以专业版订阅数推算月经常性收入。",
+      "palette": [
+        "#0B1421",
+        "#B4EADA",
+        "#FFC279",
+        "#485B7B",
+        "#F3F8EF"
+      ],
+      "bgm": "bento_warm",
+      "bestForEn": [
+        "SaaS pricing launches",
+        "Billing cycle walkthroughs",
+        "Subscription revenue stories"
+      ],
+      "bestForZh": [
+        "SaaS 定价发布",
+        "账期切换演示",
+        "订阅收入拆解"
+      ],
+      "demoTitleEn": "The annual switch",
+      "demoTitleZh": "切换到年付",
+      "tech": [
+        "Projected glass tiers",
+        "Magnetic field lines",
+        "Billing toggle",
+        "Cohort MRR model"
+      ],
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "styleMd": "# SaaS Pricing & Pro-Tier Spotlight\n\n高转化定价页聚光灯演示 · The annual switch / 切换到年付\n\nThe three plans fan out as projected glass slabs. Field lines pull the center tier toward the lens. A physical billing switch moves to annual, followed by a receipt, seat counter and modeled MRR lift.\n\n## Shot list\n\n| Time | Picture | On-screen context |\n| --- | --- | --- |\n| 0.00–3.34 s | Three ways in. | Starter, Pro and Enterprise |\n| 3.34–6.67 s | Gravity favors Pro. | Most popular · Pro workspace |\n| 6.67–10.00 s | Switch to annual. | Save 20% on the Pro seat price. |\n| 10.00–13.34 s | The price per seat. | Annual invoice · monthly equivalent |\n| 13.34–16.67 s | Count the new seats. | Monthly recurring revenue · model |\n| 16.67–20.00 s | More seats. More MRR. | Annual cohort · monthly equivalent |\n\n## Adapting the film\n\n`BILLING` sets the Pro monthly rate, annual discount, and starting and ending seat counts. Keep the spoken example in sync after editing these values. Annual billings are normalized to one month for the MRR comparison.\n\nThe Pro close-up, invoice and revenue total reverse the composition. In portrait the spotlight lands above the headline on those cuts. The six shots share `CUTS`. The four `CAPTIONS` cues supply the narration and sit in a dedicated lower band in both formats.\n\n**Music** · `bento_warm`  \n**Palette** · `#0B1421` `#B4EADA` `#FFC279` `#485B7B` `#F3F8EF`\n",
+      "hasCard": true
+    },
+    {
+      "id": "founder-mrr-milestone",
+      "station": "01-product-launch",
+      "stationTitleEn": "Product & App Showcases",
+      "stationTitleZh": "产品揭幕与独立开发",
+      "order": 96,
+      "titleEn": "Indie Hacker $0 to $50K MRR Milestone",
+      "titleZh": "独立开发者月入五万美金里程碑",
+      "taglineEn": "Follow the first subscription through a sapphire ledger to a five-figure monthly run rate.",
+      "taglineZh": "从第一笔订阅开始，沿着蓝宝石色增长曲线，见证月经常性收入突破五万美金。",
+      "palette": [
+        "#091335",
+        "#8075FF",
+        "#69E9D0",
+        "#BDD7FF",
+        "#F7F9FF"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Founder updates",
+        "Subscription product launches",
+        "Revenue retrospectives"
+      ],
+      "bestForZh": [
+        "创始人月报",
+        "订阅产品发布",
+        "收入增长复盘"
+      ],
+      "demoTitleEn": "Fieldnote • The first $50,000",
+      "demoTitleZh": "Fieldnote 的第一个五万美元月",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Analytical spring notifications",
+        "Live MRR interpolation",
+        "Glowing revenue trace",
+        "Seeded foil particles"
+      ],
+      "styleMd": "# Fieldnote · The first $50,000\n\nA fictional subscription business tells its first year through one number. The violet coins carry Fieldnote’s folded-page mark. Their reeded edges echo the lines of the ledger paper.\n\n## Edit map\n\n| Seconds | Picture | Sync point |\n| --- | --- | --- |\n| 0–4 | A stack lands beside a counter starting at zero. | The first $40 registers at 1.18. |\n| 4–8 | Cut to the subscription inbox. Two receipts spring into consecutive slots. | The $60 and $100 plans register at 4.45 and 5.55. |\n| 8–12 | The growth trace draws through two small dips before the climb to $32,000. | The tip and counter sample the same curve. |\n| 12–16 | Four concentric cohort arcs open under the churn callout. | The outer mint arc is the retained share of the monthly cohort. |\n| 16–20 | Cut back to the mint. A taller stack lands through foil as the counter settles. | The chime lands on $50,000 at 18.6. |\n\n## Image and sound\n\nSet amounts in white sans against sapphire. Reserve mint for cash arriving, the live trace and the churn badge. The iris foil, guilloché lines and moving bevels carry the color into the frame edges. Landscape pairs the amount with the instrument. Portrait stacks them and keeps the receipt lane clear of the large numerals.\n\nThe `editorial_pulse` bed sits under individual payment pops. The final chime follows the tally. Four caption cues carry the spoken version.\n\n## Adapt the story\n\nIn `demo/index.html`, edit `receipts`, `growth` and `revenue()` together. The curve starts at the sum of the first three plans. Its closing value feeds the retention sequence. Update the badge, narration and closing amount for a different business. The sample uses USD per month.\n",
+      "hasCard": true
+    },
+    {
+      "id": "liquid-glass-manifesto",
+      "station": "08-creative-brand",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
+      "order": 97,
+      "titleEn": "Editorial Serif × Liquid Glass Manifesto",
+      "titleZh": "液态毛玻璃与衬线宣言大片",
+      "taglineEn": "A glassblower’s five studies in light, from a molten gather to an almost invisible rim.",
+      "taglineZh": "跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。",
+      "palette": [
+        "#141521",
+        "#A9DCD9",
+        "#E9B8A6",
+        "#8689CA",
+        "#FCF4E9"
+      ],
+      "bgm": "editorial_pulse",
+      "bestForEn": [
+        "Design manifestos",
+        "Luxury object reveals",
+        "Material studies"
+      ],
+      "bestForZh": [
+        "设计理念宣言",
+        "精品器物揭幕",
+        "材料工艺随笔"
+      ],
+      "demoTitleEn": "Aperture • Notes on blowing glass",
+      "demoTitleZh": "Aperture 吹制玻璃手记",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "GLSL aurora silk",
+        "Projected glass profiles",
+        "Specular capsules",
+        "Italic editorial type"
+      ],
+      "styleMd": "# Aperture · Notes on blowing glass\n\nA short workshop manifesto follows one gather of glass into a finished drinking vessel. The counterpoint is typographic. A single italic verb names the gesture while the upright sans line identifies what to watch.\n\n## Five studies\n\n| Seconds | Gesture | Optics |\n| --- | --- | --- |\n| 0–4 | Gather | A warm, solid gather hangs from the pipe on the diagonal. |\n| 4–8 | Breathe | The center swells as the camera pitches toward the bubble. |\n| 8–12 | Turn | Section rings reveal the rotating wall of the bowl. |\n| 12–16 | Draw | The mouth flares. A high viewing angle exposes the inner rim. |\n| 16–20 | Afterlight | The finished vessel stands upright. A highlight travels around the lip. |\n\n## Material and typography\n\nThe `SILK` fragment shader layers five warped bands with separate face and rim lighting. Celadon and lavender wrap toward a peach grazing light. The overlay carries a projected vessel, two curved softbox reflections and fine surface striations. Keep the meridian lines faint enough for the rim to read first.\n\nSet the verbs in local Georgia Italic with generous side bearings. Each numbered capsule uses a translucent cool tint. In portrait, the vessel sits below the verb and process note. The `editorial_pulse` bed, four softly set captions and a single late chime leave the optical changes audible.\n\n## Adapt the study\n\nChange `studies` for framing and copy. Shape each vessel with `silhouette()`, where the profile coordinate runs from base to mouth. Use `vesselRig()` for the projection and `renderSilk()` for the backdrop uniforms. Inspect the open rim against the brightest part of the silk when substituting another palette.\n",
+      "hasCard": true
+    },
+    {
+      "id": "vhs-analog-nostalgia",
+      "station": "08-creative-brand",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
+      "order": 98,
+      "titleEn": "90s Camcorder VHS Documentary",
+      "titleZh": "90年代磁带DV复古纪实",
+      "taglineEn": "A home tape follows one family desk from floppy disks to its last CRT glow.",
+      "taglineZh": "从软盘到渐熄的显像管，一卷家庭录像带记录同一张书桌上的九十年代。",
+      "palette": [
+        "#211E2B",
+        "#DE916C",
+        "#F1DFB5",
+        "#79A89C",
+        "#AE5D6B"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Personal tech histories",
+        "Archival documentaries",
+        "Retro computing channels"
+      ],
+      "bestForZh": [
+        "个人科技回忆录",
+        "档案纪实短片",
+        "复古电脑频道"
+      ],
+      "demoTitleEn": "Desk tape • Side A",
+      "demoTitleZh": "书桌录像带 A 面",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "Barrel-curved CRT raster",
+        "Seeded tracking errors",
+        "Mechanical vector props",
+        "Free-running tape timecode"
+      ],
+      "styleMd": "# Desk tape · Side A\n\nFive objects remember the same family desk. A pencil seascape on the floppy label returns on the CRT. The timecode belongs to the assembled playback tape, while each object’s date identifies the year of the memory.\n\n## Tape log\n\n| Seconds | Insert | Detail to keep in frame |\n| --- | --- | --- |\n| 0–4 | 1991 camcorder | Finder, layered glass lens and dangling strap |\n| 4–8 | 1993 floppy | Sliding metal shutter and the crayon seascape |\n| 8–12 | 1996 modem | Dialing LEDs and the signal trace beneath the port |\n| 12–16 | 1998 monitor | The drawing on the curved screen in evening blue |\n| 16–20 | 1999 cassette | Both turning hubs under a dark plastic shell |\n\n## Photographic treatment\n\nAmber light through the blinds gives way to teal at the modem cut. Clay and faded crimson show up in labels, record lights and tracking errors. The raster bows toward the tube edges. Grain advances in discrete fields, and short colored bands interrupt the splice. Set the OSD in local monospace above the image interference.\n\nThe clock starts at `00:14:22` and advances at playback speed. Portrait leaves the desk surface visible under each object. The year and storage medium share one label above the serif title. The `docu_drone` bed ties the cuts together. Four first-person cues supply the family history.\n\n## Adapt the archive\n\nEdit `archive` and the corresponding object renderer together. Each prop is drawn around its own origin with a shared scale convention. Use `room()` to change the time of day and `raster()` to adjust the grain field or splice burst. Keep dates on the labels and duration on the OSD.\n",
+      "hasCard": true
+    },
+    {
+      "id": "mixed-media-zine",
+      "station": "08-creative-brand",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
+      "order": 99,
+      "titleEn": "Punk Halftone Zine & Cutout Collage",
+      "titleZh": "拼贴杂志与网点街头视觉",
+      "taglineEn": "A greyhound runs from a rough pencil proof to a two-ink poster pasted up before dawn.",
+      "taglineZh": "铅笔画的灵缇犬跑过两道套色，黎明前跃上街头的演出海报。",
+      "palette": [
+        "#E4CC9F",
+        "#28211F",
+        "#F14E39",
+        "#3779AE",
+        "#FFF1CD"
+      ],
+      "bgm": "kinetic_drums",
+      "bestForEn": [
+        "Gig announcements",
+        "Printmaking process films",
+        "Independent magazine trailers"
+      ],
+      "bestForZh": [
+        "地下演出预告",
+        "版画制作短片",
+        "独立杂志宣传"
+      ],
+      "demoTitleEn": "Night Run • Two inks, one dog",
+      "demoTitleZh": "夜奔：两色一条狗",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "128 BPM stepped animation",
+        "Torn paper contours",
+        "Misregistered halftone plates",
+        "Jointed greyhound silhouette"
+      ],
+      "styleMd": "# Night Run · Two inks, one dog\n\nA print-shop trailer follows a hand-cut greyhound from a pencil proof to a gig poster. The dog keeps its silhouette through six changes of stock, tool and ink. Its collar and curved spine are the registration marks the eye follows.\n\n## Press schedule\n\nThe artwork runs at 128 BPM. One beat lasts 0.46875 seconds. The first five shots last seven beats each, and the final poster holds to the 20-second out point.\n\n| Cut | Process | Picture |\n| --- | --- | --- |\n| 0 | Trace | The pencil contour runs on kraft. |\n| 3.28125 | Cut | A blade follows an enlarged section of the stencil. |\n| 6.5625 | Blue pass | The roller deposits a solid blue impression. |\n| 9.84375 | Red pass | A red plate lands several pixels off the blue. |\n| 13.125 | Fold | A diagonal flap crosses the proof. |\n| 16.40625 | Paste | The dark final impression lands beside the gig title. |\n\n## Stock, ink and movement\n\nUse warm newsprint, dry black, tomato red and faded blue. Keep the thin exposed edge of the blue plate visible under the second pass. Opaque clippings pair heavy sans with a serif cut from a different sheet. A few tilted strips of masking tape pin the proof down. In portrait the paper clippings stay above the illustrated plate.\n\nLeg positions are sampled on sixteenth notes. Ink displacement pulses on the beat while the camera drifts continuously. The `kinetic_drums` bed and the foley event list accompany the picture. The 128 BPM timing comes from `BEAT` and the cut positions.\n\n## Pull another edition\n\nSet the title blocks and stock in `EDITS`. Keep the two plates on the same gait phase when changing `hound()` or `legs()`. Adjust the offset in `proof()` to control the red overprint. For a different tempo, update the cuts and the foley timestamps together.\n",
+      "hasCard": true
+    },
+    {
+      "id": "neon-noir-timeline",
+      "station": "08-creative-brand",
+      "stationTitleEn": "Cinematic Essays & Visual Craft",
+      "stationTitleZh": "电影感视觉随笔与先锋美学",
+      "order": 100,
+      "titleEn": "Cyber-Noir Rain & Spotlight Chronicle",
+      "titleZh": "暗夜霓虹光影编年史",
+      "taglineEn": "Five wet pieces of railway evidence reconstruct the final service to Platform Nine.",
+      "taglineZh": "沿着雨夜里的五份铁路证物，拼出九号站台最后一班车的时间线。",
+      "palette": [
+        "#090F22",
+        "#67DFD5",
+        "#E77898",
+        "#D1A76D",
+        "#E7E7D7"
+      ],
+      "bgm": "docu_drone",
+      "bestForEn": [
+        "Fictional case files",
+        "Urban mystery timelines",
+        "Cinematic history essays"
+      ],
+      "bestForZh": [
+        "虚构案件档案",
+        "都市谜案时间线",
+        "电影感历史随笔"
+      ],
+      "demoTitleEn": "Platform Nine • The last service",
+      "demoTitleZh": "九号站台：末班车",
+      "duration": 20,
+      "supports": [
+        "16:9",
+        "9:16"
+      ],
+      "tech": [
+        "GLSL wet-road reflections",
+        "Volumetric rain mist",
+        "Perspective dossier projection",
+        "Vector evidence illustrations"
+      ],
+      "styleMd": "# Platform Nine · The last service\n\nFive pieces of railway evidence reconstruct a fictional night. The clock advances through midnight. The answer arrives in the last contact print, where two pairs of rails run toward the same vanishing point.\n\n## Night register\n\n| Seconds | Railway time | Exhibit |\n| --- | --- | --- |\n| 0–4 | 22:54 | The west signal clears to green. |\n| 4–8 | 23:41 | A single ticket bears a fresh punch. |\n| 8–12 | 00:03 | Tape winds onto the recorder and a trace appears. |\n| 12–16 | 00:17 | The analog hands identify the passage time. |\n| 16–20 | 06:10 | Dawn warms the wet street as the contact print appears. |\n\n## Light and projection\n\nThe `RAIN` fragment shader builds a skyline and mirrors its lights in the wet pavement. A moving cone picks up mist above the horizon. Two oblique rain fields move at different speeds. Dawn warms the sky while the street still reflects the previous night’s signs.\n\nEach file has a tab, two back sheets and a drawing mounted on the front plane. Its corners and ink strokes share one perspective projection. The railway time stays anchored to the page as the file glides in. Landscape hangs the exhibit beside the clock. Portrait sets the time and location above the evidence.\n\n## Adapt the case\n\nEdit `entries` for the five times, locations, exhibit labels, inks and viewing angles. Modify the evidence drawings in the same order inside `packet()`. A new clock reading also requires new hand angles in `clockFace()`. The four caption cues are the narration. A shutter marks the evidence cuts over the `docu_drone` bed.\n",
       "hasCard": true
     }
   ]

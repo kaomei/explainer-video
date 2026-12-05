@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The last click · Interactive Before/After Wipe Showcase</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../../runtime/stage.js';
+import {
+  TAU, Easing, clamp, lerp, smoothstep, withAlpha, createRng, noise2D,
+} from "../../runtime/motion.js';
+import {
+  drawStyledCaptions, drawCutTransition, resolveScene,
+} from "../../runtime/cinema.js';
+import {
+  computeBeatCamera,
+  drawSpotlightBackdrop,
+  drawBokehDust,
+  drawLiquidGlassCard,
+  drawEnergyConduit,
+  drawImpactFlash,
+} from "../../runtime/cinema-fx.js';
+import { drawRadialGlow, drawVignette } from "../../runtime/primitives.js';
+
+// The beat camera uses this easing on runtimes that predate its motion export.
+Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+const PALETTE = ["#101322","#B7AAFF","#ACF3AE","#444661","#F5F3FC"];
+const DISPLAY = "Arial, sans-serif";
+const SERIES = "CHECKOUT   /   DESIGN STUDY";
+const DURATION = 20;
+const CUTS = [3.34, 6.67, 10, 13.34, 16.67];
+const SHOTS = [
+  {
+    id: "order",
+    first: "One order.",
+    second: "Two flows.",
+    detail: "Field Notes · checkout redesign",
+  },
+  {
+    id: "legacy",
+    first: "Too many",
+    second: "choices.",
+    detail: "Legacy checkout · competing actions",
+  },
+  {
+    id: "wipe",
+    first: "Slide to",
+    second: "compare.",
+    detail: "Same item · same checkout step",
+  },
+  {
+    id: "clean",
+    first: "One clear",
+    second: "action.",
+    detail: "Revised checkout · payment focus",
+  },
+  {
+    id: "reverse",
+    first: "Recheck",
+    second: "the seam.",
+    detail: "Drag path · reverse comparison",
+  },
+  {
+    id: "lift",
+    first: "+214%",
+    second: "conversion.",
+    detail: "Illustrative A/B test · relative lift",
+  },
+].map((shot, i) => ({
+  ...shot,
+  start: i ? CUTS[i - 1] : 0,
+  end: CUTS[i] ?? DURATION,
+}));
+
+const CAPTIONS = [
+  { start: 0.24, end: 4.84, text: "Watch the same order move through two checkouts." },
+  { start: 5.04, end: 9.8, text: "The old layout makes every action compete." },
+  { start: 10.24, end: 14.98, text: "Slide across to find the single payment action." },
+  { start: 15.18, end: 19.86, text: "In this example, conversion rises from 5 to 15.7 percent." },
+];
+
+const EVENTS = [
+  { t: 0.15, sfx: "riser" },
+  { t: 0.84, sfx: "sub_hit" },
+  { t: CUTS[0], sfx: "whoosh" },
+  { t: CUTS[1], sfx: "shutter" },
+  { t: 8.1, sfx: "pop" },
+  { t: CUTS[2], sfx: "impact" },
+  { t: CUTS[3], sfx: "ping" },
+  { t: CUTS[4], sfx: "sub_hit" },
+  { t: 19.05, sfx: "chime" },
+];
+
+const stage = new ExplainerStage({
+  id: "before-after-ux-slider",
+  title: "The last click",
+  duration: DURATION,
+  fps: 30,
+  bg: PALETTE[0],
+  captions: CAPTIONS,
+  events: EVENTS,
+  chapters: SHOTS.map(({ start, end, first, second }) => ({
+    start, end, title: first + ' ' + second,
+  })),
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(' ');
+stage.meta.bgm = "editorial_pulse";
+
+const { ctx } = stage;
+
+const [ink, primary, secondary, slate, ivory] = PALETTE;
+const mono = '"Courier New", monospace';
+const sans = 'Arial, sans-serif';
+const width = 800;
+const height = 560;
+
+function line(x1, y1, x2, y2, color, thickness = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = thickness;
+  ctx.stroke();
+}
+
+function disc(x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function ring(x, y, r, color, thickness = 1) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = thickness;
+  ctx.stroke();
+}
+
+function box(x, y, w, h, radius, fill, edge) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+function label(value, x, y, size, options = {}) {
+  stage.drawText(value, x, y, {
+    baseline: 'middle',
+    align: 'left',
+    family: mono,
+    weight: 700,
+    color: ivory,
+    maxWidth: 680,
+    role: 'label',
+    size,
+    ...options,
+  });
+}
+
+function glass(x, y, w, h, t, accent = primary) {
+  drawLiquidGlassCard(ctx, x, y, w, h, {
+    accent,
+    sheenTime: t,
+    glow: true,
+    radius: 14,
+    tintTop: withAlpha(slate, 0.88),
+    tintBottom: withAlpha(ink, 0.96),
+    shadowBlur: 14,
+  });
+}
+
+// The artwork has its own lens. The editorial type stays in screen space.
+function framing(shotId) {
+  const { safe, W, H, isPortrait } = stage;
+  const left = safe.left + (isPortrait ? 32 : 40);
+  const right = safe.right - (isPortrait ? 32 : 40);
+  const top = safe.top + (isPortrait ? 42 : 30);
+  const floor = H * (isPortrait ? 0.75 : 0.77) - 24;
+  const reverse = ["lift"].includes(shotId);
+  const close = ["order"].includes(shotId);
+  const gutter = isPortrait ? 0 : 44;
+  const textWidth = isPortrait ? right - left : (right - left) * (close ? 0.35 : 0.405) - gutter;
+  const artLeft = isPortrait || reverse ? left : left + textWidth + gutter;
+  const artRight = isPortrait || !reverse ? right : right - textWidth - gutter;
+  const artTop = isPortrait && !reverse ? top + 430 : top + 22;
+  const artBottom = isPortrait && reverse ? floor - 440 : floor;
+  const scale = Math.min((artRight - artLeft) / width, (artBottom - artTop) / height);
+  return {
+    left: reverse && !isPortrait ? right - textWidth : left,
+    top: reverse && isPortrait ? floor - 409 : top,
+    artX: artLeft + (artRight - artLeft - width * scale) / 2,
+    artY: artTop + (artBottom - artTop - height * scale) / 2,
+    scale,
+    textWidth,
+  };
+}
+
+function editorial(frame, shot, p) {
+  const { left, top, textWidth } = frame;
+  const portrait = stage.isPortrait;
+  const headline = portrait ? 94 : 107;
+  const center = portrait ? top + 150 : top + 244;
+  const advance = portrait ? 116 : 134;
+  const rise = 10 * (1 - smoothstep(0, 0.23, p));
+  const textOptions = {
+    family: DISPLAY,
+    weight: 700,
+    color: ivory,
+    maxWidth: textWidth,
+    role: 'title',
+  };
+  line(left, top + 39, left + textWidth, top + 39, withAlpha(primary, 0.42));
+  label(SERIES, left, top + 8, portrait ? 24 : 22, {
+    maxWidth: textWidth,
+    color: primary,
+    role: 'section',
+  });
+  label(shot.first, left, center + rise, headline, textOptions);
+  label(shot.second, left, center + advance + rise, headline, textOptions);
+  label(shot.detail, left, center + advance + (portrait ? 108 : 124), portrait ? 27 : 25, {
+    weight: 500,
+    family: sans,
+    maxWidth: textWidth,
+  });
+}
+
+const RATES = { before: 5, after: 15.7 };
+const screen = { x: 38, y: 64, w: 724, h: 425 };
+const rng = createRng(9409);
+const ridges = Array.from({ length: 29 }, (_, i) => ({
+  x: i / 28,
+  roughness: rng() * 0.18,
+}));
+
+function notebook(x, y, scale, modern, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.14);
+  ctx.scale(scale, scale);
+  const cover = modern ? '#BBB3ED' : '#BAC1A4';
+  box(-75, -90, 155, 201, 7, modern ? '#66637D' : '#77796B');
+  for (let i = 0; i < 4; i++) {
+    box(-77, -94 + i * 2, 153, 198, 6, '#EEEAD4');
+  }
+  box(-80, -99, 154, 199, 6, cover);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-80, -99, 154, 199, 6);
+  ctx.clip();
+  for (let j = 0; j < 9; j++) {
+    ctx.beginPath();
+    for (let i = 0; i < ridges.length; i++) {
+      const { x: u, roughness } = ridges[i];
+      const crest = Math.abs(Math.sin(u * 5.7 + j * 0.16));
+      const x = -80 + 155 * u;
+      const y = 45 + j * 10 - crest * 34 - roughness * 27;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = modern ? '#55527B' : '#59684F';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  disc(-35, -44, 13, modern ? ivory : '#F1E6C1');
+  line(54, -99, 54, 102, '#303346', 6);
+  const glint = noise2D(t * 0.2, 4, 94);
+  line(-70, -89, -70, 95, withAlpha(ivory, 0.43 + glint * 0.1), 2);
+  ctx.restore();
+  ctx.restore();
+}
+
+function productIntro(t, p) {
+  const cx = 397;
+  const cy = 265;
+  drawRadialGlow(ctx, cx, cy, 245, primary, 0.29);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.17);
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 236 + i * 17, 107 + i * 18, 0, 0, TAU);
+    ctx.strokeStyle = withAlpha(primary, 0.12 + i * 0.05);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+  notebook(cx - 12 * (1 - p), cy, 1.8 + p * 0.12, true, t);
+  label('FIELD NOTES   /   $28', 400, 529, 24, { align: 'center', color: secondary });
+}
+
+// Labels travel through the wipe only once their whole control is exposed.
+function interfaceLabel(text, x, y, size, color, minX, maxX, visible) {
+  if (minX < visible.left || maxX > visible.right) return;
+  label(text, x, y, size, { maxWidth: maxX - minX - 8, color, family: sans });
+}
+
+function windowBar(modern) {
+  const bg = modern ? '#202435' : '#CCD2D0';
+  box(screen.x, screen.y, screen.w, screen.h, 12, bg);
+  box(52, 78, 696, 40, 7, modern ? '#303649' : '#B8C3C1');
+  for (let i = 0; i < 3; i++) {
+    disc(72 + i * 16, 98, 4.5, modern ? primary : '#647678');
+  }
+  box(141, 89, 357, 17, 6, modern ? '#474B65' : '#E3E5DC');
+  ring(715, 97, 7, modern ? primary : '#485B5F', 1.8);
+  line(721, 103, 728, 109, modern ? primary : '#485B5F', 2);
+}
+
+function legacyUI(visible, t) {
+  windowBar(false);
+  const text = '#263637';
+  for (let i = 0; i < 6; i++) {
+    const x = 59 + i * 113;
+    box(x, 131, 101, 27, 2, i % 2 ? '#ABB5B1' : '#E8CF91');
+    line(x + 13, 145, x + 77 - i * 3, 145, '#6A7471', 3);
+  }
+  box(64, 177, 251, 279, 3, '#E5E4D7', '#96A7A4');
+  notebook(192, 305, 0.94, false, t);
+  const lines = [213, 268, 323];
+  for (const y of lines) {
+    box(340, y - 19, 250, 36, 2, '#ECF0E6', '#8EA09D');
+    for (let i = 0; i < 4; i++) {
+      line(354 + i * 20, y, 366 + i * 20, y, '#8C9996', 3);
+    }
+  }
+  box(610, 179, 119, 179, 2, '#EADCAF', '#AFA68A');
+  for (let i = 0; i < 6; i++) {
+    line(622, 201 + i * 23, 698 - i % 3 * 7, 201 + i * 23, '#9F9366', 3);
+  }
+  box(338, 384, 167, 56, 3, '#B4BEC0', '#7F9194');
+  box(517, 384, 212, 56, 3, '#E0B374', '#AA8A63');
+  interfaceLabel('Review', 360, 411, 22, text, 354, 493, visible);
+  // Stagger the hierarchy by switching the secondary action to an icon.
+  line(602, 412, 640, 412, text, 3);
+  line(632, 403, 641, 412, text, 3);
+  line(632, 421, 641, 412, text, 3);
+}
+
+function spatialUI(visible, t) {
+  windowBar(true);
+  box(64, 143, 251, 312, 18, '#393B54');
+  drawRadialGlow(ctx, 192, 305, 114, primary, 0.25);
+  notebook(192, 305, 0.94, true, t);
+  interfaceLabel('Field Notes', 352, 185, 32, ivory, 347, 694, visible);
+  interfaceLabel('1 notebook   ·   $28', 352, 256, 24, primary, 347, 699, visible);
+  line(350, 300, 711, 300, withAlpha(ivory, 0.18));
+  box(347, 346, 366, 87, 14, secondary);
+  interfaceLabel('Pay $28', 376, 389, 30, ink, 369, 599, visible);
+  line(648, 389, 679, 389, ink, 3);
+  line(668, 379, 679, 389, ink, 3);
+  line(668, 399, 679, 389, ink, 3);
+}
+
+function laser(x, t) {
+  drawEnergyConduit(ctx, [[x, 60], [x, 490]], t, {
+    width: 3.6, color: secondary, pulses: 2, speed: 0.49,
+  });
+  const glow = ctx.createLinearGradient(x - 21, 0, x + 21, 0);
+  glow.addColorStop(0, withAlpha(secondary, 0));
+  glow.addColorStop(0.51, withAlpha(secondary, 0.32));
+  glow.addColorStop(1, withAlpha(secondary, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 21, 65, 42, 425);
+  disc(x, 286, 24, secondary);
+  for (const side of [-1, 1]) {
+    line(x + side * 6, 279, x + side * 13, 286, ink, 2.6);
+    line(x + side * 13, 286, x + side * 6, 293, ink, 2.6);
+  }
+}
+
+function revealFraction(index, p) {
+  if (index < 2) return 0;
+  if (index === 2) return p;
+  if (index === 4) return 1 - 0.86 * Math.sin(Math.PI * p) ** 2;
+  return 1;
+}
+
+function checkout(index, t, p) {
+  glass(25, 51, 750, 453, t);
+  const seam = screen.x + screen.w * revealFraction(index, p);
+  for (const [draw, left, right] of [
+    [spatialUI, screen.x, seam],
+    [legacyUI, seam, screen.x + screen.w],
+  ]) {
+    if (right <= left) continue;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, screen.y, right - left, screen.h);
+    ctx.clip();
+    draw({ left, right }, t);
+    ctx.restore();
+  }
+  if (index === 2 || index === 4) laser(seam, t);
+}
+
+function experiment(t, p) {
+  const u = smoothstep(0, 0.73, p);
+  glass(29, 57, 742, 444, t, secondary);
+  label('COMPLETED CHECKOUTS', 73, 107, 26, { color: ivory });
+  const rows = [
+    { name: 'Legacy', value: RATES.before, color: primary },
+    { name: 'Revised', value: RATES.after, color: secondary },
+  ];
+  rows.forEach(({ name, value, color }, i) => {
+    const y = 191 + i * 122;
+    label(name + '   ' + value + '%', 75, y, 27, { color });
+    const end = 75 + 646 * value / RATES.after;
+    line(75, y + 42, 721, y + 42, withAlpha(ivory, 0.14), 10);
+    line(75, y + 42, lerp(75, end, u), y + 42, color, 10);
+  });
+  const lift = Math.round(100 * (RATES.after / RATES.before - 1));
+  label('+' + lift + '% CONVERSION', 74, 444, 29, { color: secondary });
+}
+
+function renderExhibit(index, t, p) {
+  if (!index) productIntro(t, p);
+  else if (index === 5) experiment(t, p);
+  else checkout(index, t, p);
+}
+
+// Pointer input seeks the authored wipe. Frames are still pure functions of time.
+let exhibitToCanvas;
+if (!stage.captureMode) {
+  const canvas = stage.canvas;
+  canvas.style.touchAction = 'none';
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'slider');
+  canvas.setAttribute('aria-valuemin', '0');
+  canvas.setAttribute('aria-valuemax', '100');
+  canvas.setAttribute('aria-label', 'Checkout comparison. Use left and right arrows to move the wipe.');
+  function exhibitPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * stage.W;
+    const y = (event.clientY - rect.top) / rect.height * stage.H;
+    return exhibitToCanvas.inverse().transformPoint(new DOMPoint(x, y));
+  }
+  function seekHandle(event) {
+    const fraction = clamp((exhibitPoint(event).x - screen.x) / screen.w, 0, 1);
+    scrubTo(lerp(CUTS[1], CUTS[2] - 0.01, fraction));
+  }
+  function scrubTo(time) {
+    const playerScrub = document.querySelector('#explainer-player-hud input[type=range]');
+    if (playerScrub) {
+      playerScrub.value = String(time);
+      playerScrub.dispatchEvent(new Event('input'));
+      return;
+    }
+    stage.playing = false;
+    stage.seekTo(time);
+  }
+  canvas.addEventListener('pointerdown', event => {
+    if (stage.currentTime < CUTS[0] || stage.currentTime >= CUTS[4]) return;
+    const { x, y } = exhibitPoint(event);
+    if (x < screen.x || x > screen.x + screen.w || y < screen.y || y > screen.y + screen.h) return;
+    canvas.setPointerCapture(event.pointerId);
+    seekHandle(event);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (canvas.hasPointerCapture(event.pointerId)) seekHandle(event);
+  });
+  canvas.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const time = clamp(stage.currentTime, CUTS[1], CUTS[2] - 0.001);
+    scrubTo(clamp(time + (event.key === 'ArrowRight' ? 0.16 : -0.16), CUTS[1], CUTS[2] - 0.01));
+  });
+}
+
+stage.start(t => {
+  const { W, H } = stage;
+  const { index, scene, progress } = resolveScene(t, SHOTS);
+  const frame = framing(scene.id);
+  drawSpotlightBackdrop(ctx, W, H, t, {
+    bgTop: ink,
+    bgBottom: ink,
+    primaryGlow: primary,
+    secondaryGlow: slate,
+    glowAlpha: 0.12,
+    coneAlpha: 0.028,
+    gridAlpha: 0,
+  });
+  drawBokehDust(ctx, W, H, t, {
+    count: 24,
+    seed: 94,
+    color: ivory,
+    accent: primary,
+    alpha: 0.17,
+  });
+  const cam = computeBeatCamera(t, CUTS, {
+    seed: 94,
+    pushZoom: 0.016,
+    punchZoom: 0.014,
+    driftX: 3,
+    driftY: 2,
+    punchShake: 1,
+  });
+  stage.useCamera(cam, () => {
+    ctx.translate(frame.artX, frame.artY);
+    ctx.scale(frame.scale, frame.scale);
+    if (!stage.captureMode) {
+      exhibitToCanvas = ctx.getTransform();
+      stage.canvas.setAttribute('aria-valuenow', String(Math.round(revealFraction(index, progress) * 100)));
+    }
+    renderExhibit(index, t, progress);
+  });
+  drawVignette(ctx, W, H, 0.2);
+  editorial(frame, scene, progress);
+  drawCutTransition(stage, t, CUTS, 'shutter', {
+    window: 0.11,
+    color: ink,
+    secondary: slate,
+  });
+  drawImpactFlash(stage, t, CUTS, {
+    window: 0.13,
+    strength: 0.16,
+    color: primary,
+  });
+  drawStyledCaptions(stage, t, CAPTIONS, 'cinema_yellow', {
+    y: stage.isPortrait ? H * 0.83 : H * 0.865,
+    size: stage.isPortrait ? 26 : 29,
+    color: ivory,
+  });
+});
+</script>
+</body>
+</html>

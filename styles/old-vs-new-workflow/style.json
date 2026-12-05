@@ -1,0 +1,42 @@
+{
+  "id": "old-vs-new-workflow",
+  "station": "03-ai-tech",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "stationTitleZh": "AI 工作流与科技横评",
+  "order": 77,
+  "titleEn": "8 Hours Manual vs 4 Minutes AI",
+  "titleZh": "传统苦力与 AI 效率暴击对比",
+  "taglineEn": "Run one edit through a tangled timeline and a single command.",
+  "taglineZh": "让同一条剪辑任务跑过手工时间线与单指令产线。",
+  "palette": [
+    "#180F1B",
+    "#FF695F",
+    "#64F2EF",
+    "#914F6A",
+    "#FFF4E5"
+  ],
+  "bgm": "kinetic_drums",
+  "bestForEn": [
+    "Editing workflow comparisons",
+    "Creator time studies",
+    "Command-line demos"
+  ],
+  "bestForZh": [
+    "剪辑流程对比",
+    "创作者工时复盘",
+    "命令行演示"
+  ],
+  "demoTitleEn": "The Same Cut · Two edit clocks",
+  "demoTitleZh": "同一条片 · 两只剪辑时钟",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Split-screen race",
+    "Edit decision timeline",
+    "Shuttle wheel",
+    "Elapsed-time gauge"
+  ]
+}

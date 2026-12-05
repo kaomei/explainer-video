@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>66 · The Port Behind the Mountains</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, Easing, smoothstep, createRng, noise2D, withAlpha,
+  } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera,
+    drawSpotlightBackdrop,
+    drawBokehDust,
+    drawLiquidGlassCard,
+    drawEnergyConduit,
+    drawImpactFlash,
+  } from "/core/runtime/cinema-fx.js";
+
+  // cinema-fx uses this easing on runtime builds which omit it from motion.js.
+  Easing.easeOutSine ??= p => Math.sin(clamp(p) * Math.PI / 2);
+
+  const SEED = 21582;
+  const [BASE, ACCENT, SECOND, PAPER, MUTED] = ["#101921","#C5F07B","#F5BD76","#E3EBDF","#668F98"];
+  const MONO = 'Menlo, Consolas, "Courier New", monospace';
+  const DISPLAY = "Georgia, \"Times New Roman\", serif";
+  const DURATION = 20;
+  const SHOTS = [
+    { start: 0, end: 3.5, title: "Two seas" },
+    { start: 3.5, end: 6.8, title: "Rhine delta" },
+    { start: 6.8, end: 10.2, title: "Basel transfer" },
+    { start: 10.2, end: 13.5, title: "Alpine crossing" },
+    { start: 13.5, end: 16.8, title: "Genoa outlet" },
+    { start: 16.8, end: 20, title: "Catchment" },
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.15, end: 4.15, text: "How does an inland factory reach two seas?" },
+    { start: 4.4, end: 8.85, text: "Follow the Rhine from Rotterdam to Basel." },
+    { start: 9.1, end: 14.7, text: "At Basel, freight moves from barge to rail." },
+    { start: 15, end: 19.85, text: "Genoa opens a second coast to the same factories." },
+  ];
+  const EVENTS = [
+    { t: 0.1, sfx: "sub_hit" },
+    { t: 1.3, sfx: "ping" },
+    { t: 3.5, sfx: "shutter" },
+    { t: 6.8, sfx: "whoosh" },
+    { t: 8.5, sfx: "pop" },
+    { t: 10.2, sfx: "impact" },
+    { t: 12.9, sfx: "riser" },
+    { t: 13.5, sfx: "shutter" },
+    { t: 16.8, sfx: "chime" },
+  ];
+
+  // Keep the shot-sheet names alongside the offline mixer's instrument names.
+  const instruments = { sub_hit: "sub_drop", ping: "radar_ping" };
+  const stage = new ExplainerStage({
+    id: "spotlight-map-flyover",
+    title: "The Port Behind the Mountains",
+    duration: DURATION,
+    fps: 30,
+    bg: BASE,
+    captions: CAPTIONS,
+    chapters: SHOTS,
+    events: EVENTS.map(({ t, sfx }) => ({ t, cue: sfx, sfx: instruments[sfx] ?? sfx })),
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "docu_drone";
+  const ctx = stage.ctx;
+
+  function frameBounds() {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 24;
+    const right = safe.right - 24;
+    const top = safe.top + 18;
+    const bottom = Math.floor(H * (isPortrait ? 0.75 : 0.77)) - 10;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
+  function ink(value, x, y, size, width, options = {}) {
+    stage.drawText(value, x, y, {
+      size,
+      maxWidth: width,
+      weight: 600,
+      family: MONO,
+      baseline: "middle",
+      color: PAPER,
+      ...options,
+    });
+  }
+
+  function path(points, { fill, stroke, width = 1, closed = false } = {}) {
+    if (!points.length) return;
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const p of points.slice(1)) ctx.lineTo(...p);
+    if (closed) ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, stroke, width = 1) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function glass(x, y, w, h, t, accent = ACCENT) {
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent,
+      sheenTime: t,
+      glow: true,
+      radius: Math.min(24, h / 2),
+      shadowBlur: 14,
+      borderAlpha: 0.52,
+      tintTop: withAlpha(BASE, 0.96),
+      tintBottom: withAlpha(BASE, 0.88),
+    });
+  }
+
+  // Optical motion belongs to the subject. Screen-space type stays on its baseline.
+  function camera(t, draw) {
+    const cam = computeBeatCamera(t, CUTS, {
+      baseZoom: 1,
+      pushZoom: 0.034,
+      punchZoom: 0.027,
+      driftX: 5,
+      driftY: 4,
+      punchShake: 1.4,
+      seed: SEED,
+    });
+    stage.useCamera({ ...cam, rotate: cam.angle }, draw);
+  }
+
+  function atmosphere(t) {
+    drawSpotlightBackdrop(ctx, stage.W, stage.H, t, {
+      bgTop: BASE,
+      bgBottom: "#080F17",
+      primaryGlow: ACCENT,
+      secondaryGlow: SECOND,
+      glowAlpha: 0.16,
+      coneAlpha: 0.032,
+      gridAlpha: 0,
+    });
+    drawBokehDust(ctx, stage.W, stage.H, t, {
+      color: PAPER,
+      accent: SECOND,
+      seed: SEED,
+      count: 39,
+      alpha: 0.31,
+    });
+  }
+
+  // Simplified borders for a western European freight atlas, in longitude/latitude.
+  // Shared edges are drawn at the same coordinates on both sides of each frontier.
+  const COUNTRIES = [
+    { shade: "#253638", points: [
+      [-4.8,48.5],[-2,49],[0,49.5],[1.6,50.1],[2.6,51.1],[4.1,50],
+      [6,49.5],[8.1,49],[7.6,47.6],[6.1,46.2],[6.8,45.1],[7.5,44.1],
+      [7.5,43.8],[5.4,43.2],[3,43.2],[3,42.5],[-1.8,43.4],[-1.2,46.3],
+      [-2.5,47.4],[-4.8,48],
+    ] },
+    { shade: "#304341", points: [
+      [2.6,51.1],[3.5,51.5],[4.9,51.4],[5.9,50.8],[6.4,50.3],
+      [6,49.5],[4.1,50],
+    ] },
+    { shade: "#364C45", points: [
+      [3.5,51.5],[4.1,51.9],[4.6,52.5],[5,53],[5.8,53.4],[7.2,53.3],
+      [7,52.4],[6.3,51.9],[5.9,50.8],[4.9,51.4],
+    ] },
+    { shade: "#2B3D40", points: [
+      [7.2,53.3],[8.2,53.6],[8.8,54.8],[9.7,54.8],[10.2,54.4],
+      [12,54.3],[14.2,53.9],[14.7,52],[14.8,51],[13.1,50.4],
+      [12.1,49.5],[13.8,48.7],[13,47.6],[10.4,47.4],[9.6,47.6],
+      [8.5,47.6],[7.6,47.6],[8.1,49],[6,49.5],[6.4,50.3],
+      [5.9,50.8],[6.3,51.9],[7,52.4],
+    ] },
+    { shade: "#40544F", points: [
+      [7.6,47.6],[8.5,47.6],[9.6,47.6],[9.5,47.1],[10.4,46.9],
+      [10.5,46.5],[9.1,46],[9,45.8],[8.2,46.3],[7.2,45.9],
+      [6.8,46.4],[6.1,46.2],
+    ] },
+    { shade: "#374647", points: [
+      [6.8,46.4],[7.2,45.9],[8.2,46.3],[9,45.8],[9.1,46],[10.5,46.5],
+      [12.1,47],[13.6,46.5],[13.7,45.6],[12.3,45.4],[12.2,44.6],
+      [13.6,43.5],[15.2,41.9],[16.9,41],[18.3,40.1],[17.8,40],
+      [16.5,40.3],[16.2,38.1],[15.6,38],[15.6,40],[14,40.8],
+      [12.5,41.8],[10.4,43.5],[9.8,44.1],[8.9,44.4],[8.2,43.9],
+      [7.5,43.8],[7.5,44.1],[6.8,45.1],[6.1,46.2],
+    ] },
+    { shade: "#253236", points: [
+      [-5.70,50.08],[-3.20,50.21],[-1.85,50.72],[-0.08,50.78],[1.40,51.09],
+      [1.12,51.39],[0.47,51.52],[1.71,52.74],[0.20,52.95],[-0.35,54.13],
+      [-1.69,55.36],[-2.04,55.91],[-3.1,56.08],[-1.78,57.56],[-3.25,58.58],
+      [-5.12,58.54],[-5.79,57.33],[-5.26,55.43],[-4.89,54.8],[-3.28,54.93],
+      [-2.84,53.59],[-3.0,53.29],[-4.56,53.39],[-4.1,52.81],[-4.8,52.09],
+      [-5.2,51.62],[-3.1,51.4],[-4.27,51.17],
+    ] },
+    { shade: "#2D3837", points: [
+      [-1.8,43.4],[-3.8,43.5],[-5.5,43.6],[-7.0,43.55],[-9.26,43.03],
+      [-9.12,41.88],[-8.2,41.83],[-6.92,41.96],[-6.98,40.52],[-7.32,39.5],
+      [-6.9,38.52],[-7.44,37.18],[-5.55,36.02],[-3.17,36.75],[-1.86,36.95],
+      [-0.50,38.31],[0.19,38.75],[-0.31,39.5],[0.85,40.72],[2.12,41.4],
+      [3.18,42.20],[3,42.5],[1.35,42.65],[-0.32,42.8],
+    ] },
+    { shade: "#2E3D3D", points: [
+      [9.5,47.1],[9.6,47.6],[10.4,47.4],[13,47.6],[13.8,48.7],
+      [14.7,48.6],[16.0,48.8],[17.1,48.0],[16.45,47.01],[15.8,46.7],
+      [14.4,46.43],[13.6,46.5],[12.1,47],[10.5,46.5],[10.4,46.9],
+    ] },
+    { shade: "#253537", points: [
+      [12.1,49.5],[13.1,50.4],[14.8,51],[15.24,50.88],[16.4,50.59],
+      [17.1,50.21],[18.75,49.55],[17.55,48.75],[16.0,48.8],[14.7,48.6],
+      [13.8,48.7],
+    ] },
+  ];
+
+  const ROTTERDAM = [4.48, 51.92];
+  const BASEL = [7.59, 47.56];
+  const PASS = [8.59, 46.56];
+  const GENOA = [8.93, 44.41];
+  const RIVER = [ROTTERDAM,[5.2,51.83],[6.11,51.86],[6.75,51.45],
+    [6.95,50.95],[7.60,50.36],[7.91,49.99],[8.39,49.61],[8.24,48.91],BASEL];
+  const RAIL = [BASEL,[8.03,47.42],[8.54,47.08],PASS,
+    [8.82,46.19],[9.03,45.83],[9.17,45.46],[8.8,44.91],GENOA];
+
+  const SHOT_DATA = [
+    { title: "A port behind the mountains", pill: "2 SEAS   /   1 CORRIDOR", aim: [7.2,48.55], span: 13, pin: BASEL },
+    { title: "Enter at Rotterdam", pill: "RHINE LEG   /   820 KM*", aim: [5.8,51.6], span: 6.3, pin: ROTTERDAM },
+    { title: "Change at Basel", pill: "BASEL   /   BARGE TO RAIL", aim: [7.45,47.9], span: 4.8, pin: BASEL },
+    { title: "Through the Alps", pill: "RAIL LEG   /   530 KM*", aim: [8.55,46.53], span: 3.2, pin: PASS },
+    { title: "The other waterfront", pill: "GENOA   /   LIGURIAN SEA", aim: [8.9,44.58], span: 4.8, pin: GENOA },
+    { title: "One industrial hinterland", pill: "CATCHMENT GDP   /   $84B*", aim: [7.1,48.15], span: 12.5, pin: BASEL },
+  ];
+
+  // Elevation is a sum of two mountain spines. The isolines are calculated once;
+  // applying a new camera projection leaves their ground coordinates intact.
+  function elevation(lon, lat) {
+    const alpineLat = 45.32 + 0.32 * (lon - 5.7) + 0.5 * Math.sin(lon - 5.9);
+    const juraLat = 46.43 + 0.45 * (lon - 5.8);
+    const ridge = Math.exp(-((lat - alpineLat) ** 2) / 0.17 - ((lon - 8.8) ** 2) / 14);
+    const jura = Math.exp(-((lat - juraLat) ** 2) / 0.12 - ((lon - 6.5) ** 2) / 3.5);
+    const r = noise2D(lon * 3, lat * 4, SEED);
+    const forest = Math.exp(-((lon-8.13)**2)/0.18 - ((lat-48.29)**2)/0.72);
+    const vosges = Math.exp(-((lon-7.04)**2)/0.20 - ((lat-48.15)**2)/0.39);
+    const hills = Math.exp(-((lon-7.15)**2)/0.74 - ((lat-50.37)**2)/0.37);
+    const apennineLat = 44.30 - 0.25 * (lon-9.5);
+    const apennines = Math.exp(-((lat-apennineLat)**2)/0.09 - ((lon-9.5)**2)/3.0);
+    return Math.max(0,(ridge + jura*0.36 + forest*0.5 + vosges*0.46
+      + hills*0.29 + apennines*0.43) * (0.8+0.2*r));
+  }
+
+  function traceTerrain() {
+    const lines = [];
+    const pitch = 0.21;
+    for (let i = 0; i < 60; i++) {
+      for (let j = 0; j < 41; j++) {
+        const lon = 2.8 + pitch * i;
+        const lat = 43.05 + pitch * j;
+        const corners = [[lon,lat],[lon+pitch,lat],[lon+pitch,lat+pitch],[lon,lat+pitch]];
+        const z = corners.map(([x,y]) => elevation(x,y));
+        for (let level = 0.08; level < 0.93; level += 0.08) {
+          const hits = [];
+          for (let a = 0; a < 4; a++) {
+            const b = (a + 1) % 4;
+            if ((z[a] < level) === (z[b] < level)) continue;
+            const f = (level - z[a]) / (z[b] - z[a]);
+            hits.push([lerp(corners[a][0], corners[b][0], f), lerp(corners[a][1], corners[b][1], f)]);
+          }
+          for (let h = 1; h < hits.length; h += 2) lines.push([hits[h-1],hits[h],level]);
+        }
+      }
+    }
+    return lines;
+  }
+
+  // Sun-facing and shaded facets give the rings visible height at steep angles.
+  // Skip flat tiles and batch the triangles by tone to keep scrubbing responsive.
+  function buildRelief() {
+    const patches = Array.from({ length: 7 }, () => []);
+    const d = 0.17;
+    for (let lon = 3.8; lon < 14; lon += d) {
+      for (let lat = 43.5; lat < 51.4; lat += d) {
+        const points = [[lon,lat],[lon+d,lat],[lon+d,lat+d],[lon,lat+d]];
+        const vertices = points.map(p => [p,elevation(...p)]);
+        for (const ids of [[0,1,2],[0,2,3]]) {
+          const tri = ids.map(i => vertices[i]);
+          if (tri.every(v => v[1] < 0.055)) continue;
+          const slope = (tri[2][1]-tri[0][1])*3.3 + (tri[1][1]-tri[0][1])*2.1;
+          patches[Math.round(clamp(slope+0.5)*6)].push(tri);
+        }
+      }
+    }
+    return patches;
+  }
+  const facets = buildRelief();
+  const contours = traceTerrain();
+  const rng = createRng(SEED);
+  const surveyPoints = Array.from({ length: 400 }, () => [
+    lerp(-2, 15, rng()), lerp(43, 55, rng()), rng(),
+  ]);
+
+  function projection(box, shot, p) {
+    const scale = Math.min(box.w * 0.95, box.h * 0.97) / shot.span;
+    const angle = -0.14 + p * 0.025;
+    const cs = Math.cos(angle);
+    const sn = Math.sin(angle);
+    return ([lon,lat], z = 0) => {
+      const x = (lon - shot.aim[0]) * scale * 0.84;
+      const y = (shot.aim[1] - lat) * scale * 1.20;
+      return [
+        box.x + box.w * 0.51 + x * cs - y * sn,
+        box.y + box.h * 0.51 + (x * sn + y * cs) * 0.87 - z * scale * 0.24,
+      ];
+    };
+  }
+
+  function drawPlate(project, t, index) {
+    for (const depth of [12, 7, 3, 0]) {
+      for (const region of COUNTRIES) {
+        const points = region.points.map(p => {
+          const [x,y] = project(p);
+          return [x, y + depth];
+        });
+        path(points, {
+          closed: true,
+          fill: depth ? "#142429" : region.shade,
+          stroke: depth ? "#15292C" : withAlpha(MUTED, 0.81),
+          width: depth ? 1 : 1.7,
+        });
+      }
+    }
+    const tracked = COUNTRIES[[4,2,4,4,5,4][index]];
+    const outline = tracked.points.map(p => project(p));
+    ctx.save();
+    path(outline, { closed: true, fill: withAlpha(ACCENT,0.07) });
+    ctx.shadowColor = withAlpha(ACCENT,0.54);
+    ctx.shadowBlur = 7;
+    path(outline, {
+      closed: true,
+      stroke: withAlpha(ACCENT,0.78),
+      width: 2,
+    });
+    ctx.restore();
+    facets.forEach((faces,i) => {
+      ctx.beginPath();
+      for (const face of faces) {
+        const [a,b,c] = face.map(([p,z]) => project(p,z));
+        ctx.moveTo(...a);
+        ctx.lineTo(...b);
+        ctx.lineTo(...c);
+        ctx.closePath();
+      }
+      ctx.fillStyle = i < 3 ? withAlpha("#031013",(3-i)*0.105)
+        : withAlpha("#ACBF94",0.03 + (i-3)*0.064);
+      ctx.fill();
+    });
+    for (const [lon,lat,k] of surveyPoints) {
+      const [x,y] = project([lon,lat]);
+      ctx.fillStyle = withAlpha(PAPER, 0.12 + 0.09 * k);
+      ctx.fillRect(x, y, 1.3 + k, 1.2);
+    }
+
+    // Keep each elevation band in a single stroke to preserve fine ridge detail.
+    ctx.beginPath();
+    for (const [a,b,z] of contours) {
+      ctx.moveTo(...project(a,z));
+      ctx.lineTo(...project(b,z));
+    }
+    ctx.strokeStyle = withAlpha(ACCENT, 0.54);
+    ctx.lineWidth = 1.35;
+    ctx.stroke();
+
+    for (const lon of [0, 3, 6, 9, 12, 15]) {
+      const ends = [[lon,42], [lon,56]].map(p => project(p));
+      path(ends, { stroke: withAlpha(PAPER, 0.09) });
+    }
+    const jitter = noise2D(t * 0.32, 2, SEED) * 0.06;
+    for (const lat of [44, 46, 48, 50, 52, 54]) {
+      path([project([-5,lat + jitter]),project([18,lat + jitter])], { stroke: withAlpha(MUTED, 0.16) });
+    }
+  }
+
+  function trackingLight(box, target, t, local) {
+    const [x,y] = target;
+    const settle = 1 - smoothstep(0, 0.95, local);
+    const sx = x - settle * 72;
+    const sy = y - settle * 24;
+    const radius = Math.min(box.w, box.h) * 0.19;
+    const tip = [box.x + box.w * 0.3, box.y - box.h * 0.21];
+    const shaft = ctx.createLinearGradient(...tip, sx, sy);
+    shaft.addColorStop(0, withAlpha(ACCENT, 0.015));
+    shaft.addColorStop(0.85, withAlpha(ACCENT, 0.14));
+    shaft.addColorStop(1, withAlpha(PAPER, 0.24));
+    ctx.beginPath();
+    ctx.moveTo(...tip);
+    ctx.lineTo(sx+radius,sy);
+    ctx.bezierCurveTo(sx+radius*0.62,sy+radius*0.18,
+      sx-radius*0.62,sy+radius*0.18,sx-radius,sy);
+    ctx.closePath();
+    ctx.fillStyle = shaft;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(1, 0.49);
+    const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    pool.addColorStop(0, withAlpha(PAPER, 0.49));
+    pool.addColorStop(0.48, withAlpha(ACCENT, 0.20));
+    pool.addColorStop(1, withAlpha(ACCENT, 0));
+    oval(0, 0, radius, radius, pool);
+    const ring = radius * (0.68 + 0.17 * Math.sin(t * 2.3));
+    oval(0, 0, ring, ring, null, withAlpha(ACCENT, 0.66), 2);
+    ctx.restore();
+  }
+
+  function trajectory(project, route, t, progress, color) {
+    const points = [];
+    route.slice(1).forEach((end, i) => {
+      const a = project(route[i]);
+      const b = project(end);
+      for (let k = 0; k < 6; k++) {
+        const p = k / 6;
+        const arch = Math.sin(p * Math.PI) * Math.min(15, Math.hypot(b[0]-a[0], b[1]-a[1]) * 0.19);
+        points.push([lerp(a[0],b[0],p), lerp(a[1],b[1],p) - arch]);
+      }
+    });
+    points.push(project(route.at(-1)));
+    drawEnergyConduit(ctx, points, t, { color, progress, pulses: 4, width: 3.1 });
+  }
+
+  function registerMarks(box) {
+    const { x,y,w,h } = box;
+    for (let i = 0; i <= 40; i++) {
+      const xx = x + (w * i) / 40;
+      const height = i % 5 === 0 ? 11 : 4;
+      path([[xx,y],[xx,y + height]], { stroke: withAlpha(MUTED, 0.7) });
+      path([[xx,y+h-height],[xx,y+h]], { stroke: withAlpha(MUTED, 0.5) });
+    }
+    for (let i = 0; i <= 12; i++) {
+      const yy = y + h * i / 12;
+      path([[x,yy],[x+7,yy]], { stroke: MUTED });
+    }
+  }
+
+  function paintFilm(t, beat, b) {
+    const portrait = stage.isPortrait;
+    const data = SHOT_DATA[beat.index];
+    const titleSize = portrait ? 64 : 72;
+    const box = {
+      x: b.left,
+      y: b.top + (portrait ? 175 : 143),
+      w: b.width,
+      h: b.height - (portrait ? 283 : 242),
+    };
+    const project = projection(box, data, beat.progress);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.x, box.y, box.w, box.h);
+    ctx.clip();
+    camera(t, () => {
+      drawPlate(project, t, beat.index);
+      const river = beat.index === 1 ? smoothstep(0, 2.2, beat.localT) : 1;
+      const rail = beat.index < 2 ? 0.28 : beat.index === 2 ? smoothstep(0, 2.9, beat.localT) : 1;
+      trajectory(project, RIVER, t, river, ACCENT);
+      trajectory(project, RAIL, t + 0.3, rail, SECOND);
+      for (const city of [ROTTERDAM, BASEL, PASS, GENOA]) {
+        const [x,y] = project(city);
+        oval(x, y, 7, 4.8, PAPER, BASE, 2);
+      }
+      trackingLight(box, project(data.pin), t, beat.localT + (beat.index === 0 ? 1 : 0));
+    });
+    ctx.restore();
+    registerMarks(box);
+
+    // A compass needle shares the map's obliquity. The azimuth never flips
+    // when the title and metric move into the taller, stacked composition.
+    const roseX = box.x + box.w - 48;
+    const roseY = box.y + 54;
+    ctx.save();
+    ctx.translate(roseX, roseY);
+    ctx.rotate(-0.14 + beat.progress * 0.025);
+    oval(0, 0, 28, 28, withAlpha(BASE, 0.68), withAlpha(MUTED, 0.8));
+    path([[0,-25],[6,8],[0,4]], { fill: PAPER, closed: true });
+    path([[0,-25],[-6,8],[0,4]], { fill: ACCENT, closed: true });
+    path([[0,21],[4,6],[-4,6]], { fill: MUTED, closed: true });
+    ctx.restore();
+
+    ink("ALPINE FREIGHT ATLAS     /     * MODELED FIGURES", b.left, b.top + 20, 22, b.width, { color: ACCENT });
+    ink(data.title, b.left, b.top + (portrait ? 99 : 89), titleSize, b.width, { family: DISPLAY });
+    const pillHeight = portrait ? 76 : 64;
+    const pillWidth = Math.min(b.width, portrait ? 768 : 752);
+    const x = portrait ? b.left + (b.width - pillWidth) / 2 : b.left;
+    const y = b.bottom - pillHeight;
+    glass(x, y, pillWidth, pillHeight, t, beat.index > 2 ? SECOND : ACCENT);
+    ink(data.pill, x + pillWidth / 2, y + pillHeight / 2, portrait ? 29 : 31,
+      pillWidth - 34, { align: "center" });
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SHOTS);
+    const bounds = frameBounds();
+    atmosphere(t);
+    paintFilm(t, shot, bounds);
+    drawCutTransition(stage, t, CUTS, "flash", {
+      window: 0.12,
+      color: MUTED,
+      secondary: BASE,
+    });
+    drawImpactFlash(stage, t, CUTS, { color: PAPER, window: 0.13, strength: 0.15 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: stage.isPortrait ? stage.H * 0.85 : stage.H * 0.89,
+      size: 32,
+      color: PAPER,
+    });
+  });
+</script>
+</body>
+</html>

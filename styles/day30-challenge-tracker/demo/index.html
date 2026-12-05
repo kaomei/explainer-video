@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thirty days of selling print sets</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, Easing, createRng, noise2D, withAlpha
+  } from "/core/runtime/motion.js";
+  import {
+    resolveScene, drawCutTransition, drawStyledCaptions
+  } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera, drawSpotlightBackdrop, drawBokehDust,
+    drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+  } from "/core/runtime/cinema-fx.js";
+
+  // cinema-fx expects this easing on runtime versions that omit the sine curve.
+  Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);
+
+  const SCENES = [
+    {"id":"Open the shop","start":0,"end":4},
+    {"id":"First orders","start":4,"end":8},
+    {"id":"Quiet days","start":8,"end":12},
+    {"id":"Return customers","start":12,"end":16},
+    {"id":"Day thirty","start":16,"end":20}
+  ];
+  const CUTS = SCENES.slice(1).map(scene => scene.start);
+  const CAPTIONS = [
+    {"start":0.2,"end":3.85,"text":"I sold sixty-dollar print sets for a month."},
+    {"start":4.25,"end":10.5,"text":"Some days the order book stayed empty."},
+    {"start":12.1,"end":15.85,"text":"Then repeat buyers came back for gifts."},
+    {"start":16.15,"end":19.8,"text":"Eighty-two sets brought in $4,920 before costs."}
+  ];
+  const EVENTS = [
+    {"t":0.1,"sfx":"shutter"},
+    {"t":2,"sfx":"pop"},
+    {"t":4,"sfx":"ping"},
+    {"t":8,"sfx":"sub_hit"},
+    {"t":11.6,"sfx":"riser"},
+    {"t":12,"sfx":"whoosh"},
+    {"t":16,"sfx":"impact"},
+    {"t":17.1,"sfx":"chime"}
+  ];
+
+  const [ink, hot, cool, white, muted] = [
+    "#172824",
+    "#C5FA75",
+    "#FF9376",
+    "#F6F1D9",
+    "#557266"
+  ];
+  const MONO = 'Menlo, Consolas, monospace';
+  const DISPLAY = "'Georgia', serif";
+  const seed = 7275;
+  const stage = new ExplainerStage({
+    id: "day30-challenge-tracker",
+    title: "Thirty days of selling print sets",
+    bg: ink,
+    duration: 20,
+    fps: 30,
+    chapters: SCENES.map(({ start, end, id }) => ({ start, end, title: id })),
+    // Translate the editorial cue names into the offline mixer's patch names.
+    events: EVENTS.map(({ t, sfx }) => ({
+      t,
+      sfx: ({ sub_hit: "sub_drop", ping: "radar_ping" })[sfx] ?? sfx,
+    })),
+    captions: CAPTIONS,
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "bento_warm";
+
+  const { ctx, W, H, safe, isPortrait } = stage;
+  const page = {
+    left: safe.left + 32,
+    top: safe.top + 28,
+    right: safe.right - 32,
+    bottom: H * (isPortrait ? 0.75 : 0.77) - 20,
+  };
+  page.w = page.right - page.left;
+  page.h = page.bottom - page.top;
+
+  function words(value, x, y, size, maxWidth, options = {}) {
+    stage.drawText(value, x, y, {
+      size,
+      maxWidth,
+      color: white,
+      family: DISPLAY,
+      weight: 700,
+      baseline: "middle",
+      align: "center",
+      ...options,
+    });
+  }
+
+  function line(points, color, width = 2, close = false) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (close) ctx.closePath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+
+  function face(points, color) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function disc(x, y, radius, color) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TAU);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function glass(x, y, w, h, t, accent = hot) {
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent,
+      tintTop: withAlpha(ink, 0.95),
+      tintBottom: withAlpha(ink, 0.99),
+      radius: 18,
+      shadowBlur: 18,
+      borderAlpha: 0.64,
+      sheenTime: t,
+      glow: true,
+    });
+  }
+
+  // Keep a prop's aspect ratio while independently composing each orientation.
+  function place(x, y, scale, draw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    draw();
+    ctx.restore();
+  }
+
+  const PRICE = 60;
+  const ORDERS = [
+    0, 0, 1, 0, 2, 1,
+    0, 2, 1, 0, 0, 1,
+    0, 0, 3, 1, 2, 0,
+    3, 2, 4, 3, 5, 3,
+    6, 5, 7, 6, 10, 14,
+  ];
+  const revenue = [0];
+  for (const count of ORDERS) {
+    revenue.push(revenue[revenue.length-1]+count*PRICE);
+  }
+  const gross = revenue[revenue.length-1];
+  const finalWeekShare = Math.round(100*(gross-revenue[23])/gross);
+  const rng = createRng(seed);
+  const fibers = Array.from({length:120}, () => ({
+    x: rng(), y: rng(), length: 1+rng()*6, slant: rng()-0.5,
+  }));
+  const dayStops = [0,3,9,18,30,30];
+  const look = [
+    "The first print run",
+    "The first orders",
+    "The quiet stretch",
+    "Back for gifts",
+    "The month in ink",
+  ];
+
+  function atmosphere(t, { index }) {
+    // Overscale contour lines come from the mountain on the print being sold.
+    for (let j=0;j<17;j++) {
+      const trace = [];
+      for (let i=0;i<=38;i++) {
+        const u = i/38;
+        const y = H*(0.35+j*0.032)
+          + H*0.10*Math.sin(u*9+j*0.21+t*0.13)
+          + H*0.035*noise2D(u*6+j*0.023,t*0.09,seed);
+        trace.push([u*W,y]);
+      }
+      line(trace,withAlpha(index===2?cool:hot,0.07),1.7);
+    }
+    for (const f of fibers) {
+      const x = f.x*W;
+      const y = (f.y*H+t*5)%H;
+      line([[x,y],[x+f.length,y+f.slant]],withAlpha(white,0.12),1);
+    }
+  }
+
+  function printSet(x,y,s,t) {
+    place(x,y,s, () => {
+      // Offset sheets let the hero read as a set, even in silhouette.
+      for (const [dx,dy,angle,color] of [
+        [11,9,0.08,"#829D89"], [-6,6,-0.06,"#B2C2A4"], [0,0,-0.01,white],
+      ]) {
+        ctx.save();
+        ctx.translate(dx,dy);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.fillRect(-94,-120,188,240);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-78,-104,156,177);
+      ctx.clip();
+      ctx.fillStyle = ink;
+      ctx.fillRect(-78,-104,156,177);
+      disc(39,-59,23,cool);
+      face([[-86,15],[-45,-47],[-14,-14],[13,-42],[84,18],[84,76],[-86,76]],muted);
+      face([[-87,44],[-28,-14],[1,13],[25,-8],[85,37],[85,77],[-87,77]],hot);
+      for (let j=0;j<17;j++) {
+        const points = [];
+        for (let i=0;i<=24;i++) {
+          const u = i/24;
+          points.push([-85+170*u,27+j*3.8+10*Math.sin(u*8+j*0.09)]);
+        }
+        line(points,ink,1.2);
+      }
+      for (const f of fibers) {
+        const px = -78+156*f.x;
+        const py = -104+177*f.y;
+        line([[px,py],[px+f.length,py+f.slant]],withAlpha(white,0.25),0.7);
+      }
+      ctx.restore();
+      line([[-75,92],[-21,92]],ink,2.2);
+      // The artist's signature is an engraved flourish.
+      const signature = [
+        [41,98],[46,88],[44,98],[58,89],[50,97],[72,93],
+      ];
+      line(signature,ink,1.5);
+      const highlight = 0.5+0.5*Math.cos(t*1.5);
+      line([[-92,-118],[87,-118]],withAlpha(white,highlight),1);
+    });
+  }
+
+  function markDay(x,y,s,won,p,color) {
+    if (won) {
+      const hinge = [x-s*0.15,y+s*0.25];
+      const a = [x-s*0.43,y];
+      const b = [x+s*0.44,y-s*0.36];
+      const v = clamp(p*2);
+      line([a,[lerp(a[0],hinge[0],v),lerp(a[1],hinge[1],v)]],color,3);
+      if (p>0.5) {
+        line([hinge,[lerp(hinge[0],b[0],p*2-1),lerp(hinge[1],b[1],p*2-1)]],color,3);
+      }
+    } else {
+      const d = s*0.32;
+      line([[x-d,y-d],[x-d+2*d*p,y-d+2*d*p]],color,3);
+      line([[x+d,y-d],[x+d-2*d*p,y-d+2*d*p]],color,3);
+    }
+  }
+
+  function calendar(x,y,w,h,t,day) {
+    glass(x,y,w,h,t,hot);
+    const margin = 26;
+    const gapX = 9;
+    const gapY = 10;
+    const gridTop = y+97;
+    const cw = (w-margin*2-gapX*5)/6;
+    const ch = (h-123-gapY*4)/5;
+    const today = Math.min(30,Math.ceil(day));
+    words("ORDER DAYS",x+margin,y+39,23,w*0.44,{
+      align:"left",family:MONO,color:white,
+    });
+    words("DAY "+String(today).padStart(2,"0"),x+w-margin,y+39,24,w*0.41,{
+      align:"right",family:MONO,color:hot,
+    });
+    line([[x+margin,y+72],[x+w-margin,y+72]],muted,1);
+    ORDERS.forEach((count,i) => {
+      const px = x+margin+(i%6)*(cw+gapX);
+      const py = gridTop+Math.floor(i/6)*(ch+gapY);
+      const inked = day>=i+1;
+      const current = i+1===today;
+      const color = count>0 ? hot : cool;
+      const deposit = clamp((day-i-1)*4);
+      const flash = inked ? (1-deposit)*0.21 : 0;
+      ctx.beginPath();
+      ctx.roundRect(px,py,cw,ch,5);
+      ctx.fillStyle = withAlpha(inked?color:white,inked?0.19+flash:0.035);
+      ctx.fill();
+      ctx.lineWidth = current?2.2:1;
+      ctx.strokeStyle = withAlpha(current?white:muted,current?0.9:0.65);
+      ctx.stroke();
+      words(String(i+1),px+cw*0.30,py+ch/2,19,cw*0.42,{
+        family:MONO,color:inked?white:"#A8BCAD",
+      });
+      if (inked) {
+        markDay(px+cw*0.71,py+ch/2,Math.min(23,cw*0.35),count>0,
+          Easing.easeOutQuad(deposit),color);
+      } else {
+        disc(px+cw*0.71,py+ch/2,2,muted);
+      }
+    });
+  }
+
+  function balance(day) {
+    const d = Math.floor(day);
+    return lerp(revenue[d],revenue[Math.min(30,d+1)],day-d);
+  }
+
+  function graph(x,y,w,h,day,t) {
+    const xp = d => x+d/30*w;
+    const yp = v => y+h-v/gross*h;
+    const full = Math.floor(day);
+    const points = [];
+    for (let i=0;i<=3;i++) {
+      const yy = y+h*i/3;
+      line([[x,yy],[x+w,yy]],withAlpha(white,0.14),1);
+    }
+    for (let d=0;d<=30;d+=5) {
+      line([[xp(d),y],[xp(d),y+h]],withAlpha(white,0.12),1);
+    }
+    for (let d=0;d<=full;d++) points.push([xp(d),yp(revenue[d])]);
+    const tip = [xp(day),yp(balance(day))];
+    if (day>full) points.push(tip);
+    if (points.length>1) {
+      face([...points,[tip[0],y+h],[x,y+h]],withAlpha(hot,0.15));
+      drawEnergyConduit(ctx,points,t,{
+        color:hot,width:3.6,pulses:2,speed:0.34,
+      });
+    }
+    for (const d of [3,9,18,24,30]) {
+      if (d<=day) disc(xp(d),yp(revenue[d]),4,white);
+    }
+    const ripple = (t*1.25)%1;
+    disc(...tip,5+11*ripple,withAlpha(hot,0.28*(1-ripple)));
+    disc(...tip,5.5,hot);
+  }
+
+  function ledger(x,y,w,h,t,day,index) {
+    glass(x,y,w,h,t,index===2?cool:hot);
+    const left = x+32;
+    const right = x+w-32;
+    const label = index===4?"MONTH-END GROSS":"GROSS REVENUE";
+    words(label,left,y+39,21,w-64,{align:"left",family:MONO,color:hot});
+    const sold = Math.floor(balance(day)/PRICE);
+    const amount = "$"+(sold*PRICE).toLocaleString("en-US");
+    words(amount,left,y+h*0.33,Math.min(100,h*0.23),w-64,{
+      align:"left",role:"headline",
+    });
+    const graphY = y+h*0.53;
+    const graphH = h*0.28;
+    graph(left,graphY,right-left,graphH,day,t);
+    const footer = [
+      "PRINT SETS  /  $"+PRICE+" EACH",
+      "FIRST SALE  /  DAY 03",
+      "QUIET DAYS  /  ZERO ORDERS",
+      "REPEAT BUYERS  /  GIFT SETS",
+      gross/PRICE+" SETS  ×  $"+PRICE+"  /  BEFORE COSTS",
+    ][index];
+    words(footer,left,y+h*0.92,19,w-64,{align:"left",family:MONO,color:white});
+  }
+
+  function stamp(t, day, x, y, s) {
+    place(x,y,s, () => {
+      const phase = day%1;
+      const lift = Math.sin(phase*Math.PI)*16;
+      ctx.translate(0,-lift);
+      ctx.rotate(-0.08+Math.sin(t*0.7)*0.025);
+      const grad = ctx.createLinearGradient(-60,0,60,0);
+      grad.addColorStop(0,"#946C50");
+      grad.addColorStop(0.43,"#E7C49A");
+      grad.addColorStop(1,"#785640");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(-42,-42,84,34,12);
+      ctx.fill();
+      ctx.fillRect(-16,-13,32,31);
+      ctx.beginPath();
+      ctx.roundRect(-66,9,132,26,6);
+      ctx.fill();
+      ctx.fillStyle = ink;
+      ctx.fillRect(-63,31,126,9);
+      line([[-59,41],[59,41]],hot,2.8);
+    });
+  }
+
+  function compose(t, { index, localT, progress }) {
+    const day = lerp(dayStops[index],dayStops[index+1],progress);
+    const title = index===4?finalWeekShare+"% came in the final week":look[index];
+    words(title,page.left+15,page.top+43,isPortrait?53:59,page.w-34,{
+      align:"left",role:"headline",
+    });
+    const side = page.w*(isPortrait?0.93:(index===2?0.52:0.47));
+    const cardX = isPortrait?(W-side)/2:page.left+12;
+    const cardY = page.top+(isPortrait?135:127);
+    const cardH = isPortrait?510:page.h-163;
+    if (index===0) {
+      glass(cardX,cardY,side,cardH,t,cool);
+      const cx = cardX+side*0.43;
+      const cy = cardY+cardH*0.50;
+      printSet(cx,cy,isPortrait?1.57:1.63,t);
+      stamp(t,day,cardX+side*0.80,cardY+cardH*0.68,1.0);
+    } else {
+      calendar(cardX,cardY,side,cardH,t,day);
+    }
+    const lx = isPortrait?cardX:cardX+side+38;
+    const lw = isPortrait?side:page.right-lx-12;
+    const lh = isPortrait?450:cardH*(index===3?1:0.89);
+    const ly = isPortrait?page.bottom-lh-10:cardY+(cardH-lh)/2;
+    ledger(lx,ly,lw,lh,t,day,index);
+    if (index===4 && isPortrait) {
+      const tipY = cardY+cardH+(ly-cardY-cardH)/2;
+      words("Gift orders drove the final week.",W/2,tipY,30,page.w-105,{
+        color:hot,
+      });
+    }
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SCENES);
+    const camera = computeBeatCamera(t, CUTS, {
+      seed,
+      pushZoom: 0.057,
+      punchZoom: 0.036,
+      driftX: 7,
+      driftY: 5,
+      punchShake: 2,
+    });
+    drawSpotlightBackdrop(ctx, W, H, t, {
+      bgTop: ink,
+      bgBottom: "#090C10",
+      primaryGlow: hot,
+      secondaryGlow: cool,
+      glowAlpha: 0.18,
+      coneAlpha: 0.035,
+      gridAlpha: 0,
+    });
+    stage.useCamera({ ...camera, rotate: camera.angle }, () => {
+      atmosphere(t, shot);
+      drawBokehDust(ctx, W, H, t, {
+        seed,
+        count: 34,
+        color: white,
+        accent: cool,
+        alpha: 0.22,
+      });
+    });
+
+    // Objects move less than the tunnel or set behind them at the cut.
+    stage.useCamera({
+      zoom: 1 + (camera.zoom - 1) * 0.34,
+      x: camera.x * 0.3,
+      y: camera.y * 0.3,
+      rotate: camera.angle * 0.37,
+    }, () => compose(t, shot));
+    drawImpactFlash(stage, t, CUTS, {
+      color: white,
+      strength: 0.23,
+      window: 0.16,
+    });
+    drawCutTransition(stage, t, CUTS, "shutter", {
+      color: hot,
+      secondary: ink,
+      window: 0.13,
+    });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      size: isPortrait ? 31 : 30,
+      color: white,
+      y: isPortrait ? H - 320 : H - 125,
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 {
   "id": "cinema-code-diff",
   "station": "03-ai-tech",
-  "stationTitleEn": "AI, Code & DevTools",
-  "stationTitleZh": "AI、代码与开发者工具",
+  "stationTitleEn": "AI Workflows & Tech Reviews",
+  "stationTitleZh": "AI 工作流与科技横评",
   "order": 16,
   "titleEn": "Code Diff & Flamegraph",
   "titleZh": "代码重构与性能火焰图",

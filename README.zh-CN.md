@@ -7,7 +7,7 @@
 
 # Explainer Video
 
-**为编程智能体打造的 50 种确定性短片与讲解风格——全程由代码绘制与编排。**
+**为编程智能体打造的 100 种确定性短片与讲解风格——全程由代码绘制与编排。**
 
 [**打开在线 60fps 画廊 ↗**](https://kaomei.github.io/explainer-video/?lang=zh) · [风格索引](styles/INDEX.md) · [导演规范](DIRECTOR.md) · [系统架构](ARCHITECTURE.md) · [English](README.md)
 
@@ -19,7 +19,7 @@
 
 **`explainer-video`** 将 **Google Antigravity**、**Claude Code**、**OpenAI Codex** 与 **Cursor** 转化为一套纯代码驱动的动态影像工作室。无需依赖时间轴剪辑软件或容易产生文字乱码的视频生成模型，每一帧画面均由标准前端技术（`HTML5`、`Canvas`、`CSS3 3D`、`Three.js` 与 `GLSL` 着色器）确定性渲染，并集成词级对齐神经网络旁白、程序化拟音音效、`-14 LUFS` 响度标准化以及自动版面质检（`readcheck`）。
 
-- **50 种精选视觉风格**，涵盖产品发布、短片社媒、AI 与开发者工具、深度报道、商业财经、科学拆解、课程拆书与品牌视觉 8 大方向。
+- **100 种精选视觉风格**，涵盖产品发布、短片社媒、AI 与开发者工具、深度报道、商业财经、科学拆解、课程拆书与品牌视觉 8 大方向。
 - **原生双画幅自适应** —— 每套风格均原生适配 `16:9`（1920×1080）与 `9:16`（1080×1920）构图与安全边距。
 - **Readcheck 自动画面质检** —— 编码前在无头浏览器中自动校验文字屏幕投影边界、重叠率与动态帧差。
 - **Google Antigravity 原生侧边栏工作台** —— 内置 `Explainer Studio` 交互式插件，同时遵循开放 `SKILL.md` 标准无缝支持 Claude Code、Codex 与 Cursor。
@@ -80,17 +80,17 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-## <a id="styles"></a>全部 50 种风格
+## <a id="styles"></a>全部 100 种风格
 
-**01** [产品发布与实机演示](#01-product-launch) · **02** [短片节奏与社媒叙事](#02-viral-shorts) · **03** [AI、代码与开发者工具](#03-ai-tech) · **04** [深度报道与调查纪实](#04-documentary) · **05** [商业财经与全球视野](#05-finance-maps) · **06** [科学探索与硬件拆解](#06-science-3d) · **07** [视觉随笔与课程拆书](#07-courses-books) · **08** [品牌宣言与实验影像](#08-creative-brand)
+**01** [产品揭幕与独立开发](#01-product-launch) · **02** [爆款短视频与盘点打榜](#02-viral-shorts) · **03** [AI 工作流与科技横评](#03-ai-tech) · **04** [起底调查、塌房与真实悬案](#04-documentary) · **05** [商业拆解、财富逻辑与全球地图](#05-finance-maps) · **06** [万物原理与三维视觉奇观](#06-science-3d) · **07** [认知心理、自律觉醒与拆书](#07-courses-books) · **08** [电影感视觉随笔与先锋美学](#08-creative-brand)
 
 <br/>
 
-### <a id="01-product-launch"></a>产品发布与实机演示（Product Launches）
+### <a id="01-product-launch"></a>产品揭幕与独立开发（Product & App Showcases）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#01-product-launch"><img src="assets/readme/stations/01-product-launch-zh-dark.webp#gh-dark-mode-only" width="100%" alt="01 · 产品发布与实机演示" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#01-product-launch"><img src="assets/readme/stations/01-product-launch-zh-light.webp#gh-light-mode-only" width="100%" alt="01 · 产品发布与实机演示" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#01-product-launch"><img src="assets/readme/stations/01-product-launch-zh-dark.webp#gh-dark-mode-only" width="100%" alt="01 · 产品揭幕与独立开发" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#01-product-launch"><img src="assets/readme/stations/01-product-launch-zh-light.webp#gh-light-mode-only" width="100%" alt="01 · 产品揭幕与独立开发" /></a>
 </p>
 
 <table width="100%">
@@ -136,15 +136,31 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="styles/product-hunt-teaser/STYLE.md"><b>产品首发路演短片</b></a> <sub><code>product-hunt-teaser</code></sub><br/>
       <sub>从繁琐旧流程对比切入三维产品翻转亮相、真实口碑墙与首发勋章定格。</sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="styles/before-after-ux-slider/STYLE.md"><img src="assets/readme/cards/before-after-ux-slider.webp" width="100%" alt="产品改版前后滑动对比大片" /></a><br/>
+      <a href="styles/before-after-ux-slider/STYLE.md"><b>产品改版前后滑动对比大片</b></a> <sub><code>before-after-ux-slider</code></sub><br/>
+      <sub>让同一笔订单始终对齐，用激光滑杆擦除争抢注意力的控件。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/pricing-tier-magnet/STYLE.md"><img src="assets/readme/cards/pricing-tier-magnet.webp" width="100%" alt="高转化定价页聚光灯演示" /></a><br/>
+      <a href="styles/pricing-tier-magnet/STYLE.md"><b>高转化定价页聚光灯演示</b></a> <sub><code>pricing-tier-magnet</code></sub><br/>
+      <sub>三张玻璃套餐卡围绕账期开关展开，最后以专业版订阅数推算月经常性收入。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/founder-mrr-milestone/STYLE.md"><img src="assets/readme/cards/founder-mrr-milestone.webp" width="100%" alt="独立开发者月入五万美金里程碑" /></a><br/>
+      <a href="styles/founder-mrr-milestone/STYLE.md"><b>独立开发者月入五万美金里程碑</b></a> <sub><code>founder-mrr-milestone</code></sub><br/>
+      <sub>从第一笔订阅开始，沿着蓝宝石色增长曲线，见证月经常性收入突破五万美金。</sub>
+    </td>
   </tr>
 </table>
 
-### <a id="02-viral-shorts"></a>短片节奏与社媒叙事（Short-Form & Social）
+### <a id="02-viral-shorts"></a>爆款短视频与盘点打榜（Viral Shorts & Countdowns）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-zh-dark.webp#gh-dark-mode-only" width="100%" alt="02 · 短片节奏与社媒叙事" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-zh-light.webp#gh-light-mode-only" width="100%" alt="02 · 短片节奏与社媒叙事" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-zh-dark.webp#gh-dark-mode-only" width="100%" alt="02 · 爆款短视频与盘点打榜" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#02-viral-shorts"><img src="assets/readme/stations/02-viral-shorts-zh-light.webp#gh-light-mode-only" width="100%" alt="02 · 爆款短视频与盘点打榜" /></a>
 </p>
 
 <table width="100%">
@@ -190,15 +206,55 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="styles/year-wrapped-recap/STYLE.md"><b>年度盘点几何画报</b></a> <sub><code>year-wrapped-recap</code></sub><br/>
       <sub>高饱和几何色带、滚动里程碑计数器、年度榜单与总结卡片。</sub>
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="styles/reddit-story-reel/STYLE.md"><img src="assets/readme/cards/reddit-story-reel.webp" width="100%" alt="神帖故事沉浸朗读卡" /></a><br/>
+      <a href="styles/reddit-story-reel/STYLE.md"><b>神帖故事沉浸朗读卡</b></a> <sub><code>reddit-story-reel</code></sub><br/>
+      <sub>穿过霓虹隧道，听一盘旧磁带揭开深夜神帖的谜底。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/top10-countdown-vault/STYLE.md"><img src="assets/readme/cards/top10-countdown-vault.webp" width="100%" alt="高燃 Top 10 倒计时盘点" /></a><br/>
+      <a href="styles/top10-countdown-vault/STYLE.md"><b>高燃 Top 10 倒计时盘点</b></a> <sub><code>top10-countdown-vault</code></sub><br/>
+      <sub>金属滚筒逐档揭晓纸飞机试飞榜，滑翔轨迹直指冠军。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/quiz-countdown-hook/STYLE.md"><img src="assets/readme/cards/quiz-countdown-hook.webp" width="100%" alt="5 秒倒计时互动竞猜短片" /></a><br/>
+      <a href="styles/quiz-countdown-hook/STYLE.md"><b>5 秒倒计时互动竞猜短片</b></a> <sub><code>quiz-countdown-hook</code></sub><br/>
+      <sub>三次对折，打一个孔。给你五秒猜展开后的图案。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/receipt-expose-scroll/STYLE.md"><img src="assets/readme/cards/receipt-expose-scroll.webp" width="100%" alt="长账单逐项暴击揭秘" /></a><br/>
+      <a href="styles/receipt-expose-scroll/STYLE.md"><b>长账单逐项暴击揭秘</b></a> <sub><code>receipt-expose-scroll</code></sub><br/>
+      <sub>从小木屋报价一路追到账单底部，逐笔圈出加收费用。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/day30-challenge-tracker/STYLE.md"><img src="assets/readme/cards/day30-challenge-tracker.webp" width="100%" alt="30 天副业挑战实测榜" /></a><br/>
+      <a href="styles/day30-challenge-tracker/STYLE.md"><b>30 天副业挑战实测榜</b></a> <sub><code>day30-challenge-tracker</code></sub><br/>
+      <sub>看版画工作室逐日盖章，把每次开单和零单都记进挑战日历。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/quote-highlighter-reel/STYLE.md"><img src="assets/readme/cards/quote-highlighter-reel.webp" width="100%" alt="精装金句荧光笔划线短片" /></a><br/>
+      <a href="styles/quote-highlighter-reel/STYLE.md"><b>精装金句荧光笔划线短片</b></a> <sub><code>quote-highlighter-reel</code></sub><br/>
+      <sub>精装书在桌面摊开，双色笔迹把一句原创短诗留给下一位读者。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/viral-retention-hook/STYLE.md"><img src="assets/readme/cards/viral-retention-hook.webp" width="100%" alt="黄金 3 秒完播钩子解剖" /></a><br/>
+      <a href="styles/viral-retention-hook/STYLE.md"><b>黄金 3 秒完播钩子解剖</b></a> <sub><code>viral-retention-hook</code></sub><br/>
+      <sub>水滴倒跳回滴管，反常的一帧抛出问题，牵引观众看到揭晓。</sub>
+    </td>
   </tr>
 </table>
 
-### <a id="03-ai-tech"></a>AI、代码与开发者工具（AI, Code & DevTools）
+### <a id="03-ai-tech"></a>AI 工作流与科技横评（AI Workflows & Tech Reviews）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-zh-dark.webp#gh-dark-mode-only" width="100%" alt="03 · AI、代码与开发者工具" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-zh-light.webp#gh-light-mode-only" width="100%" alt="03 · AI、代码与开发者工具" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-zh-dark.webp#gh-dark-mode-only" width="100%" alt="03 · AI 工作流与科技横评" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#03-ai-tech"><img src="assets/readme/stations/03-ai-tech-zh-light.webp#gh-light-mode-only" width="100%" alt="03 · AI 工作流与科技横评" /></a>
 </p>
 
 <table width="100%">
@@ -238,13 +294,57 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>在对数坐标系下动态呈现多模型能力与推理成本的帕累托前沿演进。</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/ai-automation-pipeline/STYLE.md"><img src="assets/readme/cards/ai-automation-pipeline.webp" width="100%" alt="全自动 AI 工作流引擎" /></a><br/>
+      <a href="styles/ai-automation-pipeline/STYLE.md"><b>全自动 AI 工作流引擎</b></a> <sub><code>ai-automation-pipeline</code></sub><br/>
+      <sub>追踪一条选题信号穿过五个自动发布工位。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/old-vs-new-workflow/STYLE.md"><img src="assets/readme/cards/old-vs-new-workflow.webp" width="100%" alt="传统苦力与 AI 效率暴击对比" /></a><br/>
+      <a href="styles/old-vs-new-workflow/STYLE.md"><b>传统苦力与 AI 效率暴击对比</b></a> <sub><code>old-vs-new-workflow</code></sub><br/>
+      <sub>让同一条剪辑任务跑过手工时间线与单指令产线。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/prompt-to-profit-loop/STYLE.md"><img src="assets/readme/cards/prompt-to-profit-loop.webp" width="100%" alt="一鱼多吃多平台分发飞轮" /></a><br/>
+      <a href="styles/prompt-to-profit-loop/STYLE.md"><b>一鱼多吃多平台分发飞轮</b></a> <sub><code>prompt-to-profit-loop</code></sub><br/>
+      <sub>一条深度选题变成五种内容，读者反馈回流到下一期。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/side-hustle-scoreboard/STYLE.md"><img src="assets/readme/cards/side-hustle-scoreboard.webp" width="100%" alt="五大数字副业回报实测榜" /></a><br/>
+      <a href="styles/side-hustle-scoreboard/STYLE.md"><b>五大数字副业回报实测榜</b></a> <sub><code>side-hustle-scoreboard</code></sub><br/>
+      <sub>用同一张九十天成绩单比较五种数字业务。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/api-cost-showdown/STYLE.md"><img src="assets/readme/cards/api-cost-showdown.webp" width="100%" alt="高价订阅栈与零成本开源平替" /></a><br/>
+      <a href="styles/api-cost-showdown/STYLE.md"><b>高价订阅栈与零成本开源平替</b></a> <sub><code>api-cost-showdown</code></sub><br/>
+      <sub>将月度软件账单拆为四笔可替换的订阅费。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/local-vs-cloud-stack/STYLE.md"><img src="assets/readme/cards/local-vs-cloud-stack.webp" width="100%" alt="云端限流与本地私有算力对比" /></a><br/>
+      <a href="styles/local-vs-cloud-stack/STYLE.md"><b>云端限流与本地私有算力对比</b></a> <sub><code>local-vs-cloud-stack</code></sub><br/>
+      <sub>追踪一个提示词，看它如何从拥堵的云端闸口转入封闭的本地 GPU 回路。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/tool-stack-blueprint/STYLE.md"><img src="assets/readme/cards/tool-stack-blueprint.webp" width="100%" alt="一人团队黄金工具栈蓝图" /></a><br/>
+      <a href="styles/tool-stack-blueprint/STYLE.md"><b>一人团队黄金工具栈蓝图</b></a> <sub><code>tool-stack-blueprint</code></sub><br/>
+      <sub>四层等距玻璃板逐层展开，让一个想法穿过一人工作室的整条生产线。</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
-### <a id="04-documentary"></a>深度报道与调查纪实（Journalism & Docs）
+### <a id="04-documentary"></a>起底调查、塌房与真实悬案（Investigations, Scams & True Crime）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#04-documentary"><img src="assets/readme/stations/04-documentary-zh-dark.webp#gh-dark-mode-only" width="100%" alt="04 · 深度报道与调查纪实" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#04-documentary"><img src="assets/readme/stations/04-documentary-zh-light.webp#gh-light-mode-only" width="100%" alt="04 · 深度报道与调查纪实" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#04-documentary"><img src="assets/readme/stations/04-documentary-zh-dark.webp#gh-dark-mode-only" width="100%" alt="04 · 起底调查、塌房与真实悬案" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#04-documentary"><img src="assets/readme/stations/04-documentary-zh-light.webp#gh-light-mode-only" width="100%" alt="04 · 起底调查、塌房与真实悬案" /></a>
 </p>
 
 <table width="100%">
@@ -284,13 +384,69 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>雷达轨迹、通讯声谱与核心指标三画面毫秒级同步推进，复盘关键时刻。</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><img src="assets/readme/cards/sunnyv2-rise-fall.webp" width="100%" alt="网红塌房与掉粉纪实" /></a><br/>
+      <a href="styles/sunnyv2-rise-fall/STYLE.md"><b>网红塌房与掉粉纪实</b></a> <sub><code>sunnyv2-rise-fall</code></sub><br/>
+      <sub>暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/coffeezilla-wallet-trace/STYLE.md"><img src="assets/readme/cards/coffeezilla-wallet-trace.webp" width="100%" alt="链上骗局资金追踪" /></a><br/>
+      <a href="styles/coffeezilla-wallet-trace/STYLE.md"><b>链上骗局资金追踪</b></a> <sub><code>coffeezilla-wallet-trace</code></sub><br/>
+      <sub>沿资金池的三条混币分支追查一张码头发票。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/voice-tape-wiretap/STYLE.md"><img src="assets/readme/cards/voice-tape-wiretap.webp" width="100%" alt="泄露录音与声波实锤" /></a><br/>
+      <a href="styles/voice-tape-wiretap/STYLE.md"><b>泄露录音与声波实锤</b></a> <sub><code>voice-tape-wiretap</code></sub><br/>
+      <sub>双盘磁带、双声道荧光波形和蜡笔剪接标记，一起还原录音中的六个词。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/courtroom-exhibit-desk/STYLE.md"><img src="assets/readme/cards/courtroom-exhibit-desk.webp" width="100%" alt="庭审铁证档案台" /></a><br/>
+      <a href="styles/courtroom-exhibit-desk/STYLE.md"><b>庭审铁证档案台</b></a> <sub><code>courtroom-exhibit-desk</code></sub><br/>
+      <sub>钨丝台灯依次照亮三份物证，从签署令追查汇款时间，直至裁决。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/aviation-blackbox-radar/STYLE.md"><img src="assets/readme/cards/aviation-blackbox-radar.webp" width="100%" alt="航班雷达与黑匣子复盘" /></a><br/>
+      <a href="styles/aviation-blackbox-radar/STYLE.md"><b>航班雷达与黑匣子复盘</b></a> <sub><code>aviation-blackbox-radar</code></sub><br/>
+      <sub>雷达回波消失后，飞行记录器的两个通道仍在写入数据。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/fern-3d-crime-room/STYLE.md"><img src="assets/readme/cards/fern-3d-crime-room.webp" width="100%" alt="Fern 风三维案件空间还原" /></a><br/>
+      <a href="styles/fern-3d-crime-room/STYLE.md"><b>Fern 风三维案件空间还原</b></a> <sub><code>fern-3d-crime-room</code></sub><br/>
+      <sub>用剖面金库、两组时钟与青色行迹，还原相差七秒的记录。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/ponzi-pyramid-collapse/STYLE.md"><img src="assets/readme/cards/ponzi-pyramid-collapse.webp" width="100%" alt="三维庞氏金字塔崩塌" /></a><br/>
+      <a href="styles/ponzi-pyramid-collapse/STYLE.md"><b>三维庞氏金字塔崩塌</b></a> <sub><code>ponzi-pyramid-collapse</code></sub><br/>
+      <sub>跟随一笔入金穿过五层玻璃，看见底层停摆如何引发崩塌。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/darkweb-chat-breach/STYLE.md"><img src="assets/readme/cards/darkweb-chat-breach.webp" width="100%" alt="黑客潜入与加密聊天记录曝光" /></a><br/>
+      <a href="styles/darkweb-chat-breach/STYLE.md"><b>黑客潜入与加密聊天记录曝光</b></a> <sub><code>darkweb-chat-breach</code></sub><br/>
+      <sub>从加密记录、三跳中继到泄露总量，逐步重建一份虚构的取证档案。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/corporate-fraud-ledger/STYLE.md"><img src="assets/readme/cards/corporate-fraud-ledger.webp" width="100%" alt="财务造假透视扫描档案" /></a><br/>
+      <a href="styles/corporate-fraud-ledger/STYLE.md"><b>财务造假透视扫描档案</b></a> <sub><code>corporate-fraud-ledger</code></sub><br/>
+      <sub>把光鲜的年报放上透视台，读出第二层账页中的隐性债务。</sub>
+    </td>
+    <td width="50%"></td>
+  </tr>
 </table>
 
-### <a id="05-finance-maps"></a>商业财经与全球视野（Finance & Macro）
+### <a id="05-finance-maps"></a>商业拆解、财富逻辑与全球地图（Business, Money & Global Maps）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-zh-dark.webp#gh-dark-mode-only" width="100%" alt="05 · 商业财经与全球视野" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-zh-light.webp#gh-light-mode-only" width="100%" alt="05 · 商业财经与全球视野" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-zh-dark.webp#gh-dark-mode-only" width="100%" alt="05 · 商业拆解、财富逻辑与全球地图" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#05-finance-maps"><img src="assets/readme/stations/05-finance-maps-zh-light.webp#gh-light-mode-only" width="100%" alt="05 · 商业拆解、财富逻辑与全球地图" /></a>
 </p>
 
 <table width="100%">
@@ -330,13 +486,73 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>五枚精密咬合的金属齿轮，直观演绎利率、信贷与通胀的联动周期。</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><img src="assets/readme/cards/hidden-monopoly-iceberg.webp" width="100%" alt="商业巨头水下暴利冰山" /></a><br/>
+      <a href="styles/hidden-monopoly-iceberg/STYLE.md"><b>商业巨头水下暴利冰山</b></a> <sub><code>hidden-monopoly-iceberg</code></sub><br/>
+      <sub>从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/starbucks-bank-float/STYLE.md"><img src="assets/readme/cards/starbucks-bank-float.webp" width="100%" alt="连锁品牌隐形银行资金池" /></a><br/>
+      <a href="styles/starbucks-bank-float/STYLE.md"><b>连锁品牌隐形银行资金池</b></a> <sub><code>starbucks-bank-float</code></sub><br/>
+      <sub>跟随一笔充值穿过黄铜管道和金库，拆开消费前的资金时间差。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/rich-vs-broke-cashflow/STYLE.md"><img src="assets/readme/cards/rich-vs-broke-cashflow.webp" width="100%" alt="穷富现金流分叉对比" /></a><br/>
+      <a href="styles/rich-vs-broke-cashflow/STYLE.md"><b>穷富现金流分叉对比</b></a> <sub><code>rich-vs-broke-cashflow</code></sub><br/>
+      <sub>同一份工资进入红色支出管与绿色资产飞轮，追踪钱的下一站。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/pricing-decoy-trap/STYLE.md"><img src="assets/readme/cards/pricing-decoy-trap.webp" width="100%" alt="诱饵定价心理陷阱" /></a><br/>
+      <a href="styles/pricing-decoy-trap/STYLE.md"><b>诱饵定价心理陷阱</b></a> <sub><code>pricing-decoy-trap</code></sub><br/>
+      <sub>把第三只爆米花桶推上柜台，看大杯如何变成顺手的选择。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/inflation-basket-shrink/STYLE.md"><img src="assets/readme/cards/inflation-basket-shrink.webp" width="100%" alt="通胀缩水与百元购买力变迁" /></a><br/>
+      <a href="styles/inflation-basket-shrink/STYLE.md"><b>通胀缩水与百元购买力变迁</b></a> <sub><code>inflation-basket-shrink</code></sub><br/>
+      <sub>让百元钞穿过收银台，称一袋缩水商品，再用曲线比较购买力。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/spotlight-map-flyover/STYLE.md"><img src="assets/readme/cards/spotlight-map-flyover.webp" width="100%" alt="聚光灯暗黑地缘故事地图" /></a><br/>
+      <a href="styles/spotlight-map-flyover/STYLE.md"><b>聚光灯暗黑地缘故事地图</b></a> <sub><code>spotlight-map-flyover</code></sub><br/>
+      <sub>聚光灯掠过莱茵河三角洲与阿尔卑斯山，把两片海连成一条货运走廊。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/supply-chain-odyssey/STYLE.md"><img src="assets/readme/cards/supply-chain-odyssey.webp" width="100%" alt="全球供应链跨洋追踪" /></a><br/>
+      <a href="styles/supply-chain-odyssey/STYLE.md"><b>全球供应链跨洋追踪</b></a> <sub><code>supply-chain-odyssey</code></sub><br/>
+      <sub>沿十二个国家和地区的供应路线追踪旗舰机，逐站核算成本与毛利。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/billionaire-equity-pie/STYLE.md"><img src="assets/readme/cards/billionaire-equity-pie.webp" width="100%" alt="创业股权稀释与百亿敲钟" /></a><br/>
+      <a href="styles/billionaire-equity-pie/STYLE.md"><b>创业股权稀释与百亿敲钟</b></a> <sub><code>billionaire-equity-pie</code></sub><br/>
+      <sub>股权轮盘逐轮稀释，刻度下的创始人持股却从二十万美元增至十九亿。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/subscription-trap-leak/STYLE.md"><img src="assets/readme/cards/subscription-trap-leak.webp" width="100%" alt="隐形订阅漏斗账单拆解" /></a><br/>
+      <a href="styles/subscription-trap-leak/STYLE.md"><b>隐形订阅漏斗账单拆解</b></a> <sub><code>subscription-trap-leak</code></sub><br/>
+      <sub>八个微型阀门悄悄抽走家庭收入，再把同额续费导入十年复利实验。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/empire-territory-timelapse/STYLE.md"><img src="assets/readme/cards/empire-territory-timelapse.webp" width="100%" alt="商业版图十年扩张延时" /></a><br/>
+      <a href="styles/empire-territory-timelapse/STYLE.md"><b>商业版图十年扩张延时</b></a> <sub><code>empire-territory-timelapse</code></sub><br/>
+      <sub>从单城配送起步，铁路节点逐年向东点亮，见证十年扩张与全国份额变化。</sub>
+    </td>
+  </tr>
 </table>
 
-### <a id="06-science-3d"></a>科学探索与硬件拆解（Science & Hardware）
+### <a id="06-science-3d"></a>万物原理与三维视觉奇观（How Things Work & 3D Cutaways）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#06-science-3d"><img src="assets/readme/stations/06-science-3d-zh-dark.webp#gh-dark-mode-only" width="100%" alt="06 · 科学探索与硬件拆解" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#06-science-3d"><img src="assets/readme/stations/06-science-3d-zh-light.webp#gh-light-mode-only" width="100%" alt="06 · 科学探索与硬件拆解" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#06-science-3d"><img src="assets/readme/stations/06-science-3d-zh-dark.webp#gh-dark-mode-only" width="100%" alt="06 · 万物原理与三维视觉奇观" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#06-science-3d"><img src="assets/readme/stations/06-science-3d-zh-light.webp#gh-light-mode-only" width="100%" alt="06 · 万物原理与三维视觉奇观" /></a>
 </p>
 
 <table width="100%">
@@ -376,13 +592,37 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>经典蓝图制图规范，动态演示涡扇气流场、行星齿轮啮合与公差标注。</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><img src="assets/readme/cards/wealth-scale-skyscraper.webp" width="100%" alt="百万到万亿三维财富高塔对比" /></a><br/>
+      <a href="styles/wealth-scale-skyscraper/STYLE.md"><b>百万到万亿三维财富高塔对比</b></a> <sub><code>wealth-scale-skyscraper</code></sub><br/>
+      <sub>测量吊臂沿四座金砖模型升空，把一枚立方体与穿云高塔放进同一比例尺。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/submarine-depth-descent/STYLE.md"><img src="assets/readme/cards/submarine-depth-descent.webp" width="100%" alt="马里亚纳万米深海下潜" /></a><br/>
+      <a href="styles/submarine-depth-descent/STYLE.md"><b>马里亚纳万米深海下潜</b></a> <sub><code>submarine-depth-descent</code></sub><br/>
+      <sub>跟随深潜器穿越暮光层，用深度带与压差表读出万米深渊。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/jet-flight-corridor/STYLE.md"><img src="assets/readme/cards/jet-flight-corridor.webp" width="100%" alt="高原禁飞区三维地形剖面" /></a><br/>
+      <a href="styles/jet-flight-corridor/STYLE.md"><b>高原禁飞区三维地形剖面</b></a> <sub><code>jet-flight-corridor</code></sub><br/>
+      <sub>斜视地形沙盘转为侧面剖视，用两条航线呈现高山与绕飞通道的净空差异。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/dopamine-brain-spike/STYLE.md"><img src="assets/readme/cards/dopamine-brain-spike.webp" width="100%" alt="多巴胺暴涨与基线崩塌机制" /></a><br/>
+      <a href="styles/dopamine-brain-spike/STYLE.md"><b>多巴胺暴涨与基线崩塌机制</b></a> <sub><code>dopamine-brain-spike</code></sub><br/>
+      <sub>跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。</sub>
+    </td>
+  </tr>
 </table>
 
-### <a id="07-courses-books"></a>视觉随笔与课程拆书（Essays & Learning）
+### <a id="07-courses-books"></a>认知心理、自律觉醒与拆书（Mindset, Psychology & Books）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#07-courses-books"><img src="assets/readme/stations/07-courses-books-zh-dark.webp#gh-dark-mode-only" width="100%" alt="07 · 视觉随笔与课程拆书" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#07-courses-books"><img src="assets/readme/stations/07-courses-books-zh-light.webp#gh-light-mode-only" width="100%" alt="07 · 视觉随笔与课程拆书" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#07-courses-books"><img src="assets/readme/stations/07-courses-books-zh-dark.webp#gh-dark-mode-only" width="100%" alt="07 · 认知心理、自律觉醒与拆书" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#07-courses-books"><img src="assets/readme/stations/07-courses-books-zh-light.webp#gh-light-mode-only" width="100%" alt="07 · 认知心理、自律觉醒与拆书" /></a>
 </p>
 
 <table width="100%">
@@ -422,13 +662,49 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <sub>洞石展厅内九块按 1.5 倍递增的三维骨牌，演示微小起点触发巨碑倾倒。</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/life-in-4000-weeks/STYLE.md"><img src="assets/readme/cards/life-in-4000-weeks.webp" width="100%" alt="人生只有 4000 周视觉冲击格" /></a><br/>
+      <a href="styles/life-in-4000-weeks/STYLE.md"><b>人生只有 4000 周视觉冲击格</b></a> <sub><code>life-in-4000-weeks</code></sub><br/>
+      <sub>80 列、50 行的生命周历逐层点亮，最后将镜头推近你能决定的一周。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/monk-mode-6months/STYLE.md"><img src="assets/readme/cards/monk-mode-6months.webp" width="100%" alt="闭关 6 个月深度重塑轨迹" /></a><br/>
+      <a href="styles/monk-mode-6months/STYLE.md"><b>闭关 6 个月深度重塑轨迹</b></a> <sub><code>monk-mode-6months</code></sub><br/>
+      <sub>十二道干扰环收束为三项每日行动，再由重复的动作绘出六个月的轨迹。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/hormozi-value-equation/STYLE.md"><img src="assets/readme/cards/hormozi-value-equation.webp" width="100%" alt="高价值产品四维公式推演" /></a><br/>
+      <a href="styles/hormozi-value-equation/STYLE.md"><b>高价值产品四维公式推演</b></a> <sub><code>hormozi-value-equation</code></sub><br/>
+      <sub>拨动四个报价因子，看动态分式如何将示例感知价值指数推至一百倍。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/ikigai-four-circles/STYLE.md"><img src="assets/readme/cards/ikigai-four-circles.webp" width="100%" alt="人生意义四圆交汇模型" /></a><br/>
+      <a href="styles/ikigai-four-circles/STYLE.md"><b>人生意义四圆交汇模型</b></a> <sub><code>ikigai-four-circles</code></sub><br/>
+      <sub>四枚光学透镜渐次合焦，映出一家社区自行车工坊。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/pareto-80-20-lever/STYLE.md"><img src="assets/readme/cards/pareto-80-20-lever.webp" width="100%" alt="二八定律非对称杠杆模型" /></a><br/>
+      <a href="styles/pareto-80-20-lever/STYLE.md"><b>二八定律非对称杠杆模型</b></a> <sub><code>pareto-80-20-lever</code></sub><br/>
+      <sub>十枚投入砝码进入黄铜杠杆，两枚撬动大部分回报。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/habit-plateau-valley/STYLE.md"><img src="assets/readme/cards/habit-plateau-valley.webp" width="100%" alt="习惯复利的潜伏期与引爆点" /></a><br/>
+      <a href="styles/habit-plateau-valley/STYLE.md"><b>习惯复利的潜伏期与引爆点</b></a> <sub><code>habit-plateau-valley</code></sub><br/>
+      <sub>沿练习曲线穿过预期线下方的低谷，直到积累显现。</sub>
+    </td>
+  </tr>
 </table>
 
-### <a id="08-creative-brand"></a>品牌宣言与实验影像（Brand & Craft）
+### <a id="08-creative-brand"></a>电影感视觉随笔与先锋美学（Cinematic Essays & Visual Craft）
 
 <p align="center">
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-zh-dark.webp#gh-dark-mode-only" width="100%" alt="08 · 品牌宣言与实验影像" /></a>
-  <a href="https://kaomei.github.io/explainer-video/?lang=zh#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-zh-light.webp#gh-light-mode-only" width="100%" alt="08 · 品牌宣言与实验影像" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-zh-dark.webp#gh-dark-mode-only" width="100%" alt="08 · 电影感视觉随笔与先锋美学" /></a>
+  <a href="https://kaomei.github.io/explainer-video/?lang=zh#08-creative-brand"><img src="assets/readme/stations/08-creative-brand-zh-light.webp#gh-light-mode-only" width="100%" alt="08 · 电影感视觉随笔与先锋美学" /></a>
 </p>
 
 <table width="100%">
@@ -466,6 +742,30 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
       <a href="styles/sports-telestrator/STYLE.md"><img src="assets/readme/cards/sports-telestrator.webp" width="100%" alt="绿茵赛场定格战术板" /></a><br/>
       <a href="styles/sports-telestrator/STYLE.md"><b>绿茵赛场定格战术板</b></a> <sub><code>sports-telestrator</code></sub><br/>
       <sub>球场攻防跑位一键定格，叠加聚光灯圆锥、跑位虚线与传球空当三角。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><img src="assets/readme/cards/liquid-glass-manifesto.webp" width="100%" alt="液态毛玻璃与衬线宣言大片" /></a><br/>
+      <a href="styles/liquid-glass-manifesto/STYLE.md"><b>液态毛玻璃与衬线宣言大片</b></a> <sub><code>liquid-glass-manifesto</code></sub><br/>
+      <sub>跟随吹玻璃工匠的五次观察，看熔融玻璃收束成一圈几乎消失的杯沿。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/vhs-analog-nostalgia/STYLE.md"><img src="assets/readme/cards/vhs-analog-nostalgia.webp" width="100%" alt="90年代磁带DV复古纪实" /></a><br/>
+      <a href="styles/vhs-analog-nostalgia/STYLE.md"><b>90年代磁带DV复古纪实</b></a> <sub><code>vhs-analog-nostalgia</code></sub><br/>
+      <sub>从软盘到渐熄的显像管，一卷家庭录像带记录同一张书桌上的九十年代。</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="styles/mixed-media-zine/STYLE.md"><img src="assets/readme/cards/mixed-media-zine.webp" width="100%" alt="拼贴杂志与网点街头视觉" /></a><br/>
+      <a href="styles/mixed-media-zine/STYLE.md"><b>拼贴杂志与网点街头视觉</b></a> <sub><code>mixed-media-zine</code></sub><br/>
+      <sub>铅笔画的灵缇犬跑过两道套色，黎明前跃上街头的演出海报。</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="styles/neon-noir-timeline/STYLE.md"><img src="assets/readme/cards/neon-noir-timeline.webp" width="100%" alt="暗夜霓虹光影编年史" /></a><br/>
+      <a href="styles/neon-noir-timeline/STYLE.md"><b>暗夜霓虹光影编年史</b></a> <sub><code>neon-noir-timeline</code></sub><br/>
+      <sub>沿着雨夜里的五份铁路证物，拼出九号站台最后一班车的时间线。</sub>
     </td>
   </tr>
 </table>

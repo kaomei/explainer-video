@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>68 · The Slice That Grew 9,600×</title>
+</head>
+<body>
+<script type="module">
+  import { ExplainerStage } from "/core/runtime/stage.js";
+  import {
+    TAU, clamp, lerp, Easing, smoothstep, createRng, noise2D, withAlpha,
+  } from "/core/runtime/motion.js";
+  import { resolveScene, drawCutTransition, drawStyledCaptions } from "/core/runtime/cinema.js";
+  import {
+    computeBeatCamera,
+    drawSpotlightBackdrop,
+    drawBokehDust,
+    drawLiquidGlassCard,
+    drawEnergyConduit,
+    drawImpactFlash,
+  } from "/core/runtime/cinema-fx.js";
+
+  // cinema-fx uses this easing on runtime builds which omit it from motion.js.
+  Easing.easeOutSine ??= p => Math.sin(clamp(p) * Math.PI / 2);
+
+  const SEED = 22236;
+  const [BASE, ACCENT, SECOND, PAPER, MUTED] = ["#201820","#FFCB74","#C77D88","#FAEBDD","#A397B8"];
+  const MONO = 'Menlo, Consolas, "Courier New", monospace';
+  const DISPLAY = "Georgia, \"Times New Roman\", serif";
+  const DURATION = 20;
+  const SHOTS = [
+    { start: 0, end: 4, title: "Seed certificate" },
+    { start: 4, end: 8, title: "Series A" },
+    { start: 8, end: 12, title: "Series B" },
+    { start: 12, end: 16, title: "IPO allocation" },
+    { start: 16, end: 20, title: "Closing bell" },
+  ];
+  const CUTS = SHOTS.slice(1).map(shot => shot.start);
+  const CAPTIONS = [
+    { start: 0.12, end: 4.55, text: "At seed, the founder owns all $200,000." },
+    { start: 4.78, end: 9.7, text: "Each round sells another piece of the company." },
+    { start: 9.95, end: 15.45, text: "At IPO, 16% of $12 billion is $1.92 billion." },
+    { start: 15.7, end: 19.85, text: "That smaller slice is worth 9,600 times the seed stake." },
+  ];
+  const EVENTS = [
+    { t: 0.15, sfx: "shutter" },
+    { t: 1.5, sfx: "ping" },
+    { t: 4, sfx: "whoosh" },
+    { t: 6.35, sfx: "pop" },
+    { t: 8, sfx: "sub_hit" },
+    { t: 11.65, sfx: "riser" },
+    { t: 12, sfx: "impact" },
+    { t: 14, sfx: "ping" },
+    { t: 16, sfx: "chime" },
+    { t: 18.2, sfx: "chime" },
+  ];
+
+  // Keep the shot-sheet names alongside the offline mixer's instrument names.
+  const instruments = { sub_hit: "sub_drop", ping: "radar_ping" };
+  const stage = new ExplainerStage({
+    id: "billionaire-equity-pie",
+    title: "The Slice That Grew 9,600×",
+    duration: DURATION,
+    fps: 30,
+    bg: BASE,
+    captions: CAPTIONS,
+    chapters: SHOTS,
+    events: EVENTS.map(({ t, sfx }) => ({ t, cue: sfx, sfx: instruments[sfx] ?? sfx })),
+  });
+  stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+  stage.meta.bgm = "editorial_pulse";
+  const ctx = stage.ctx;
+
+  function frameBounds() {
+    const { safe, H, isPortrait } = stage;
+    const left = safe.left + 24;
+    const right = safe.right - 24;
+    const top = safe.top + 18;
+    const bottom = Math.floor(H * (isPortrait ? 0.75 : 0.77)) - 10;
+    return { left, right, top, bottom, width: right - left, height: bottom - top };
+  }
+
+  function ink(value, x, y, size, width, options = {}) {
+    stage.drawText(value, x, y, {
+      size,
+      maxWidth: width,
+      weight: 600,
+      family: MONO,
+      baseline: "middle",
+      color: PAPER,
+      ...options,
+    });
+  }
+
+  function path(points, { fill, stroke, width = 1, closed = false } = {}) {
+    if (!points.length) return;
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const p of points.slice(1)) ctx.lineTo(...p);
+    if (closed) ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function oval(x, y, rx, ry, fill, stroke, width = 1) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function glass(x, y, w, h, t, accent = ACCENT) {
+    drawLiquidGlassCard(ctx, x, y, w, h, {
+      accent,
+      sheenTime: t,
+      glow: true,
+      radius: Math.min(24, h / 2),
+      shadowBlur: 14,
+      borderAlpha: 0.52,
+      tintTop: withAlpha(BASE, 0.96),
+      tintBottom: withAlpha(BASE, 0.88),
+    });
+  }
+
+  // Optical motion belongs to the subject. Screen-space type stays on its baseline.
+  function camera(t, draw) {
+    const cam = computeBeatCamera(t, CUTS, {
+      baseZoom: 1,
+      pushZoom: 0.034,
+      punchZoom: 0.027,
+      driftX: 5,
+      driftY: 4,
+      punchShake: 1.4,
+      seed: SEED,
+    });
+    stage.useCamera({ ...cam, rotate: cam.angle }, draw);
+  }
+
+  function atmosphere(t) {
+    drawSpotlightBackdrop(ctx, stage.W, stage.H, t, {
+      bgTop: BASE,
+      bgBottom: "#080F17",
+      primaryGlow: ACCENT,
+      secondaryGlow: SECOND,
+      glowAlpha: 0.16,
+      coneAlpha: 0.032,
+      gridAlpha: 0,
+    });
+    drawBokehDust(ctx, stage.W, stage.H, t, {
+      color: PAPER,
+      accent: SECOND,
+      seed: SEED,
+      count: 39,
+      alpha: 0.31,
+    });
+  }
+
+  const ROUNDS = [
+    { name: "Seed", valuation: 200_000, holders: [1,0,0,0] },
+    { name: "Series A", valuation: 8_000_000, holders: [0.625,0.375,0,0] },
+    { name: "Series B", valuation: 120_000_000, holders: [0.4,0.24,0.36,0] },
+    { name: "IPO", valuation: 12_000_000_000, holders: [0.16,0.096,0.144,0.60] },
+  ];
+  const METALS = [ACCENT,"#C77D88","#937CAC","#728C9F"];
+  const SEED_STAKE = ROUNDS[0].valuation * ROUNDS[0].holders[0];
+  const rng = createRng(SEED);
+  const flecks = Array.from({ length: 95 }, () => ({
+    a: rng() * TAU,
+    radius: 0.33 + 0.60 * rng(),
+    alpha: 0.12 + 0.3 * rng(),
+  }));
+
+  function money(value) {
+    const units = [[1e9,"B"],[1e6,"M"],[1e3,"K"]];
+    for (const [divisor,suffix] of units) {
+      if (value >= divisor) {
+        return "$" + Number((value / divisor).toFixed(2)) + suffix;
+      }
+    }
+    return "$" + Math.round(value);
+  }
+
+  function capTable(beat) {
+    const index = Math.min(beat.index, ROUNDS.length - 1);
+    const prev = ROUNDS[Math.max(0,index-1)];
+    const next = ROUNDS[index];
+    const p = beat.index >= ROUNDS.length ? 1 : smoothstep(0,1.8,beat.localT);
+    // Log interpolation keeps paper wealth growing as the ownership angle
+    // narrows. Snap exact ledger values at the settled ends of the move.
+    const valuation = p === 1 ? next.valuation : p === 0 ? prev.valuation
+      : prev.valuation * Math.pow(next.valuation / prev.valuation, p);
+    const share = next.holders.map((value,i) => lerp(prev.holders[i],value,p));
+    const scale = Math.log(valuation / SEED_STAKE) / Math.log(ROUNDS.at(-1).valuation / SEED_STAKE);
+    return {
+      index,
+      round: next.name,
+      share,
+      valuation,
+      stake: share[0] * valuation,
+      radius: 98 + 72 * scale,
+    };
+  }
+
+  // Each beveled piece is an annular sector. Both edges share the true cumulative
+  // ownership angles. A hairline trim separates adjacent owners at every scale.
+  function sector(inner,outer,start,end,fill,stroke,lineWidth = 1) {
+    if (end - start < 0.002) return;
+    ctx.beginPath();
+    ctx.arc(0,0,outer,start,end);
+    ctx.arc(0,0,inner,end,start,true);
+    ctx.closePath();
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+    }
+  }
+
+  function latheBackdrop(t, radius) {
+    for (let i = 0; i < 5; i++) {
+      const r = radius + 9 + i * 4.5;
+      oval(0,0,r,r,null,withAlpha(MUTED,0.10 + (i % 2) * 0.10));
+    }
+    for (let i = 0; i < 120; i++) {
+      const a = i / 120 * TAU;
+      const major = i % 10 === 0;
+      const inside = radius + 14;
+      const outside = inside + (major ? 10 : 3.2);
+      path([
+        [Math.cos(a)*inside, Math.sin(a)*inside],
+        [Math.cos(a)*outside, Math.sin(a)*outside],
+      ], { stroke: withAlpha(major ? PAPER : MUTED, major ? 0.7 : 0.47), width: major ? 1.8 : 1 });
+    }
+    const hand = -Math.PI / 2 + 0.095 * t;
+    const p = [Math.cos(hand)*(radius+23), Math.sin(hand)*(radius+23)];
+    oval(...p, 2.8, 2.8, PAPER);
+  }
+
+  function faceFinish(outer,inner,start,end,color,t) {
+    const surf = ctx.createLinearGradient(-outer,-outer,outer,outer);
+    surf.addColorStop(0,withAlpha(PAPER,0.9));
+    surf.addColorStop(0.2,color);
+    surf.addColorStop(0.56,color);
+    surf.addColorStop(1,withAlpha(color,0.49));
+    sector(inner,outer,start,end,surf,withAlpha(PAPER,0.62),1);
+    for (let ridge = 0; ridge < 5; ridge++) {
+      const r = inner + 4 + 4 * ridge;
+      if (r + 0.65 < outer) sector(r,r+0.65,start,end,withAlpha(BASE,0.28));
+    }
+    const step = Math.PI / 90;
+    for (let a = start + step; a < end; a += step) {
+      const long = Math.cos(a * 4 + t * 0.4) > 0.94;
+      const r = outer - (long ? 9 : 4);
+      path([[r*Math.cos(a),r*Math.sin(a)],[(outer-1)*Math.cos(a),(outer-1)*Math.sin(a)]],
+        { stroke: withAlpha(BASE,0.51) });
+    }
+  }
+
+  function ownershipWheel(table,beat,t) {
+    const radius = table.radius;
+    const inner = radius * 0.47;
+    const rotation = -Math.PI/2 + 0.07 * Math.sin(t * 0.41);
+    let angle = rotation;
+    latheBackdrop(t,radius);
+    for (let i = 0; i < table.share.length; i++) {
+      const sweep = table.share[i] * TAU;
+      const start = angle;
+      angle += sweep;
+      if (sweep < 0.002) continue;
+      const mid = start + sweep/2;
+      const focus = beat.index === 4 && i === 0 ? 19 * smoothstep(0,1.25,beat.localT) : 0;
+      const trim = sweep < TAU-0.001 ? Math.min(0.008,sweep*0.1) : 0;
+      ctx.save();
+      ctx.translate(Math.cos(mid)*focus, Math.sin(mid)*focus);
+      ctx.save();
+      ctx.translate(0,8);
+      sector(inner,radius,start+trim,angle-trim,withAlpha(METALS[i],0.45),BASE,1);
+      ctx.restore();
+      faceFinish(radius,inner,start+trim,angle-trim,METALS[i],t);
+      ctx.restore();
+    }
+
+    // Inside the live wheel the thin tapes preserve a record of earlier rounds.
+    for (let k = 0; k <= table.index; k++) {
+      const r = inner - 5 - k*4;
+      const founderFraction = k === table.index ? table.share[0] : ROUNDS[k].holders[0];
+      sector(r-2.2,r,rotation,rotation+TAU,withAlpha(MUTED,0.36));
+      sector(r-2.2,r,rotation,rotation+TAU*founderFraction,withAlpha(ACCENT,0.78));
+    }
+    oval(0,0,inner*0.51,inner*0.51,BASE,withAlpha(PAPER,0.34));
+    for (const f of flecks) {
+      const a = f.a + rotation;
+      const r = f.radius * inner * 0.49;
+      ctx.fillStyle = withAlpha(PAPER,f.alpha);
+      ctx.fillRect(r*Math.cos(a),r*Math.sin(a),0.9,0.9);
+    }
+    crest(inner*0.23);
+  }
+
+  function crest(r) {
+    // The same three-part founder's mint mark appears on the seed and IPO dies.
+    const mountains = [
+      [[-r,r*0.54],[-r*0.47,-r*0.28],[0,r*0.54]],
+      [[-r*0.59,r*0.54],[r*0.08,-r*0.70],[r*0.69,r*0.54]],
+      [[r*0.26,r*0.54],[r*0.68,-r*0.10],[r,r*0.54]],
+    ];
+    mountains.forEach((points,i) => path(points,{
+      closed:true,
+      fill:i === 1 ? ACCENT : MUTED,
+      stroke:BASE,
+    }));
+  }
+
+  function closingBell(t, local, scale) {
+    ctx.save();
+    ctx.scale(scale,scale);
+    const tilt = 0.38 * Math.sin(local * 10) * Math.exp(-local * 1.3);
+    // The hanger stays level as the bronze bell swings from its pivot.
+    path([[-18,-32],[18,-32]], { stroke: MUTED, width: 3 });
+    oval(0,-30,3,3,PAPER);
+    ctx.translate(0,-30);
+    ctx.rotate(tilt);
+    ctx.translate(0,30);
+    const bell = ctx.createLinearGradient(-28,0,28,0);
+    bell.addColorStop(0,"#84512C");
+    bell.addColorStop(0.34,PAPER);
+    bell.addColorStop(0.55,ACCENT);
+    bell.addColorStop(1,"#8F602E");
+    ctx.beginPath();
+    ctx.moveTo(-28,17);
+    ctx.bezierCurveTo(-14,8,-24,-22,-3,-26);
+    ctx.quadraticCurveTo(0,-32,3,-26);
+    ctx.bezierCurveTo(24,-22,14,8,28,17);
+    ctx.closePath();
+    ctx.fillStyle = bell;
+    ctx.fill();
+    oval(0,17,28,4,"#9B7041",PAPER,1);
+    oval(Math.sin(t*9)*3,21,4.6,4.6,ACCENT);
+    for (let k = 1; k <= 3; k++) {
+      const p = (local * 0.78 + k/3) % 1;
+      ctx.beginPath();
+      ctx.arc(0,0,32+p*21,-0.6,0.55);
+      ctx.strokeStyle = withAlpha(ACCENT,0.75*(1-p));
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function ledger(b,beat,table,t) {
+    const portrait = stage.isPortrait;
+    const y = portrait ? b.top + b.height*0.67 : b.top + b.height*0.36;
+    const x = b.left + (portrait ? 0 : 10);
+    const w = portrait ? b.width : b.width*0.43;
+    const final = beat.index === 4;
+    const premium = Math.round(table.stake/SEED_STAKE).toLocaleString("en-US") + "×";
+    const big = final ? premium : Number((table.share[0]*100).toFixed(1)) + "%";
+    ink(final ? "MULTIPLE ON SEED STAKE" : "FOUNDER OWNERSHIP",x,y,21,w,{color:ACCENT});
+    ink(big,x,y+(portrait ? 94 : 91),portrait ? 106 : 112,w,{family:DISPLAY});
+    const rollY = y + (portrait ? 210 : 190);
+    const line = money(table.valuation) + " company   /   " + money(table.stake) + " stake";
+    ink(line,x,rollY,portrait ? 33 : 31,w);
+
+    const h = portrait ? 61 : 55;
+    const by = b.bottom - h;
+    glass(x,by,Math.min(w,670),h,t,ACCENT);
+    const value = final ? money(table.stake) + " ÷ " + money(SEED_STAKE) : "GOLD SECTOR   /   FOUNDER";
+    ink(value,x+18,by+h/2,portrait ? 25 : 23,Math.min(w,670)-36,{color:ACCENT});
+  }
+
+  function engravingLines(b,t) {
+    const x0 = b.left;
+    const x1 = b.right;
+    const y = b.top + (stage.isPortrait ? 152 : 139);
+    path([[x0,y],[x1,y]],{stroke:withAlpha(MUTED,0.53)});
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60;
+      const xx = lerp(x0,x1,u);
+      const tick = i % 5 === 0 ? 7 : 3;
+      path([[xx,y],[xx,y+tick]],{stroke:withAlpha(MUTED,0.6)});
+    }
+    const lead = lerp(x0,x1,t / DURATION);
+    path([[lead-4,y-4],[lead+4,y-4],[lead,y+3]],{fill:ACCENT,closed:true});
+  }
+
+  function paintFilm(t,beat,b) {
+    const table = capTable(beat);
+    const portrait = stage.isPortrait;
+    const cx = portrait ? stage.W*0.5 : b.left + b.width*0.72;
+    const cy = portrait ? b.top+b.height*0.405 : b.top+b.height*0.566;
+    const scale = portrait ? 1.45 : 1.32;
+    // The mint moves from a raked die to a face-on allocation, then a close
+    // inspection of the founder's wedge. Keep this move clear of the ledger.
+    const tiltByRound = [0.73,0.88,0.78,0.97,0.94];
+    const rollByRound = [-0.16,0.06,-0.075,0.03,-0.14];
+    const pushByRound = [1.16,1.07,1.05,1,1.13];
+    const heading = ["The original stake","The first dilution","Another round","The public offering","Ring the bell"][beat.index];
+    ink("CAP TABLE   /   ILLUSTRATIVE OFFERING",b.left,b.top+20,22,b.width,{color:MUTED});
+    ink(table.round + "  /  " + heading,b.left,b.top+89,portrait ? 57 : 67,b.width,{family:DISPLAY});
+    engravingLines(b,t);
+    camera(t, () => {
+      ctx.save();
+      ctx.translate(cx,cy);
+      const framing = scale * pushByRound[beat.index];
+      ctx.scale(framing,framing);
+      ctx.rotate(rollByRound[beat.index] + 0.024 * Math.sin(beat.progress*Math.PI));
+      ctx.scale(1,tiltByRound[beat.index] + beat.progress*0.035);
+      ownershipWheel(table,beat,t);
+      if (beat.index === 4) {
+        oval(0,0,31,31,BASE);
+        closingBell(t,beat.localT,0.8);
+      }
+      ctx.restore();
+    });
+    // A luminous dividend trace ties the rotating dial back to its ledger.
+    const points = portrait
+      ? [[cx,cy+210],[cx,cy+237],[b.left+55,cy+258]]
+      : [[cx-222,cy+85],[cx-256,cy+108],[b.left+b.width*0.46,cy+108]];
+    drawEnergyConduit(ctx,points,t,{
+      color:ACCENT,
+      pulses:2,
+      width:1.8,
+      alpha:0.42 + 0.12 * noise2D(t*0.6,2,SEED),
+    });
+    ledger(b,beat,table,t);
+  }
+
+  stage.start(t => {
+    const shot = resolveScene(t, SHOTS);
+    const bounds = frameBounds();
+    atmosphere(t);
+    paintFilm(t, shot, bounds);
+    drawCutTransition(stage, t, CUTS, "flash", {
+      window: 0.12,
+      color: MUTED,
+      secondary: BASE,
+    });
+    drawImpactFlash(stage, t, CUTS, { color: PAPER, window: 0.13, strength: 0.15 });
+    drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+      y: stage.isPortrait ? stage.H * 0.85 : stage.H * 0.89,
+      size: 32,
+      color: PAPER,
+    });
+  });
+</script>
+</body>
+</html>

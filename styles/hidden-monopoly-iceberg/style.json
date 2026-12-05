@@ -1,0 +1,42 @@
+{
+  "id": "hidden-monopoly-iceberg",
+  "station": "05-finance-maps",
+  "stationTitleEn": "Business, Money & Global Maps",
+  "stationTitleZh": "商业拆解、财富逻辑与全球地图",
+  "order": 61,
+  "titleEn": "Surface Retail vs Hidden Profit Iceberg",
+  "titleZh": "商业巨头水下暴利冰山",
+  "taglineEn": "Follow a paper burger wrapper below the waterline into a crystalline franchise estate.",
+  "taglineZh": "从海面上的汉堡一路下潜，剖开冰层里的地租与特许收入。",
+  "palette": [
+    "#081E32",
+    "#56E5E2",
+    "#FEAD58",
+    "#E7FAF5",
+    "#226588"
+  ],
+  "bgm": "docu_drone",
+  "bestForEn": [
+    "Franchise economics",
+    "Profit-pool investigations",
+    "Commercial property explainers"
+  ],
+  "bestForZh": [
+    "加盟模式拆解",
+    "利润池追踪",
+    "商业地产科普"
+  ],
+  "demoTitleEn": "Who owns the ground beneath the grill?",
+  "demoTitleZh": "谁拥有汉堡店脚下的土地？",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Faceted ice cross-section",
+    "Waterline tracking shot",
+    "Isometric parcel survey",
+    "Bathymetric caustics"
+  ]
+}

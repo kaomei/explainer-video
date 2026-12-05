@@ -1,0 +1,42 @@
+{
+  "id": "dopamine-brain-spike",
+  "order": 91,
+  "station": "06-science-3d",
+  "stationTitleEn": "How Things Work & 3D Cutaways",
+  "stationTitleZh": "万物原理与三维视觉奇观",
+  "titleEn": "Cheap Dopamine Spike & Baseline Crash",
+  "titleZh": "多巴胺暴涨与基线崩塌机制",
+  "taglineEn": "Follow one luminous pulse from a synaptic cleft onto a two-trace reward model.",
+  "taglineZh": "跟随一道神经脉冲穿过突触间隙，在同一坐标系里对照两种奖赏曲线。",
+  "palette": [
+    "#0B101A",
+    "#FFA36D",
+    "#81E6CA",
+    "#33485C",
+    "#F6EBDD"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Reward-system explainers",
+    "Habit psychology essays",
+    "Qualitative signal comparisons"
+  ],
+  "bestForZh": [
+    "奖赏机制科普",
+    "习惯心理学随笔",
+    "定性信号对比"
+  ],
+  "demoTitleEn": "After the spike",
+  "demoTitleZh": "尖峰之后",
+  "tech": [
+    "Volumetric synapse illustration",
+    "Seeded dendritic arbor",
+    "Biphasic response plot",
+    "Packet animation"
+  ],
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ]
+}

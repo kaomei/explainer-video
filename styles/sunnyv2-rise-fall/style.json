@@ -1,0 +1,42 @@
+{
+  "id": "sunnyv2-rise-fall",
+  "station": "04-documentary",
+  "stationTitleEn": "Investigations, Scams & True Crime",
+  "stationTitleZh": "起底调查、塌房与真实悬案",
+  "order": 51,
+  "titleEn": "Creator Rise & Fall Chronicle",
+  "titleZh": "网红塌房与掉粉纪实",
+  "taglineEn": "A crimson edit suite counts up to peak fame, then rewinds the upload that broke the curve.",
+  "taglineZh": "暗红色剪辑台从订阅顶峰倒带，追查一条视频如何扭转增长曲线。",
+  "palette": [
+    "#110A10",
+    "#FF405E",
+    "#F3B4AE",
+    "#FFF1DD",
+    "#786873"
+  ],
+  "bgm": "editorial_pulse",
+  "bestForEn": [
+    "Creator retrospectives",
+    "Audience analytics stories",
+    "Source-video comparisons"
+  ],
+  "bestForZh": [
+    "创作者兴衰复盘",
+    "观众数据调查",
+    "原片剪辑比对"
+  ],
+  "demoTitleEn": "The missing minute",
+  "demoTitleZh": "被剪掉的一分钟",
+  "duration": 20,
+  "supports": [
+    "16:9",
+    "9:16"
+  ],
+  "tech": [
+    "Faceted creator award",
+    "Perspective post projection",
+    "Subscriber drawdown plot",
+    "Edit-splice reconstruction"
+  ]
+}

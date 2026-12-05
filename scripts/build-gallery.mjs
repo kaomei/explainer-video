@@ -1055,7 +1055,7 @@ function buildGalleryHtml(styleCount) {
           <span id="hero-pill">Open-source skill for Antigravity, Claude Code &amp; Codex</span>
         </div>
         <h1 id="hero-h1">Turn any prompt into <em>studio motion graphics.</em></h1>
-        <p class="hero-desc" id="hero-desc">Fifty deterministic video templates rendered in real web code — from 3D product reveals and spatial UI walkthroughs to investigative newsprint, chalk lectures, and shaders.</p>
+        <p class="hero-desc" id="hero-desc">One hundred deterministic video templates rendered in real web code — purpose-built for faceless YouTube creators, business &amp; investigative storytellers, and developer launches.</p>
 
         <div class="cli-card">
           <div class="cli-tabs" id="cli-tabs"></div>
@@ -1230,36 +1230,36 @@ function buildGalleryHtml(styleCount) {
 
     const CATEGORY_SUBS = {
       "01-product-launch": {
-        en: "SaaS walkthroughs, 3D hardware reveals, launch reels, and repository ship videos.",
-        zh: "桌面与移动端三维实机揭幕、空间界面导览与开源发布短片。",
+        en: "3D hardware reveals, spatial UI walkthroughs, pricing magnets, and MRR milestones.",
+        zh: "三维硬件实机揭幕、空间界面导览、高转化定价与增长里程碑。",
       },
       "02-viral-shorts": {
-        en: "Beat-synced typography, thread breakdowns, rankings, and annual data recaps.",
-        zh: "节拍撞色排印、长帖对话拆解、动态排名与年度数据盘点。",
+        en: "Pattern-interrupt hooks, Reddit storytime cards, Top-10 countdowns, and 30-day trackers.",
+        zh: "黄金三秒钩子、神帖故事卡、高燃 Top10 倒计时与 30 天挑战榜。",
       },
       "03-ai-tech": {
-        en: "Multi-agent topologies, code diffs, frosted CLI demos, and frontier benchmarks.",
-        zh: "多智能体协同拓扑、代码性能演进、终端演示与模型评测。",
+        en: "Autonomous AI pipelines, old-vs-new workflows, side-hustle ROI, and creator stacks.",
+        zh: "全自动 AI 工作流、新旧效率对比、副业回报横评与一人团队工具栈。",
       },
       "04-documentary": {
-        en: "Halftone newsprint, evidence corkboards, archival dossiers, and split timelines.",
-        zh: "报刊网点剪贴、调查证据板、解密档案与多画面同步时间轴。",
+        en: "Creator rise-and-fall timelines, scam wallet traces, 3D crime rooms, and wiretap reels.",
+        zh: "网红塌房时间线、链上骗局追踪、Fern 风三维悬案还原与录音实锤。",
       },
       "05-finance-maps": {
-        en: "Institutional quant desks, maritime corridors, cashflow flywheels, and macro cycles.",
-        zh: "量化行情终端、跨洋航道海图、桑基现金流与宏观经济齿轮。",
+        en: "Hidden profit icebergs, shadow-bank cashflows, spotlight maps, and supply chains.",
+        zh: "商业巨头水下暴利冰山、隐形银行资金流、聚光灯地缘地图与跨洋供应链。",
       },
       "06-science-3d": {
-        en: "Raymarched shaders, 3D silicon teardowns, LiDAR surveys, and cellular microscopy.",
-        zh: "黑洞引力透镜着色器、三维芯片拆解、激光点云与显微视野。",
+        en: "3D wealth skyscrapers, Mariana trench dives, raymarched black holes, and LiDAR scans.",
+        zh: "三维财富高塔对比、万米深海下潜、黑洞引力透镜着色器与三维激光点云。",
       },
       "07-courses-books": {
-        en: "University chalkboards, sketchnotes, 3D hardcover book notes, and visual essays.",
-        zh: "大学课堂彩色粉笔板书、四格手绘笔记、三维精装拆书与视觉随笔。",
+        en: "Life-in-4,000-weeks grids, Monk Mode essays, value equations, and 3D book summaries.",
+        zh: "人生 4000 周格子矩阵、Dan Koe 极简觉醒、价值公式黑板与三维精装拆书。",
       },
       "08-creative-brand": {
-        en: "Liquid wavefields, cut-paper stop motion, Swiss grids, pixel quests, and pitch boards.",
-        zh: "流体干涉着色器、多层剪纸定格、瑞士国际主义网格与战术复盘。",
+        en: "Liquid glass manifestos, VHS camcorder nostalgia, halftone zines, and cyber noir.",
+        zh: "液态毛玻璃衬线宣言、复古磁带纪实、拼贴网点杂志与暗夜霓虹编年史。",
       },
     };
 
@@ -1330,8 +1330,8 @@ function buildGalleryHtml(styleCount) {
         ? "输入一段描述，<em>由代码生成工作室级影像。</em>"
         : "Turn any prompt into <em>studio motion graphics.</em>";
       document.getElementById("hero-desc").textContent = zh
-        ? "50 款纯代码确定性动态模板——涵盖三维硬件揭幕、空间毛玻璃导览、报刊调查档案、大学黑板推演与片元着色器，原生适配 16:9 与 9:16。"
-        : "Fifty deterministic video templates rendered in real web code — from 3D product reveals and spatial UI walkthroughs to investigative newsprint, chalk lectures, and shaders.";
+        ? "100 款专为不出镜 YouTube 创作者与独立开发者打造的纯代码动态影像模板——涵盖商业搞钱拆解、塌房与大案起底、认知心理、地缘地图、AI 工作流与三维硬件大片，原生适配 16:9 与 9:16。"
+        : "One hundred deterministic video templates rendered in real web code — purpose-built for faceless YouTube creators, business & investigative storytellers, and developer launches.";
       document.getElementById("search").placeholder = zh ? "搜索模板..." : "Search templates...";
       document.getElementById("cat-heading").textContent = zh ? "分类目录" : "Categories";
       document.getElementById("repo-input").placeholder = zh ? "输入 GitHub 仓库 (如 vercel/ai)" : "owner/repo (e.g. vercel/ai)";
@@ -1505,8 +1505,8 @@ function buildGalleryHtml(styleCount) {
         id: "launch-trailer",
         titleEn: "Official 22s Sizzle Trailer",
         titleZh: "22 秒高燃踩点首发预告片",
-        demoTitleEn: "50 Pure-Code Motion Worlds",
-        demoTitleZh: "50 款纯代码动态影像引擎",
+        demoTitleEn: "100 Pure-Code Motion Worlds",
+        demoTitleZh: "100 款纯代码动态影像引擎",
         styleMd: "# Official 22s Launch Trailer\\n\\n128 BPM high-impact sizzle reel compiled 100% from deterministic Three.js, GLSL shaders, Canvas, and procedural -14 LUFS percussive audio.\\n\\nRe-build locally with:\\n  npx explainer-video trailer",
       };
       state.mp4Url = await detectLocalMp4("launch-trailer");

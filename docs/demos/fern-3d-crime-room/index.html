@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>56 · Seven Seconds in Room B</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../../runtime/stage.js";
+import {
+  TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha
+} from "../../runtime/motion.js";
+import {
+  drawCutTransition, drawStyledCaptions
+} from "../../runtime/cinema.js";
+import {
+  drawSpotlightBackdrop, drawBokehDust,
+  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+} from "../../runtime/cinema-fx.js";
+import { THREE, createThreeStage } from "../../runtime/three-helpers.js";
+
+const CUTS = [4, 8, 12, 16];
+const SHOTS = [
+  "The empty interval",
+  "Walk to the threshold",
+  "One beam, two times",
+  "Rewind seven seconds",
+  "The records agree",
+];
+const CAPTIONS = [
+  { start: 0.3, end: 4.35, text: "Seven seconds went missing in this vault." },
+  { start: 4.55, end: 8.85, text: "We followed one figure to the beam." },
+  { start: 9.05, end: 13.55, text: "Two clocks recorded the same crossing." },
+  { start: 13.78, end: 19.78, text: "Shift the camera clock back seven seconds. Both records agree." },
+];
+const EVENTS = [
+  { t: 0.12, sfx: "shutter" },
+  { t: 2, sfx: "pop" },
+  { t: 4, sfx: "whoosh" },
+  { t: 7.65, sfx: "riser" },
+  { t: 8, sfx: "ping" },
+  { t: 10.2, sfx: "sub_hit" },
+  { t: 12, sfx: "impact" },
+  { t: 16, sfx: "shutter" },
+  { t: 17.3, sfx: "chime" },
+];
+// The mixer calls the production sub hit and ping by their synthesis names.
+const foleyNames = { sub_hit: "sub_drop", ping: "radar_ping" };
+const stage = new ExplainerStage({
+  id: "fern-3d-crime-room",
+  title: "Seven Seconds in Room B",
+  duration: 20,
+  fps: 30,
+  bg: "#101820",
+  captions: CAPTIONS,
+  chapters: SHOTS.map((title, i) => ({ title, start: i * 4, end: i * 4 + 4 })),
+  events: EVENTS.map(event => ({ ...event, sfx: foleyNames[event.sfx] ?? event.sfx })),
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+stage.meta.bgm = "docu_drone";
+
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const DISPLAY = 'Arial, Helvetica, sans-serif';
+const ink = "#E6EBDF";
+const accent = "#62E9F6";
+
+function label(text, x, y, size, options = {}) {
+  stage.drawText(text, x, y, {
+    size,
+    family: MONO,
+    weight: 600,
+    baseline: "middle",
+    color: ink,
+    role: "label",
+    maxWidth: stage.safe.right - 22 - x,
+    ...options,
+  });
+}
+
+function frameLayout() {
+  const { safe, H, isPortrait } = stage;
+  const left = safe.left + 24;
+  const right = safe.right - 24;
+  const top = safe.top + 12;
+  const bottom = H * (isPortrait ? 0.75 : 0.77) - 10;
+  return { left, right, top, bottom, width: right - left };
+}
+
+function heading(frame, shot, color = accent) {
+  const { left, top, width } = frame;
+  // Negative fill keeps pale lettering legible when the camera passes bright geometry.
+  const { ctx, W } = stage;
+  const fadeEnd = top + 185;
+  const shade = ctx.createLinearGradient(0, 0, 0, fadeEnd);
+  shade.addColorStop(0, "rgba(10,18,23,0.83)");
+  shade.addColorStop(0.65, "rgba(10,18,23,0.57)");
+  shade.addColorStop(1, "rgba(10,18,23,0)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, fadeEnd);
+  label("ROOM B  /  SPATIAL RECONSTRUCTION", left, top + 19, stage.isPortrait ? 23 : 21, {
+    letterSpacing: 2,
+    color,
+    maxWidth: width,
+  });
+  label(SHOTS[shot], left - 1, top + (stage.isPortrait ? 109 : 103), stage.isPortrait ? 75 : 68, {
+    family: DISPLAY,
+    weight: 700,
+    role: "title",
+    maxWidth: width - 4,
+  });
+}
+
+function finish(t, color) {
+  drawCutTransition(stage, t, CUTS, "shutter", {
+    window: 0.105,
+    color: "#101820",
+    secondary: color,
+  });
+  drawImpactFlash(stage, t, CUTS, { window: 0.19, color, strength: 0.16 });
+  drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+    y: stage.H * (stage.isPortrait ? 0.854 : 0.882),
+    size: stage.isPortrait ? 31 : 30,
+    color: ink,
+  });
+}
+
+const backdrop = document.createElement("canvas");
+backdrop.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+stage.wrapper.insertBefore(backdrop, stage.glContainer);
+const back = backdrop.getContext("2d");
+function lightSet(t, primary, secondary) {
+  // Half-resolution for soft studio light. Geometry and text keep the full resolution.
+  if (backdrop.width !== stage.W / 2 || backdrop.height !== stage.H / 2) {
+    backdrop.width = stage.W / 2;
+    backdrop.height = stage.H / 2;
+  }
+  drawSpotlightBackdrop(back, backdrop.width, backdrop.height, t, {
+    bgTop: "#101820",
+    bgBottom: "#17242D",
+    primaryGlow: primary,
+    secondaryGlow: secondary,
+    coneAlpha: 0.045,
+    gridAlpha: 0,
+  });
+}
+
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+function box(parent, material, x, y, z, w, h, d) {
+  const mesh = new THREE.Mesh(unitBox, material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(w, h, d);
+  parent.add(mesh);
+  return mesh;
+}
+
+function surface(color, roughness, metalness = 0) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
+
+const rig = createThreeStage(stage, {
+  shadows: true,
+  fov: 34,
+  keyPos: [-5, 12, 7],
+  keyColor: 0xfff3e0,
+  keyIntensity: 3.1,
+  skyLight: 0xcddfe5,
+  groundLight: 0x303f4b,
+  rimColor: 0x5ceaff,
+  rimIntensity: 9,
+  exposure: 1.04,
+});
+const { scene, camera } = rig;
+const keyShadow = rig.lights.key.shadow;
+Object.assign(keyShadow.camera, { left: -8, right: 8, top: 7, bottom: -7, far: 32 });
+keyShadow.camera.updateProjectionMatrix();
+keyShadow.normalBias = 0.018;
+const chalk = surface("#7C8C94", 0.93);
+const slate = surface("#3E505E", 0.9);
+const graphite = surface("#202D39", 0.83);
+const steel = surface("#AAB9B7", 0.43, 0.55);
+const timber = surface("#918176", 0.9);
+const screen = new THREE.MeshBasicMaterial({ color: "#90DDD7" });
+const coral = "#F39878";
+const red = new THREE.MeshBasicMaterial({ color: "#FF795D" });
+const dimTrace = new THREE.MeshBasicMaterial({ color: "#506C78" });
+const liveTrace = new THREE.MeshBasicMaterial({ color: "#75F7EF" });
+const cylinder = new THREE.CylinderGeometry(1, 1, 1, 32);
+const sphere = new THREE.SphereGeometry(1, 20, 14);
+const desk = new THREE.Group();
+scene.add(desk);
+
+function round(parent, material, x, y, z, rx, height, rz) {
+  const mesh = new THREE.Mesh(cylinder, material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(rx, height, rz);
+  parent.add(mesh);
+  return mesh;
+}
+
+function archShell() {
+  // Removed roof and street-facing walls expose the register desk and the vault.
+  box(scene, graphite, 0, -0.38, 0, 12.8, 0.66, 7.2);
+  box(scene, slate, 0, -0.04, 0, 12.5, 0.12, 6.98);
+  for (let i = -5; i <= 5; i++) {
+    box(scene, graphite, i + 0.5, 0.025, 0, 0.017, 0.008, 6.9);
+  }
+  for (let i = -3; i <= 3; i++) {
+    box(scene, graphite, 0, 0.025, i, 12.4, 0.008, 0.017);
+  }
+  box(scene, slate, 0, 1.23, -3.4, 12.55, 2.46, 0.24);
+  box(scene, chalk, 0, 2.48, -3.4, 12.55, 0.12, 0.27);
+  box(scene, chalk, -6.15, 0.72, -1.5, 0.23, 1.45, 3.86);
+  box(scene, slate, 6.16, 0.85, -1.24, 0.24, 1.7, 4.5);
+  for (let x = -5.75; x < 6; x += 1.5) {
+    box(scene, graphite, x, 1.21, -3.25, 0.045, 2.4, 0.07);
+  }
+  for (const z of [-2.42, 2.68]) {
+    const length = z < 0 ? 1.76 : 1.38;
+    box(scene, slate, 0.68, 0.70, z, 0.22, 1.4, length);
+    box(scene, chalk, 0.68, 1.42, z, 0.29, 0.07, length);
+  }
+  for (let x = -5.9; x <= 5.9; x += 0.35) {
+    box(scene, steel, x, -0.19, 3.606, 0.024, 0.085, 0.025);
+  }
+}
+
+function registerDesk(x, z) {
+  box(desk, timber, x, 0.88, z, 2.15, 0.14, 1.02);
+  for (const dx of [-0.88, 0.88]) {
+    box(desk, graphite, x + dx, 0.45, z, 0.18, 0.85, 0.79);
+  }
+  box(desk, graphite, x, 1, z - 0.2, 0.58, 0.10, 0.24);
+  box(desk, graphite, x, 1.14, z - 0.22, 0.1, 0.28, 0.08);
+  box(desk, graphite, x, 1.46, z - 0.22, 0.81, 0.48, 0.08);
+  box(desk, screen, x, 1.46, z - 0.17, 0.71, 0.37, 0.014);
+  box(desk, chalk, x + 0.6, 0.98, z + 0.13, 0.37, 0.035, 0.51);
+  round(desk, graphite, x, 0.38, z + 0.89, 0.32, 0.17, 0.31);
+  round(desk, steel, x, 0.18, z + 0.89, 0.07, 0.36, 0.07);
+}
+
+function vaultDoor() {
+  const hub = new THREE.Group();
+  hub.position.set(3.67, 1.27, -3.13);
+  scene.add(hub);
+  const face = round(hub, graphite, 0, 0, 0.05, 1.17, 0.3, 1.17);
+  face.rotation.x = Math.PI / 2;
+  const plate = round(hub, steel, 0, 0, 0.24, 1.04, 0.16, 1.04);
+  plate.rotation.x = Math.PI / 2;
+  const boss = round(hub, slate, 0, 0, 0.36, 0.79, 0.12, 0.79);
+  boss.rotation.x = Math.PI / 2;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.046, 10, 40), steel);
+  handle.position.z = 0.53;
+  hub.add(handle);
+  for (let i = 0; i < 8; i++) {
+    const a = i * TAU / 8;
+    const bolt = round(hub, graphite, 0.92 * Math.cos(a), 0.92 * Math.sin(a), 0.35, 0.058, 0.04, 0.058);
+    bolt.rotation.x = Math.PI / 2;
+    if (i % 2 === 0) {
+      const spoke = box(hub, steel, 0.19 * Math.cos(a), 0.19 * Math.sin(a), 0.51, 0.38, 0.04, 0.045);
+      spoke.rotation.z = a;
+    }
+  }
+}
+
+archShell();
+registerDesk(-4.28, -1.9);
+registerDesk(-1.65, -1.9);
+// A stack of carbon copies catches the light beyond the monitor.
+const paperRng = createRng(5601);
+const paper = surface("#D4CDB7", 1);
+for (let i = 0; i < 5; i++) {
+  const page = box(desk, paper, -4.9, 0.961 + i * 0.008, -1.82, 0.38, 0.007, 0.50);
+  page.rotation.y = (paperRng() - 0.5) * 0.28;
+}
+vaultDoor();
+
+const gateX = 0.68;
+const gateZ = 0.55;
+const gate = new THREE.Group();
+scene.add(gate);
+for (const z of [-0.73, 1.83]) {
+  box(gate, graphite, gateX, 0.86, z, 0.22, 1.72, 0.22);
+  for (let k = 0; k < 3; k++) {
+    box(gate, red, gateX, 0.39 + k * 0.53, z, 0.25, 0.05, 0.24);
+  }
+}
+const beamHaze = new THREE.MeshBasicMaterial({
+  color: "#EF583F", transparent: true, opacity: 0.10, depthWrite: false,
+});
+for (let k = 0; k < 3; k++) {
+  box(gate, red, gateX, 0.39 + k * 0.53, gateZ, 0.016, 0.015, 2.56);
+  box(gate, beamHaze, gateX, 0.39 + k * 0.53, gateZ, 0.064, 0.065, 2.56);
+}
+
+const route = [
+  [0, -5.68, 2.06],
+  [3.3, -3.58, 1.66],
+  [5.7, -1.72, 0.62],
+  [8, gateX, gateZ],
+  [10.9, 2.99, 0.55],
+  [13.3, 3.67, -1.83],
+];
+function locationAt(t) {
+  const leg = route.findIndex((p, i) => i > 0 && t <= p[0]);
+  const b = leg < 0 ? route.length - 1 : leg;
+  const [t0, x0, z0] = route[b - 1];
+  const [t1, x1, z1] = route[b];
+  const p = clamp((t - t0) / (t1 - t0));
+  return { x: lerp(x0, x1, p), z: lerp(z0, z1, p), yaw: Math.atan2(x1 - x0, z1 - z0) };
+}
+
+const dots = [];
+for (let t = 0; t < 13.31; t += 0.28) {
+  const { x, z } = locationAt(t);
+  const dot = round(scene, dimTrace, x, 0.05, z, 0.061, 0.029, 0.061);
+  dots.push({ t, dot });
+}
+const glass = new THREE.MeshStandardMaterial({
+  color: "#64F1FF",
+  emissive: "#209BAE",
+  emissiveIntensity: 0.85,
+  transparent: true,
+  opacity: 0.76,
+  roughness: 0.42,
+});
+const person = new THREE.Group();
+scene.add(person);
+
+function oval(parent, x, y, z, sx, sy, sz) {
+  const part = new THREE.Mesh(sphere, glass);
+  part.position.set(x, y, z);
+  part.scale.set(sx, sy, sz);
+  parent.add(part);
+}
+oval(person, 0, 1.53, 0, 0.145, 0.178, 0.146);
+oval(person, 0, 1.10, 0, 0.229, 0.317, 0.151);
+const limbs = [-1, 1].map(side => {
+  const leg = new THREE.Group();
+  leg.position.set(0.114 * side, 0.87, 0);
+  person.add(leg);
+  oval(leg, 0, -0.37, 0, 0.097, 0.40, 0.096);
+  oval(leg, 0, -0.72, 0.049, 0.101, 0.076, 0.152);
+  const arm = new THREE.Group();
+  arm.position.set(side * 0.216, 1.28, 0);
+  person.add(arm);
+  oval(arm, 0, -0.235, 0, 0.078, 0.269, 0.083);
+  return { side, leg, arm };
+});
+
+const glowFoot = new THREE.Mesh(
+  new THREE.RingGeometry(0.245, 0.274, 40),
+  new THREE.MeshBasicMaterial({ color: "#8EFFFA", side: THREE.DoubleSide }),
+);
+glowFoot.rotation.x = -Math.PI / 2;
+scene.add(glowFoot);
+
+// The partitions throw a continuous shadow, including during the close tracking shot.
+scene.traverse(object => {
+  if (!object.isMesh || !object.material.isMeshStandardMaterial) return;
+  object.castShadow = !object.material.transparent && object.scale.y > 0.16;
+  object.receiveShadow = true;
+});
+
+function walk(t) {
+  const p = locationAt(t);
+  const gait = Math.sin(t * 6.2) * (1 - smoothstep(12.8, 13.3, t));
+  person.position.set(p.x, 0.07 + 0.045 * Math.abs(gait), p.z);
+  person.rotation.y = p.yaw;
+  for (const { side, leg, arm } of limbs) {
+    leg.rotation.x = side * gait * 0.44;
+    arm.rotation.x = -side * gait * 0.36;
+  }
+  glowFoot.position.set(p.x, 0.06, p.z);
+  for (const mark of dots) mark.dot.material = mark.t <= t ? liveTrace : dimTrace;
+  beamHaze.opacity = 0.07 + Math.exp(-Math.pow((t - 8) / 0.27, 2)) * 0.56;
+  return p;
+}
+
+// Angle in radians, horizontal radius, eye height relative to target.
+const lenses = [
+  [0.43, 0.25, 15.2, 10.5],
+  [-0.56, -0.38, 6.6, 2.8],
+  [0.82, 0.62, 5.6, 1.9],
+  [0.12, -0.09, 5.6, 10.2],
+  [-0.48, -0.25, 14.6, 10.6],
+];
+function setLens(shot, progress, p, t) {
+  const [from, to, radius, rise] = lenses[shot];
+  const angle = lerp(from, to, progress);
+  const follow = shot === 1;
+  const wide = shot === 0 || shot === 4;
+  // Pan from the crossing to the witness. Both stay in the narrow vertical lens.
+  const witnessWeight = follow ? 1 : (stage.isPortrait ? 0.57 : 0.30);
+  const x = wide ? 0 : lerp(gateX, p.x, witnessWeight);
+  const z = wide ? 0 : lerp(gateZ, p.z, witnessWeight);
+  const focusY = wide ? 0.7 : 0.83;
+  const fit = stage.isPortrait ? (wide ? 2.05 : 1.40) : 1;
+  const distance = radius * fit * (1 - 0.045 * progress);
+  camera.position.set(
+    x + Math.sin(angle) * distance,
+    focusY + rise * fit + noise2D(t * 0.4, 3, 56) * 0.035,
+    z + Math.cos(angle) * distance,
+  );
+  camera.lookAt(x, focusY, z);
+}
+
+function clockStamp(seconds) {
+  return "21:04:" + String(Math.floor(seconds)).padStart(2, "0");
+}
+
+function recordStrip(frame, t) {
+  const { ctx, isPortrait } = stage;
+  const width = Math.min(frame.width, isPortrait ? 880 : 716);
+  const height = isPortrait ? 127 : 111;
+  const x = frame.left;
+  const y = frame.bottom - height;
+  const fixed = Math.min(8, t);
+  const correction = smoothstep(12.15, 15.1, t) * 7;
+  const cam = clockStamp(23 + fixed + Math.round(7 - correction));
+  const log = clockStamp(23 + fixed);
+  drawLiquidGlassCard(ctx, x, y, width, height, {
+    radius: 8,
+    accent,
+    sheenTime: t,
+    glow: true,
+    tintTop: "rgba(30,44,54,0.93)",
+    tintBottom: "rgba(14,23,30,0.97)",
+  });
+  const message = (t < 8 ? "LIVE" : "LATCHED") + "    CAM " + cam + "    BEAM " + log;
+  label(message, x + 23, y + 37, isPortrait ? 26 : 24, {
+    maxWidth: width - 46,
+    color: t < 15 ? "#F2C9B7" : accent,
+  });
+
+  // Two read heads converge on the same perforation as the offset is removed.
+  const baseY = y + height - 27;
+  const length = width - 70;
+  for (let k = 0; k < 32; k++) {
+    const tx = x + 30 + length * k / 31;
+    ctx.fillStyle = withAlpha(ink, k % 4 === 0 ? 0.53 : 0.22);
+    ctx.fillRect(tx, baseY - 5, 2, k % 4 === 0 ? 13 : 6);
+  }
+  const marker = x + 34 + length * (0.19 + fixed * 0.043);
+  const lead = marker + length * (7 - correction) * 0.036;
+  drawEnergyConduit(ctx, [[marker - 18, baseY], [marker, baseY - 8], [marker + 18, baseY]], t, {
+    color: accent, width: 2.8, pulses: 1,
+  });
+  ctx.fillStyle = coral;
+  ctx.beginPath();
+  ctx.moveTo(lead - 7, baseY - 17);
+  ctx.lineTo(lead + 7, baseY - 17);
+  ctx.lineTo(lead, baseY - 7);
+  ctx.fill();
+}
+
+stage.start(t => {
+  const shot = Math.min(4, Math.floor(t / 4));
+  const progress = clamp((t - shot * 4) / 4);
+  const frame = frameLayout();
+  lightSet(t, "#84B1BE", "#56626B");
+  const p = walk(t);
+  setLens(shot, progress, p, t);
+  rig.render();
+  drawBokehDust(stage.ctx, stage.W, stage.H, t, {
+    count: 30, seed: 5619, color: "#BCDBD8", accent: coral, alpha: 0.18,
+  });
+  heading(frame, shot);
+  recordStrip(frame, t);
+  finish(t, accent);
+});
+</script>
+</body>
+</html>

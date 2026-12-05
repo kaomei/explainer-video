@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>58 · A Billion Dollars, One Second at a Time</title>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../../runtime/stage.js";
+import {
+  TAU, clamp, lerp, smoothstep, createRng, noise2D, withAlpha
+} from "../../runtime/motion.js";
+import {
+  drawCutTransition, drawStyledCaptions
+} from "../../runtime/cinema.js";
+import {
+  drawSpotlightBackdrop, drawBokehDust,
+  drawLiquidGlassCard, drawEnergyConduit, drawImpactFlash
+} from "../../runtime/cinema-fx.js";
+import { THREE, createThreeStage } from "../../runtime/three-helpers.js";
+
+const CUTS = [4, 8, 12, 16];
+const SHOTS = [
+  "One cube",
+  "Ten cubes",
+  "A thousand cubes",
+  "Ten thousand cubes",
+  "Nearly thirty-two years",
+];
+const CAPTIONS = [
+  { start: 0.3, end: 4.65, text: "This cube stands for a hundred thousand dollars." },
+  { start: 4.85, end: 8.98, text: "Ten cubes make a million." },
+  { start: 9.2, end: 13.7, text: "A hundred million builds a tower." },
+  { start: 13.9, end: 19.8, text: "At a dollar a second, a billion takes nearly thirty-two years." },
+];
+const EVENTS = [
+  { t: 0.15, sfx: "pop" },
+  { t: 2.2, sfx: "ping" },
+  { t: 4, sfx: "shutter" },
+  { t: 6.3, sfx: "sub_hit" },
+  { t: 8, sfx: "whoosh" },
+  { t: 11.6, sfx: "riser" },
+  { t: 12, sfx: "impact" },
+  { t: 16, sfx: "whoosh" },
+  { t: 18.1, sfx: "chime" },
+];
+// The mixer calls the production sub hit and ping by their synthesis names.
+const foleyNames = { sub_hit: "sub_drop", ping: "radar_ping" };
+const stage = new ExplainerStage({
+  id: "wealth-scale-skyscraper",
+  title: "A Billion Dollars, One Second at a Time",
+  duration: 20,
+  fps: 30,
+  bg: "#172835",
+  captions: CAPTIONS,
+  chapters: SHOTS.map((title, i) => ({ title, start: i * 4, end: i * 4 + 4 })),
+  events: EVENTS.map(event => ({ ...event, sfx: foleyNames[event.sfx] ?? event.sfx })),
+});
+stage.meta.narration = CAPTIONS.map(cue => cue.text).join(" ");
+stage.meta.bgm = "bento_warm";
+
+const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+const DISPLAY = 'Georgia, Times New Roman, serif';
+const ink = "#FAEDC4";
+const accent = "#E8B653";
+
+function label(text, x, y, size, options = {}) {
+  stage.drawText(text, x, y, {
+    size,
+    family: MONO,
+    weight: 600,
+    baseline: "middle",
+    color: ink,
+    role: "label",
+    maxWidth: stage.safe.right - 22 - x,
+    ...options,
+  });
+}
+
+function frameLayout() {
+  const { safe, H, isPortrait } = stage;
+  const left = safe.left + 24;
+  const right = safe.right - 24;
+  const top = safe.top + 12;
+  const bottom = H * (isPortrait ? 0.75 : 0.77) - 10;
+  return { left, right, top, bottom, width: right - left };
+}
+
+function heading(frame, shot, color = accent) {
+  const { left, top, width } = frame;
+  // Negative fill keeps pale lettering legible when the camera passes bright geometry.
+  const { ctx, W } = stage;
+  const fadeEnd = top + 185;
+  const shade = ctx.createLinearGradient(0, 0, 0, fadeEnd);
+  shade.addColorStop(0, "rgba(10,18,23,0.83)");
+  shade.addColorStop(0.65, "rgba(10,18,23,0.57)");
+  shade.addColorStop(1, "rgba(10,18,23,0)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, W, fadeEnd);
+  label("BULLION SURVEY  /  $1 PER SECOND", left, top + 19, stage.isPortrait ? 23 : 21, {
+    letterSpacing: 2,
+    color,
+    maxWidth: width,
+  });
+  label(SHOTS[shot], left - 1, top + (stage.isPortrait ? 109 : 103), stage.isPortrait ? 75 : 68, {
+    family: DISPLAY,
+    weight: 500,
+    role: "title",
+    maxWidth: width - 4,
+  });
+}
+
+function finish(t, color) {
+  drawCutTransition(stage, t, CUTS, "shutter", {
+    window: 0.105,
+    color: "#172835",
+    secondary: color,
+  });
+  drawImpactFlash(stage, t, CUTS, { window: 0.19, color, strength: 0.16 });
+  drawStyledCaptions(stage, t, CAPTIONS, "cinema_yellow", {
+    y: stage.H * (stage.isPortrait ? 0.854 : 0.882),
+    size: stage.isPortrait ? 31 : 30,
+    color: ink,
+  });
+}
+
+const backdrop = document.createElement("canvas");
+backdrop.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+stage.wrapper.insertBefore(backdrop, stage.glContainer);
+const back = backdrop.getContext("2d");
+function lightSet(t, primary, secondary) {
+  // Half-resolution for soft studio light. Geometry and text keep the full resolution.
+  if (backdrop.width !== stage.W / 2 || backdrop.height !== stage.H / 2) {
+    backdrop.width = stage.W / 2;
+    backdrop.height = stage.H / 2;
+  }
+  drawSpotlightBackdrop(back, backdrop.width, backdrop.height, t, {
+    bgTop: "#172835",
+    bgBottom: "#243C4A",
+    primaryGlow: primary,
+    secondaryGlow: secondary,
+    coneAlpha: 0.045,
+    gridAlpha: 0,
+  });
+}
+
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+function box(parent, material, x, y, z, w, h, d) {
+  const mesh = new THREE.Mesh(unitBox, material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(w, h, d);
+  parent.add(mesh);
+  return mesh;
+}
+
+function surface(color, roughness, metalness = 0) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
+}
+
+const rig = createThreeStage(stage, {
+  fov: 34,
+  keyColor: 0xffdb9d,
+  keyIntensity: 3.8,
+  keyPos: [-24, 58, 34],
+  skyLight: 0xe7f5ff,
+  groundLight: 0x557582,
+  hemiIntensity: 1.35,
+  rimColor: 0xbbf5ff,
+  exposure: 1.04,
+});
+const { scene, camera } = rig;
+camera.near = 0.055;
+camera.far = 800;
+camera.updateProjectionMatrix();
+
+const lots = [
+  { amount: 100000, tag: "$100K", x: -12, z: 5, width: 1, depth: 1 },
+  { amount: 1000000, tag: "$1M", x: -6.8, z: 4.5, width: 2.5, depth: 2 },
+  { amount: 100000000, tag: "$100M", x: 2.4, z: -5, width: 8, depth: 5 },
+  { amount: 1000000000, tag: "$1B", x: 15, z: -12, width: 10, depth: 8 },
+];
+const cubeValue = 100000;
+const rng = createRng(58219);
+for (const lot of lots) {
+  lot.height = lot.amount / (cubeValue * lot.width * lot.depth);
+}
+
+const pavement = surface("#5D7378", 0.86);
+const kerb = surface("#9BABA0", 0.78);
+const marking = surface("#E7D7A7", 0.81);
+const tyre = surface("#273740", 0.93);
+const gold = surface("#D3A255", 0.35, 0.60);
+const mint = surface("#83ADB1", 0.48, 0.39);
+const windowGlass = surface("#405F69", 0.22, 0.48);
+const vanPaint = surface("#F3E5C3", 0.52, 0.18);
+const street = new THREE.Group();
+scene.add(street);
+box(street, pavement, 1, -0.35, -6.2, 50, 0.61, 35);
+box(street, kerb, 1, -0.70, -6.2, 49.6, 0.13, 34.6);
+
+function paintPlinths() {
+  for (const lot of lots) {
+    const halfW = lot.width / 2 + 0.49;
+    const halfD = lot.depth / 2 + 0.49;
+    const rule = Math.max(0.025, Math.min(0.075, lot.width * 0.02));
+    for (const sign of [-1, 1]) {
+      box(street, marking, lot.x + sign * halfW, -0.029, lot.z, rule, 0.018, halfD * 2);
+      box(street, marking, lot.x, -0.029, lot.z + sign * halfD, halfW * 2, 0.018, rule);
+    }
+  }
+  for (let x = -21; x < 24; x += 2.4) {
+    box(street, marking, x, -0.029, 8.60, 1.18, 0.02, 0.10);
+  }
+  for (let z = -21; z <= 8; z += 1) {
+    box(street, kerb, -18.8, -0.015, z, z % 5 === 0 ? 0.80 : 0.35, 0.02, 0.04);
+  }
+}
+paintPlinths();
+
+// Soft contact under each parcel separates the first cast from the loading bay.
+const contactCanvas = document.createElement("canvas");
+contactCanvas.width = contactCanvas.height = 64;
+const contactCtx = contactCanvas.getContext("2d");
+const penumbra = contactCtx.createRadialGradient(32, 32, 4, 32, 32, 32);
+penumbra.addColorStop(0, "rgba(8,20,24,0.75)");
+penumbra.addColorStop(0.55, "rgba(8,20,24,0.48)");
+penumbra.addColorStop(1, "rgba(8,20,24,0)");
+contactCtx.fillStyle = penumbra;
+contactCtx.fillRect(0, 0, 64, 64);
+const shadeMaterial = new THREE.MeshBasicMaterial({
+  map: new THREE.CanvasTexture(contactCanvas), transparent: true, depthWrite: false,
+});
+const shadowQuad = new THREE.PlaneGeometry(1, 1);
+for (const lot of lots) {
+  const pool = new THREE.Mesh(shadowQuad, shadeMaterial);
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(lot.x + 0.16, -0.018, lot.z + 0.08);
+  pool.scale.set(lot.width * 1.8, lot.depth * 1.8, 1);
+  street.add(pool);
+}
+
+// A softly chamfered unit of value. Narrow seams make the stacked courses legible.
+function castCube() {
+  const profile = new THREE.Shape();
+  const c = 0.049;
+  profile.moveTo(-0.46 + c, -0.46);
+  profile.lineTo(0.46 - c, -0.46);
+  profile.lineTo(0.46, -0.46 + c);
+  profile.lineTo(0.46, 0.46 - c);
+  profile.lineTo(0.46 - c, 0.46);
+  profile.lineTo(-0.46 + c, 0.46);
+  profile.lineTo(-0.46, 0.46 - c);
+  profile.lineTo(-0.46, -0.46 + c);
+  profile.closePath();
+  const g = new THREE.ExtrudeGeometry(profile, {
+    depth: 0.925,
+    steps: 1,
+    bevelEnabled: true,
+    bevelSize: 0.028,
+    bevelThickness: 0.026,
+    bevelSegments: 1,
+  });
+  g.translate(0, 0, -0.4625);
+  return g;
+}
+const bullion = castCube();
+const die = new THREE.Object3D();
+const tint = new THREE.Color();
+function populate(lot, index) {
+  // The second parcel uses a rectangular cast. Ten equal-volume bars fill its van-sized envelope.
+  const nx = index === 1 ? 5 : lot.width;
+  const nz = index === 1 ? 1 : lot.depth;
+  const ny = Math.round(lot.height);
+  const sx = lot.width / nx;
+  const sz = lot.depth / nz;
+  const visible = [];
+  for (let y = 0; y < ny; y++) {
+    for (let z = 0; z < nz; z++) {
+      for (let x = 0; x < nx; x++) {
+        if (x > 0 && z > 0 && x < nx - 1 && z < nz - 1 && y < ny - 1) continue;
+        visible.push([x, y, z]);
+      }
+    }
+  }
+  const cast = new THREE.InstancedMesh(bullion, index === 2 ? mint : gold, visible.length);
+  for (let i = 0; i < visible.length; i++) {
+    const [x, y, z] = visible[i];
+    die.position.set(
+      lot.x - lot.width / 2 + (x + 0.5) * sx,
+      y + 0.5,
+      lot.z - lot.depth / 2 + (z + 0.5) * sz,
+    );
+    die.scale.set(sx, 1, sz);
+    die.updateMatrix();
+    cast.setMatrixAt(i, die.matrix);
+    const lightness = 0.77 + rng() * 0.23;
+    tint.setRGB(lightness, lightness * (0.93 + rng() * 0.07), lightness * 0.92);
+    cast.setColorAt(i, tint);
+  }
+  cast.computeBoundingSphere();
+  scene.add(cast);
+}
+lots.forEach(populate);
+// The survey starts close enough to read the circular mint strike on the first cast.
+const strike = new THREE.Mesh(
+  new THREE.TorusGeometry(0.225, 0.015, 6, 38),
+  marking,
+);
+strike.rotation.x = -Math.PI / 2;
+strike.position.set(lots[0].x, 0.994, lots[0].z);
+scene.add(strike);
+
+function makeVan() {
+  const g = new THREE.Group();
+  scene.add(g);
+  g.position.set(-6.2, 0, 7.55);
+  box(g, tyre, 0, 0.40, 0, 2.54, 0.29, 0.85);
+  box(g, vanPaint, -0.38, 0.96, 0, 1.85, 1.15, 0.91);
+  box(g, vanPaint, 0.79, 0.70, 0, 0.80, 0.59, 0.90);
+  box(g, windowGlass, 0.72, 1.14, 0, 0.62, 0.42, 0.81);
+  box(g, vanPaint, 0.65, 1.39, 0, 0.68, 0.10, 0.91);
+  box(g, marking, 1.2, 0.68, 0, 0.08, 0.12, 0.71);
+  for (const x of [-0.79, 0.77]) {
+    for (const z of [-0.44, 0.44]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.13, 16), tyre);
+      wheel.position.set(x, 0.25, z);
+      wheel.rotation.x = Math.PI / 2;
+      g.add(wheel);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.111, 0.111, 0.15, 12), kerb);
+      hub.position.copy(wheel.position);
+      hub.rotation.copy(wheel.rotation);
+      g.add(hub);
+    }
+  }
+}
+makeVan();
+
+function cloudTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 96;
+  const g = c.getContext("2d");
+  const gradient = g.createRadialGradient(48, 48, 3, 48, 48, 47);
+  gradient.addColorStop(0, "rgba(250,251,227,0.93)");
+  gradient.addColorStop(0.40, "rgba(221,235,221,0.68)");
+  gradient.addColorStop(0.78, "rgba(207,229,228,0.17)");
+  gradient.addColorStop(1, "rgba(201,227,229,0)");
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, 96, 96);
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const vapor = new THREE.SpriteMaterial({
+  map: cloudTexture(), color: "#D5E2DD", opacity: 0.47, depthWrite: false,
+});
+const clouds = [];
+for (const [elevation, radius] of [[43, 15], [70, 20], [94, 15.5]]) {
+  for (let i = 0; i < 26; i++) {
+    const angle = i / 26 * TAU + (rng() - 0.5) * 0.28;
+    const distance = radius + (rng() - 0.5) * 6.5;
+    const height = elevation + (rng() - 0.5) * 4;
+    const sprite = new THREE.Sprite(vapor);
+    sprite.scale.set(9 + rng() * 10, 3 + rng() * 4.5, 1);
+    clouds.push({ angle, distance, height, sprite });
+    scene.add(sprite);
+  }
+}
+
+function weather(t) {
+  for (const c of clouds) {
+    const a = c.angle + 0.009 * t;
+    c.sprite.position.set(
+      lots[3].x + Math.sin(a) * c.distance,
+      c.height + noise2D(0.14 * t, c.angle, 58) * 0.48,
+      lots[3].z + Math.cos(a) * c.distance,
+    );
+  }
+}
+
+// Near-ground lenses use the real envelope. The last two ride the survey crane.
+function surveyCamera(shot, p) {
+  const lot = lots[Math.min(3, shot)];
+  const near = shot < 3;
+  const tall = shot === 2;
+  let targetY;
+  let radius;
+  let lift;
+  let azimuth;
+  if (near) {
+    targetY = tall ? lerp(10, 18, p) : lot.height * 0.56;
+    radius = [4.3, 9.1, 48][shot] * (1 - 0.11 * p);
+    lift = [1.56, 3.4, 9.5][shot];
+    azimuth = lerp(0.68, 0.42, p);
+  } else if (shot === 3) {
+    targetY = lerp(23, 117, smoothstep(0, 1, p));
+    radius = lerp(44, 35, p);
+    lift = lerp(-6, 3, p);
+    azimuth = lerp(0.41, 0.73, p);
+  } else {
+    targetY = lerp(80, 59, p);
+    radius = lerp(178, 242, p);
+    lift = lerp(26, 36, p);
+    azimuth = lerp(0.73, 0.35, p);
+  }
+  const targetX = lot.x + (shot === 1 ? 0.35 : 0);
+  const targetZ = lot.z + (shot === 1 ? 1.14 : 0);
+  const fit = stage.isPortrait ? (shot < 2 ? 1.58 : shot === 4 ? 0.97 : 1.19) : 1;
+  camera.position.set(
+    targetX + Math.sin(azimuth) * radius * fit,
+    targetY + lift * fit,
+    targetZ + Math.cos(azimuth) * radius * fit,
+  );
+  camera.lookAt(targetX, targetY, targetZ);
+  return lot;
+}
+
+function earningTime(amount) {
+  const days = amount / 86400;
+  if (days < 2) return (days * 24).toFixed(1) + " HOURS";
+  if (days < 365.25) return days.toFixed(1) + " DAYS";
+  return (days / 365.25).toFixed(1) + " YEARS";
+}
+
+function roofMarker(frame, lot, shot, p, t) {
+  const { ctx, isPortrait } = stage;
+  const probe = shot === 3 ? lerp(26, 121, smoothstep(0, 1, p)) : lot.height;
+  const corner = new THREE.Vector3(
+    lot.x + lot.width / 2,
+    probe,
+    lot.z + lot.depth / 2,
+  );
+  const roof = rig.project(corner);
+  const w = Math.min(frame.width, isPortrait ? 701 : 584);
+  const h = 124;
+  const x = isPortrait ? frame.left : frame.right - w;
+  const y = frame.bottom - h;
+  if (roof.visible && roof.y > 12 && roof.y < y - 18 &&
+      roof.x > frame.left && roof.x < frame.right) {
+    const endX = clamp(roof.x + (isPortrait ? -57 : 85), x + 24, x + w - 24);
+    const leader = [
+      [roof.x, roof.y],
+      [endX, Math.min(y - 15, roof.y + 30)],
+      [endX, y],
+    ];
+    drawEnergyConduit(ctx, leader, t, {
+      color: accent, width: 1.7, pulses: 1, speed: 0.34, alpha: 0.77,
+    });
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(roof.x, roof.y, 7, 0, TAU);
+    ctx.stroke();
+  }
+  drawLiquidGlassCard(ctx, x, y, w, h, {
+    radius: 5, tintTop: "rgba(37,55,61,0.94)", tintBottom: "rgba(24,38,47,0.96)",
+    accent, sheenTime: t, glow: true,
+  });
+  label(lot.tag + "   /   " + earningTime(lot.amount), x + 25, y + 33, 27, {
+    color: ink, maxWidth: w - 51,
+  });
+  const height = Number(probe.toFixed(1)) + " m";
+  label("MODEL HEIGHT    " + height, x + 25, y + 91, 22, {
+    color: "#A9D6CF", maxWidth: w - 51,
+  });
+}
+
+stage.start(t => {
+  const shot = Math.min(4, Math.floor(t / 4));
+  const p = clamp((t - shot * 4) / 4);
+  const frame = frameLayout();
+  lightSet(t, "#ABBDA8", "#528E94");
+  weather(t);
+  const lot = surveyCamera(shot, p);
+  rig.render();
+  drawBokehDust(stage.ctx, stage.W, stage.H, t, {
+    count: 23, seed: 582, color: "#D5EAE6", accent, alpha: 0.14,
+  });
+  heading(frame, shot);
+  roofMarker(frame, lot, shot, p, t);
+  finish(t, "#E8CF89");
+});
+</script>
+</body>
+</html>
