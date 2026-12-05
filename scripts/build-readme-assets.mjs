@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * explainer-video · scripts/build-readme-assets.mjs
- * Batch-renders:
- * 1. Multi-beat animated `.webp` preview cards (`assets/readme/cards/<id>.webp`) + static posters for all 32 styles.
- * 2. Light & Dark adaptive Station Header Banners (`assets/readme/stations/<station>-{en,zh}-{dark,light}.webp`).
- * 3. Light & Dark adaptive Magazine Hero Covers (`assets/readme/cover-{en,zh}-{dark,light}.webp`) featuring real style stills!
+ * Renders:
+ * 1. Animated 4-act `.webp` preview cards (`assets/readme/cards/<id>.webp`).
+ * 2. Minimalist Western editorial Station Header Banners (`assets/readme/stations/<station>-{en,zh}-{dark,light}.webp`).
+ * 3. Architectural Dark & Light Hero Covers (`assets/readme/cover-{en,zh}-{dark,light}.webp`).
  */
 
 import fs from "node:fs";
@@ -21,7 +21,42 @@ const README_ASSETS = path.join(REPO_ROOT, "assets/readme");
 const CARDS_DIR = path.join(README_ASSETS, "cards");
 const STATIONS_DIR = path.join(README_ASSETS, "stations");
 
-function pngToWebp(inPng, outWebp, width = 0, quality = 88) {
+const STATION_SUBS = {
+  "01-product-launch": {
+    en: "SaaS walkthroughs, 3D hardware reveals, launch reels & repository ship films",
+    zh: "桌面与移动端三维实机揭幕、空间毛玻璃导览与开源发布短片",
+  },
+  "02-viral-shorts": {
+    en: "Beat-synced typography, thread breakdowns, rankings & annual data recaps",
+    zh: "节拍撞色排印、长帖对话拆解、动态排名与年度数据盘点",
+  },
+  "03-ai-tech": {
+    en: "Multi-agent topologies, code diffs, frosted CLI demos & frontier benchmarks",
+    zh: "多智能体协同拓扑、代码性能演进、现代终端演示与模型评测",
+  },
+  "04-documentary": {
+    en: "Halftone newsprint, evidence corkboards, archival dossiers & split timelines",
+    zh: "报刊网点剪贴、调查证据板、紫外显影卷宗与多画面同步时间轴",
+  },
+  "05-finance-maps": {
+    en: "Institutional quant desks, maritime corridors, cashflow flywheels & macro gears",
+    zh: "量化行情终端、海峡等深线海图、桑基现金流与宏观经济齿轮",
+  },
+  "06-science-3d": {
+    en: "Raymarched shaders, 3D silicon teardowns, LiDAR surveys & cellular microscopy",
+    zh: "黑洞引力透镜着色器、三维算力芯片拆解、激光点云与显微视野",
+  },
+  "07-courses-books": {
+    en: "University chalkboards, sketchnotes, 3D hardcover book notes & visual essays",
+    zh: "大学课堂彩色粉笔板书、四格手绘笔记、三维精装拆书与视觉随笔",
+  },
+  "08-creative-brand": {
+    en: "Liquid wavefields, cut-paper stop motion, Swiss grids, pixel quests & pitch boards",
+    zh: "流体干涉着色器、多层剪纸定格、瑞士国际主义网格与赛场战术板",
+  },
+};
+
+function pngToWebp(inPng, outWebp, width = 0, quality = 90) {
   const py = `
 import sys
 from PIL import Image
@@ -35,7 +70,7 @@ im.save(sys.argv[2], format="WEBP", quality=int(sys.argv[4]), method=4)
   execFileSync("python3", ["-c", py, inPng, outWebp, String(width), String(quality)]);
 }
 
-function framesToAnimatedWebp(framesDir, outWebp, width = 560, durMs = 95) {
+function framesToAnimatedWebp(framesDir, outWebp, width = 600, durMs = 85) {
   const py = `
 import glob, os, sys
 from PIL import Image
@@ -76,7 +111,6 @@ async function renderStyleCard(browser, baseUrl, style, force = false) {
   await page.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, { timeout: 12000 });
 
   const dur = await page.evaluate(() => window.DUR || 20);
-  // Sample 40 frames across all 4 cinematic acts (Act 0, Act 1, Act 2, Act 3) so every gallery card plays a 4-shot mini-trailer!
   const windows = [
     [dur * 0.08, dur * 0.20],
     [dur * 0.32, dur * 0.44],
@@ -106,51 +140,41 @@ async function renderStyleCard(browser, baseUrl, style, force = false) {
 
 async function renderStationBanners(browser, stations) {
   fs.mkdirSync(STATIONS_DIR, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 118 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 88 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
 
   for (let idx = 0; idx < stations.length; idx++) {
     const st = stations[idx];
     const num = String(idx + 1).padStart(2, "0");
     const total = String(stations.length).padStart(2, "0");
-    const palettes = st.styles.flatMap((s) => (s.palette || []).slice(2, 4)).slice(0, 6);
 
     for (const lang of ["en", "zh"]) {
       for (const theme of ["dark", "light"]) {
         const isDark = theme === "dark";
-        const bg = isDark ? "#0D1320" : "#F6F3EC";
-        const border = isDark ? "rgba(148,163,184,0.22)" : "rgba(15,23,42,0.14)";
-        const text = isDark ? "#F8FAFC" : "#0F172A";
-        const muted = isDark ? "#94A3B8" : "#475569";
-        const pillBg = isDark ? "rgba(56,189,248,0.14)" : "rgba(2,132,199,0.10)";
-        const pillText = isDark ? "#38BDF8" : "#0284C7";
+        const bg = isDark ? "#0C0C0E" : "#F6F5F1";
+        const border = isDark ? "rgba(255,255,255,0.10)" : "rgba(20,20,19,0.11)";
+        const text = isDark ? "#FAFAFA" : "#141413";
+        const muted = isDark ? "#8E8E96" : "#6B6A65";
+        const mono = isDark ? "#71717A" : "#8A8881";
         const title = lang === "zh" ? st.titleZh : st.titleEn;
-        const sub =
-          lang === "zh"
-            ? `${st.styles.length} 套纯代码高定动效 · 原生 16:9 横屏 & 9:16 竖屏 · $0 API`
-            : `${st.styles.length} Pure-Code Styles · Native 16:9 YouTube & 9:16 Shorts · $0 API`;
+        const sub = STATION_SUBS[st.id] ? STATION_SUBS[st.id][lang] : "";
+        const countLabel = lang === "zh" ? `${st.styles.length} 种风格` : `${st.styles.length} styles`;
 
-        const html = `<!DOCTYPE html><html><body style="margin:0;padding:6px;background:transparent;font-family:Inter,-apple-system,'PingFang SC',sans-serif;">
-          <div style="height:104px;border-radius:18px;background:${bg};border:1.5px solid ${border};padding:0 28px;display:flex;align-items:center;justify-content:space-between;">
-            <div style="display:flex;align-items:center;gap:18px;">
-              <div style="padding:8px 14px;border-radius:12px;background:${pillBg};color:${pillText};font-weight:900;font-size:15px;letter-spacing:0.06em;font-family:ui-monospace,SFMono-Regular,monospace;">
-                STATION ${num} / ${total}
-              </div>
-              <div>
-                <div style="color:${text};font-size:25px;font-weight:900;letter-spacing:-0.02em;">${title}</div>
-                <div style="color:${muted};font-size:13.5px;font-weight:600;margin-top:3px;">${sub}</div>
-              </div>
+        const html = `<!DOCTYPE html><html><body style="margin:0;padding:4px;background:transparent;font-family:Inter,-apple-system,'PingFang SC',sans-serif;-webkit-font-smoothing:antialiased;">
+          <div style="height:78px;border-radius:10px;background:${bg};border:1px solid ${border};padding:0 26px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:baseline;gap:18px;">
+              <span style="color:${mono};font-size:13px;font-weight:500;letter-spacing:0.06em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${num} / ${total}</span>
+              <span style="color:${text};font-size:21px;font-weight:600;letter-spacing:-0.025em;">${title}</span>
+              <span style="color:${muted};font-size:13.5px;font-weight:400;">${sub}</span>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              ${palettes.map((c) => `<span style="width:18px;height:18px;border-radius:50%;background:${c};border:1.5px solid rgba(128,128,128,0.35);display:inline-block;"></span>`).join("")}
-            </div>
+            <span style="color:${mono};font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${countLabel} →</span>
           </div>
         </body></html>`;
 
         await page.setContent(html, { waitUntil: "load" });
         const tmpPng = path.join(os.tmpdir(), `st-${st.id}-${lang}-${theme}.png`);
         await page.screenshot({ path: tmpPng, omitBackground: true });
-        pngToWebp(tmpPng, path.join(STATIONS_DIR, `${st.id}-${lang}-${theme}.webp`), 1600, 90);
+        pngToWebp(tmpPng, path.join(STATIONS_DIR, `${st.id}-${lang}-${theme}.webp`), 1600, 92);
         fs.unlinkSync(tmpPng);
       }
     }
@@ -159,11 +183,10 @@ async function renderStationBanners(browser, stations) {
 }
 
 async function renderHeroCovers(browser, baseUrl, styles) {
-  // Capture 6 diverse high-attraction Scenario Flagship stills for the Hero Cover mosaic
   const candidateIds = [
+    "macbook-3d-showcase",
     "saas-spatial-tour",
-    "year-wrapped-recap",
-    "magnates-corkboard",
+    "vox-halftone",
     "blackhole-glsl",
     "mit-chalkboard-pro",
     "book-3d-summary",
@@ -177,72 +200,68 @@ async function renderHeroCovers(browser, baseUrl, styles) {
     await capPage.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, { timeout: 12000 });
     const d = await capPage.evaluate(() => window.DUR || 20);
     await capPage.evaluate((sec) => window.seekTo(sec), d * 0.36);
-    const jpg = await capPage.screenshot({ type: "jpeg", quality: 86 });
+    const jpg = await capPage.screenshot({ type: "jpeg", quality: 88 });
     stillDataUrls.push(`data:image/jpeg;base64,${jpg.toString("base64")}`);
   }
   await capCtx.close();
 
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 520 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 500 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
 
   for (const lang of ["en", "zh"]) {
     for (const theme of ["dark", "light"]) {
       const isDark = theme === "dark";
-      const bg = isDark
-        ? "radial-gradient(circle at 18% 20%, #172554 0%, #090d16 55%, #05070c 100%)"
-        : "radial-gradient(circle at 18% 20%, #e0f2fe 0%, #f7f4ed 58%, #efeadd 100%)";
-      const border = isDark ? "rgba(148,163,184,0.22)" : "rgba(15,23,42,0.14)";
-      const text = isDark ? "#F8FAFC" : "#0F172A";
-      const muted = isDark ? "#CBD5E1" : "#334155";
-      const badgeBg = isDark ? "rgba(56,189,248,0.15)" : "rgba(2,132,199,0.12)";
-      const badgeColor = isDark ? "#38BDF8" : "#0369A1";
-      const cardBorder = isDark ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.16)";
+      const bg = isDark ? "#09090B" : "#F6F5F1";
+      const border = isDark ? "rgba(255,255,255,0.11)" : "rgba(20,20,19,0.12)";
+      const gridLine = isDark ? "rgba(255,255,255,0.035)" : "rgba(20,20,19,0.04)";
+      const text = isDark ? "#FAFAFA" : "#141413";
+      const secondary = isDark ? "#A1A1AA" : "#575651";
+      const mono = isDark ? "#71717A" : "#8A8881";
+      const cardBorder = isDark ? "rgba(255,255,255,0.14)" : "rgba(20,20,19,0.14)";
 
-      const kicker =
+      const eyebrow =
         lang === "zh"
-          ? "MIT 免费商用 · 0 抽卡费 · GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX"
-          : "MIT OPEN SOURCE · $0 API TAX · GOOGLE ANTIGRAVITY · CLAUDE CODE · CODEX";
-      const title = lang === "zh" ? "Explainer Video" : "Explainer Video";
-      const subtitle =
+          ? "OPEN-SOURCE AGENT SKILL  ·  MIT LICENSE"
+          : "OPEN-SOURCE AGENT SKILL  ·  MIT LICENSE";
+      const h1Html =
         lang === "zh"
-          ? `按 8 大高变现创作场景精选 ${styles.length} 套满版纯代码大片（产品首发 · 爆款竖屏 · AI 教程 · 罪案调查 · 财经沙盘 · 宇宙拆解 · 满版板书拆书），原生 16:9 & 9:16，0 抽卡费。`
-          : `${styles.length} studio-grade pure-code video styles across 8 real-world creator scenarios (SaaS Launches, Viral Shorts, AI Tutorials, True Crime, Finance, 3D Science, Courses & Books).`;
-      const chips =
+          ? `Explainer Video<br/><span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:${secondary};font-size:44px;">动态影像，由代码书写。</span>`
+          : `Explainer Video<br/><span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;color:${secondary};font-size:46px;">Motion graphics, written in code.</span>`;
+      const lead =
         lang === "zh"
-          ? [`8 大变现场景 × ${styles.length} 套大片`, "Three.js 3D & CSS3 空间玻璃", "16:9 & 9:16 双画幅", "Antigravity 侧边栏导演台"]
-          : [`${styles.length} Styles · 8 Scenarios`, "Three.js 3D & Spatial UI", "16:9 & 9:16 Native", "Antigravity Studio Pane"];
+          ? `为 Google Antigravity、Claude Code、Codex 与 Cursor 打造的 ${styles.length} 种确定性短片与讲解风格——涵盖三维硬件发布、空间毛玻璃界面、报刊调查、大学板书与实时着色器。`
+          : `${styles.length} deterministic film and explainer styles for Google Antigravity, Claude Code, Codex, and Cursor — spanning 3D launches, spatial UI, investigative print, chalk lectures, and shaders.`;
+      const specs =
+        lang === "zh"
+          ? `${styles.length} STYLES   ·   16:9 & 9:16   ·   NEURAL VOICE & -14 LUFS   ·   READCHECK QA`
+          : `${styles.length} STYLES   ·   16:9 & 9:16   ·   NEURAL VOICE & -14 LUFS   ·   READCHECK QA`;
 
       const imgsHtml = stillDataUrls
         .map(
           (src) =>
-            `<div style="border-radius:12px;overflow:hidden;border:1.5px solid ${cardBorder};box-shadow:0 14px 32px rgba(0,0,0,0.32);aspect-ratio:16/9;background:#090d16;">
+            `<div style="border-radius:8px;overflow:hidden;border:1px solid ${cardBorder};box-shadow:0 16px 36px rgba(0,0,0,${isDark ? "0.45" : "0.12"});aspect-ratio:16/9;background:#09090b;">
               <img src="${src}" style="width:100%;height:100%;object-fit:cover;display:block;" />
             </div>`
         )
         .join("");
 
-      const html = `<!DOCTYPE html><html><body style="margin:0;padding:8px;background:transparent;font-family:Inter,-apple-system,'PingFang SC',sans-serif;">
-        <div style="height:500px;border-radius:26px;background:${bg};border:1.5px solid ${border};padding:42px 48px;display:grid;grid-template-columns:1.08fr 0.92fr;gap:36px;align-items:center;box-sizing:border-box;overflow:hidden;position:relative;">
+      const html = `<!DOCTYPE html><html><body style="margin:0;padding:6px;background:transparent;font-family:Inter,-apple-system,'PingFang SC',sans-serif;-webkit-font-smoothing:antialiased;">
+        <div style="height:486px;border-radius:16px;background:${bg};background-image:linear-gradient(to right,${gridLine} 1px,transparent 1px),linear-gradient(to bottom,${gridLine} 1px,transparent 1px);background-size:48px 48px;border:1px solid ${border};padding:44px 52px;display:grid;grid-template-columns:1.06fr 0.94fr;gap:42px;align-items:center;box-sizing:border-box;overflow:hidden;position:relative;">
           <div>
-            <div style="display:inline-block;padding:6px 14px;border-radius:999px;background:${badgeBg};color:${badgeColor};font-size:11.5px;font-weight:800;letter-spacing:0.06em;margin-bottom:18px;">
-              ${kicker}
+            <div style="color:${mono};font-size:11.5px;font-weight:500;letter-spacing:0.10em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:20px;">
+              ${eyebrow}
             </div>
-            <div style="color:${text};font-size:58px;font-weight:900;letter-spacing:-0.04em;line-height:1.02;margin-bottom:16px;">
-              🎬 ${title}
+            <div style="color:${text};font-size:52px;font-weight:600;letter-spacing:-0.035em;line-height:1.08;margin-bottom:20px;">
+              ${h1Html}
             </div>
-            <div style="color:${muted};font-size:17px;line-height:1.58;font-weight:500;margin-bottom:24px;">
-              ${subtitle}
+            <div style="color:${secondary};font-size:15.5px;line-height:1.62;font-weight:400;margin-bottom:28px;max-width:520px;">
+              ${lead}
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:9px;">
-              ${chips
-                .map(
-                  (c) =>
-                    `<span style="padding:7px 13px;border-radius:10px;background:${isDark ? "rgba(255,255,255,0.07)" : "rgba(15,23,42,0.06)"};border:1px solid ${border};color:${text};font-size:12.5px;font-weight:700;">✦ ${c}</span>`
-                )
-                .join("")}
+            <div style="padding-top:18px;border-top:1px solid ${border};color:${mono};font-size:11px;letter-spacing:0.06em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">
+              ${specs}
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;transform:perspective(900px) rotateY(-6deg) rotateX(3deg);">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             ${imgsHtml}
           </div>
         </div>
@@ -251,7 +270,7 @@ async function renderHeroCovers(browser, baseUrl, styles) {
       await page.setContent(html, { waitUntil: "load" });
       const tmpPng = path.join(os.tmpdir(), `cover-${lang}-${theme}.png`);
       await page.screenshot({ path: tmpPng, omitBackground: true });
-      pngToWebp(tmpPng, path.join(README_ASSETS, `cover-${lang}-${theme}.webp`), 1800, 90);
+      pngToWebp(tmpPng, path.join(README_ASSETS, `cover-${lang}-${theme}.webp`), 1800, 92);
       fs.unlinkSync(tmpPng);
     }
   }
@@ -269,19 +288,17 @@ async function main() {
   const browser = await launchHeadlessBrowser();
 
   try {
-    console.log(`Rendering animated WebP preview cards for ${styles.length} styles...`);
-    // Process in parallel batches of 4 for blazing speed!
+    console.log(`Checking animated WebP preview cards for ${styles.length} styles...`);
     const concurrency = 4;
     for (let i = 0; i < styles.length; i += concurrency) {
       const batch = styles.slice(i, i + concurrency);
       await Promise.all(batch.map((s) => renderStyleCard(browser, srv.baseUrl, s, force)));
-      console.log(`  ✓ Rendered ${Math.min(i + concurrency, styles.length)} / ${styles.length} style cards`);
     }
 
-    console.log(`Rendering ${stations.length} × 4 Light/Dark station banners...`);
+    console.log(`Rendering ${stations.length} × 4 editorial station dividers...`);
     await renderStationBanners(browser, stations);
 
-    console.log(`Rendering 4 Light/Dark magazine hero covers...`);
+    console.log(`Rendering 4 architectural hero covers...`);
     await renderHeroCovers(browser, srv.baseUrl, styles);
 
     console.log("All README visual assets built successfully!");
