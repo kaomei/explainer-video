@@ -943,7 +943,7 @@ Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920
 
 Pour des **animations narratives 2D avec personnages**, découvrez notre projet à **10 000+ ★** [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director).
 
-Community: [Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [@CrazyKaomei on X](https://x.com/CrazyKaomei)
+Updates & contact: [@CrazyKaomei on X](https://x.com/CrazyKaomei) · [Telegram (`t.me/CrazyKaomei`)](https://t.me/CrazyKaomei)
 
 ## License
 

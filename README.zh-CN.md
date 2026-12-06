@@ -943,7 +943,7 @@ ACESFilmic 电影色调映射、真实落地软阴影、光学玻璃折射与纸
 
 如果需要**角色表演驱动的 2D 火柴人叙事动画**，欢迎查看我们的 **10,000+ ★** 姊妹开源项目 [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director)。
 
-交流与更新：[Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [X `@CrazyKaomei`](https://x.com/CrazyKaomei)
+更新与联系：[X `@CrazyKaomei`](https://x.com/CrazyKaomei) · [Telegram (`t.me/CrazyKaomei`)](https://t.me/CrazyKaomei)
 
 ## 许可证
 

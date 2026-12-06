@@ -943,7 +943,7 @@ Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920
 
 Untuk **animasi cerita stickman 2D berkarakter**, lihat proyek **10.000+ ★** kami [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director).
 
-Community: [Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [@CrazyKaomei on X](https://x.com/CrazyKaomei)
+Updates & contact: [@CrazyKaomei on X](https://x.com/CrazyKaomei) · [Telegram (`t.me/CrazyKaomei`)](https://t.me/CrazyKaomei)
 
 ## License
 

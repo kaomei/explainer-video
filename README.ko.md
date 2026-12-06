@@ -943,7 +943,7 @@ Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920
 
 캐릭터 중심의 **2D 스틱맨 스토리 애니메이션**은 **10,000+ ★** 자매 프로젝트 [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director)를 확인해 보세요.
 
-Community: [Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [@CrazyKaomei on X](https://x.com/CrazyKaomei)
+Updates & contact: [@CrazyKaomei on X](https://x.com/CrazyKaomei) · [Telegram (`t.me/CrazyKaomei`)](https://t.me/CrazyKaomei)
 
 ## License
 

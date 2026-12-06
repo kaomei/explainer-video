@@ -943,7 +943,7 @@ Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920
 
 キャラクター主体の **2D 棒人間ストーリー動画**なら、**10,000+ ★** の姉妹スキル [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director) もご覧ください。
 
-Community: [Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [@CrazyKaomei on X](https://x.com/CrazyKaomei)
+Updates & contact: [@CrazyKaomei on X](https://x.com/CrazyKaomei) · [Telegram (`t.me/CrazyKaomei`)](https://t.me/CrazyKaomei)
 
 ## License
 
