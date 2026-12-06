@@ -96,10 +96,6 @@ function buildLocaleReadme(locale, styles, stations) {
     .map(([q, a], idx) => `<details${idx < 2 ? " open" : ""}>\n<summary><b>${q}</b></summary>\n\n${a}\n\n</details>`)
     .join("\n\n");
 
-  const milestoneLines = pack.milestones
-    .map(([checked, title, desc]) => `- [${checked}] **${title}** — ${desc}`)
-    .join("\n");
-
   return `<div align="center">
 
 <sub>${buildLangBar(locale)}</sub>
@@ -110,7 +106,7 @@ function buildLocaleReadme(locale, styles, stations) {
 
 ${pack.studioSub}
 
-[**${pack.nav[0]}**](${galleryUrl}) · [${pack.nav[1]}](#quick-start) · [${pack.nav[2]}](#styles) · [${pack.nav[3]}](#faq) · [${pack.nav[4]}](#roadmap) · [MIT](LICENSE)
+[**${pack.nav[0]}**](${galleryUrl}) · [${pack.nav[1]}](#quick-start) · [${pack.nav[2]}](#styles) · [${pack.nav[3]}](#faq) · [${pack.nav[5]}](#community) · [MIT](LICENSE)
 
 <br/>
 
@@ -198,26 +194,6 @@ ${stationBlocks}---
 ${pack.faqHeading}
 
 ${faqBlocks}
-
----
-
-<a id="roadmap"></a>
-
-${pack.roadmapHeading}
-
-${pack.roadmapIntro}
-
-${milestoneLines}
-
-<p align="center">
-  <a href="https://star-history.com/#kaomei/explainer-video&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" />
-      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" width="100%" />
-    </picture>
-  </a>
-</p>
 
 ---
 

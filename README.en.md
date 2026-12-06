@@ -8,7 +8,7 @@
 
 100 deterministic templates in `Three.js`, `WebGL` & `Canvas` for **Claude Code**, **Codex**, **Google Antigravity** & **Cursor** — rendered locally at 1080p with `-14 LUFS` audio and `$0` in image/video API bills.
 
-[**Live 60fps Studio ↗**](https://kaomei.github.io/explainer-video/) · [Quick Start](#quick-start) · [100 Styles](#styles) · [FAQ](#faq) · [Roadmap](#roadmap) · [MIT](LICENSE)
+[**Live 60fps Studio ↗**](https://kaomei.github.io/explainer-video/) · [Quick Start](#quick-start) · [100 Styles](#styles) · [FAQ](#faq) · [Community](#community) · [MIT](LICENSE)
 
 <br/>
 
@@ -934,29 +934,6 @@ No. You pick a style ID and describe the topic; your agent writes the scene para
 Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920) bounding-box and collision checks rather than center-cropping.
 
 </details>
-
----
-
-<a id="roadmap"></a>
-
-## Roadmap
-
-Open-source milestones on the road to 10,000 GitHub Stars:
-
-- [x] **v4.0 Release** — 100 pure-code 3D & explainer styles, live 60fps studio gallery & `npx` repo-to-video CLI
-- [ ] **3,000 Stars** — 50+ high-retention narrative blueprints (investigative, macro iceberg, SaaS launch)
-- [ ] **6,000 Stars** — Visual web timeline — scrub beats, adjust camera curves & export MP4 in the browser
-- [ ] **10,000 Stars** — Multi-chapter long-form documentary assembly (10–20 min automated pacing)
-
-<p align="center">
-  <a href="https://star-history.com/#kaomei/explainer-video&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" />
-      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" width="100%" />
-    </picture>
-  </a>
-</p>
 
 ---
 

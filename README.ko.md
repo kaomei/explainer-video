@@ -8,7 +8,7 @@
 
 `Three.js`, `WebGL`, `Canvas` 기반의 100가지 결정론적 스타일 — **Claude Code**, **Codex**, **Antigravity**, **Cursor**에서 API 비용 `$0`로 로컬 1080p MP4를 렌더링합니다.
 
-[**60fps 스튜디오 ↗**](https://kaomei.github.io/explainer-video/?lang=ko) · [빠른 시작](#quick-start) · [100가지 스타일](#styles) · [FAQ](#faq) · [로드맵](#roadmap) · [MIT](LICENSE)
+[**60fps 스튜디오 ↗**](https://kaomei.github.io/explainer-video/?lang=ko) · [빠른 시작](#quick-start) · [100가지 스타일](#styles) · [FAQ](#faq) · [커뮤니티](#community) · [MIT](LICENSE)
 
 <br/>
 
@@ -934,29 +934,6 @@ No. You pick a style ID and describe the topic; your agent writes the scene para
 Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920) bounding-box and collision checks rather than center-cropping.
 
 </details>
-
----
-
-<a id="roadmap"></a>
-
-## 로드맵
-
-Open-source milestones on the road to 10,000 GitHub Stars:
-
-- [x] **v4.0 Release** — 100 pure-code 3D & explainer styles, live 60fps studio gallery & `npx` repo-to-video CLI
-- [ ] **3,000 Stars** — 50+ high-retention narrative blueprints (investigative, macro iceberg, SaaS launch)
-- [ ] **6,000 Stars** — Visual web timeline — scrub beats, adjust camera curves & export MP4 in the browser
-- [ ] **10,000 Stars** — Multi-chapter long-form documentary assembly (10–20 min automated pacing)
-
-<p align="center">
-  <a href="https://star-history.com/#kaomei/explainer-video&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" />
-      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" width="100%" />
-    </picture>
-  </a>
-</p>
 
 ---
 

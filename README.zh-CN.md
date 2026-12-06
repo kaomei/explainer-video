@@ -8,7 +8,7 @@
 
 内置 100 款 `Three.js`、`WebGL` 与 `Canvas` 确定性视觉模板，适配 **Claude Code**、**Codex**、**Google Antigravity** 与 **Cursor** —— 本地直出 `-14 LUFS` 混音 1080p 成片，`$0` 生图/生视频 API 账单。
 
-[**60fps 在线审片室 ↗**](https://kaomei.github.io/explainer-video/?lang=zh-CN) · [快速上手](#quick-start) · [100 款风格](#styles) · [常见问题](#faq) · [路线图](#roadmap) · [MIT](LICENSE)
+[**60fps 在线审片室 ↗**](https://kaomei.github.io/explainer-video/?lang=zh-CN) · [快速上手](#quick-start) · [100 款风格](#styles) · [常见问题](#faq) · [社区](#community) · [MIT](LICENSE)
 
 <br/>
 
@@ -934,29 +934,6 @@ ACESFilmic 电影色调映射、真实落地软阴影、光学玻璃折射与纸
 全部 100 款模板均通过 `16:9`（1920×1080）与 `9:16`（1080×1920）双画幅自动化边界与碰撞检测，绝非简单居中裁切。
 
 </details>
-
----
-
-<a id="roadmap"></a>
-
-## 路线图
-
-开源演进计划（迈向 10,000 GitHub Stars）：
-
-- [x] **v4.0 正式上线** — 100 款纯代码三维与解说模板 + 60fps 在线审片室 + `npx` 仓库转大片工具
-- [ ] **3,000 Stars** — 开源 50+ 套高留存叙事分镜母本（深度调查 / 商业冰山 / 产品发布）
-- [ ] **6,000 Stars** — 可视化网页时间线工作台——浏览器内微调镜头曲线与节拍并直接导出 MP4
-- [ ] **10,000 Stars** — 10～20 分钟多章节中长纪录片全自动编排引擎
-
-<p align="center">
-  <a href="https://star-history.com/#kaomei/explainer-video&Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date&theme=dark" />
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" />
-      <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=kaomei/explainer-video&type=Date" width="100%" />
-    </picture>
-  </a>
-</p>
 
 ---
 
