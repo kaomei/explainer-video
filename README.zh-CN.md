@@ -1,45 +1,87 @@
 <div align="center">
 
-[🇺🇸 EN](README.md) · **🇨🇳 简中** · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · [🇹🇷 TR](README.tr.md) · [🇮🇩 ID](README.id.md) · [🇪🇸 ES](README.es.md)
+<sub>[🇺🇸 EN](README.md) · **🇨🇳 简中** · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · [🇹🇷 TR](README.tr.md) · [🇮🇩 ID](README.id.md) · [🇪🇸 ES](README.es.md)</sub>
+
+# Explainer Video
+
+**完全由代码书写的动态影像与三维物理世界。**
+
+内置 100 款 `Three.js`、`WebGL` 与 `Canvas` 确定性视觉模板，适配 **Claude Code**、**Codex**、**Google Antigravity** 与 **Cursor** —— 本地直出 `-14 LUFS` 混音 1080p 成片，`$0` 生图/生视频 API 账单。
+
+[**60fps 在线审片室 ↗**](https://kaomei.github.io/explainer-video/?lang=zh-CN) · [快速上手](#quick-start) · [100 款风格](#styles) · [常见问题](#faq) · [路线图](#roadmap) · [MIT](LICENSE)
 
 <br/>
 
 <a href="https://kaomei.github.io/explainer-video/?lang=zh-CN">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://kaomei.github.io/explainer-video/readme/cover-zh-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="https://kaomei.github.io/explainer-video/readme/cover-zh-light.webp" />
-    <img src="https://kaomei.github.io/explainer-video/readme/cover-zh-light.webp" width="100%" alt="Explainer Video — 100 Pure-Code 3D & Explainer Video Styles for AI Agents" />
-  </picture>
+  <img src="https://kaomei.github.io/explainer-video/readme/trailer-hero.webp" width="100%" alt="Explainer Video — Official Launch Trailer" />
 </a>
-
-# 🎬 Explainer Video
-
-[![GitHub Stars](https://img.shields.io/github/stars/kaomei/explainer-video?style=flat&color=f59e0b)](https://github.com/kaomei/explainer-video/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0f172a.svg)](LICENSE)
-[![Live 60fps Gallery](https://img.shields.io/badge/Live_Gallery-100_Styles_@_60fps-10b981)](https://kaomei.github.io/explainer-video/?lang=zh-CN)
-[![API Cost: $0](https://img.shields.io/badge/Image%2FVideo_API_Cost-%240-6366f1)](#faq)
-
-**用纯代码三维动态影像，规模化量产你的不出镜频道与产品发布大片。**
-
-**发一句话给 AI 编程助手，直接拿回一条 1080p 成片。**<br>
-配音、字幕、拟音音效与 `-14 LUFS` 混音全包 · 100 款实测模板 · `$0` 生图/生视频 API 账单 · 支持 Claude Code、Codex、Antigravity 与 Cursor
-
-<p>
-  <code>💬 发一句话 → 🎬 60fps 实时审片 → 📦 导出 1080p 成片</code><br/>
-  **告别繁琐 AE 关键帧。不写复杂脚手架。彻底杜绝 AI 视频文字乱码。**
-</p>
-
-[**60fps 在线画廊 ↗**](https://kaomei.github.io/explainer-video/?lang=zh-CN) · [快速上手](#quick-start) · [100 款风格一览](#styles) · [常见问题](#faq) · [路线图](#roadmap) · [交流社区](#community)
-
-⭐ *欢迎点亮 Star，第一时间解锁下一批三维奇观模板与创作者工具！*
+<br/>
+<sub><a href="https://kaomei.github.io/explainer-video/?lang=zh-CN"><b>▶ 点此打开在线 60fps 审片室，观看带 128 BPM 原声的 24s 完整版宣传片 ↗</b></a></sub>
 
 </div>
 
 ---
 
-## ✦ 镇馆精选：12 款三维物理奇观样片
+<a id="quick-start"></a>
 
-> **彻底清零千篇一律的黑底发光框。** 基于 Three.js `ACESFilmic` 电影色调映射、真实落地软阴影、光学玻璃折射与纸张撕裂转场打造——点击卡片或打开[**在线 60fps 交互画廊 ↗**](https://kaomei.github.io/explainer-video/?lang=zh-CN)：
+## 快速上手
+
+原生适配 **Claude Code**、**OpenAI Codex**、**Google Antigravity** 与 **Cursor**，无需配置任何付费生图或生视频 API Key。
+
+### 1. 发一句话交给编程 Agent 安装
+
+复制以下内容直接发给你的 AI 助手：
+
+```text
+帮我安装 https://github.com/kaomei/explainer-video ，克隆仓库并执行 npm install，挂载 skills/explainer-video 后读取 SKILL.md。
+```
+
+### 2. 用自然语言描述你要拍的短片
+
+```text
+用 explainer-video 的 wealth-scale-skyscraper（百万与十亿美元三维高塔）风格做一条 25 秒 16:9 短片，直观对比 100 万与 10 亿美元的物理高度差，包含旁白、同步字幕与拟音混音，导出 1080p MP4。
+```
+
+### 一行命令把任意 GitHub 仓库变成 3D 发布片 (`npx`)
+
+输入任意公开 GitHub 仓库（或本地目录 `.`），直接生成 1080p Three.js 钛金属笔记本或 3D 贡献天际线大片：
+
+```bash
+# Any GitHub repo -> 1080p Three.js Titanium MacBook launch video
+npx github:kaomei/explainer-video vercel/ai
+
+# Skyline or CLI aesthetic + both 16:9 & 9:16 + neural voiceover
+npx github:kaomei/explainer-video anthropics/claude-code --style skyline --aspect both --voice
+
+# Or render your current local project directory
+npx github:kaomei/explainer-video .
+```
+
+<details>
+<summary><b>手动命令行安装（Antigravity / Claude Code / Codex / Cursor）</b></summary>
+
+```bash
+git clone https://github.com/kaomei/explainer-video.git
+cd explainer-video
+npm install
+
+# Google Antigravity (loads Skill + Explainer Studio side-pane + director agent)
+agy plugin install .
+
+# Claude Code
+ln -s "$PWD/skills/explainer-video" ~/.claude/skills/explainer-video
+
+# OpenAI Codex / Cursor
+ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
+```
+
+</details>
+
+---
+
+## 镇馆三维物理奇观（12 款代表作）
+
+ACESFilmic 电影色调映射、真实落地软阴影、光学玻璃折射与纸张物理撕裂转场——彻底告别黑底发光仪表盘：
 
 <table width="100%">
   <tr>
@@ -118,72 +160,11 @@
 
 ---
 
-<a id="quick-start"></a>
-
-## 🧭 快速上手（零配置）
-
-**原生支持 Claude Code、OpenAI Codex、Google Antigravity 与 Cursor**，无需购买任何生图或生视频 API Key。
-
-### 第一步 · 发一句话自动安装（推荐）
-
-直接把下面这段话发给你的 AI 助手：
-
-```text
-帮我安装这个 Skill:
-https://github.com/kaomei/explainer-video
-克隆仓库并执行 npm install，挂载 skills/explainer-video 后读取 SKILL.md。
-```
-
-### 第二步 · 用大白话描述你想做的视频
-
-```text
-使用 explainer-video 的 wealth-scale-skyscraper（百万与十亿美元三维高塔）风格，做一条 25 秒 16:9 视频：
-主题：用物理高度直观对比 100 万美元和 10 亿美元差多少。
-配齐旁白、同步字幕与拟音音效，导出 1080p MP4。
-```
-
-### 彩蛋 · 一行命令把任意 GitHub 仓库变成 3D 发布大片
-
-无需配置，输入任意 GitHub 仓库（或本地目录 `.`），直接生成 1080p Three.js 钛金属笔记本或 3D 贡献天际线宣传片：
-
-```bash
-# Any GitHub repo -> 1080p Three.js Titanium MacBook launch video
-npx github:kaomei/explainer-video vercel/ai
-
-# Skyline or CLI aesthetic + both 16:9 & 9:16 + neural voiceover
-npx github:kaomei/explainer-video anthropics/claude-code --style skyline --aspect both --voice
-
-# Or render your current local project directory
-npx github:kaomei/explainer-video .
-```
-
-<details>
-<summary><b>手动命令行安装（Antigravity / Claude Code / Codex / Cursor）</b></summary>
-
-```bash
-git clone https://github.com/kaomei/explainer-video.git
-cd explainer-video
-npm install
-
-# Google Antigravity (loads Skill + Explainer Studio side-pane + director agent)
-agy plugin install .
-
-# Claude Code
-ln -s "$PWD/skills/explainer-video" ~/.claude/skills/explainer-video
-
-# OpenAI Codex / Cursor
-ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
-```
-
-</details>
-
----
-
 <a id="styles"></a>
 
-## 🎨 完整目录 · 8 大赛道共 100 款纯代码风格
+## 完整目录 — 8 大系列共 100 款纯代码风格
 
-每套模板均原生适配 **`16:9` 横屏（YouTube / B站）** 与 **`9:16` 竖屏（抖音 / 视频号 / 小红书 / Shorts）**，绝非简单居中裁切。
+全部 100 款模板均针对 **`16:9` 横屏** 与 **`9:16` 竖屏** 独立重构镜头机位与字幕安全区。
 
 **01** [产品发布与独立开发](#01-product-launch) · **02** [爆款短片与盘点钩子](#02-viral-shorts) · **03** [AI 工作流与科技横评](#03-ai-tech) · **04** [大案起底与深度调查](#04-documentary) · **05** [商业拆解与全球地图](#05-finance-maps) · **06** [三维奇观与硬核科普](#06-science-3d) · **07** [认知心理与精装拆书](#07-courses-books) · **08** [先锋视觉与电影质感](#08-creative-brand)
 
@@ -917,40 +898,40 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 <a id="faq"></a>
 
-## ❓ 常见问题解答 (FAQ)
+## 常见问题 (FAQ)
 
 <details open>
-<summary><b>Q1. 真的是 100% 免费、$0 生图/生视频 API 成本吗？</b></summary>
+<summary><b>真的是 100% 免费、$0 生图/生视频 API 成本吗？</b></summary>
 
-是的，本项目采用 MIT 开源协议，没有任何月费。所有三维场景、动态图表与转场均由本地无头浏览器（`Three.js` / `WebGL` / `Canvas`）确定性渲染，内置程序化拟音音效合成与免费神经网络配音（`edge-tts`），**渲染多少条 1080p 视频都不产生第三方生图/生视频账单**。
+是的，MIT 开源协议、零月费。所有三维场景与动效均在本地无头浏览器（`Three.js` / `WebGL` / `Canvas`）确定性渲染，配合内置程序化拟音合成与免费神经网络配音（`edge-tts`），**渲染多少条 1080p 成片都不产生第三方视觉 API 账单**。
 
 </details>
 
 <details open>
-<summary><b>Q2. 它和 AI 视频大模型（Sora/可灵）或 Remotion/Manim 有什么区别？</b></summary>
+<summary><b>它和 AI 视频大模型（Sora/可灵）或手写 Remotion/Manim 有什么区别？</b></summary>
 
-**AI 视频模型**一遇到数据图表、价格数字、英文/中文排版就会乱码变形，抽卡极贵；**Remotion / Manim** 需要自己手写大量代码。**`explainer-video`** 直接给 Agent 配齐了 100 套审美拉满的三维与动效世界，并内置 `readcheck` 自动防遮挡质检——文字 100% 锐利精准，改一句话秒级局部重渲。
-
-</details>
-
-<details>
-<summary><b>Q3. 生成的视频可以在 YouTube (YPP)、B站、抖音开通收益变现吗？</b></summary>
-
-完全可以。每条视频都由你的独立文案、专属三维镜头调度与配音生成，不属于重复搬运素材（Reused Content）。最终平台收益审核取决于账号整体原创度与持续运营。
+**AI 视频模型**遇到价格数字、代码图表与中英排版极易乱码且抽卡昂贵；**Remotion / Manim** 需要从零手写大量脚手架。**`explainer-video`** 直接为 Agent 预置 100 座艺术指导级三维与社论动效世界，自带 `readcheck` 防遮挡质检——文字锐利精准，改词秒级重渲。
 
 </details>
 
 <details>
-<summary><b>Q4. 我不会写代码，也没有高端显卡，能用吗？</b></summary>
+<summary><b>生成的视频可以在 YouTube (YPP)、B站、抖音开通收益变现吗？</b></summary>
 
-完全能用。你只管挑画风、给选题或贴文章，写代码、跑画面防遮挡检测、混音导出 MP4 全由 Agent 在本地自动完成，普通 MacBook 或核显笔记本即可流畅渲染。
+可以。成片在 MIT 协议下 100% 归你所有，具备独立文案、专属三维运镜与原创旁白，不属于重复搬运切片（Reused Content）。最终平台收益资格取决于账号整体原创内容质量。
 
 </details>
 
 <details>
-<summary><b>Q5. 横屏 16:9 和竖屏 9:16 都能做吗？</b></summary>
+<summary><b>不会写代码、没有高端独显能用吗？</b></summary>
 
-全部 100 款模板均原生重构了横竖屏相机机位与字幕安全区，并通过双端无头浏览器碰撞检测。
+完全能用。你只需选风格、给选题，参数编排、防遮挡质检与 MP4 混音导出均由 Agent 在本地自动完成，普通 MacBook 或核显笔记本即可流畅出片。
+
+</details>
+
+<details>
+<summary><b>横屏 16:9 和竖屏 9:16 都原生支持吗？</b></summary>
+
+全部 100 款模板均通过 `16:9`（1920×1080）与 `9:16`（1080×1920）双画幅自动化边界与碰撞检测，绝非简单居中裁切。
 
 </details>
 
@@ -958,14 +939,14 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 <a id="roadmap"></a>
 
-## ⭐ 迈向 10,000 Stars
+## 路线图
 
-**每一颗 Star，都是下一波重磅更新的燃料！** 一起打造免费开源的纯代码影像工作室，告别每月几十美金的剪辑软件订阅税：
+开源演进计划（迈向 10,000 GitHub Stars）：
 
-- [x] **v4.0 正式发布** — 100 款纯代码三维与解说风格 + 60fps 在线交互画廊 + `npx` 仓库转大片工具
-- [ ] **🔥 3,000 Stars** — 开源 50+ 套高完播无脸号爆款脚本母本（Fern 悬案 / 商业冰山 / SaaS 发布）
-- [ ] **6,000 Stars** — 推出可视化网页时间线工作台——拖拽微调镜头曲线与字幕，零终端导出成片
-- [ ] **10,000 Stars** — 上线 10～20 分钟中长视频多章节全自动导演引擎
+- [x] **v4.0 正式上线** — 100 款纯代码三维与解说模板 + 60fps 在线审片室 + `npx` 仓库转大片工具
+- [ ] **3,000 Stars** — 开源 50+ 套高留存叙事分镜母本（深度调查 / 商业冰山 / 产品发布）
+- [ ] **6,000 Stars** — 可视化网页时间线工作台——浏览器内微调镜头曲线与节拍并直接导出 MP4
+- [ ] **10,000 Stars** — 10～20 分钟多章节中长纪录片全自动编排引擎
 
 <p align="center">
   <a href="https://star-history.com/#kaomei/explainer-video&Date">
@@ -981,12 +962,12 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 <a id="community"></a>
 
-## 💬 姊妹项目与交流社区
+## 姊妹项目与社区
 
-想做**有角色表演的 2D 火柴人故事动画**？欢迎体验我们的 **10,000+ ⭐ 旗舰开源项目** [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director)！
+如果需要**角色表演驱动的 2D 火柴人叙事动画**，欢迎查看我们的 **10,000+ ★** 姊妹开源项目 [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director)。
 
-欢迎加入 **1,000+ 创作者**的 [Telegram 交流群 (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · 在 X 上关注 [@CrazyKaomei](https://x.com/CrazyKaomei) 获取最新画风与爆款玩法！
+交流与更新：[Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [X `@CrazyKaomei`](https://x.com/CrazyKaomei)
 
-## 📄 许可证
+## 许可证
 
 基于 [MIT License](LICENSE) 开源，个人与商业项目均可免费自由使用。

@@ -99,7 +99,13 @@ export function buildGallerySite() {
   const readmeDocsDir = path.join(DOCS_DIR, "readme");
   fs.rmSync(readmeDocsDir, { recursive: true, force: true });
   fs.mkdirSync(readmeDocsDir, { recursive: true });
-  for (const coverFile of ["cover-en-dark.webp", "cover-en-light.webp", "cover-zh-dark.webp", "cover-zh-light.webp"]) {
+  for (const coverFile of [
+    "trailer-hero.webp",
+    "cover-en-dark.webp",
+    "cover-en-light.webp",
+    "cover-zh-dark.webp",
+    "cover-zh-light.webp",
+  ]) {
     const srcCover = path.join(REPO_ROOT, "assets/readme", coverFile);
     if (fs.existsSync(srcCover)) fs.copyFileSync(srcCover, path.join(readmeDocsDir, coverFile));
   }

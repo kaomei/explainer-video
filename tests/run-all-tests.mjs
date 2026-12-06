@@ -265,6 +265,7 @@ async function testDocsAndReadmes() {
     "styles/INDEX.md",
     "docs/index.html",
     "docs/og-cover.png",
+    "docs/readme/trailer-hero.webp",
     "docs/sitemap.xml",
     "docs/robots.txt",
     "docs/trailer/launch-trailer-16x9.mp4",
@@ -310,6 +311,8 @@ async function testDocsAndReadmes() {
     }
   }
 
+  const trailerWebpSize = fs.statSync(path.join(REPO_ROOT, "docs/readme/trailer-hero.webp")).size;
+  assert.ok(trailerWebpSize > 500_000 && trailerWebpSize < 5_000_000, `trailer-hero.webp must stay under 5MB Camo limit (got ${trailerWebpSize})`);
   const galleryHtml = fs.readFileSync(path.join(REPO_ROOT, "docs/index.html"), "utf-8");
   const inlineScripts = [...galleryHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(inlineScripts.length >= 1, "Expected inline script in docs/index.html");

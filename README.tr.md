@@ -1,45 +1,87 @@
 <div align="center">
 
-[🇺🇸 EN](README.md) · [🇨🇳 简中](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · **🇹🇷 TR** · [🇮🇩 ID](README.id.md) · [🇪🇸 ES](README.es.md)
+<sub>[🇺🇸 EN](README.md) · [🇨🇳 简中](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · **🇹🇷 TR** · [🇮🇩 ID](README.id.md) · [🇪🇸 ES](README.es.md)</sub>
+
+# Explainer Video
+
+**Tamamen kodla yazılmış 3D dünyalar ve motion graphics.**
+
+**Claude Code**, **Codex**, **Antigravity** ve **Cursor** için `Three.js`, `WebGL` ve `Canvas` tabanlı 100 deterministik şablon — yerel 1080p MP4 çıktı, `$0` API maliyeti.
+
+[**60fps Stüdyo ↗**](https://kaomei.github.io/explainer-video/?lang=tr) · [Hızlı Başlangıç](#quick-start) · [100 Stil](#styles) · [SSS](#faq) · [Yol Haritası](#roadmap) · [MIT](LICENSE)
 
 <br/>
 
 <a href="https://kaomei.github.io/explainer-video/?lang=tr">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://kaomei.github.io/explainer-video/readme/cover-en-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="https://kaomei.github.io/explainer-video/readme/cover-en-light.webp" />
-    <img src="https://kaomei.github.io/explainer-video/readme/cover-en-light.webp" width="100%" alt="Explainer Video — 100 Pure-Code 3D & Explainer Video Styles for AI Agents" />
-  </picture>
+  <img src="https://kaomei.github.io/explainer-video/readme/trailer-hero.webp" width="100%" alt="Explainer Video — Official Launch Trailer" />
 </a>
-
-# 🎬 Explainer Video
-
-[![GitHub Stars](https://img.shields.io/github/stars/kaomei/explainer-video?style=flat&color=f59e0b)](https://github.com/kaomei/explainer-video/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0f172a.svg)](LICENSE)
-[![Live 60fps Gallery](https://img.shields.io/badge/Live_Gallery-100_Styles_@_60fps-10b981)](https://kaomei.github.io/explainer-video/?lang=tr)
-[![API Cost: $0](https://img.shields.io/badge/Image%2FVideo_API_Cost-%240-6366f1)](#faq)
-
-**Kod tabanlı 3D motion graphics ile yüzsüz YouTube kanalınızı ve ürün lansmanlarınızı ölçeklendirin.**
-
-**AI ajanınıza tek bir mesaj gönderin — 1080p anlatım veya 3D lansman videonuzu hazır alın.**<br>
-Seslendirme, altyazı, Foley efektleri ve `-14 LUFS` miksaj · 100 kanıtlanmış stil · `$0` görsel/video API maliyeti · Claude Code, Codex, Antigravity ve Cursor için
-
-<p>
-  <code>💬 Tek mesaj → 🎬 60fps canlı önizleme → 📦 Hazır 1080p MP4</code><br/>
-  **After Effects yok. Karmaşık şablon kodları yok. Bozuk AI video yazıları yok.**
-</p>
-
-[**60fps Canlı Galeri ↗**](https://kaomei.github.io/explainer-video/?lang=tr) · [Hızlı Başlangıç](#quick-start) · [100 Stil](#styles) · [SSS](#faq) · [Yol Haritası](#roadmap) · [Topluluk](#community)
-
-⭐ *Yeni 3D dünyaları açmak için projeye Star vermeyi unutmayın!*
+<br/>
+<sub><a href="https://kaomei.github.io/explainer-video/?lang=tr"><b>▶ 128 BPM sesli 24sn tam fragmanı ve 60fps canlı stüdyoyu aç ↗</b></a></sub>
 
 </div>
 
 ---
 
-## ✦ Öne Çıkan 12 Fiziksel 3D Dünya
+<a id="quick-start"></a>
 
-> **Sıradan karanlık panel kutuları yok.** Gerçek `ACESFilmic` ışıklandırma, yumuşak gölgeler, kırılmalı cam ve kağıt yırtılma geçişleri — [**60fps Canlı Galeriyi Aç ↗**](https://kaomei.github.io/explainer-video/?lang=tr):
+## Hızlı Başlangıç
+
+Works locally with **Claude Code**, **OpenAI Codex**, **Google Antigravity**, and **Cursor** — no paid image or video API keys needed.
+
+### 1. Kodlama ajanınızla kurun
+
+Bu mesajı ajanınıza gönderin:
+
+```text
+https://github.com/kaomei/explainer-video deposunu klonla, npm install çalıştır, skills/explainer-video bağla ve SKILL.md dosyasını oku.
+```
+
+### 2. İstediğiniz videoyu tarif edin
+
+```text
+Using explainer-video, create a 25-second 16:9 film in the wealth-scale-skyscraper style comparing $1M vs $1B in physical height, with narration, captions, Foley, and -14 LUFS 1080p MP4 output.
+```
+
+### GitHub Deposu → Tek Komutla 3D Lansman Filmi (`npx`)
+
+Turn any public GitHub repository (or `.`) into a 1080p Three.js Titanium MacBook or Commit Skyline launch video in one command:
+
+```bash
+# Any GitHub repo -> 1080p Three.js Titanium MacBook launch video
+npx github:kaomei/explainer-video vercel/ai
+
+# Skyline or CLI aesthetic + both 16:9 & 9:16 + neural voiceover
+npx github:kaomei/explainer-video anthropics/claude-code --style skyline --aspect both --voice
+
+# Or render your current local project directory
+npx github:kaomei/explainer-video .
+```
+
+<details>
+<summary><b>Manual CLI setup (Antigravity / Claude Code / Codex / Cursor)</b></summary>
+
+```bash
+git clone https://github.com/kaomei/explainer-video.git
+cd explainer-video
+npm install
+
+# Google Antigravity (loads Skill + Explainer Studio side-pane + director agent)
+agy plugin install .
+
+# Claude Code
+ln -s "$PWD/skills/explainer-video" ~/.claude/skills/explainer-video
+
+# OpenAI Codex / Cursor
+ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
+```
+
+</details>
+
+---
+
+## Öne Çıkan Fiziksel 3D Dünyalar
+
+ACESFilmic ışıklandırma, gerçek gölgeler, kırılmalı cam ve kağıt yırtılma geçişleri:
 
 <table width="100%">
   <tr>
@@ -118,72 +160,11 @@ Seslendirme, altyazı, Foley efektleri ve `-14 LUFS` miksaj · 100 kanıtlanmı�
 
 ---
 
-<a id="quick-start"></a>
-
-## 🧭 Hızlı Başlangıç (Sıfır Ayar)
-
-**Works out of the box with Claude Code, OpenAI Codex, Google Antigravity, and Cursor.** No paid image or video API keys required.
-
-### Adım 1 · Tek mesajla kurun (Önerilen)
-
-Bunu kopyalayıp AI ajanınıza gönderin:
-
-```text
-Bu Skill'i kur:
-https://github.com/kaomei/explainer-video
-Depoyu klonla, npm install çalıştır, skills/explainer-video bağla ve SKILL.md dosyasını oku.
-```
-
-### Adım 2 · Videonuzu doğal dille tarif edin
-
-```text
-Using explainer-video, create a 25-second 16:9 video in the wealth-scale-skyscraper style:
-Topic: Why $1M vs $1B feels completely different in physical scale.
-Include voiceover, synced captions, Foley SFX, and export a 1080p -14 LUFS MP4.
-```
-
-### Bonus · Herhangi bir GitHub Deposu → Tek Komutla 3D Lansman Videosu (`npx`)
-
-Turn any public GitHub repository (or `.`) into a 1080p Three.js Titanium MacBook or Commit Skyline film in one command:
-
-```bash
-# Any GitHub repo -> 1080p Three.js Titanium MacBook launch video
-npx github:kaomei/explainer-video vercel/ai
-
-# Skyline or CLI aesthetic + both 16:9 & 9:16 + neural voiceover
-npx github:kaomei/explainer-video anthropics/claude-code --style skyline --aspect both --voice
-
-# Or render your current local project directory
-npx github:kaomei/explainer-video .
-```
-
-<details>
-<summary><b>Manual CLI installation (Antigravity / Claude Code / Codex / Cursor)</b></summary>
-
-```bash
-git clone https://github.com/kaomei/explainer-video.git
-cd explainer-video
-npm install
-
-# Google Antigravity (loads Skill + Explainer Studio side-pane + director agent)
-agy plugin install .
-
-# Claude Code
-ln -s "$PWD/skills/explainer-video" ~/.claude/skills/explainer-video
-
-# OpenAI Codex / Cursor
-ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
-```
-
-</details>
-
----
-
 <a id="styles"></a>
 
-## 🎨 Tam Katalog · 8 Kategoride 100 Stil
+## Tam Katalog — 8 Koleksiyonda 100 Stil
 
-Every style natively adapts layout, camera framing, and safe zones for both **`16:9` YouTube** and **`9:16` Shorts / TikTok / Reels**.
+Every template natively reframes camera, typography, and safe zones for both **`16:9`** and **`9:16`**.
 
 **01** [Ürün & SaaS Lansman](#01-product-launch) · **02** [Viral Shorts & Listeler](#02-viral-shorts) · **03** [AI İş Akışı & İnceleme](#03-ai-tech) · **04** [Araştırma & Dosyalar](#04-documentary) · **05** [Finans & Dünya Haritası](#05-finance-maps) · **06** [3D Ölçek & Bilim](#06-science-3d) · **07** [Psikoloji & Kitap Özeti](#07-courses-books) · **08** [Sinema & Görsel Sanat](#08-creative-brand)
 
@@ -917,40 +898,40 @@ Every style natively adapts layout, camera framing, and safe zones for both **`1
 
 <a id="faq"></a>
 
-## ❓ Sıkça Sorulan Sorular (SSS)
+## Sıkça Sorulan Sorular (SSS)
 
 <details open>
-<summary><b>Q1. Is this really 100% free with $0 image/video API cost?</b></summary>
+<summary><b>Is this really 100% free with $0 image/video API cost?</b></summary>
 
-Yes — MIT open-source with zero subscription fees. Because every scene is rendered deterministically in headless Chromium (`Three.js`, `WebGL`, `Canvas`, `CSS3`) and mixed locally with FFmpeg + built-in procedural Foley + free neural `edge-tts`, **generating a 1080p video costs $0 in third-party image or video API bills**.
+Yes — MIT open-source with zero subscriptions. Every frame renders deterministically in local headless Chromium (`Three.js`, `WebGL`, `Canvas`, `CSS3`) and mixes locally via FFmpeg + procedural Foley + free neural `edge-tts`, so **rendering 1080p videos costs $0 in third-party image or video API bills**.
 
 </details>
 
 <details open>
-<summary><b>Q2. How is this different from AI video models (Sora/Runway) or Remotion/Manim?</b></summary>
+<summary><b>How does it compare to AI video models (Sora/Runway) or Remotion/Manim?</b></summary>
 
-**AI video models** hallucinate numbers, misspell text, and burn credits on every retry. **Remotion & Manim** require writing React/Python boilerplate from scratch. **`explainer-video`** gives your AI coding agent 100 art-directed 3D & motion-graphics worlds with built-in `readcheck` collision QA — exact typography, real data charts, and instant local re-edits.
-
-</details>
-
-<details>
-<summary><b>Q3. Can I monetize these videos on YouTube (YPP) and TikTok?</b></summary>
-
-Yes. Every video you render is 100% yours under MIT, featuring bespoke scripts, custom 3D staging, and original narration rather than recycled stock footage (addressing YouTube's Reused Content policy). Final YPP / Creator Rewards eligibility always depends on your overall channel and original commentary.
+**AI video models** garble text, hallucinate numbers, and charge per retry. **Remotion & Manim** require building scenes from scratch. **`explainer-video`** equips your coding agent with 100 art-directed 3D & editorial worlds plus automated `readcheck` overlap QA — crisp typography, accurate data, and instant re-renders.
 
 </details>
 
 <details>
-<summary><b>Q4. Do I need to know Three.js/coding or own an expensive GPU?</b></summary>
+<summary><b>Can I monetize rendered videos on YouTube (YPP) and TikTok?</b></summary>
 
-No. You describe the topic and pick a style ID; your AI agent writes the scene parameters, runs `readcheck` visual QA, and renders the MP4 locally on standard Apple Silicon or any modern laptop.
+Yes. Rendered MP4s are 100% yours under MIT, combining bespoke scripts, custom 3D camera choreography, and original voiceover rather than recycled stock clips. Final YPP / Creator Rewards approval always depends on your overall channel and original commentary.
 
 </details>
 
 <details>
-<summary><b>Q5. Does every style support both 16:9 horizontal and 9:16 vertical?</b></summary>
+<summary><b>Do I need Three.js experience or a dedicated GPU?</b></summary>
 
-Yes — all 100 templates pass automated `16:9` (1920×1080) and `9:16` (1080×1920) bounding-box and overlap checks rather than cropping the center.
+No. You pick a style ID and describe the topic; your agent writes the scene parameters, runs `readcheck` QA, and exports the MP4 on any modern Apple Silicon or standard laptop.
+
+</details>
+
+<details>
+<summary><b>Does every style support both 16:9 horizontal and 9:16 vertical?</b></summary>
+
+Yes — all 100 styles pass automated `16:9` (1920×1080) and `9:16` (1080×1920) bounding-box and collision checks rather than center-cropping.
 
 </details>
 
@@ -958,14 +939,14 @@ Yes — all 100 templates pass automated `16:9` (1920×1080) and `9:16` (1080×1
 
 <a id="roadmap"></a>
 
-## ⭐ 10,000 Stars Yol Haritası
+## Yol Haritası
 
-**Every Star powers the next open-source drop!** Help solo creators & indie hackers ship studio-grade videos without $50/mo SaaS subscriptions:
+Open-source milestones on the road to 10,000 GitHub Stars:
 
-- [x] **Launch v4.0** — 100 pure-code 3D & explainer styles + live 60fps gallery + `npx` repo-to-video CLI
-- [ ] **🔥 3,000 Stars** — 50+ viral faceless script templates (Fern / Vox / Dan Koe / SaaS Launch blueprints)
-- [ ] **6,000 Stars** — Interactive Web Timeline Editor — drag beats, tweak camera curves & export MP4 visually
-- [ ] **10,000 Stars** — Full Long-Form Documentary Autopilot (10–20 min multi-chapter assembly + auto B-roll)
+- [x] **v4.0 Release** — 100 pure-code 3D & explainer styles, live 60fps studio gallery & `npx` repo-to-video CLI
+- [ ] **3,000 Stars** — 50+ high-retention narrative blueprints (investigative, macro iceberg, SaaS launch)
+- [ ] **6,000 Stars** — Visual web timeline — scrub beats, adjust camera curves & export MP4 in the browser
+- [ ] **10,000 Stars** — Multi-chapter long-form documentary assembly (10–20 min automated pacing)
 
 <p align="center">
   <a href="https://star-history.com/#kaomei/explainer-video&Date">
@@ -981,12 +962,12 @@ Yes — all 100 templates pass automated `16:9` (1920×1080) and `9:16` (1080×1
 
 <a id="community"></a>
 
-## 💬 Kardeş Proje & Topluluk
+## Kardeş Proje & Topluluk
 
-Karakter odaklı **2D çöp adam hikâye animasyonları** mı arıyorsunuz? **10.000+ ⭐** alan [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director) projemize göz atın!
+Karakter odaklı **2D çöp adam hikâye animasyonları** için **10.000+ ★** alan [**`kaomei/stickman-video-director`**](https://github.com/kaomei/stickman-video-director) projemize göz atın.
 
-Join **1,000+ creators** in our [Telegram Community (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · Follow [@CrazyKaomei on X](https://x.com/CrazyKaomei) for new drops!
+Community: [Telegram (`t.me/stickmanskill`)](https://telegram.me/stickmanskill) · [@CrazyKaomei on X](https://x.com/CrazyKaomei)
 
-## 📄 License
+## License
 
 Released under the [MIT License](LICENSE). Free for personal and commercial use.

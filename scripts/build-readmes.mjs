@@ -102,43 +102,29 @@ function buildLocaleReadme(locale, styles, stations) {
 
   return `<div align="center">
 
-${buildLangBar(locale)}
+<sub>${buildLangBar(locale)}</sub>
+
+# Explainer Video
+
+**${pack.studioLead}**
+
+${pack.studioSub}
+
+[**${pack.nav[0]}**](${galleryUrl}) · [${pack.nav[1]}](#quick-start) · [${pack.nav[2]}](#styles) · [${pack.nav[3]}](#faq) · [${pack.nav[4]}](#roadmap) · [MIT](LICENSE)
 
 <br/>
 
 <a href="${galleryUrl}">
-  ${buildThemedPicture(
-    `${PAGES_ASSET_BASE}/readme/cover-${assetLang}-dark.webp`,
-    `${PAGES_ASSET_BASE}/readme/cover-${assetLang}-light.webp`,
-    "Explainer Video — 100 Pure-Code 3D & Explainer Video Styles for AI Agents"
-  )}
+  <img src="${PAGES_ASSET_BASE}/readme/trailer-hero.webp" width="100%" alt="Explainer Video — Official Launch Trailer" />
 </a>
-
-# 🎬 Explainer Video
-
-[![GitHub Stars](https://img.shields.io/github/stars/kaomei/explainer-video?style=flat&color=f59e0b)](https://github.com/kaomei/explainer-video/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0f172a.svg)](LICENSE)
-[![Live 60fps Gallery](https://img.shields.io/badge/Live_Gallery-100_Styles_@_60fps-10b981)](${galleryUrl})
-[![API Cost: $0](https://img.shields.io/badge/Image%2FVideo_API_Cost-%240-6366f1)](#faq)
-
-${pack.heroHook}
-
-${pack.heroSub}
-
-<p>
-  <code>${pack.heroFlow}</code><br/>
-  ${pack.heroPunch}
-</p>
-
-[**${pack.nav[0]}**](${galleryUrl}) · [${pack.nav[1]}](#quick-start) · [${pack.nav[2]}](#styles) · [${pack.nav[3]}](#faq) · [${pack.nav[4]}](#roadmap) · [${pack.nav[5]}](#community)
-
-${pack.starCta}
+<br/>
+<sub><a href="${galleryUrl}"><b>▶ ${pack.watchWithSound}</b></a></sub>
 
 </div>
 
 ---
 
-${featuredBlock}<a id="quick-start"></a>
+<a id="quick-start"></a>
 
 ${pack.quickHeading}
 
@@ -195,7 +181,7 @@ ln -s "$PWD/skills/explainer-video" ~/.codex/skills/explainer-video
 
 ---
 
-<a id="styles"></a>
+${featuredBlock}<a id="styles"></a>
 
 ${pack.catalogHeading}
 
