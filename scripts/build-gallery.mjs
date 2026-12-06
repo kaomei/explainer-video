@@ -56,11 +56,22 @@ export function buildGallerySite() {
     }
   }
 
-  // 2. Copy animated WebP cards
+  // 2. Copy animated WebP cards + README covers/station banners for global Pages/Camo delivery
   const cardsSrc = path.join(REPO_ROOT, "assets/readme/cards");
   if (fs.existsSync(cardsSrc)) {
     fs.rmSync(path.join(DOCS_DIR, "cards"), { recursive: true, force: true });
     copyDirRecursive(cardsSrc, path.join(DOCS_DIR, "cards"));
+  }
+  const readmeDocsDir = path.join(DOCS_DIR, "readme");
+  fs.rmSync(readmeDocsDir, { recursive: true, force: true });
+  fs.mkdirSync(readmeDocsDir, { recursive: true });
+  for (const coverFile of ["cover-en-dark.webp", "cover-en-light.webp", "cover-zh-dark.webp", "cover-zh-light.webp"]) {
+    const srcCover = path.join(REPO_ROOT, "assets/readme", coverFile);
+    if (fs.existsSync(srcCover)) fs.copyFileSync(srcCover, path.join(readmeDocsDir, coverFile));
+  }
+  const stationsSrc = path.join(REPO_ROOT, "assets/readme/stations");
+  if (fs.existsSync(stationsSrc)) {
+    copyDirRecursive(stationsSrc, path.join(readmeDocsDir, "stations"));
   }
 
   // 3. Copy and rewrite each style's demo HTML so relative imports work on any subpath

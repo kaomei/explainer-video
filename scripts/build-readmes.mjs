@@ -11,6 +11,11 @@ import { loadAllStyles, groupByStation } from "./build-catalog.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
+const PAGES_ASSET_BASE = "https://kaomei.github.io/explainer-video";
+
+function buildThemedPicture(darkUrl, lightUrl, alt) {
+  return `<picture>\n    <source media="(prefers-color-scheme: dark)" srcset="${darkUrl}" />\n    <source media="(prefers-color-scheme: light)" srcset="${lightUrl}" />\n    <img src="${lightUrl}" width="100%" alt="${alt}" />\n  </picture>`;
+}
 
 function buildStyleGrid(stylesList, lang = "en") {
   let html = `<table width="100%">\n`;
@@ -22,7 +27,7 @@ function buildStyleGrid(stylesList, lang = "en") {
         const title = lang === "zh" ? s.titleZh : s.titleEn;
         const tagline = lang === "zh" ? s.taglineZh : s.taglineEn;
         html += `    <td width="50%" valign="top">\n`;
-        html += `      <a href="styles/${s.id}/STYLE.md"><img src="assets/readme/cards/${s.id}.webp" width="100%" alt="${title}" /></a><br/>\n`;
+        html += `      <a href="styles/${s.id}/STYLE.md"><img src="${PAGES_ASSET_BASE}/cards/${s.id}.webp" width="100%" alt="${title}" /></a><br/>\n`;
         html += `      <a href="styles/${s.id}/STYLE.md"><b>${title}</b></a> <sub><code>${s.id}</code></sub><br/>\n`;
         html += `      <sub>${tagline}</sub>\n`;
         html += `    </td>\n`;
@@ -57,8 +62,7 @@ function buildEnglishReadme(styles, stations) {
     const num = String(i + 1).padStart(2, "0");
     stationBlocks += `### <a id="${st.id}"></a>${st.titleEn}\n\n`;
     stationBlocks += `<p align="center">\n`;
-    stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/#${st.id}"><img src="assets/readme/stations/${st.id}-en-dark.webp#gh-dark-mode-only" width="100%" alt="${num} · ${st.titleEn}" /></a>\n`;
-    stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/#${st.id}"><img src="assets/readme/stations/${st.id}-en-light.webp#gh-light-mode-only" width="100%" alt="${num} · ${st.titleEn}" /></a>\n`;
+    stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/#${st.id}">\n  ${buildThemedPicture(`${PAGES_ASSET_BASE}/readme/stations/${st.id}-en-dark.webp`, `${PAGES_ASSET_BASE}/readme/stations/${st.id}-en-light.webp`, `${num} · ${st.titleEn}`)}\n  </a>\n`;
     stationBlocks += `</p>\n\n`;
     stationBlocks += buildStyleGrid(st.styles, "en");
   }
@@ -66,8 +70,7 @@ function buildEnglishReadme(styles, stations) {
   return `<div align="center">
 
 <a href="https://kaomei.github.io/explainer-video/">
-  <img src="assets/readme/cover-en-dark.webp#gh-dark-mode-only" width="100%" alt="Explainer Video — Motion graphics, written in code." />
-  <img src="assets/readme/cover-en-light.webp#gh-light-mode-only" width="100%" alt="Explainer Video — Motion graphics, written in code." />
+  ${buildThemedPicture(`${PAGES_ASSET_BASE}/readme/cover-en-dark.webp`, `${PAGES_ASSET_BASE}/readme/cover-en-light.webp`, "Explainer Video — Motion graphics, written in code.")}
 </a>
 
 # Explainer Video
@@ -238,8 +241,7 @@ function buildChineseReadme(styles, stations) {
     const num = String(i + 1).padStart(2, "0");
     stationBlocks += `### <a id="${st.id}"></a>${st.titleZh}（${st.titleEn}）\n\n`;
     stationBlocks += `<p align="center">\n`;
-    stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/?lang=zh#${st.id}"><img src="assets/readme/stations/${st.id}-zh-dark.webp#gh-dark-mode-only" width="100%" alt="${num} · ${st.titleZh}" /></a>\n`;
-    stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/?lang=zh#${st.id}"><img src="assets/readme/stations/${st.id}-zh-light.webp#gh-light-mode-only" width="100%" alt="${num} · ${st.titleZh}" /></a>\n`;
+    stationBlocks += `  <a href="https://kaomei.github.io/explainer-video/?lang=zh#${st.id}">\n  ${buildThemedPicture(`${PAGES_ASSET_BASE}/readme/stations/${st.id}-zh-dark.webp`, `${PAGES_ASSET_BASE}/readme/stations/${st.id}-zh-light.webp`, `${num} · ${st.titleZh}`)}\n  </a>\n`;
     stationBlocks += `</p>\n\n`;
     stationBlocks += buildStyleGrid(st.styles, "zh");
   }
@@ -247,8 +249,7 @@ function buildChineseReadme(styles, stations) {
   return `<div align="center">
 
 <a href="https://kaomei.github.io/explainer-video/?lang=zh">
-  <img src="assets/readme/cover-zh-dark.webp#gh-dark-mode-only" width="100%" alt="Explainer Video — 动态影像，由代码书写。" />
-  <img src="assets/readme/cover-zh-light.webp#gh-light-mode-only" width="100%" alt="Explainer Video — 动态影像，由代码书写。" />
+  ${buildThemedPicture(`${PAGES_ASSET_BASE}/readme/cover-zh-dark.webp`, `${PAGES_ASSET_BASE}/readme/cover-zh-light.webp`, "Explainer Video — 动态影像，由代码书写。")}
 </a>
 
 # Explainer Video

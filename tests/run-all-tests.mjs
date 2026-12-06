@@ -255,10 +255,17 @@ async function testDocsAndReadmes() {
 
   for (const readmeName of ["README.md", "README.zh-CN.md"]) {
     const content = fs.readFileSync(path.join(REPO_ROOT, readmeName), "utf-8");
-    const srcMatches = [...content.matchAll(/src="([^"#]+)(?:#[^"]*)?"/g)];
+    assert.ok(!content.includes("#gh-dark-mode-only"), `${readmeName} must use <picture> instead of HTML #gh-dark-mode-only`);
+    const srcMatches = [...content.matchAll(/(?:src|srcset)="([^"#]+)(?:#[^"]*)?"/g)];
     assert.ok(srcMatches.length >= 40, `Expected rich visual assets in ${readmeName}`);
     for (const m of srcMatches) {
       const rel = m[1];
+      if (rel.startsWith("https://kaomei.github.io/explainer-video/")) {
+        const docsRel = rel.slice("https://kaomei.github.io/explainer-video/".length);
+        const absDocsAsset = path.join(REPO_ROOT, "docs", docsRel);
+        assert.ok(fs.existsSync(absDocsAsset) && fs.statSync(absDocsAsset).size > 500, `Missing Pages asset for ${readmeName}: ${docsRel}`);
+        continue;
+      }
       if (/^https?:\/\//.test(rel)) continue;
       const absAsset = path.join(REPO_ROOT, rel);
       assert.ok(fs.existsSync(absAsset) && fs.statSync(absAsset).size > 500, `Missing or empty asset in ${readmeName}: ${rel}`);
