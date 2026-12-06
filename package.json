@@ -37,6 +37,7 @@
     "gallery": "node core/render/server.mjs",
     "build:catalog": "node scripts/build-catalog.mjs",
     "build:gallery": "node scripts/build-gallery.mjs",
+    "build:readmes": "node scripts/build-readmes.mjs",
     "build:cards": "node scripts/build-readme-assets.mjs",
     "mcp": "node mcp/server.mjs",
     "trailer": "node scripts/build-launch-trailer.mjs",

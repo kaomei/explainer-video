@@ -7,13 +7,13 @@
 </head>
 <body>
 <script type="module">
-import { ExplainerStage } from "../../runtime/stage.js';
+import { ExplainerStage } from '../../runtime/stage.js';
 import {
   TAU, Easing, clamp, lerp, smoothstep, withAlpha, createRng, noise2D,
-} from "../../runtime/motion.js';
+} from '../../runtime/motion.js';
 import {
   drawStyledCaptions, drawCutTransition, resolveScene,
-} from "../../runtime/cinema.js';
+} from '../../runtime/cinema.js';
 import {
   computeBeatCamera,
   drawSpotlightBackdrop,
@@ -21,8 +21,8 @@ import {
   drawLiquidGlassCard,
   drawEnergyConduit,
   drawImpactFlash,
-} from "../../runtime/cinema-fx.js';
-import { drawRadialGlow, drawVignette } from "../../runtime/primitives.js';
+} from '../../runtime/cinema-fx.js';
+import { drawRadialGlow, drawVignette } from '../../runtime/primitives.js';
 
 // The beat camera uses this easing on runtimes that predate its motion export.
 Easing.easeOutSine ??= u => Math.sin(clamp(u) * Math.PI / 2);

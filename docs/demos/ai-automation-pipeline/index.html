@@ -9,11 +9,11 @@
 <body>
 <script type="module">
   import * as THREE from 'three';
-  import { RoomEnvironment } from '/node_modules/three/examples/jsm/environments/RoomEnvironment.js';
-  import { RoundedBoxGeometry } from '/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
-  import { ExplainerStage } from "../../runtime/stage.js';
-  import { createPhysicalWorld, PhysicalMaterials, drawMonumentType } from "../../runtime/physical-world.js';
-  import { TAU, lerp, smoothstep, noise2D, createRng } from "../../runtime/motion.js';
+  import { RoomEnvironment } from '../../vendor/jsm/environments/RoomEnvironment.js';
+  import { RoundedBoxGeometry } from '../../vendor/jsm/geometries/RoundedBoxGeometry.js';
+  import { ExplainerStage } from '../../runtime/stage.js';
+  import { createPhysicalWorld, PhysicalMaterials, drawMonumentType } from '../../runtime/physical-world.js';
+  import { TAU, lerp, smoothstep, noise2D, createRng } from '../../runtime/motion.js';
 
   const stage = new ExplainerStage({
     id: 'ai-automation-pipeline', title: 'Compound Motion', duration: 20, fps: 30, bg: '#F2EFE9',

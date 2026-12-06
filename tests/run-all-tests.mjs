@@ -247,15 +247,53 @@ async function testAllStylesReadcheck(styles) {
 }
 
 async function testDocsAndReadmes() {
-  console.log("\n[7/7] Gallery & Bilingual README Asset Integrity Checks");
-  for (const docFile of ["README.md", "README.zh-CN.md", "styles/INDEX.md", "docs/index.html"]) {
+  console.log("\n[7/8] 9-Language Gallery, SEO Assets & 10-File README Integrity Checks");
+  const readmeFiles = [
+    "README.md",
+    "README.en.md",
+    "README.zh-CN.md",
+    "README.ja.md",
+    "README.ko.md",
+    "README.fr.md",
+    "README.pt-BR.md",
+    "README.tr.md",
+    "README.id.md",
+    "README.es.md",
+  ];
+  const requiredDocs = [
+    ...readmeFiles,
+    "styles/INDEX.md",
+    "docs/index.html",
+    "docs/og-cover.png",
+    "docs/sitemap.xml",
+    "docs/robots.txt",
+    "docs/trailer/launch-trailer-16x9.mp4",
+    "docs/vendor/jsm/geometries/RoundedBoxGeometry.js",
+    "docs/vendor/jsm/environments/RoomEnvironment.js",
+  ];
+  for (const docFile of requiredDocs) {
     const abs = path.join(REPO_ROOT, docFile);
-    assert.ok(fs.existsSync(abs), `Missing required documentation file: ${docFile}`);
+    assert.ok(fs.existsSync(abs) && fs.statSync(abs).size > 20, `Missing required documentation/Pages file: ${docFile}`);
   }
 
-  for (const readmeName of ["README.md", "README.zh-CN.md"]) {
+  for (const demoDir of fs.readdirSync(path.join(REPO_ROOT, "docs/demos"))) {
+    const demoHtmlPath = path.join(REPO_ROOT, "docs/demos", demoDir, "index.html");
+    if (!fs.existsSync(demoHtmlPath)) continue;
+    const demoSrc = fs.readFileSync(demoHtmlPath, "utf-8");
+    assert.ok(!demoSrc.includes("/node_modules/"), `Unrewritten /node_modules/ import in docs/demos/${demoDir}/index.html`);
+    assert.ok(!demoSrc.includes("/core/runtime/"), `Unrewritten /core/runtime/ import in docs/demos/${demoDir}/index.html`);
+    for (const line of demoSrc.split("\n")) {
+      if (/^\s*import\s+/.test(line) && line.includes("from")) {
+        const m = line.match(/from\s+(["'])([^"']+)([`"'])/);
+        assert.ok(m && m[1] === m[3], `Mismatched import quotes in docs/demos/${demoDir}/index.html: ${line.trim()}`);
+      }
+    }
+  }
+
+  for (const readmeName of readmeFiles) {
     const content = fs.readFileSync(path.join(REPO_ROOT, readmeName), "utf-8");
     assert.ok(!content.includes("#gh-dark-mode-only"), `${readmeName} must use <picture> instead of HTML #gh-dark-mode-only`);
+    assert.ok(content.includes("npx github:kaomei/explainer-video"), `${readmeName} must use working npx github:kaomei/explainer-video command`);
     const srcMatches = [...content.matchAll(/(?:src|srcset)="([^"#]+)(?:#[^"]*)?"/g)];
     assert.ok(srcMatches.length >= 40, `Expected rich visual assets in ${readmeName}`);
     for (const m of srcMatches) {
@@ -278,7 +316,7 @@ async function testDocsAndReadmes() {
   for (const sm of inlineScripts) {
     new vm.Script(sm[1], { filename: "docs/index.html" });
   }
-  pass("All local image assets, inline JS syntax, and links in README.md, README.zh-CN.md, INDEX.md, and docs/ verified");
+  pass("All 10 localized READMEs, JSM vendor modules, 24s MP4 trailer, OG assets, and docs/ JS verified");
 }
 
 async function testRepoCliAndTrailer() {

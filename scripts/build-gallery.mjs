@@ -1,23 +1,19 @@
 #!/usr/bin/env node
 /**
  * explainer-video · scripts/build-gallery.mjs
- * Builds the Silicon Valley Design-Engineering Showcase (`docs/index.html`)
- * modeled after Framer Marketplace, Vercel Templates, Linear, and 21st.dev:
- * - Precision SVG iconography (zero emoji clutter)
- * - Split Hero with Tabbed CLI Switcher + Live 60fps Interactive Stage
- * - Sticky Left Sidebar Navigation + Continuous Zero-Gap Grid (desktop) / Sleek Pill Bar (narrow)
- * - 6px Machined Inset-Bezel Cards with zero redundant numbering
- * - macOS/Linear Segmented Controls in the Screening Room Modal
+ * Builds the 9-Language Spacious Studio Gallery (`docs/index.html`) + SEO assets (`sitemap.xml`, `robots.txt`, `og-cover.png`).
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadAllStyles, groupByStation } from "./build-catalog.mjs";
+import { LOCALES, SITE_PACKS } from "./i18n-packs.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 const DOCS_DIR = path.join(REPO_ROOT, "docs");
+const SITE_URL = "https://kaomei.github.io/explainer-video/";
 
 function copyDirRecursive(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
@@ -29,6 +25,37 @@ function copyDirRecursive(src, dest) {
   }
 }
 
+function collectUsedThreeJsmFiles() {
+  const stylesDir = path.join(REPO_ROOT, "styles");
+  const jsmRoot = path.join(REPO_ROOT, "node_modules/three/examples/jsm");
+  if (!fs.existsSync(jsmRoot)) return [];
+  const used = new Set();
+  for (const dir of fs.readdirSync(stylesDir)) {
+    const htmlPath = path.join(stylesDir, dir, "demo/index.html");
+    if (!fs.existsSync(htmlPath)) continue;
+    const txt = fs.readFileSync(htmlPath, "utf-8");
+    for (const m of txt.matchAll(/\/node_modules\/three\/examples\/jsm\/([^"']+)/g)) {
+      used.add(m[1]);
+    }
+  }
+  const queue = [...used];
+  while (queue.length > 0) {
+    const rel = queue.pop();
+    const abs = path.join(jsmRoot, rel);
+    if (!fs.existsSync(abs)) continue;
+    const src = fs.readFileSync(abs, "utf-8");
+    for (const m of src.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
+      let dep = path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1]));
+      if (!dep.endsWith(".js")) dep += ".js";
+      if (!used.has(dep)) {
+        used.add(dep);
+        queue.push(dep);
+      }
+    }
+  }
+  return [...used].sort();
+}
+
 export function buildGallerySite() {
   const styles = loadAllStyles();
   const stations = groupByStation(styles);
@@ -38,25 +65,32 @@ export function buildGallerySite() {
   const logoSrc = path.join(REPO_ROOT, "assets/logo.svg");
   if (fs.existsSync(logoSrc)) fs.copyFileSync(logoSrc, path.join(DOCS_DIR, "logo.svg"));
 
-  // 1. Copy runtime & Three.js into docs/runtime and docs/vendor
+  // 1. Copy runtime & Three.js + JSM addons into docs/runtime and docs/vendor
   copyDirRecursive(path.join(REPO_ROOT, "core/runtime"), path.join(DOCS_DIR, "runtime"));
   fs.mkdirSync(path.join(DOCS_DIR, "vendor"), { recursive: true });
-  const threeSrc = path.join(REPO_ROOT, "node_modules/three/build/three.module.js");
-  const threeCore = path.join(REPO_ROOT, "node_modules/three/build/three.core.js");
-  if (fs.existsSync(threeSrc)) fs.copyFileSync(threeSrc, path.join(DOCS_DIR, "vendor/three.module.js"));
-  if (fs.existsSync(threeCore)) fs.copyFileSync(threeCore, path.join(DOCS_DIR, "vendor/three.core.js"));
-
-  for (const rtFile of ["runtime/three-helpers.js", "runtime/physical-world.js"]) {
-    const absRt = path.join(DOCS_DIR, rtFile);
-    if (fs.existsSync(absRt)) {
-      const patched = fs
-        .readFileSync(absRt, "utf-8")
-        .replace(/from\s+["']\/node_modules\/three\/build\/three\.module\.js["']/g, 'from "../vendor/three.module.js"');
-      fs.writeFileSync(absRt, patched, "utf-8");
-    }
+  for (const f of ["three.module.js", "three.core.js"]) {
+    const src = path.join(REPO_ROOT, "node_modules/three/build", f);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DOCS_DIR, "vendor", f));
+  }
+  const jsmFiles = collectUsedThreeJsmFiles();
+  for (const rel of jsmFiles) {
+    const src = path.join(REPO_ROOT, "node_modules/three/examples/jsm", rel);
+    const dst = path.join(DOCS_DIR, "vendor/jsm", rel);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
   }
 
-  // 2. Copy animated WebP cards + README covers/station banners for global Pages/Camo delivery
+  for (const rtName of fs.readdirSync(path.join(DOCS_DIR, "runtime"))) {
+    if (!rtName.endsWith(".js")) continue;
+    const absRt = path.join(DOCS_DIR, "runtime", rtName);
+    const patched = fs
+      .readFileSync(absRt, "utf-8")
+      .replace(/(["'])\/node_modules\/three\/build\/three\.module\.js\1/g, "$1../vendor/three.module.js$1")
+      .replace(/(["'])\/node_modules\/three\/examples\/jsm\//g, "$1../vendor/jsm/");
+    fs.writeFileSync(absRt, patched, "utf-8");
+  }
+
+  // 2. Copy animated WebP cards + README covers/station banners + OG card
   const cardsSrc = path.join(REPO_ROOT, "assets/readme/cards");
   if (fs.existsSync(cardsSrc)) {
     fs.rmSync(path.join(DOCS_DIR, "cards"), { recursive: true, force: true });
@@ -73,8 +107,12 @@ export function buildGallerySite() {
   if (fs.existsSync(stationsSrc)) {
     copyDirRecursive(stationsSrc, path.join(readmeDocsDir, "stations"));
   }
+  const ogSrc = path.join(REPO_ROOT, "assets/social/og-cover.png");
+  if (fs.existsSync(ogSrc)) {
+    fs.copyFileSync(ogSrc, path.join(DOCS_DIR, "og-cover.png"));
+  }
 
-  // 3. Copy and rewrite each style's demo HTML so relative imports work on any subpath
+  // 3. Copy and rewrite each style's demo HTML so relative imports work on GitHub Pages
   const demosOut = path.join(DOCS_DIR, "demos");
   fs.rmSync(demosOut, { recursive: true, force: true });
   fs.mkdirSync(demosOut, { recursive: true });
@@ -88,8 +126,9 @@ export function buildGallerySite() {
     if (fs.existsSync(srcHtml)) {
       let html = fs.readFileSync(srcHtml, "utf-8");
       html = html
-        .replace(/from\s+["']\/core\/runtime\//g, 'from "../../runtime/')
-        .replace(/["']\/node_modules\/three\/build\/three\.module\.js["']/g, '"../../vendor/three.module.js"');
+        .replace(/from\s+(["'])\/core\/runtime\//g, "from $1../../runtime/")
+        .replace(/(["'])\/node_modules\/three\/build\/three\.module\.js\1/g, "$1../../vendor/three.module.js$1")
+        .replace(/(["'])\/node_modules\/three\/examples\/jsm\//g, "$1../../vendor/jsm/");
       fs.writeFileSync(path.join(outStyleDir, "index.html"), html, "utf-8");
     }
 
@@ -98,51 +137,107 @@ export function buildGallerySite() {
     return { ...s, styleMd, hasCard };
   });
 
-  // 3b. Copy trailer/index.html into docs/trailer/index.html if present
-  const trailerSrc = path.join(REPO_ROOT, "trailer/index.html");
-  if (fs.existsSync(trailerSrc)) {
-    const trailerOutDir = path.join(DOCS_DIR, "trailer");
-    fs.mkdirSync(trailerOutDir, { recursive: true });
-    let tHtml = fs.readFileSync(trailerSrc, "utf-8");
-    tHtml = tHtml
-      .replace(/from\s+["']\/core\/runtime\//g, 'from "../runtime/')
-      .replace(/from\s+["']\/node_modules\/three\/build\/three\.module\.js["']/g, 'from "../vendor/three.module.js"');
-    fs.writeFileSync(path.join(trailerOutDir, "index.html"), tHtml, "utf-8");
+  // 3b. Copy trailer HTML + web-optimized 24s MP4 into docs/trailer/
+  const trailerOutDir = path.join(DOCS_DIR, "trailer");
+  fs.mkdirSync(trailerOutDir, { recursive: true });
+  for (const tf of ["index.html", "finale-stage.html"]) {
+    const tSrc = path.join(REPO_ROOT, "trailer", tf);
+    if (fs.existsSync(tSrc)) {
+      const tHtml = fs
+        .readFileSync(tSrc, "utf-8")
+        .replace(/from\s+(["'])\/core\/runtime\//g, "from $1../runtime/")
+        .replace(/(["'])\/node_modules\/three\/build\/three\.module\.js\1/g, "$1../vendor/three.module.js$1")
+        .replace(/(["'])\/node_modules\/three\/examples\/jsm\//g, "$1../vendor/jsm/");
+      fs.writeFileSync(path.join(trailerOutDir, tf), tHtml, "utf-8");
+    }
+  }
+  const webTrailerMp4 = path.join(REPO_ROOT, "assets/social/launch-trailer-web.mp4");
+  if (fs.existsSync(webTrailerMp4)) {
+    fs.copyFileSync(webTrailerMp4, path.join(trailerOutDir, "launch-trailer-16x9.mp4"));
   }
 
-  // 4. Write catalog JS data
+  // 4. Write SEO sitemap.xml & robots.txt
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemapUrls = [
+    SITE_URL,
+    ...LOCALES.filter((l) => l.code !== "en").map((l) => `${SITE_URL}?lang=${l.code}`),
+  ];
+  const sitemapXml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    sitemapUrls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`).join("\n") +
+    `\n</urlset>\n`;
+  fs.writeFileSync(path.join(DOCS_DIR, "sitemap.xml"), sitemapXml, "utf-8");
+  fs.writeFileSync(path.join(DOCS_DIR, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`, "utf-8");
+
+  // 5. Write catalog JS data
   const dataJs = `window.EXPLAINER_GALLERY_DATA = ${JSON.stringify({ stations, styles: enrichedStyles }, null, 2)};\n`;
   fs.writeFileSync(path.join(DOCS_DIR, "styles-data.js"), dataJs, "utf-8");
 
-  // 5. Write Gallery index.html
+  // 6. Write Gallery index.html
   const indexHtml = buildGalleryHtml(enrichedStyles.length);
   fs.writeFileSync(path.join(DOCS_DIR, "index.html"), indexHtml, "utf-8");
 
-  console.log(`Built Silicon Valley app-shell gallery in docs/ (${enrichedStyles.length} styles).`);
+  console.log(`Built 9-language studio gallery in docs/ (${enrichedStyles.length} styles, ${jsmFiles.length} JSM modules).`);
 }
 
 function buildGalleryHtml(styleCount) {
+  const hreflangs = LOCALES.map((l) => {
+    const url = l.code === "en" ? SITE_URL : `${SITE_URL}?lang=${l.code}`;
+    return `  <link rel="alternate" hreflang="${l.htmlLang}" href="${url}" />`;
+  }).join("\n");
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Explainer Video",
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "macOS, Linux, Windows",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    license: "https://opensource.org/licenses/MIT",
+    url: SITE_URL,
+    codeRepository: "https://github.com/kaomei/explainer-video",
+    description: `${styleCount} code-driven 3D & motion-graphics explainer video styles for faceless YouTube creators and AI coding agents (Claude Code, Codex, Google Antigravity, Cursor). $0 API cost, native 16:9 & 9:16.`,
+  });
+
   return `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explainer Video — Code-driven motion graphics for AI agents</title>
+  <title>Explainer Video — ${styleCount} Code-Driven 3D & Motion Styles for AI Agents</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-  <meta name="description" content="${styleCount} deterministic film and motion-graphics templates for Google Antigravity, Claude Code, Codex, and Cursor. Native 16:9 and 9:16, MIT License." />
+  <link rel="canonical" href="${SITE_URL}" />
+${hreflangs}
+  <link rel="alternate" hreflang="x-default" href="${SITE_URL}" />
+  <meta name="description" content="${styleCount} open-source 3D & explainer video templates for faceless YouTube channels, SaaS launches, and AI coding agents (Claude Code, Codex, Antigravity, Cursor). $0 API cost, native 16:9 & 9:16." />
+  <meta name="keywords" content="explainer video, faceless youtube video generator, remotion alternative, manim alternative, claude code skill, codex skill, threejs video template, 3d product launch video, motion graphics in code" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Explainer Video" />
+  <meta property="og:title" content="Explainer Video — ${styleCount} Pure-Code 3D & Explainer Styles for AI Agents" />
+  <meta property="og:description" content="Turn one prompt into a 1080p 3D launch film or faceless YouTube explainer. $0 image/video API cost. Native 16:9 & 9:16." />
+  <meta property="og:url" content="${SITE_URL}" />
+  <meta property="og:image" content="${SITE_URL}og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@CrazyKaomei" />
+  <meta name="twitter:title" content="Explainer Video — ${styleCount} Pure-Code 3D & Explainer Styles" />
+  <meta name="twitter:description" content="Send your AI coding agent one message — get back a finished 1080p 3D or explainer video at $0 API cost." />
+  <meta name="twitter:image" content="${SITE_URL}og-cover.png" />
+  <script type="application/ld+json">${jsonLd}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root[data-theme="dark"] {
       --bg: #09090b;
-      --bg-subtle: #0e0e11;
-      --card: #111114;
-      --card-hover: #16161a;
-      --seg-bg: #141418;
-      --seg-active: #27272d;
-      --border: rgba(255, 255, 255, 0.075);
-      --border-hover: rgba(255, 255, 255, 0.16);
+      --bg-subtle: #101014;
+      --card: #121216;
+      --card-hover: #18181e;
+      --seg-bg: #16161b;
+      --seg-active: #272730;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.18);
       --ring: rgba(255, 255, 255, 0.04);
       --fg: #fafafa;
       --fg-secondary: #a1a1aa;
@@ -150,7 +245,7 @@ function buildGalleryHtml(styleCount) {
       --primary-bg: #fafafa;
       --primary-fg: #09090b;
       --dot: #10b981;
-      --hero-glow: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(120, 119, 198, 0.14), transparent);
+      --hero-glow: radial-gradient(ellipse 72% 52% at 50% -12%, rgba(120, 119, 198, 0.15), transparent);
     }
     :root[data-theme="light"] {
       --bg: #f8f7f4;
@@ -168,7 +263,7 @@ function buildGalleryHtml(styleCount) {
       --primary-bg: #141413;
       --primary-fg: #f8f7f4;
       --dot: #059669;
-      --hero-glow: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(20, 20, 19, 0.04), transparent);
+      --hero-glow: radial-gradient(ellipse 72% 52% at 50% -12%, rgba(20, 20, 19, 0.045), transparent);
     }
 
     * { box-sizing: border-box; }
@@ -177,46 +272,45 @@ function buildGalleryHtml(styleCount) {
       padding: 0;
       background: var(--bg);
       color: var(--fg);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
-    button, input { font-family: inherit; }
+    button, input, select { font-family: inherit; }
 
-    /* Sticky Floating Header */
+    /* Sticky Topbar */
     .topbar-wrap {
       position: sticky;
       top: 0;
       z-index: 50;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
       border-bottom: 1px solid var(--border);
     }
     .topbar {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
-      height: 56px;
-      padding: 0 28px;
+      height: 60px;
+      padding: 0 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.02em;
     }
     .brand-mark {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
       background: var(--primary-bg);
       color: var(--primary-fg);
@@ -229,7 +323,7 @@ function buildGalleryHtml(styleCount) {
       font-size: 11px;
       font-weight: 500;
       color: var(--fg-muted);
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-subtle);
@@ -237,35 +331,51 @@ function buildGalleryHtml(styleCount) {
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+    }
+    .lang-select {
+      height: 34px;
+      padding: 0 28px 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--fg-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .lang-select:hover, .lang-select:focus {
+      color: var(--fg);
+      border-color: var(--border-hover);
     }
     .icon-btn {
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 7px;
+      height: 34px;
+      width: 34px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--fg-secondary);
-      font-size: 12px;
-      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       transition: all 0.15s ease;
     }
-    .icon-btn:hover {
-      color: var(--fg);
-      border-color: var(--border-hover);
-    }
+    .icon-btn:hover { color: var(--fg); border-color: var(--border-hover); }
     .gh-btn {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
       background: var(--primary-bg);
       color: var(--primary-fg);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -274,18 +384,18 @@ function buildGalleryHtml(styleCount) {
     }
     .gh-btn:hover { opacity: 0.9; }
 
-    /* Split Studio Hero */
+    /* Spacious Split Studio Hero */
     .hero-section {
       background-image: var(--hero-glow);
       border-bottom: 1px solid var(--border);
     }
     .hero {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 48px 28px 44px;
+      padding: 56px 36px 52px;
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 44px;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: 56px;
       align-items: center;
     }
     .hero-copy { min-width: 0; }
@@ -293,14 +403,14 @@ function buildGalleryHtml(styleCount) {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
       font-size: 12px;
       font-weight: 500;
       color: var(--fg-secondary);
-      margin-bottom: 18px;
+      margin-bottom: 22px;
     }
     .status-dot {
       width: 6px;
@@ -310,11 +420,11 @@ function buildGalleryHtml(styleCount) {
       box-shadow: 0 0 8px var(--dot);
     }
     .hero h1 {
-      margin: 0 0 14px;
-      font-size: clamp(32px, 3.8vw, 50px);
+      margin: 0 0 16px;
+      font-size: clamp(30px, 3.4vw, 46px);
       font-weight: 600;
-      letter-spacing: -0.035em;
-      line-height: 1.06;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
     }
     .hero h1 em {
       font-family: "Instrument Serif", Georgia, serif;
@@ -323,53 +433,51 @@ function buildGalleryHtml(styleCount) {
       letter-spacing: -0.01em;
     }
     .hero-desc {
-      margin: 0 0 24px;
-      max-width: 540px;
+      margin: 0 0 28px;
+      max-width: 500px;
       font-size: 15px;
-      line-height: 1.6;
+      line-height: 1.68;
       color: var(--fg-secondary);
     }
 
-    /* Shadcn / Vercel Tabbed CLI Box */
-    .cli-card {
-      max-width: 520px;
-      border-radius: 10px;
+    /* Clean Single Quick-Start Card (2 crisp modes instead of 3 stacked boxes) */
+    .quick-card {
+      max-width: 510px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
     }
-    .cli-tabs {
+    .quick-tabs {
       display: flex;
       align-items: center;
-      gap: 2px;
-      padding: 6px 8px;
+      gap: 4px;
+      padding: 7px 9px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-subtle);
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-    .cli-tabs::-webkit-scrollbar { display: none; }
-    .cli-tab {
-      padding: 4px 10px;
-      border-radius: 5px;
+    .quick-tab {
+      padding: 5px 12px;
+      border-radius: 6px;
       border: none;
       background: transparent;
       color: var(--fg-muted);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
+      transition: all 0.15s ease;
     }
-    .cli-tab:hover { color: var(--fg); }
-    .cli-tab.active {
+    .quick-tab:hover { color: var(--fg); }
+    .quick-tab.active {
       background: var(--card);
       color: var(--fg);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
-    .cli-body {
-      padding: 11px 12px 11px 14px;
+    .quick-pane {
+      padding: 14px 14px 14px 16px;
+    }
+    .code-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -384,12 +492,11 @@ function buildGalleryHtml(styleCount) {
       scrollbar-width: none;
     }
     .cli-code::-webkit-scrollbar { display: none; }
-    .cli-code .prompt-sym { color: var(--fg-muted); margin-right: 8px; user-select: none; }
     .copy-icon-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       flex-shrink: 0;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--bg-subtle);
       color: var(--fg-secondary);
@@ -400,51 +507,30 @@ function buildGalleryHtml(styleCount) {
       transition: all 0.14s ease;
     }
     .copy-icon-btn:hover { color: var(--fg); border-color: var(--border-hover); }
-
-    /* Interactive Live Repo -> 3D Film Bar & Trailer Trigger */
-    .repo-try-bar {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 520px;
-    }
-    .repo-input-row {
+    .repo-pane-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-    .repo-input-wrap {
-      flex: 1;
-      min-width: 190px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      padding: 0 10px;
-      gap: 7px;
-      transition: border-color 0.15s ease;
-    }
-    .repo-input-wrap:focus-within { border-color: var(--border-hover); }
-    .repo-gh-icon { color: var(--fg-muted); flex-shrink: 0; }
     .repo-input {
       flex: 1;
       min-width: 0;
-      border: none;
-      background: transparent;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
       color: var(--fg);
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 12px;
       outline: none;
     }
-    .repo-input::placeholder { color: var(--fg-muted); }
+    .repo-input:focus { border-color: var(--border-hover); }
     .repo-go-btn {
-      height: 36px;
+      height: 34px;
       padding: 0 13px;
-      border-radius: 8px;
+      border-radius: 7px;
       border: none;
       background: var(--primary-bg);
       color: var(--primary-fg);
@@ -452,77 +538,59 @@ function buildGalleryHtml(styleCount) {
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: opacity 0.15s ease;
     }
-    .repo-go-btn:hover { opacity: 0.9; }
-    .trailer-btn {
-      height: 36px;
-      padding: 0 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border-hover);
-      background: var(--bg-subtle);
-      color: var(--fg);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .trailer-btn:hover { background: var(--card-hover); border-color: var(--fg-muted); }
-    .repo-presets {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--fg-muted);
-    }
-    .repo-chip {
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg-secondary);
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .repo-chip:hover { color: var(--fg); border-color: var(--border-hover); background: var(--bg-subtle); }
 
-    /* Right Hero Live 60fps Stage */
+    /* Right Hero Stage (24s Trailer Video + Live 60fps 3D Worlds) */
     .hero-stage-card {
       min-width: 0;
-      border-radius: 14px;
-      padding: 6px;
+      border-radius: 15px;
+      padding: 7px;
       background: var(--card);
       border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--ring);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--ring);
     }
     .hero-stage-viewport {
       position: relative;
       aspect-ratio: 16 / 9;
-      border-radius: 9px;
+      border-radius: 10px;
       overflow: hidden;
       background: #060609;
     }
+    .hero-stage-viewport video,
     .hero-stage-viewport iframe {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
-      pointer-events: none;
+      object-fit: cover;
     }
+    .hero-stage-viewport iframe { pointer-events: none; display: none; }
+    .sound-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 4;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(10px);
+      color: #fafafa;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sound-pill:hover { background: rgba(20, 20, 25, 0.9); }
     .hero-stage-bar {
-      padding: 8px 6px 2px;
+      padding: 9px 6px 3px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
     .stage-pills {
       display: flex;
@@ -533,12 +601,12 @@ function buildGalleryHtml(styleCount) {
     }
     .stage-pills::-webkit-scrollbar { display: none; }
     .stage-pill {
-      padding: 4px 9px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
       border: none;
       background: transparent;
       color: var(--fg-muted);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
@@ -548,9 +616,10 @@ function buildGalleryHtml(styleCount) {
     .stage-pill.active {
       background: var(--seg-bg);
       color: var(--fg);
+      font-weight: 600;
     }
     .stage-expand {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--fg-muted);
       background: transparent;
@@ -559,26 +628,27 @@ function buildGalleryHtml(styleCount) {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 6px;
+      padding: 4px 8px;
+      flex-shrink: 0;
     }
     .stage-expand:hover { color: var(--fg); }
 
-    /* App-Shell Workspace: Left Sticky Sidebar + Right Continuous Grid */
+    /* Spacious Workspace: Airy Left Sidebar + 3-Column Bezel Grid */
     .workspace {
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 32px 28px 96px;
+      padding: 46px 36px 108px;
       display: grid;
-      grid-template-columns: 228px minmax(0, 1fr);
-      gap: 36px;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 56px;
       align-items: start;
     }
     .sidebar {
       position: sticky;
-      top: 76px;
+      top: 84px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 24px;
     }
     .search-box {
       position: relative;
@@ -587,19 +657,19 @@ function buildGalleryHtml(styleCount) {
     }
     .search-svg {
       position: absolute;
-      left: 10px;
+      left: 12px;
       color: var(--fg-muted);
       pointer-events: none;
     }
     .search-input {
       width: 100%;
-      height: 34px;
-      padding: 0 28px 0 32px;
-      border-radius: 8px;
+      height: 38px;
+      padding: 0 30px 0 36px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--fg);
-      font-size: 12.5px;
+      font-size: 13px;
       outline: none;
       transition: border-color 0.15s ease;
     }
@@ -607,7 +677,7 @@ function buildGalleryHtml(styleCount) {
     .search-input:focus { border-color: var(--border-hover); }
     .kbd-slash {
       position: absolute;
-      right: 8px;
+      right: 10px;
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 10.5px;
       color: var(--fg-muted);
@@ -615,39 +685,45 @@ function buildGalleryHtml(styleCount) {
       background: var(--bg-subtle);
       border-radius: 4px;
       padding: 0 5px;
-      line-height: 16px;
+      line-height: 17px;
       pointer-events: none;
     }
     .nav-group-label {
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--fg-muted);
-      padding: 0 10px;
-      margin-bottom: 4px;
+      padding: 0 12px;
+      margin-bottom: 8px;
     }
     .side-nav {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 6px;
+    }
+    .side-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 12px;
     }
     .side-link {
       width: 100%;
-      height: 33px;
-      padding: 0 10px;
-      border-radius: 7px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 10px;
       border: none;
       background: transparent;
       color: var(--fg-secondary);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       text-align: left;
-      transition: background 0.14s ease, color 0.14s ease;
+      transition: background 0.15s ease, color 0.15s ease;
     }
     .side-link:hover {
       background: var(--bg-subtle);
@@ -658,52 +734,65 @@ function buildGalleryHtml(styleCount) {
       color: var(--fg);
       font-weight: 600;
     }
+    .side-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .side-count {
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-size: 11px;
       color: var(--fg-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+    .side-link.active .side-count {
+      background: var(--card);
+      color: var(--fg-secondary);
     }
 
-    /* Content Area Header & Continuous 3-Column Bezel Grid */
+    /* Uncluttered Content Header & Spacious Grid */
     .content-head {
       display: flex;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      min-height: 28px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
     .content-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 19px;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
     }
     .content-sub {
-      font-size: 13px;
+      display: block;
+      font-size: 13.5px;
       color: var(--fg-muted);
-      margin-left: 10px;
-      font-weight: 400;
+      margin-top: 6px;
+      line-height: 1.5;
     }
     .result-count {
       font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--fg-muted);
+      padding-top: 3px;
       flex-shrink: 0;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 24px;
     }
 
-    /* Signature 6px Machined Inset-Bezel Card (Framer / 21st.dev style) */
     .bezel-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 6px;
+      border-radius: 14px;
+      padding: 7px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -713,12 +802,12 @@ function buildGalleryHtml(styleCount) {
       background: var(--card-hover);
       border-color: var(--border-hover);
       transform: translateY(-2px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
     }
     .thumb {
       position: relative;
       aspect-ratio: 16 / 9;
-      border-radius: 8px;
+      border-radius: 9px;
       overflow: hidden;
       background: var(--bg-subtle);
     }
@@ -729,13 +818,11 @@ function buildGalleryHtml(styleCount) {
       display: block;
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .bezel-card:hover .thumb img {
-      transform: scale(1.02);
-    }
+    .bezel-card:hover .thumb img { transform: scale(1.02); }
     .play-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(9, 9, 11, 0.55) 0%, transparent 45%);
+      background: linear-gradient(to top, rgba(9, 9, 11, 0.58) 0%, transparent 48%);
       opacity: 0;
       transition: opacity 0.18s ease;
       display: flex;
@@ -758,17 +845,16 @@ function buildGalleryHtml(styleCount) {
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
     .card-info {
-      padding: 10px 8px 6px;
+      padding: 12px 9px 8px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      flex: 1;
+      gap: 6px;
     }
     .card-row-1 {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
     .card-name {
       font-size: 14px;
@@ -781,18 +867,15 @@ function buildGalleryHtml(styleCount) {
     }
     .card-action {
       flex-shrink: 0;
-      height: 22px;
-      padding: 0 7px;
-      border-radius: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--bg-subtle);
       color: var(--fg-muted);
       font-size: 11px;
       font-weight: 500;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
       transition: all 0.14s ease;
     }
     .card-action:hover {
@@ -803,109 +886,100 @@ function buildGalleryHtml(styleCount) {
     .card-summary {
       margin: 0;
       font-size: 12.5px;
-      line-height: 1.48;
-      color: var(--fg-secondary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      line-height: 1.5;
+      color: var(--fg-muted);
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Responsive Breakpoints (Tablet, Side-Pane & Mobile) */
-    @media (max-width: 1140px) {
+    @media (max-width: 1180px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 960px) {
-      .topbar { padding: 0 18px; }
+    @media (max-width: 980px) {
+      .topbar { padding: 0 20px; }
       .brand-tag { display: none; }
       .hero {
         grid-template-columns: minmax(0, 1fr);
-        gap: 24px;
-        padding: 28px 18px 28px;
+        gap: 28px;
+        padding: 32px 20px;
       }
       .workspace {
         grid-template-columns: minmax(0, 1fr);
-        gap: 20px;
-        padding: 20px 18px 72px;
+        gap: 24px;
+        padding: 24px 20px 80px;
       }
-      .sidebar {
-        position: static;
-        gap: 10px;
-      }
-      .nav-group-label { display: none; }
+      .sidebar { position: static; gap: 14px; }
+      .nav-group-label, .side-divider { display: none; }
       .side-nav {
         flex-direction: row;
         overflow-x: auto;
-        padding-bottom: 2px;
-        gap: 6px;
+        padding-bottom: 4px;
+        gap: 8px;
         scrollbar-width: none;
       }
       .side-nav::-webkit-scrollbar { display: none; }
       .side-link {
         width: auto;
-        white-space: nowrap;
-        height: 30px;
-        padding: 0 11px;
-        gap: 6px;
+        min-height: 34px;
+        padding: 0 12px;
         border: 1px solid var(--border);
         background: var(--card);
-        font-size: 12px;
+        font-size: 12.5px;
       }
       .side-link.active {
         background: var(--primary-bg);
         color: var(--primary-fg);
         border-color: var(--primary-bg);
       }
-      .side-link.active .side-count { color: inherit; opacity: 0.7; }
-      .content-sub { display: none; }
+      .side-link.active .side-count { background: transparent; color: inherit; opacity: 0.75; }
     }
     @media (max-width: 640px) {
       .grid { grid-template-columns: minmax(0, 1fr); }
     }
 
-    /* Footer */
     .footer {
       border-top: 1px solid var(--border);
-      max-width: 1400px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 24px 28px;
+      padding: 28px 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--fg-muted);
     }
 
-    /* Screening Room Modal with True Segmented Controls */
+    /* Screening Room Modal */
     .backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(5, 5, 8, 0.82);
+      background: rgba(5, 5, 8, 0.84);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 20px;
     }
     .backdrop.open { display: flex; }
     .dialog {
-      width: min(1140px, 96vw);
+      width: min(1160px, 96vw);
       height: min(820px, 92vh);
       background: var(--card);
       border: 1px solid var(--border-hover);
-      border-radius: 14px;
+      border-radius: 15px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65);
     }
     .dialog-bar {
-      min-height: 52px;
-      padding: 8px 14px 8px 18px;
+      min-height: 54px;
+      padding: 8px 16px 8px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -913,27 +987,10 @@ function buildGalleryHtml(styleCount) {
       gap: 12px;
       flex-wrap: wrap;
     }
-    .dialog-meta {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      min-width: 0;
-    }
-    .dialog-name {
-      font-size: 14.5px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-    }
-    .dialog-id {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11.5px;
-      color: var(--fg-muted);
-    }
-    .dialog-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .dialog-meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .dialog-name { font-size: 15px; font-weight: 600; }
+    .dialog-id { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--fg-muted); }
+    .dialog-controls { display: flex; align-items: center; gap: 8px; }
     .segmented {
       display: inline-flex;
       align-items: center;
@@ -943,27 +1000,25 @@ function buildGalleryHtml(styleCount) {
       border: 1px solid var(--border);
     }
     .seg-item {
-      height: 25px;
-      padding: 0 10px;
-      border-radius: 5px;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 6px;
       border: none;
       background: transparent;
       color: var(--fg-secondary);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.14s ease;
     }
-    .seg-item:hover { color: var(--fg); }
     .seg-item.active {
       background: var(--seg-active);
       color: var(--fg);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
     }
     .close-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: transparent;
       color: var(--fg-secondary);
@@ -983,7 +1038,7 @@ function buildGalleryHtml(styleCount) {
       overflow: hidden;
     }
     .stage-iframe { width: 100%; height: 100%; border: none; background: #050507; }
-    .stage-video { max-width: 100%; max-height: 100%; display: none; background: #000; }
+    .stage-video { width: 100%; height: 100%; max-width: 100%; max-height: 100%; display: none; background: #000; }
     .stage-spec {
       display: none;
       width: 100%;
@@ -1008,9 +1063,9 @@ function buildGalleryHtml(styleCount) {
     }
     .prompt-field {
       flex: 1;
-      height: 36px;
+      height: 38px;
       padding: 0 12px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--fg);
@@ -1018,11 +1073,10 @@ function buildGalleryHtml(styleCount) {
       font-size: 12px;
       outline: none;
     }
-    .prompt-field:focus { border-color: var(--border-hover); }
     .primary-btn {
-      height: 36px;
-      padding: 0 15px;
-      border-radius: 7px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 8px;
       border: none;
       background: var(--primary-bg);
       color: var(--primary-fg);
@@ -1030,11 +1084,7 @@ function buildGalleryHtml(styleCount) {
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
-    .primary-btn:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
@@ -1045,16 +1095,16 @@ function buildGalleryHtml(styleCount) {
           <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8a1 1 0 0 1 1.52-.85l8 5.2a1 1 0 0 1 0 1.7l-8 5.2A1 1 0 0 1 4.5 13.2V2.8Z"/></svg>
         </span>
         <span>Explainer Video</span>
-        <span class="brand-tag">MIT · ${styleCount} templates</span>
+        <span class="brand-tag">MIT · ${styleCount}</span>
       </a>
       <div class="nav-actions">
-        <button class="icon-btn" id="lang-btn" type="button">中文</button>
+        <select class="lang-select" id="lang-select" aria-label="Language"></select>
         <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle theme">
-          <svg id="theme-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
         <a class="gh-btn" href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-          <span>GitHub</span>
+          <span>Star on GitHub</span>
         </a>
       </div>
     </header>
@@ -1065,50 +1115,51 @@ function buildGalleryHtml(styleCount) {
       <div class="hero-copy">
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span id="hero-pill">Open-source skill for Antigravity, Claude Code &amp; Codex</span>
+          <span id="hero-pill"></span>
         </div>
-        <h1 id="hero-h1">Turn any prompt into <em>studio motion graphics.</em></h1>
-        <p class="hero-desc" id="hero-desc">One hundred deterministic video templates rendered in real web code — purpose-built for faceless YouTube creators, business &amp; investigative storytellers, and developer launches.</p>
+        <h1 id="hero-h1"></h1>
+        <p class="hero-desc" id="hero-desc"></p>
 
-        <div class="cli-card">
-          <div class="cli-tabs" id="cli-tabs"></div>
-          <div class="cli-body">
-            <div class="cli-code"><span class="prompt-sym">$</span><span id="cli-text"></span></div>
-            <button class="copy-icon-btn" id="cli-copy" type="button" title="Copy command">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            </button>
+        <div class="quick-card">
+          <div class="quick-tabs">
+            <button class="quick-tab active" id="qtab-agent" type="button"></button>
+            <button class="quick-tab" id="qtab-repo" type="button"></button>
           </div>
-        </div>
-
-        <div class="repo-try-bar">
-          <div class="repo-input-row">
-            <div class="repo-input-wrap">
-              <svg class="repo-gh-icon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-              <input class="repo-input" id="repo-input" type="text" placeholder="owner/repo (e.g. vercel/ai)" spellcheck="false" />
+          <div class="quick-pane" id="qpane-agent">
+            <div class="code-row">
+              <div class="cli-code" id="agent-cmd-text"></div>
+              <button class="copy-icon-btn" id="agent-copy" type="button" title="Copy">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
             </div>
-            <button class="repo-go-btn" id="repo-go" type="button">Preview in 3D</button>
-            <button class="trailer-btn" id="trailer-open" type="button">
-              <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l10 5.5-10 5.5V2.5z"/></svg>
-              <span id="trailer-btn-label">Launch Trailer</span>
-            </button>
           </div>
-          <div class="repo-presets">
-            <span id="repo-try-hint">Instant 3D repo preview:</span>
-            <button class="repo-chip" type="button" data-repo="vercel/ai">vercel/ai</button>
-            <button class="repo-chip" type="button" data-repo="shadcn-ui/ui">shadcn-ui/ui</button>
-            <button class="repo-chip" type="button" data-repo="anthropics/claude-code">anthropics/claude-code</button>
+          <div class="quick-pane" id="qpane-repo" style="display:none;">
+            <div class="repo-pane-row">
+              <input class="repo-input" id="repo-input" type="text" value="vercel/ai" spellcheck="false" />
+              <button class="repo-go-btn" id="repo-go" type="button"></button>
+            </div>
+            <div class="code-row">
+              <div class="cli-code" id="repo-cmd-text">npx github:kaomei/explainer-video vercel/ai</div>
+              <button class="copy-icon-btn" id="repo-copy" type="button" title="Copy">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="hero-stage-card">
-        <div class="hero-stage-viewport" id="hero-viewport" style="cursor:pointer;">
-          <iframe id="hero-iframe" title="Featured Live Stage" src="./demos/wealth-scale-skyscraper/index.html?aspect=16:9&amp;hud=0"></iframe>
+        <div class="hero-stage-viewport" id="hero-viewport">
+          <video id="hero-video" src="./trailer/launch-trailer-16x9.mp4" poster="./og-cover.png" preload="auto" autoplay muted loop playsinline></video>
+          <iframe id="hero-iframe" title="Featured Live 3D Stage"></iframe>
+          <button class="sound-pill" id="hero-sound" type="button">
+            <span id="hero-sound-label">Sound On</span>
+          </button>
         </div>
         <div class="hero-stage-bar">
           <div class="stage-pills" id="stage-pills"></div>
           <button class="stage-expand" id="hero-open" type="button">
-            <span id="hero-open-label">Inspect</span>
+            <span id="hero-open-label">Expand</span>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
           </button>
         </div>
@@ -1120,11 +1171,11 @@ function buildGalleryHtml(styleCount) {
     <aside class="sidebar">
       <div class="search-box">
         <svg class="search-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input class="search-input" id="search" type="text" placeholder="Search templates..." />
+        <input class="search-input" id="search" type="text" />
         <span class="kbd-slash">/</span>
       </div>
       <div>
-        <div class="nav-group-label" id="cat-heading">Categories</div>
+        <div class="nav-group-label" id="cat-heading">Collections</div>
         <nav class="side-nav" id="side-nav"></nav>
       </div>
     </aside>
@@ -1132,7 +1183,7 @@ function buildGalleryHtml(styleCount) {
     <main>
       <div class="content-head">
         <div>
-          <h2 class="content-title" id="grid-title" style="display:inline;">All Templates</h2>
+          <h2 class="content-title" id="grid-title"></h2>
           <span class="content-sub" id="grid-sub"></span>
         </div>
         <span class="result-count" id="grid-count"></span>
@@ -1142,8 +1193,11 @@ function buildGalleryHtml(styleCount) {
   </div>
 
   <footer class="footer">
-    <span>Explainer Video · MIT License</span>
-    <a href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">github.com/kaomei/explainer-video ↗</a>
+    <span>Explainer Video · MIT Open Source · $0 API Cost</span>
+    <div style="display:flex;gap:18px;">
+      <a href="https://github.com/kaomei/stickman-video-director" target="_blank" rel="noopener">Stickman Video Director (10K+ ★) ↗</a>
+      <a href="https://github.com/kaomei/explainer-video" target="_blank" rel="noopener">github.com/kaomei/explainer-video ↗</a>
+    </div>
   </footer>
 
   <div class="backdrop" id="modal-bg">
@@ -1157,7 +1211,7 @@ function buildGalleryHtml(styleCount) {
           <div class="segmented">
             <button class="seg-item" id="m-16" type="button">16:9</button>
             <button class="seg-item" id="m-9" type="button">9:16</button>
-            <button class="seg-item" id="m-mp4" type="button" style="display:none;">Audio</button>
+            <button class="seg-item" id="m-mp4" type="button" style="display:none;">HD Video</button>
             <button class="seg-item" id="m-spec" type="button">Spec</button>
           </div>
           <button class="close-btn" id="m-close" type="button" aria-label="Close">
@@ -1180,13 +1234,31 @@ function buildGalleryHtml(styleCount) {
   <script src="./styles-data.js"></script>
   <script>
     const DATA = window.EXPLAINER_GALLERY_DATA || { stations: [], styles: [] };
-    const urlLang = new URLSearchParams(window.location.search).get("lang");
+    const LOCALES = ${JSON.stringify(LOCALES)};
+    const PACKS = ${JSON.stringify(SITE_PACKS)};
 
-    const CLI_OPTIONS = [
-      { id: "npx", label: "Repo -> Video", cmd: "npx explainer-video vercel/ai" },
-      { id: "agy", label: "Antigravity", cmd: "agy plugin install ./explainer-video" },
-      { id: "claude", label: "Claude Code", cmd: "ln -s $PWD/skills/explainer-video ~/.claude/skills/" },
-      { id: "codex", label: "Codex", cmd: "ln -s $PWD/skills/explainer-video ~/.codex/skills/" },
+    function resolveInitialLang() {
+      const raw = (new URLSearchParams(window.location.search).get("lang") || "").trim();
+      if (raw === "zh" || raw === "zh-CN" || raw === "cn") return "zh-CN";
+      if (raw === "pt" || raw === "pt-BR") return "pt-BR";
+      if (PACKS[raw]) return raw;
+      const nav = (navigator.language || "").toLowerCase();
+      if (nav.startsWith("zh")) return "zh-CN";
+      if (nav.startsWith("ja")) return "ja";
+      if (nav.startsWith("ko")) return "ko";
+      if (nav.startsWith("es")) return "es";
+      if (nav.startsWith("pt")) return "pt-BR";
+      if (nav.startsWith("fr")) return "fr";
+      if (nav.startsWith("tr")) return "tr";
+      if (nav.startsWith("id")) return "id";
+      return "en";
+    }
+
+    const SHOWCASE_IDS = [
+      "trailer",
+      "wealth-scale-skyscraper",
+      "subscription-trap-leak",
+      "macbook-3d-showcase",
     ];
 
     const REPO_PRESETS = {
@@ -1199,26 +1271,6 @@ function buildGalleryHtml(styleCount) {
         language: "TypeScript",
         license: "Apache-2.0",
         installCmd: "npm i ai @ai-sdk/openai",
-      },
-      "shadcn-ui/ui": {
-        owner: "shadcn-ui",
-        name: "shadcn/ui",
-        fullName: "shadcn-ui/ui",
-        tagline: "Beautifully designed components that you copy and paste into your apps.",
-        stars: 86400,
-        language: "TypeScript",
-        license: "MIT",
-        installCmd: "npx shadcn@latest init",
-      },
-      "anthropics/claude-code": {
-        owner: "anthropics",
-        name: "claude-code",
-        fullName: "anthropics/claude-code",
-        tagline: "Agentic coding tool that lives in your terminal and understands your codebase.",
-        stars: 34200,
-        language: "TypeScript",
-        license: "MIT",
-        installCmd: "npm install -g @anthropic-ai/claude-code",
       },
     };
 
@@ -1233,55 +1285,12 @@ function buildGalleryHtml(styleCount) {
       }
     }
 
-    const HERO_SHOWCASE = [
-      { id: "wealth-scale-skyscraper", en: "1.3km Wealth Tower", zh: "百亿穿云高塔" },
-      { id: "subscription-trap-leak", en: "Draining Glass Tank", zh: "透明巨缸漏水" },
-      { id: "domino-chain-3d", en: "Desert Dominoes", zh: "沙漠巨石骨牌" },
-      { id: "hidden-monopoly-iceberg", en: "Ocean Iceberg", zh: "深海暴利冰山" },
-      { id: "macbook-3d-showcase", en: "3D MacBook", zh: "钛金属笔记本" },
-    ];
-
-    const CATEGORY_SUBS = {
-      "01-product-launch": {
-        en: "3D hardware reveals, spatial UI walkthroughs, pricing magnets, and MRR milestones.",
-        zh: "三维硬件实机揭幕、空间界面导览、高转化定价与增长里程碑。",
-      },
-      "02-viral-shorts": {
-        en: "Pattern-interrupt hooks, Reddit storytime cards, Top-10 countdowns, and 30-day trackers.",
-        zh: "黄金三秒钩子、神帖故事卡、高燃 Top10 倒计时与 30 天挑战榜。",
-      },
-      "03-ai-tech": {
-        en: "Autonomous AI pipelines, old-vs-new workflows, side-hustle ROI, and creator stacks.",
-        zh: "全自动 AI 工作流、新旧效率对比、副业回报横评与一人团队工具栈。",
-      },
-      "04-documentary": {
-        en: "Creator rise-and-fall timelines, scam wallet traces, 3D crime rooms, and wiretap reels.",
-        zh: "网红塌房时间线、链上骗局追踪、Fern 风三维悬案还原与录音实锤。",
-      },
-      "05-finance-maps": {
-        en: "Hidden profit icebergs, shadow-bank cashflows, spotlight maps, and supply chains.",
-        zh: "商业巨头水下暴利冰山、隐形银行资金流、聚光灯地缘地图与跨洋供应链。",
-      },
-      "06-science-3d": {
-        en: "3D wealth skyscrapers, Mariana trench dives, raymarched black holes, and LiDAR scans.",
-        zh: "三维财富高塔对比、万米深海下潜、黑洞引力透镜着色器与三维激光点云。",
-      },
-      "07-courses-books": {
-        en: "Life-in-4,000-weeks grids, Monk Mode essays, value equations, and 3D book summaries.",
-        zh: "人生 4000 周格子矩阵、Dan Koe 极简觉醒、价值公式黑板与三维精装拆书。",
-      },
-      "08-creative-brand": {
-        en: "Liquid glass manifestos, VHS camcorder nostalgia, halftone zines, and cyber noir.",
-        zh: "液态毛玻璃衬线宣言、复古磁带纪实、拼贴网点杂志与暗夜霓虹编年史。",
-      },
-    };
-
     const state = {
-      lang: urlLang === "zh" ? "zh" : "en",
+      lang: resolveInitialLang(),
       station: "all",
       query: "",
-      cliIdx: 0,
-      heroId: "wealth-scale-skyscraper",
+      quickTab: "agent",
+      heroId: "trailer",
       customPayload: null,
       activeStyle: null,
       modalMode: "16:9",
@@ -1289,73 +1298,115 @@ function buildGalleryHtml(styleCount) {
       isTrailerModal: false,
     };
 
+    function T() { return PACKS[state.lang] || PACKS.en; }
+    function isZh() { return state.lang === "zh-CN"; }
+
+    // Populate language selector
+    const langSelect = document.getElementById("lang-select");
+    LOCALES.forEach((l) => {
+      const opt = document.createElement("option");
+      opt.value = l.code;
+      opt.textContent = l.label;
+      langSelect.appendChild(opt);
+    });
+    langSelect.value = state.lang;
+    langSelect.onchange = (e) => {
+      state.lang = e.target.value;
+      const url = new URL(window.location.href);
+      if (state.lang === "en") url.searchParams.delete("lang");
+      else url.searchParams.set("lang", state.lang);
+      window.history.replaceState({}, "", url.toString());
+      render();
+      if (document.getElementById("modal-bg").classList.contains("open")) updateModal();
+    };
+
     function promptFor(s, aspect = "16:9") {
-      if (state.lang === "zh") {
-        return \`用 explainer-video 的 \${s.id}（\${s.titleZh}）风格制作一支 \${aspect} 短片，主题：\${s.demoTitleZh}\`;
-      }
-      return \`Make a \${aspect} video in the \${s.titleEn} (\${s.id}) style about: \${s.demoTitleEn}\`;
+      const map = {
+        "zh-CN": \`用 explainer-video 的 \${s.id}（\${s.titleZh}）风格做一支 \${aspect} 视频，主题：\${s.demoTitleZh}\`,
+        ja: \`explainer-video の \${s.id}（\${s.titleEn}）スタイルで \${aspect} 動画を作成：\${s.demoTitleEn}\`,
+        ko: \`explainer-video의 \${s.id} (\${s.titleEn}) 스타일로 \${aspect} 영상을 제작해 줘: \${s.demoTitleEn}\`,
+        fr: \`Avec explainer-video, crée une vidéo \${aspect} dans le style \${s.id} (\${s.titleEn}) sur : \${s.demoTitleEn}\`,
+        "pt-BR": \`Usando explainer-video, crie um vídeo \${aspect} no estilo \${s.id} (\${s.titleEn}) sobre: \${s.demoTitleEn}\`,
+        tr: \`explainer-video ile \${s.id} (\${s.titleEn}) stilinde \${aspect} bir video oluştur: \${s.demoTitleEn}\`,
+        id: \`Gunakan explainer-video untuk membuat video \${aspect} dengan gaya \${s.id} (\${s.titleEn}) tentang: \${s.demoTitleEn}\`,
+        es: \`Usando explainer-video, crea un video \${aspect} con el estilo \${s.id} (\${s.titleEn}) sobre: \${s.demoTitleEn}\`,
+      };
+      return map[state.lang] || \`Using explainer-video, create a \${aspect} video in the \${s.titleEn} (\${s.id}) style about: \${s.demoTitleEn}\`;
     }
 
-    function renderCli() {
-      const wrap = document.getElementById("cli-tabs");
-      wrap.innerHTML = "";
-      CLI_OPTIONS.forEach((opt, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "cli-tab" + (state.cliIdx === i ? " active" : "");
-        b.textContent = opt.label;
-        b.onclick = () => { state.cliIdx = i; renderCli(); };
-        wrap.appendChild(b);
-      });
-      document.getElementById("cli-text").textContent = CLI_OPTIONS[state.cliIdx].cmd;
+    function syncHeroStage() {
+      const t = T();
+      const vid = document.getElementById("hero-video");
+      const frame = document.getElementById("hero-iframe");
+      const soundBtn = document.getElementById("hero-sound");
+      const soundLbl = document.getElementById("hero-sound-label");
+
+      if (state.heroId === "trailer") {
+        frame.style.display = "none";
+        frame.src = "about:blank";
+        vid.style.display = "block";
+        soundBtn.style.display = "inline-flex";
+        soundLbl.textContent = vid.muted ? t.soundOn : t.soundOff;
+        vid.play().catch(() => {});
+      } else {
+        vid.pause();
+        vid.style.display = "none";
+        soundBtn.style.display = "none";
+        frame.style.display = "block";
+        const qExtra = state.customPayload && (state.heroId === "macbook-3d-showcase" || state.heroId === "github-3d-skyline")
+          ? \`&payload=\${encodePayloadParam(state.customPayload)}\`
+          : "";
+        const targetSrc = \`./demos/\${state.heroId}/index.html?aspect=16:9&hud=0\${qExtra}\`;
+        if (frame.getAttribute("src") !== targetSrc) {
+          frame.src = targetSrc;
+        }
+      }
     }
 
     function renderHeroPills() {
-      const zh = state.lang === "zh";
+      const t = T();
       const wrap = document.getElementById("stage-pills");
       wrap.innerHTML = "";
-      HERO_SHOWCASE.forEach((item) => {
+      SHOWCASE_IDS.forEach((id) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "stage-pill" + (state.heroId === item.id ? " active" : "");
-        b.textContent = zh ? item.zh : item.en;
+        b.className = "stage-pill" + (state.heroId === id ? " active" : "");
+        b.textContent = (t.showcase && t.showcase[id]) || id;
         b.onclick = () => {
-          state.heroId = item.id;
-          const qExtra = state.customPayload && (item.id === "macbook-3d-showcase" || item.id === "github-3d-skyline")
-            ? \`&payload=\${encodePayloadParam(state.customPayload)}\`
-            : "";
-          document.getElementById("hero-iframe").src = \`./demos/\${item.id}/index.html?aspect=16:9&hud=0\${qExtra}\`;
+          state.heroId = id;
+          syncHeroStage();
           renderHeroPills();
         };
         wrap.appendChild(b);
       });
-      document.getElementById("hero-open-label").textContent = zh ? "展开审片" : "Inspect";
+      document.getElementById("hero-open-label").textContent = t.inspect;
     }
 
     function render() {
-      const zh = state.lang === "zh";
-      document.documentElement.lang = zh ? "zh-CN" : "en";
-      document.getElementById("lang-btn").textContent = zh ? "EN" : "中文";
-      document.getElementById("hero-pill").textContent = zh
-        ? "适配 Antigravity · Claude Code · Codex 的开源影像技能"
-        : "Open-source skill for Antigravity, Claude Code & Codex";
-      document.getElementById("hero-h1").innerHTML = zh
-        ? "输入一段描述，<em>由代码生成工作室级影像。</em>"
-        : "Turn any prompt into <em>studio motion graphics.</em>";
-      document.getElementById("hero-desc").textContent = zh
-        ? "100 款专为不出镜 YouTube 创作者与独立开发者打造的纯代码动态影像模板——涵盖商业搞钱拆解、塌房与大案起底、认知心理、地缘地图、AI 工作流与三维硬件大片，原生适配 16:9 与 9:16。"
-        : "One hundred deterministic video templates rendered in real web code — purpose-built for faceless YouTube creators, business & investigative storytellers, and developer launches.";
-      document.getElementById("search").placeholder = zh ? "搜索模板..." : "Search templates...";
-      document.getElementById("cat-heading").textContent = zh ? "分类目录" : "Categories";
-      document.getElementById("repo-input").placeholder = zh ? "输入 GitHub 仓库 (如 vercel/ai)" : "owner/repo (e.g. vercel/ai)";
-      document.getElementById("repo-go").textContent = zh ? "3D 实时预览" : "Preview in 3D";
-      document.getElementById("trailer-btn-label").textContent = zh ? "高燃宣传片" : "Launch Trailer";
-      document.getElementById("repo-try-hint").textContent = zh ? "一键定制预览：" : "Instant 3D repo preview:";
+      const t = T();
+      const zh = isZh();
+      document.documentElement.lang = state.lang;
+      langSelect.value = state.lang;
 
-      renderCli();
+      document.getElementById("hero-pill").textContent = t.pill;
+      document.getElementById("hero-h1").innerHTML = t.h1;
+      document.getElementById("hero-desc").textContent = t.desc;
+      document.getElementById("qtab-agent").textContent = t.tabAgent;
+      document.getElementById("qtab-repo").textContent = t.tabRepo;
+      document.getElementById("qtab-agent").classList.toggle("active", state.quickTab === "agent");
+      document.getElementById("qtab-repo").classList.toggle("active", state.quickTab === "repo");
+      document.getElementById("qpane-agent").style.display = state.quickTab === "agent" ? "block" : "none";
+      document.getElementById("qpane-repo").style.display = state.quickTab === "repo" ? "block" : "none";
+      document.getElementById("agent-cmd-text").textContent = t.agentCmd;
+      document.getElementById("repo-input").placeholder = t.repoPlaceholder;
+      document.getElementById("repo-go").textContent = t.preview3d;
+      document.getElementById("search").placeholder = t.search;
+      document.getElementById("cat-heading").textContent = t.categories;
+
       renderHeroPills();
+      syncHeroStage();
 
-      // Sidebar Navigation (Featured Masterpieces + All + 8 Categories)
+      // Spacious Sidebar Navigation
       const featuredList = DATA.styles.filter((x) => x.featured).sort((a, b) => (a.featuredRank || 99) - (b.featuredRank || 99));
       const nav = document.getElementById("side-nav");
       nav.innerHTML = "";
@@ -1364,7 +1415,7 @@ function buildGalleryHtml(styleCount) {
         const featLink = document.createElement("button");
         featLink.type = "button";
         featLink.className = "side-link" + (state.station === "featured" ? " active" : "");
-        featLink.innerHTML = \`<span>\${zh ? "✦ 镇馆奇观精选" : "✦ Featured Worlds"}</span><span class="side-count">\${featuredList.length}</span>\`;
+        featLink.innerHTML = \`<span class="side-label">\${t.featuredNav}</span><span class="side-count">\${featuredList.length}</span>\`;
         featLink.onclick = () => { state.station = "featured"; render(); };
         nav.appendChild(featLink);
       }
@@ -1372,20 +1423,24 @@ function buildGalleryHtml(styleCount) {
       const allLink = document.createElement("button");
       allLink.type = "button";
       allLink.className = "side-link" + (state.station === "all" ? " active" : "");
-      allLink.innerHTML = \`<span>\${zh ? "全部模板" : "All Templates"}</span><span class="side-count">\${DATA.styles.length}</span>\`;
+      allLink.innerHTML = \`<span class="side-label">\${t.allNav}</span><span class="side-count">\${DATA.styles.length}</span>\`;
       allLink.onclick = () => { state.station = "all"; render(); };
       nav.appendChild(allLink);
+
+      const div = document.createElement("div");
+      div.className = "side-divider";
+      nav.appendChild(div);
 
       DATA.stations.forEach((st) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "side-link" + (state.station === st.id ? " active" : "");
-        b.innerHTML = \`<span>\${zh ? st.titleZh : st.titleEn}</span><span class="side-count">\${st.styles.length}</span>\`;
+        const label = (t.stations && t.stations[st.id]) || (zh ? st.titleZh : st.titleEn);
+        b.innerHTML = \`<span class="side-label">\${label}</span><span class="side-count">\${st.styles.length}</span>\`;
         b.onclick = () => { state.station = st.id; render(); };
         nav.appendChild(b);
       });
 
-      // Filter Styles — Featured 3D Physical Worlds always lead the "All Templates" view!
       const q = state.query.trim().toLowerCase();
       const matched = DATA.styles
         .filter((s) => {
@@ -1408,16 +1463,12 @@ function buildGalleryHtml(styleCount) {
 
       const activeSt = DATA.stations.find((x) => x.id === state.station);
       document.getElementById("grid-title").textContent = state.station === "featured"
-        ? (zh ? "✦ 镇馆三维物理奇观精选" : "✦ Featured 3D Physical Worlds")
+        ? t.featuredTitle
         : activeSt
-          ? (zh ? activeSt.titleZh : activeSt.titleEn)
-          : (zh ? "全部模板（镇馆奇观置顶）" : "All Templates (Flagships First)");
-      document.getElementById("grid-sub").textContent = state.station === "featured"
-        ? (zh ? "去仪表盘化 · 真实阴影布光 · 撕纸反转与雕塑级物理隐喻" : "Zero dashboard chrome — ACESFilmic lighting, real cast shadows & physical metaphors")
-        : activeSt && CATEGORY_SUBS[activeSt.id]
-          ? (zh ? CATEGORY_SUBS[activeSt.id].zh : CATEGORY_SUBS[activeSt.id].en)
-          : (zh ? "前 12 款为镇馆三维物理奇观，点击任意卡片进入 60fps 实时审片室" : "Led by 12 flagship 3D physical worlds — click any card to scrub live at 60fps");
-      document.getElementById("grid-count").textContent = zh ? \`\${matched.length} 款\` : \`\${matched.length} templates\`;
+          ? ((t.stations && t.stations[activeSt.id]) || (zh ? activeSt.titleZh : activeSt.titleEn))
+          : t.allTitle;
+      document.getElementById("grid-sub").textContent = state.station === "featured" ? t.featuredSub : t.allSub;
+      document.getElementById("grid-count").textContent = \`\${matched.length} \${t.countSuffix}\`;
 
       const grid = document.getElementById("grid");
       grid.innerHTML = "";
@@ -1429,7 +1480,6 @@ function buildGalleryHtml(styleCount) {
           ? \`<img src="./cards/\${s.id}.webp" alt="\${s.titleEn}" loading="lazy" />\`
           : \`<div style="width:100%;height:100%;background:var(--bg-subtle)"></div>\`;
         const durStr = \`0:\${String(s.duration || 20).padStart(2, "0")}\`;
-        const shortCat = zh ? s.stationTitleZh.split("与")[0] : s.stationTitleEn.split(" ")[0];
 
         card.innerHTML = \`
           <div class="thumb">
@@ -1437,7 +1487,7 @@ function buildGalleryHtml(styleCount) {
             <div class="play-overlay">
               <span class="play-chip">
                 <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l10 5.5-10 5.5V2.5z"/></svg>
-                <span>\${zh ? "实时预览" : "Live 60fps"}</span>
+                <span>\${t.liveBadge}</span>
               </span>
               <span class="play-chip">\${durStr}</span>
             </div>
@@ -1445,7 +1495,7 @@ function buildGalleryHtml(styleCount) {
           <div class="card-info">
             <div class="card-row-1">
               <span class="card-name">\${zh ? s.titleZh : s.titleEn}</span>
-              <button class="card-action" type="button" title="Copy prompt">\${zh ? "复制" : "Prompt"}</button>
+              <button class="card-action" type="button">Prompt</button>
             </div>
             <p class="card-summary">\${zh ? s.taglineZh : s.taglineEn}</p>
           </div>
@@ -1454,23 +1504,12 @@ function buildGalleryHtml(styleCount) {
         card.querySelector(".card-action").onclick = (ev) => {
           ev.stopPropagation();
           navigator.clipboard.writeText(promptFor(s));
-          ev.currentTarget.textContent = zh ? "已复制" : "Copied";
-          setTimeout(() => { ev.currentTarget.textContent = zh ? "复制" : "Prompt"; }, 1300);
+          ev.currentTarget.textContent = t.copied;
+          setTimeout(() => { ev.currentTarget.textContent = "Prompt"; }, 1200);
         };
         card.onclick = () => openModal(s);
         grid.appendChild(card);
       });
-    }
-
-    async function detectLocalMp4(styleId) {
-      for (const suffix of ["16x9", "9x16"]) {
-        const candidate = \`../out/showcase/\${styleId}-\${suffix}.mp4\`;
-        try {
-          const r = await fetch(candidate, { method: "HEAD" });
-          if (r.ok) return candidate;
-        } catch {}
-      }
-      return null;
     }
 
     async function applyRepoLivePreview(rawInput) {
@@ -1484,8 +1523,7 @@ function buildGalleryHtml(styleCount) {
       const [owner, name] = cleaned.split("/");
       const slug = \`\${owner}/\${name}\`;
       const goBtn = document.getElementById("repo-go");
-      const origTxt = goBtn.textContent;
-      goBtn.textContent = state.lang === "zh" ? "加载中..." : "Loading...";
+      goBtn.textContent = T().loading;
 
       let payload = REPO_PRESETS[slug] ? { ...REPO_PRESETS[slug] } : null;
       if (!payload) {
@@ -1522,76 +1560,57 @@ function buildGalleryHtml(styleCount) {
       }
 
       state.customPayload = payload;
-      CLI_OPTIONS[0].cmd = \`npx explainer-video \${slug}\`;
-      state.cliIdx = 0;
-      renderCli();
-
-      const heroFrame = document.getElementById("hero-iframe");
-      if (state.heroId !== "macbook-3d-showcase" && state.heroId !== "github-3d-skyline") {
-        state.heroId = "macbook-3d-showcase";
-        heroFrame.src = \`./demos/macbook-3d-showcase/index.html?aspect=16:9&hud=0&payload=\${encodePayloadParam(payload)}\`;
-        renderHeroPills();
-      } else if (heroFrame.contentWindow) {
-        heroFrame.contentWindow.postMessage({ type: "EXPLAINER_REPO_PAYLOAD", payload }, "*");
-      }
-      goBtn.textContent = origTxt;
+      document.getElementById("repo-cmd-text").textContent = \`npx github:kaomei/explainer-video \${slug}\`;
+      state.heroId = "macbook-3d-showcase";
+      renderHeroPills();
+      syncHeroStage();
+      goBtn.textContent = T().preview3d;
     }
 
-    async function openTrailerModal() {
+    function openTrailerModal() {
       state.isTrailerModal = true;
       state.activeStyle = {
         id: "launch-trailer",
-        titleEn: "Official 22s Sizzle Trailer",
-        titleZh: "22 秒高燃踩点首发预告片",
+        titleEn: "Official 24s Launch Trailer",
+        titleZh: "24 秒撕纸反转 × 黑洞引力透镜官方预告片",
         demoTitleEn: "100 Pure-Code Motion Worlds",
         demoTitleZh: "100 款纯代码动态影像引擎",
-        styleMd: "# Official 22s Launch Trailer\\n\\n128 BPM high-impact sizzle reel compiled 100% from deterministic Three.js, GLSL shaders, Canvas, and procedural -14 LUFS percussive audio.\\n\\nRe-build locally with:\\n  npx explainer-video trailer",
+        styleMd: "# Official 24s Launch Trailer\\n\\nPaper-tear hook -> 12 ACESFilmic 3D physical worlds -> 58-step relativistic Gargantua black-hole shader finale (-14 LUFS, 128 BPM Cm9).\\n\\nRender locally:\\n  npx github:kaomei/explainer-video trailer",
       };
-      state.mp4Url = await detectLocalMp4("launch-trailer");
+      state.mp4Url = "./trailer/launch-trailer-16x9.mp4";
       const mp4Btn = document.getElementById("m-mp4");
-      if (state.mp4Url) {
-        mp4Btn.textContent = state.lang === "zh" ? "有声大片" : "Audio HD";
-        mp4Btn.style.display = "inline-block";
-        state.modalMode = "mp4";
-      } else {
-        mp4Btn.style.display = "none";
-        state.modalMode = "16:9";
-      }
-      document.getElementById("m-prompt").value = "npx explainer-video vercel/ai --aspect both";
+      mp4Btn.style.display = "inline-block";
+      state.modalMode = "mp4";
+      document.getElementById("m-prompt").value = T().agentCmd;
+      document.getElementById("hero-video").pause();
       updateModal();
       document.getElementById("modal-bg").classList.add("open");
     }
 
-    async function openModal(style) {
+    function openModal(style) {
       state.isTrailerModal = false;
       state.activeStyle = style;
       state.modalMode = "16:9";
       state.mp4Url = null;
       document.getElementById("m-mp4").style.display = "none";
       document.getElementById("m-prompt").value = promptFor(style, "16:9");
+      document.getElementById("hero-video").pause();
       updateModal();
       document.getElementById("modal-bg").classList.add("open");
-
-      const foundMp4 = await detectLocalMp4(style.id);
-      if (foundMp4 && state.activeStyle && state.activeStyle.id === style.id) {
-        state.mp4Url = foundMp4;
-        const btn = document.getElementById("m-mp4");
-        btn.textContent = state.lang === "zh" ? "有声片" : "Audio";
-        btn.style.display = "inline-block";
-      }
     }
 
     function updateModal() {
       const s = state.activeStyle;
       if (!s) return;
-      const zh = state.lang === "zh";
+      const t = T();
+      const zh = isZh();
       document.getElementById("m-title").textContent = zh ? s.titleZh : s.titleEn;
       document.getElementById("m-slug").textContent = s.id;
       document.getElementById("m-16").classList.toggle("active", state.modalMode === "16:9");
       document.getElementById("m-9").classList.toggle("active", state.modalMode === "9:16");
       document.getElementById("m-mp4").classList.toggle("active", state.modalMode === "mp4");
       document.getElementById("m-spec").classList.toggle("active", state.modalMode === "spec");
-      document.getElementById("m-copy").textContent = zh ? "复制指令" : "Copy prompt";
+      document.getElementById("m-copy").textContent = t.copyPrompt;
 
       const frame = document.getElementById("m-frame");
       const video = document.getElementById("m-video");
@@ -1603,6 +1622,7 @@ function buildGalleryHtml(styleCount) {
         spec.style.display = "none";
         video.style.display = "block";
         video.src = state.mp4Url;
+        video.muted = false;
         video.play().catch(() => {});
       } else if (state.modalMode === "spec") {
         frame.style.display = "none";
@@ -1620,40 +1640,58 @@ function buildGalleryHtml(styleCount) {
         const asp = state.modalMode === "9:16" ? "9:16" : "16:9";
         if (state.isTrailerModal) {
           frame.src = \`./trailer/index.html?aspect=\${encodeURIComponent(asp)}\`;
-          document.getElementById("m-prompt").value = "npx explainer-video trailer";
         } else {
           const pExtra = state.customPayload && (s.id === "macbook-3d-showcase" || s.id === "github-3d-skyline" || s.id === "cli-terminal-launch")
             ? \`&payload=\${encodePayloadParam(state.customPayload)}\`
             : "";
           frame.src = \`./demos/\${s.id}/index.html?aspect=\${encodeURIComponent(asp)}\${pExtra}\`;
-          document.getElementById("m-prompt").value = state.customPayload && pExtra
-            ? \`npx explainer-video \${state.customPayload.fullName} --style \${s.id} --aspect \${asp}\`
-            : promptFor(s, asp);
+          document.getElementById("m-prompt").value = promptFor(s, asp);
         }
       }
     }
 
-    document.getElementById("hero-open").onclick = () => {
-      const s = DATA.styles.find((x) => x.id === state.heroId) || DATA.styles[0];
-      if (s) openModal(s);
-    };
-    document.getElementById("hero-viewport").onclick = () => {
-      const s = DATA.styles.find((x) => x.id === state.heroId) || DATA.styles[0];
-      if (s) openModal(s);
-    };
-    document.getElementById("cli-copy").onclick = (e) => {
-      navigator.clipboard.writeText(CLI_OPTIONS[state.cliIdx].cmd);
-      const btn = e.currentTarget;
+    document.getElementById("qtab-agent").onclick = () => { state.quickTab = "agent"; render(); };
+    document.getElementById("qtab-repo").onclick = () => { state.quickTab = "repo"; render(); };
+
+    function flashCopy(btn, text) {
+      navigator.clipboard.writeText(text);
       const old = btn.innerHTML;
       btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-      setTimeout(() => { btn.innerHTML = old; }, 1300);
+      setTimeout(() => { btn.innerHTML = old; }, 1200);
+    }
+    document.getElementById("agent-copy").onclick = (e) => flashCopy(e.currentTarget, T().agentCmd);
+    document.getElementById("repo-copy").onclick = (e) => flashCopy(e.currentTarget, document.getElementById("repo-cmd-text").textContent);
+
+    document.getElementById("hero-sound").onclick = (e) => {
+      e.stopPropagation();
+      const v = document.getElementById("hero-video");
+      v.muted = !v.muted;
+      if (!v.muted) v.play().catch(() => {});
+      document.getElementById("hero-sound-label").textContent = v.muted ? T().soundOn : T().soundOff;
     };
+
+    document.getElementById("hero-open").onclick = () => {
+      if (state.heroId === "trailer") openTrailerModal();
+      else {
+        const s = DATA.styles.find((x) => x.id === state.heroId) || DATA.styles[0];
+        if (s) openModal(s);
+      }
+    };
+    document.getElementById("hero-viewport").onclick = () => {
+      if (state.heroId === "trailer") openTrailerModal();
+      else {
+        const s = DATA.styles.find((x) => x.id === state.heroId) || DATA.styles[0];
+        if (s) openModal(s);
+      }
+    };
+
     document.getElementById("m-close").onclick = () => {
       document.getElementById("modal-bg").classList.remove("open");
       document.getElementById("m-frame").src = "about:blank";
       const v = document.getElementById("m-video");
       v.pause();
       v.removeAttribute("src");
+      if (state.heroId === "trailer") document.getElementById("hero-video").play().catch(() => {});
     };
     document.getElementById("modal-bg").onclick = (e) => {
       if (e.target.id === "modal-bg") document.getElementById("m-close").click();
@@ -1662,6 +1700,7 @@ function buildGalleryHtml(styleCount) {
     document.getElementById("m-9").onclick = () => { state.modalMode = "9:16"; updateModal(); };
     document.getElementById("m-mp4").onclick = () => { state.modalMode = "mp4"; updateModal(); };
     document.getElementById("m-spec").onclick = () => { state.modalMode = "spec"; updateModal(); };
+
     document.getElementById("repo-go").onclick = () => {
       const val = document.getElementById("repo-input").value.trim() || "vercel/ai";
       document.getElementById("repo-input").value = val;
@@ -1670,23 +1709,10 @@ function buildGalleryHtml(styleCount) {
     document.getElementById("repo-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") document.getElementById("repo-go").click();
     });
-    document.querySelectorAll(".repo-chip").forEach((chip) => {
-      chip.onclick = () => {
-        const r = chip.getAttribute("data-repo");
-        document.getElementById("repo-input").value = r;
-        applyRepoLivePreview(r);
-      };
-    });
-    document.getElementById("trailer-open").onclick = () => openTrailerModal();
     document.getElementById("m-copy").onclick = (e) => {
       navigator.clipboard.writeText(document.getElementById("m-prompt").value);
-      e.currentTarget.textContent = state.lang === "zh" ? "已复制" : "Copied";
-      setTimeout(() => { e.currentTarget.textContent = state.lang === "zh" ? "复制指令" : "Copy prompt"; }, 1300);
-    };
-    document.getElementById("lang-btn").onclick = () => {
-      state.lang = state.lang === "en" ? "zh" : "en";
-      render();
-      if (document.getElementById("modal-bg").classList.contains("open")) updateModal();
+      e.currentTarget.textContent = T().copied;
+      setTimeout(() => { e.currentTarget.textContent = T().copyPrompt; }, 1200);
     };
     document.getElementById("theme-btn").onclick = () => {
       const root = document.documentElement;
@@ -1708,7 +1734,8 @@ function buildGalleryHtml(styleCount) {
     render();
   </script>
 </body>
-</html>`;
+</html>
+`;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
